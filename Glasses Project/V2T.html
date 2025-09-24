@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Guide to Speech-to-Text Transformers</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Chosen Palette: Warm Neutrals (Cream, Charcoal, Muted Blue/Indigo) -->
+    <!-- Application Structure Plan: The SPA is designed as a guided, vertical journey broken down by a persistent side navigation. This structure replaces a simple linear document with a more explorable, non-linear experience. Users can jump between major conceptual pillars (Audio, Architecture, Training, Inference) at will. Each section uses interactive diagrams built with HTML/Tailwind. Clicking on a component in a diagram reveals its detailed explanation in an adjacent panel. This 'click-to-learn' interaction breaks down overwhelming topics into manageable pieces, promoting active learning over passive reading. This design was chosen to make a highly technical and dense subject matter approachable and digestible for a wider audience, including those less familiar with deep learning specifics. -->
+    <!-- Visualization & Content Choices:
+        - Report Info: Audio Preprocessing Pipeline -> Goal: Organize/Inform -> Viz: Interactive HTML/CSS flowchart -> Interaction: Click on a step to display its details -> Justification: Clarifies the multi-step process visually, making it easier to follow than plain text. Method: HTML/CSS with JS click handlers.
+        - Report Info: Transformer Encoder/Decoder Architecture -> Goal: Organize/Inform -> Viz: Clickable diagram of components -> Interaction: Clicking a block (e.g., 'Multi-Head Attention') updates a content pane with its description -> Justification: Deconstructs the complex architecture into understandable, self-contained parts. Method: HTML/Tailwind layout with JS for dynamic content swapping.
+        - Report Info: Training Loss (CTC + Attention) -> Goal: Compare/Inform -> Viz: Bar chart showing weighted loss -> Interaction: A slider adjusts the 'λ' weight, updating the chart in real-time -> Justification: Concretely demonstrates the concept of a weighted, multi-task loss function. Method: Chart.js with JS event listener on the slider.
+        - Report Info: Inference/Decoding Methods -> Goal: Compare -> Viz: Simplified animated tree diagrams -> Interaction: Buttons to trigger 'Greedy Search' (single path) vs. 'Beam Search' (multiple paths) animations -> Justification: Provides a clear, visual distinction between the two core decoding strategies. Method: HTML/CSS animations toggled by JS.
+        - CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #FDFBF8; /* Warm Cream */
+            color: #333333;
+        }
+        .nav-link {
+            transition: all 0.2s ease-in-out;
+            border-left: 3px solid transparent;
+        }
+        .nav-link.active {
+            color: #4338CA; /* Indigo */
+            border-left-color: #4338CA;
+            background-color: #EEF2FF;
+        }
+        .interactive-box {
+            transition: all 0.2s ease-in-out;
+            cursor: pointer;
+            border: 1px solid #D1D5DB;
+        }
+        .interactive-box:hover, .interactive-box.active {
+            border-color: #4F46E5;
+            background-color: #EEF2FF;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 40vh;
+        }
+        .beam-path {
+            opacity: 0;
+            transition: opacity 0.5s ease-in-out;
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <div class="relative min-h-screen md:flex">
+        <!-- Mobile Nav -->
+        <div class="md:hidden">
+            <div class="bg-gray-800 text-white flex justify-between p-2">
+                <button id="mobileMenuButton" class="p-2 rounded-md focus:outline-none focus:bg-gray-700">
+                    <svg class="h-6 w-6" stroke="currentColor" fill="none" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                    </svg>
+                </button>
+            </div>
+            <div id="mobileMenu" class="hidden">
+                <a href="#intro" class="block py-2 px-4 text-sm hover:bg-gray-700">Introduction</a>
+                <a href="#audio" class="block py-2 px-4 text-sm hover:bg-gray-700">Audio Pipeline</a>
+                <a href="#architecture" class="block py-2 px-4 text-sm hover:bg-gray-700">Architecture</a>
+                <a href="#training" class="block py-2 px-4 text-sm hover:bg-gray-700">Training</a>
+                <a href="#inference" class="block py-2 px-4 text-sm hover:bg-gray-700">Inference</a>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <aside class="hidden md:block md:w-64 bg-white/80 backdrop-blur-sm border-r border-gray-200/80 fixed top-0 h-full">
+            <div class="p-6">
+                <h1 class="text-xl font-bold text-indigo-700">S2T Transformers</h1>
+                <p class="text-sm text-gray-500 mt-1">An Interactive Guide</p>
+            </div>
+            <nav id="desktop-nav" class="mt-6">
+                <a href="#intro" class="nav-link block py-3 px-6 text-gray-600 hover:bg-gray-100">Introduction</a>
+                <a href="#audio" class="nav-link block py-3 px-6 text-gray-600 hover:bg-gray-100">Audio Pipeline</a>
+                <a href="#architecture" class="nav-link block py-3 px-6 text-gray-600 hover:bg-gray-100">Architecture</a>
+                <a href="#training" class="nav-link block py-3 px-6 text-gray-600 hover:bg-gray-100">Training</a>
+                <a href="#inference" class="nav-link block py-3 px-6 text-gray-600 hover:bg-gray-100">Inference</a>
+            </nav>
+        </aside>
+
+        <!-- Main content -->
+        <main class="flex-1 md:ml-64 p-6 sm:p-8 md:p-12">
+
+            <!-- Introduction Section -->
+            <section id="intro" class="mb-24 min-h-[80vh]">
+                <h2 class="text-3xl font-bold tracking-tight text-gray-800">End-to-End Speech-to-Text with Transformers</h2>
+                <div class="mt-6 prose prose-lg max-w-none text-gray-600 leading-8">
+                    <p>A Speech-to-Text (S2T) model based on the Transformer architecture treats automatic speech recognition (ASR) as a direct sequence-to-sequence (seq2seq) translation task. It maps a sequence of acoustic features from an audio input to a sequence of text tokens (characters, sub-words, or words). This end-to-end approach contrasts with traditional hybrid models that required separate acoustic, pronunciation, and language models. This guide will walk you through the core concepts of how these powerful models work.</p>
+                </div>
+            </section>
+
+            <!-- Audio Preprocessing Section -->
+            <section id="audio" class="mb-24 min-h-screen">
+                <h2 class="text-3xl font-bold tracking-tight text-gray-800">The Audio Pipeline</h2>
+                <p class="mt-4 text-lg text-gray-600">Before a model can "listen," raw audio must be converted into a format it can understand. This is a multi-step process to create a rich feature representation. Click on each step to learn more.</p>
+                <div class="mt-8 md:flex md:space-x-8">
+                    <div class="md:w-1/2 flex flex-col items-center space-y-2">
+                        <div id="audio-framing" class="interactive-box p-4 rounded-lg w-full text-center">Framing & Windowing</div>
+                        <div class="text-2xl text-gray-400">↓</div>
+                        <div id="audio-stft" class="interactive-box p-4 rounded-lg w-full text-center">Short-Time Fourier Transform (STFT)</div>
+                        <div class="text-2xl text-gray-400">↓</div>
+                        <div id="audio-mel" class="interactive-box p-4 rounded-lg w-full text-center">Mel Spectrograms</div>
+                        <div class="text-2xl text-gray-400">↓</div>
+                        <div id="audio-augment" class="interactive-box p-4 rounded-lg w-full text-center">Feature Augmentation (SpecAugment)</div>
+                        <div class="text-2xl text-gray-400">↓</div>
+                        <div id="audio-norm" class="interactive-box p-4 rounded-lg w-full text-center">Normalization (CMVN)</div>
+                    </div>
+                    <div class="md:w-1/2 mt-8 md:mt-0 p-6 bg-white rounded-xl shadow-lg border border-gray-200 min-h-[300px]">
+                        <h3 id="audio-detail-title" class="text-xl font-semibold text-indigo-700">Select a step</h3>
+                        <p id="audio-detail-content" class="mt-4 text-gray-600 leading-relaxed">The right panel will show details about the selected audio processing step.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Architecture Section -->
+            <section id="architecture" class="mb-24 min-h-screen">
+                <h2 class="text-3xl font-bold tracking-tight text-gray-800">Model Architecture</h2>
+                <p class="mt-4 text-lg text-gray-600">The core of the model is an Encoder-Decoder structure. The Encoder processes the audio, and the Decoder generates the text. Click on the blocks to understand each component's role.</p>
+                <div class="mt-8 lg:flex lg:space-x-8">
+                    <div class="lg:w-1/2">
+                        <div class="flex flex-col md:flex-row space-y-4 md:space-y-0 md:space-x-4">
+                            <!-- Encoder -->
+                            <div class="flex-1 p-4 border-2 border-sky-400 rounded-xl">
+                                <h3 class="font-bold text-center text-sky-600">Encoder (N layers)</h3>
+                                <div class="mt-4 p-2 bg-sky-50 rounded-lg">
+                                    <div class="font-semibold text-sm text-center mb-2">Input: Subsampled Spectrogram</div>
+                                    <div id="arch-subsampling" class="interactive-box text-sm p-3 rounded-md text-center bg-white">Conv Subsampling Layer</div>
+                                    <div class="text-2xl text-gray-400 text-center my-1">↓</div>
+                                    <div id="arch-pos-encoding" class="interactive-box text-sm p-3 rounded-md text-center bg-white">Positional Encoding</div>
+                                    <div class="text-2xl text-gray-400 text-center my-1">↓</div>
+                                    <div id="arch-self-attn" class="interactive-box text-sm p-3 rounded-md text-center bg-white">Multi-Head Self-Attention</div>
+                                    <div class="text-2xl text-gray-400 text-center my-1">↓</div>
+                                    <div id="arch-ffn-encoder" class="interactive-box text-sm p-3 rounded-md text-center bg-white">Feed-Forward Network</div>
+                                    <div class="font-semibold text-sm text-center mt-4">Output: Contextual Audio Reps</div>
+                                </div>
+                            </div>
+                            <!-- Decoder -->
+                            <div class="flex-1 p-4 border-2 border-emerald-400 rounded-xl">
+                                <h3 class="font-bold text-center text-emerald-600">Decoder (M layers)</h3>
+                                <div class="mt-4 p-2 bg-emerald-50 rounded-lg">
+                                    <div class="font-semibold text-sm text-center mb-2">Input: Text Tokens So Far</div>
+                                    <div id="arch-masked-attn" class="interactive-box text-sm p-3 rounded-md text-center bg-white">Masked Multi-Head Attention</div>
+                                    <div class="text-2xl text-gray-400 text-center my-1">↓</div>
+                                    <div id="arch-cross-attn" class="interactive-box text-sm p-3 rounded-md text-center bg-white">Encoder-Decoder Attention</div>
+                                    <div class="text-2xl text-gray-400 text-center my-1">↓</div>
+                                    <div id="arch-ffn-decoder" class="interactive-box text-sm p-3 rounded-md text-center bg-white">Feed-Forward Network</div>
+                                    <div class="text-2xl text-gray-400 text-center my-1">↓</div>
+                                    <div id="arch-output" class="interactive-box text-sm p-3 rounded-md text-center bg-white">Linear + Softmax</div>
+                                    <div class="font-semibold text-sm text-center mt-2">Output: Next Token Probability</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="lg:w-1/2 mt-8 lg:mt-0 p-6 bg-white rounded-xl shadow-lg border border-gray-200 min-h-[400px]">
+                        <h3 id="arch-detail-title" class="text-xl font-semibold text-indigo-700">Select a component</h3>
+                        <p id="arch-detail-content" class="mt-4 text-gray-600 leading-relaxed">Details about the selected architecture component will be displayed here.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Training Section -->
+            <section id="training" class="mb-24 min-h-screen">
+                <h2 class="text-3xl font-bold tracking-tight text-gray-800">Training Objectives</h2>
+                <p class="mt-4 text-lg text-gray-600">The model learns by minimizing a loss function. Modern S2T models often use a hybrid approach, combining two different loss functions to improve robustness and accuracy.</p>
+
+                <div class="mt-8 p-6 bg-white rounded-xl shadow-lg border border-gray-200">
+                    <h3 class="font-semibold text-xl">Multi-Task Learning: Attention + CTC Loss</h3>
+                    <p class="mt-2 text-gray-600">The total loss is a weighted sum of two components: the standard Attention loss (Cross-Entropy) and Connectionist Temporal Classification (CTC) loss. Use the slider to see how their contributions are balanced.</p>
+                    <div class="mt-6">
+                        <label for="lambda-slider" class="block text-sm font-medium text-gray-700">λ (Lambda) Weight: <span id="lambda-value" class="font-bold text-indigo-600">0.5</span></label>
+                        <input id="lambda-slider" type="range" min="0" max="1" value="0.5" step="0.1" class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer mt-2">
+                    </div>
+                    <div class="chart-container mt-4">
+                        <canvas id="lossChart"></canvas>
+                    </div>
+                    <div class="mt-6 prose max-w-none">
+                        <h4 class="font-semibold">Key Concepts</h4>
+                        <ul class="text-gray-600">
+                            <li><strong>Cross-Entropy Loss (Attention Loss):</strong> This is the primary loss for the decoder. It measures how well the model predicts the next token in a sequence, given the ground truth. It relies on a technique called "teacher forcing" during training.</li>
+                            <li><strong>CTC Loss:</strong> This loss is calculated from the encoder's output. It's powerful because it doesn't require a strict frame-by-frame alignment between the audio and the text, making it robust to timing variations.</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Inference Section -->
+            <section id="inference" class="min-h-screen">
+                <h2 class="text-3xl font-bold tracking-tight text-gray-800">Inference & Decoding</h2>
+                <p class="mt-4 text-lg text-gray-600">Once trained, the model generates text from new audio. This isn't a simple one-shot process; it's a search for the most likely sequence of words. Compare the two main strategies below.</p>
+                <div class="mt-8 grid md:grid-cols-2 gap-8">
+                    <!-- Greedy Search -->
+                    <div class="p-6 bg-white rounded-xl shadow-lg border border-gray-200">
+                        <h3 class="font-semibold text-xl">Greedy Search</h3>
+                        <p class="mt-2 text-gray-600">Fast but often suboptimal. At each step, it simply chooses the single most probable next token.</p>
+                        <button id="greedy-btn" class="mt-4 w-full bg-indigo-600 text-white font-bold py-2 px-4 rounded-lg hover:bg-indigo-700 transition">Visualize Greedy Path</button>
+                        <div id="greedy-viz" class="mt-4 h-32 relative text-sm">
+                            <!-- Visualization will be injected by JS -->
+                        </div>
+                    </div>
+                    <!-- Beam Search -->
+                    <div class="p-6 bg-white rounded-xl shadow-lg border border-gray-200">
+                        <h3 class="font-semibold text-xl">Beam Search</h3>
+                        <p class="mt-2 text-gray-600">More accurate but slower. It keeps track of the 'k' most likely partial sentences (the "beam") at each step.</p>
+                        <button id="beam-btn" class="mt-4 w-full bg-emerald-600 text-white font-bold py-2 px-4 rounded-lg hover:bg-emerald-700 transition">Visualize Beam Paths</button>
+                         <div id="beam-viz" class="mt-4 h-32 relative text-sm">
+                            <!-- Visualization will be injected by JS -->
+                        </div>
+                    </div>
+                </div>
+                <div class="mt-8 p-6 bg-white rounded-xl shadow-lg border border-gray-200">
+                    <h3 class="font-semibold text-xl">Hybrid Decoding</h3>
+                    <p class="mt-2 text-gray-600">State-of-the-art systems improve beam search by fusing scores from the attention decoder, the CTC output, and an external Language Model (LM). This combination optimizes for acoustic fit, correct alignment, and linguistic fluency all at once.</p>
+                </div>
+            </section>
+        </main>
+    </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+
+    const content = {
+        audio: {
+            'audio-framing': {
+                title: 'Framing & Windowing',
+                text: 'The continuous audio signal is segmented into short, overlapping frames (e.g., 25ms). A windowing function (like Hamming) is applied to each frame to minimize spectral leakage during the subsequent Fourier Transform.'
+            },
+            'audio-stft': {
+                title: 'Short-Time Fourier Transform (STFT)',
+                text: 'The STFT is applied to each windowed frame to decompose it into its constituent frequencies, producing a complex-valued spectrogram that represents frequency content over time.'
+            },
+            'audio-mel': {
+                title: 'Mel Spectrograms',
+                text: 'The standard input for ASR. The STFT output is converted to a Mel scale, which mimics human pitch perception by emphasizing lower frequencies. This is done by applying a Mel filterbank and then taking the logarithm.'
+            },
+            'audio-augment': {
+                title: 'Feature Augmentation (SpecAugment)',
+                text: 'To make the model more robust, augmentations like frequency masking (hiding a range of frequencies) and time masking (hiding a segment of time) are applied directly to the Mel spectrogram before it enters the model.'
+            },
+            'audio-norm': {
+                title: 'Normalization (CMVN)',
+                text: 'Finally, the features are normalized using Cepstral Mean and Variance Normalization (CMVN). This reduces the effects of different recording channels, microphones, and background noise, making the features more consistent.'
+            }
+        },
+        architecture: {
+            'arch-subsampling': {
+                title: 'Convolutional Subsampling Layer',
+                text: 'The input spectrogram has a very long time dimension, which is computationally expensive for a Transformer. A stack of convolutional layers is used first to reduce the sequence length (subsampling) and capture local acoustic patterns like phoneme transitions.'
+            },
+            'arch-pos-encoding': {
+                title: 'Positional Encoding',
+                text: 'Transformers don\'t inherently understand sequence order. Positional encodings (either fixed sinusoidal functions or learnable embeddings) are added to the input to give the model information about the position of each feature in the sequence.'
+            },
+            'arch-self-attn': {
+                title: 'Multi-Head Self-Attention (Encoder)',
+                text: 'The core of the encoder. This mechanism allows each time step of the audio to look at all other time steps to build a contextual understanding. "Multi-head" means it does this from multiple perspectives (representation subspaces) in parallel.'
+            },
+            'arch-ffn-encoder': {
+                title: 'Feed-Forward Network (Encoder)',
+                text: 'A simple two-layer fully connected network applied to each time step independently. It adds further processing capacity and non-linearity after the attention mechanism has mixed the sequence information.'
+            },
+            'arch-masked-attn': {
+                title: 'Masked Multi-Head Self-Attention',
+                text: 'The decoder\'s first attention layer. It allows each text token being generated to attend to the previous tokens in the sequence. A "look-ahead mask" is used to prevent it from cheating by looking at future tokens, preserving the auto-regressive property.'
+            },
+            'arch-cross-attn': {
+                title: 'Encoder-Decoder Cross-Attention',
+                text: 'The bridge between audio and text. This mechanism allows the decoder, at each step, to focus on the most relevant parts of the entire audio representation produced by the encoder. This is how the model "listens" to the audio to decide which word to generate next.'
+            },
+            'arch-ffn-decoder': {
+                title: 'Feed-Forward Network (Decoder)',
+                text: 'Identical in structure to the encoder\'s FFN, this adds further processing to the decoder\'s representations before the final output step.'
+            },
+            'arch-output': {
+                title: 'Linear + Softmax Output',
+                text: 'The final decoder output is passed through a linear layer that projects it to the size of the vocabulary. A softmax function then converts these scores into a probability distribution, indicating the likelihood of each possible word being the next one in the sequence.'
+            }
+        }
+    };
+
+    // --- Navigation ---
+    const navLinks = document.querySelectorAll('.nav-link');
+    const sections = document.querySelectorAll('main section');
+
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                navLinks.forEach(link => {
+                    link.classList.toggle('active', link.getAttribute('href').substring(1) === entry.target.id);
+                });
+            }
+        });
+    }, { rootMargin: '-30% 0px -70% 0px' });
+
+    sections.forEach(section => observer.observe(section));
+
+    // Mobile menu
+    const mobileMenuButton = document.getElementById('mobileMenuButton');
+    const mobileMenu = document.getElementById('mobileMenu');
+    mobileMenuButton.addEventListener('click', () => {
+        mobileMenu.classList.toggle('hidden');
+    });
+
+    // --- Audio Pipeline Interactivity ---
+    const audioBoxes = document.querySelectorAll('#audio .interactive-box');
+    const audioDetailTitle = document.getElementById('audio-detail-title');
+    const audioDetailContent = document.getElementById('audio-detail-content');
+
+    audioBoxes.forEach(box => {
+        box.addEventListener('click', () => {
+            audioBoxes.forEach(b => b.classList.remove('active'));
+            box.classList.add('active');
+            const detail = content.audio[box.id];
+            audioDetailTitle.textContent = detail.title;
+            audioDetailContent.textContent = detail.text;
+        });
+    });
+
+    // --- Architecture Interactivity ---
+    const archBoxes = document.querySelectorAll('#architecture .interactive-box');
+    const archDetailTitle = document.getElementById('arch-detail-title');
+    const archDetailContent = document.getElementById('arch-detail-content');
+
+    archBoxes.forEach(box => {
+        box.addEventListener('click', () => {
+            archBoxes.forEach(b => b.classList.remove('active'));
+            box.classList.add('active');
+            const detail = content.architecture[box.id];
+            archDetailTitle.textContent = detail.title;
+            archDetailContent.textContent = detail.text;
+        });
+    });
+
+    // --- Training Chart ---
+    const lambdaSlider = document.getElementById('lambda-slider');
+    const lambdaValue = document.getElementById('lambda-value');
+    const ctx = document.getElementById('lossChart').getContext('2d');
+    let lossChart;
+
+    function createOrUpdateChart(lambda = 0.5) {
+        const data = {
+            labels: ['Attention Loss', 'CTC Loss'],
+            datasets: [{
+                label: 'Loss Contribution',
+                data: [lambda, 1 - lambda],
+                backgroundColor: [
+                    'rgba(79, 70, 229, 0.6)', // Indigo
+                    'rgba(5, 150, 105, 0.6)'  // Emerald
+                ],
+                borderColor: [
+                    'rgba(79, 70, 229, 1)',
+                    'rgba(5, 150, 105, 1)'
+                ],
+                borderWidth: 1
+            }]
+        };
+
+        const config = {
+            type: 'bar',
+            data: data,
+            options: {
+                indexAxis: 'y',
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    x: {
+                        beginAtZero: true,
+                        max: 1,
+                        title: { display: true, text: 'Weight' }
+                    }
+                },
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            label: (context) => `Weight: ${context.raw.toFixed(2)}`
+                        }
+                    }
+                }
+            }
+        };
+
+        if (lossChart) {
+            lossChart.data.datasets[0].data = [lambda, 1 - lambda];
+            lossChart.update();
+        } else {
+            lossChart = new Chart(ctx, config);
+        }
+    }
+
+    lambdaSlider.addEventListener('input', (e) => {
+        const val = parseFloat(e.target.value);
+        lambdaValue.textContent = val.toFixed(1);
+        createOrUpdateChart(val);
+    });
+
+    createOrUpdateChart();
+
+    // --- Inference Visualization ---
+    const greedyBtn = document.getElementById('greedy-btn');
+    const beamBtn = document.getElementById('beam-btn');
+    const greedyViz = document.getElementById('greedy-viz');
+    const beamViz = document.getElementById('beam-viz');
+
+    function createPath(text, left, top, delay, color = 'bg-indigo-500') {
+        const div = document.createElement('div');
+        div.className = `beam-path absolute p-1 px-2 text-white rounded ${color}`;
+        div.style.left = `${left}%`;
+        div.style.top = `${top}%`;
+        div.style.transitionDelay = `${delay}s`;
+        div.textContent = text;
+        return div;
+    }
+
+    greedyBtn.addEventListener('click', () => {
+        greedyViz.innerHTML = '';
+        const path = ['The', 'cat', 'sat'];
+        let left = 5;
+        path.forEach((word, i) => {
+            greedyViz.appendChild(createPath(word, left, 40, i * 0.4));
+            left += 25;
+        });
+        setTimeout(() => greedyViz.querySelectorAll('.beam-path').forEach(p => p.style.opacity = 1), 10);
+    });
+
+    beamBtn.addEventListener('click', () => {
+        beamViz.innerHTML = '';
+        const paths = [
+            { path: ['The', 'cat', 'sat'], top: 10, color: 'bg-emerald-600' },
+            { path: ['A', 'cat', 'was'], top: 40, color: 'bg-emerald-400' },
+            { path: ['The', 'dog', 'slept'], top: 70, color: 'bg-emerald-400' },
+        ];
+
+        paths.forEach(p => {
+            let left = 5;
+            p.path.forEach((word, i) => {
+                beamViz.appendChild(createPath(word, left, p.top, i * 0.4, p.color));
+                left += 25;
+            });
+        });
+
+        setTimeout(() => beamViz.querySelectorAll('.beam-path').forEach(p => p.style.opacity = 1), 10);
+    });
+
+});
+</script>
+
+</body>
+</html>

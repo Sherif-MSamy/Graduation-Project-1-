@@ -1,0 +1,3 @@
+[Arabic Dataset](https://www.kaggle.com/datasets/fadisarwat/egyptian-arabic-lines/data)
+
+[Speech2Text Transformer code](https://www.kaggle.com/code/marwan2232004/speech2text-transformer/notebook)
