@@ -29,12 +29,12 @@ The average cost per kilometer is the average of the 12 individual cost ratios (
 
 $$\text{Average} = \frac{\text{sum of all (Price/Distance)}}{12}$$
 
-$$\begin{aligned}
+$$ \begin{aligned}
 \text{Average} &= \frac{0.35 + 0.53 + 1.00 + 0.42 + 1.67 + 0.60 + 0.60 + 0.60 + 0.45 + 0.54 + 0.43 + 0.47}{12} \\
 &= \frac{8.66}{12} \\
 &\approx 0.7217 \\
 &\approx \mathbf{0.72 \text{ EGP/Km}}
-\end{aligned}$$
+\end{aligned} $$
 ---
 
 ### Step 3: Predictions
