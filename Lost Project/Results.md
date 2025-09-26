@@ -1,10 +1,6 @@
-Perfect 👍 you added two **long-distance trips** — this makes the dataset more realistic for predictions. Let’s re-analyze it.
-
----
-
 ### Step 1: Compute **cost per Km**
 
-Cost per Km=PriceDistance\text{Cost per Km} = \frac{\text{Price}}{\text{Distance}}
+$Cost per Km=PriceDistance\text{Cost per Km} = \frac{\text{Price}}{\text{Distance}}$
 
 |From|To|Price (EGP)|Distance (Km)|Cost per Km (EGP/Km)|Km per 1 EGP|
 |---|---|---|---|---|---|
@@ -29,12 +25,14 @@ The average cost per kilometer is the average of the 12 individual cost ratios (
 
 $$\text{Average} = \frac{\text{sum of all (Price/Distance)}}{12}$$
 
-$$\begin{aligned}
+$$
+\begin{aligned}
 \text{Average} &= \frac{0.35 + 0.53 + 1.00 + 0.42 + 1.67 + 0.60 + 0.60 + 0.60 + 0.45 + 0.54 + 0.43 + 0.47}{12} \\
 &= \frac{8.66}{12} \\
 &\approx 0.7217 \\
 &\approx \mathbf{0.72 \text{ EGP/Km}}
-\end{aligned}$$
+\end{aligned}
+$$
 ---
 
 ### Step 3: Predictions
@@ -65,7 +63,3 @@ $$\begin{aligned}
     
 - Long trips (100+ Km) → **50–65 EGP**
     
-
----
-
-👉 Do you want me to also build a **formula** (like linear regression) so you can just plug in any distance and instantly get a predicted fare?
