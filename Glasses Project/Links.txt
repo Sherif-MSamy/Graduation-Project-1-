@@ -12,3 +12,6 @@ Digital Output I2S MEMS Microphone SPH0645LM4H: https://store.fut-electronics.co
 ESP32 Development Board 30 pin (WIFI - Bluetooth) :  https://store.fut-electronics.com/products/esp-32?srsltid=AfmBOoqe3v0uG149GkbSwtrX7QF9bXB1mSf8RrqQdTYiOZ6vBKtzczFh&utm_source=chatgpt.com
 
 
+LiPo Battery 3.7 V, 450 mAh: https://mecha-tronx.com/product/بطارية-ليثيوم-بوليمر-قابلة-للشحن-3-7v-450ma/?srsltid=AfmBOop8v8aZXgkPAgA_K3LT2Kqav47u_MYZYfCNZb6vYrbZR8eAdGjp&utm_source=chatgpt.com
+
+TP4056 (With protection) : https://www.amazon.eg/-/en/CentIoT-Charging-Protection-Multi-Coloured-BM001-TP4056-MICRO/dp/B01MV1FAQP?utm_source=chatgpt.com
