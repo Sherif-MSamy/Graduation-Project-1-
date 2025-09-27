@@ -23,13 +23,13 @@
 
 ### 🎓 Students
 
-| Student ID | Name                      | Department |
-| ---------- | ------------------------- | ---------- |
-| 221903216  | Sherif Mostafa Samy Ahmed | Computer   |
-| 231903628  | Ahmed Emad El-Sayed Ragab | Computer   |
-| 221902996  | Omar Mohamed Adel Mostafa | Computer   |
-| 231903644  | Maryam Alsayed Menshawi   | Computer   |
-| 221903217  | Salma Gamal Saadon        | Computer   |
+| Student ID | Name                      | 
+| ---------- | ------------------------- |
+| 221903216  | Sherif Mostafa Samy Ahmed |
+| 231903628  | Ahmed Emad El-Sayed Ragab |
+| 221902996  | Omar Mohamed Adel Mostafa | 
+| 231903644  | Maryam Alsayed Menshawi   |
+| 221903217  | Salma Gamal Saadon        |
 
 
 ---
