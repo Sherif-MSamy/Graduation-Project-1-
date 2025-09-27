@@ -2,20 +2,20 @@
 
 $Cost per Km=PriceDistance\text{Cost per Km} = \frac{\text{Price}}{\text{Distance}}$
 
-| From              | To                | Price (EGP) | Distance (Km) | Cost per Km (EGP/Km) | Km per 1 EGP |
-| ----------------- | ----------------- | ----------- | ------------- | -------------------- | ------------ |
-| Shoubra El Khiema | Obour             | 15          | 43            | 0.35                 | 2.87         |
-| Salam             | 10th Ramadan      | 21          | 40            | 0.53                 | 1.90         |
-| Salam             | Obour             | 10          | 10            | 1.00                 | 1.00         |
-| Salam             | Shoubra El Khiema | 10          | 24            | 0.42                 | 2.40         |
-| Shoubra El Khiema | Kalafawy          | 5           | 3             | 1.67                 | 0.60         |
-| Shoubra El Khiema | El Tahrir         | 6           | 10            | 0.60                 | 1.67         |
-| Home              | Bani Ebid         | 6           | 10            | 0.60                 | 1.67         |
-| Home              | Dekerns           | 12          | 20            | 0.60                 | 1.67         |
-| Dekerns           | El Mansoura       | 10          | 22            | 0.45                 | 2.20         |
-| Met Fares         | El Mansoura       | 15          | 28            | 0.54                 | 1.87         |
-| El Mansoura       | Shoubra El Khiema | 50          | 115           | 0.43                 | 2.30         |
-| Dekerns           | Shoubra El Khiema | 65          | 137           | 0.47                 | 2.11         |
+|From|To|Price (EGP)|Distance (Km)|Cost per Km (EGP/Km)|Km per 1 EGP|
+|---|---|---|---|---|---|
+|Shoubra El Khiema|Obour|15|43|0.35|2.87|
+|Salam|10th Ramadan|21|40|0.53|1.90|
+|Salam|Obour|10|10|1.00|1.00|
+|Salam|Shoubra El Khiema|10|24|0.42|2.40|
+|Shoubra El Khiema|Kalafawy|5|3|1.67|0.60|
+|Shoubra El Khiema|El Tahrir|6|10|0.60|1.67|
+|Home|Bani Ebid|6|10|0.60|1.67|
+|Home|Dekerns|12|20|0.60|1.67|
+|Dekerns|El Mansoura|10|22|0.45|2.20|
+|Met Fares|El Mansoura|15|28|0.54|1.87|
+|El Mansoura|Shoubra El Khiema|50|115|0.43|2.30|
+|Dekerns|Shoubra El Khiema|65|137|0.47|2.11|
 
 ---
 
@@ -61,7 +61,3 @@ $$\begin{aligned}
     
 - Long trips (100+ Km) → **50–65 EGP**
     
-
----
-
-👉 Do you want me to also build a **formula** (like linear regression) so you can just plug in any distance and instantly get a predicted fare?
