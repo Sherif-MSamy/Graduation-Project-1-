@@ -5,7 +5,7 @@
 https://youtu.be/U8mOCl9c-sU?si=fWGR_XTgHxKULM-H
 
 COMPONENTS
-I2C OLED Display 128×64 : https://www.ram-e-shop.com/shop/oled-0-96-4pin-oled-0-96-4pin-lcd-display-module-i2c-iic-communicate-7772?srsltid=AfmBOoqI6RJrZ1-88N2AevjL4oGNDdrcY_jnlUp3uSOKTk0Yae9RBJf6&utm_source=chatgpt.com
+UCTRONICS 0.96" OLED Module : https://www.amazon.eg/-/en/UCTRONICS-SSD1306-Self-Luminous-Display-Raspberry/dp/B072Q2X2LL?utm_source=chatgpt.com
 
 Digital Output I2S MEMS Microphone SPH0645LM4H: https://store.fut-electronics.com/products/digital-output-i2s-mems-microphone-sph0645lm4h?srsltid=AfmBOorKkwun_Csp-WcbJ6i_WhIfl0y76_uCEd6emGacVgtXhPWCBsim&utm_source=chatgpt.com
 
