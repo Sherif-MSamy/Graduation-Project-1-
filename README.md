@@ -8,7 +8,7 @@
 
 ## 📖 Project Overview
 
-This project involves designing **wearable smart glasses** equipped with a OLED display to show real-time subtitles.
+This project involves designing **wearable smart glasses** equipped with an OLED display to show real-time subtitles.
 
 * **Speech input** is captured using a microphone array.
 * **Automatic Speech Recognition (ASR)** optimized for Egyptian Arabic transcribes the speech.
