@@ -1,12 +1,5 @@
 # Information about ESP32
 
-## 📘 ESP32 Features Overview
-
-Before incorporating the ESP32 into your electrical project, it’s wise to review the datasheet, which highlights the device’s main characteristics.  
-👉 [Download the ESP32 Datasheet](https://www.espressif.com/sites/default/files/documentation/esp32_datasheet_en.pdf)
-
-
-
 ## ⚡ General Features
 
 - Built-in Wi-Fi and Bluetooth (dual-mode)
