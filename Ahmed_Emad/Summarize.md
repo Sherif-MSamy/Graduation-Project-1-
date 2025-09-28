@@ -60,6 +60,3 @@
 
 ✅ Real-time AI possible **on-device**  
 ❌ More power hungry, pricier  
-
-
-## Context Model Research
