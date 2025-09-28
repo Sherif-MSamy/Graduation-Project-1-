@@ -48,7 +48,7 @@ The system consists of the glasses (display + sensors) and a **mobile app** that
 ## 🧑‍🏫 Supervisors
 
 * **Dr. Sabah Saad**
-* **Dr. Essam Elelimy**
+* **Dr. Essam Aloleimi**
 
 ---
 
