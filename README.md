@@ -54,13 +54,13 @@ The system consists of the glasses (display + sensors) and a **mobile app** that
 
 ## 🎓 Students
 
-| Student ID | Name                      |
-| ---------- | ------------------------- |
-| 221903216  | Sherif Mostafa Samy Ahmed |
-| 231903628  | Ahmed Emad El-Sayed Ragab |
-| 221902996  | Omar Mohamed Adel Mostafa |
-| 231903644  | Maryam Alsayed Menshawi   |
-| 221903217  | Salma Gamal Saadon        |
+| Name						          | Email 						            | Student ID |
+| -------------------------	| ----------------------------	| ---------- |
+| Sherif Mostafa Samy Ahmed	| sherif414190@feng.bu.edu.eg	  | 221903216  |
+| Ahmed Emad El-Sayed Ragab	| ahmed403351@feng.bu.edu.eg	  | 231903628  |
+| Omar Mohamed Adel Mostafa	| omar.mohamed21@feng.bu.edu.eg	| 221902996  |
+| Maryam Alsayed Menshawi	  | mariem435101@feng.bu.edu.eg  	| 231903644  |
+| Salma Gamal Saadon		    | Salma414216@feng.bu.edu.eg   	| 221903217  |
 
 ---
 
