@@ -118,6 +118,7 @@
 - Mostly not suitable for our project
 
 
+
 ![Img Esp32](https://images.theengineeringprojects.com/image/webp/2024/03/esp32-features-specs.jpg.webp?ssl=1)
  
 # Esp32 Pin Layout
