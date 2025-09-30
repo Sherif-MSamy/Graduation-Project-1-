@@ -119,6 +119,6 @@
 
 
 ![Img Esp32](https://images.theengineeringprojects.com/image/webp/2024/03/esp32-features-specs.jpg.webp?ssl=1)
-
+ 
 # Esp32 Pin Layout
 ![Pin img](https://images.theengineeringprojects.com/image/webp/2024/03/esp32-pinout.jpg.webp?ssl=1)
