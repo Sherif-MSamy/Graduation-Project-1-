@@ -44,7 +44,6 @@ The system consists of the glasses (display + sensors) and a **mobile app** that
 * Lightweight, portable, and cost-effective design.
 
 ---
-
 ## 🧑‍🏫 Supervisors
 
 * **Dr. Sabah Saad**
@@ -62,6 +61,11 @@ The system consists of the glasses (display + sensors) and a **mobile app** that
 | Omar Mohamed Adel Mostafa	| omar.mohamed21@feng.bu.edu.eg	| 221902996  |
 | Salma Gamal Saadon		    | salma414216@feng.bu.edu.eg   	| 221903217  |
 
----
+## Gantt Chart
 
-✨ **This repository documents the research, design, and development of our graduation project: Real-Time Subtitle Glasses.**
+Date | Topic | Description | With Supervisor 
+---|----|---|----
+9/23 | assigned Supervisors|| N/A
+9/24 | Meeting | Brain storming and descussing multible topics for the graduation  | Yes 
+9/27 | Meeting | Selecting topic of our gradution project|Yes
+9/28 | Meeting | github session by/ Ahmed Emad | No
