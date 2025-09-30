@@ -6,6 +6,7 @@
 
 ---
 
+   
 ## 📖 Project Overview
 
 This project involves designing **wearable smart glasses** equipped with an OLED display to show real-time subtitles.
