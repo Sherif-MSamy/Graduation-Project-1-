@@ -51,6 +51,7 @@ The system consists of the glasses (display + sensors) and a **mobile app** that
 * **Dr. Essam Aloleimi**
 
 ---
+
 ## 📃 Scientific Papers
 
 [IEEE](https://ieeexplore.ieee.org)
@@ -82,6 +83,8 @@ Ahmed Emad El-Sayed Ragab	| ahmed403351@feng.bu.edu.eg	 | 231903628
 Maryam Alsayed Menshawi 	| mariem435101@feng.bu.edu.eg | 231903644
 Omar Mohamed Adel Mostafa	| omar.mohamed21@feng.bu.edu.eg | 221902996
 Salma Gamal Saadon	 | salma414216@feng.bu.edu.eg | 221903217
+
+---
 
 ## 📈 Gantt Chart
 
