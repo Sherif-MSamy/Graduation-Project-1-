@@ -1,10 +1,9 @@
-# Summarization For Salma's Work
-https://www.youtube.com/watch?v=FdbJVyrHCOg
+# Summarization
+[how to use transparent screen 1](https://www.youtube.com/watch?v=FdbJVyrHCOg]
 
-https://www.youtube.com/watch?v=LJy5pXSwdQg
+[how to use transparent screen 2](https://www.youtube.com/watch?v=LJy5pXSwdQg]
 
-https://startingelectronics.org/tutorials/arduino/modules/OLED-128x32-I2C-display/
-
+[OLED I2C Display 0.91 Inch 128 by 32 Arduino Tutorial](https://startingelectronics.org/tutorials/arduino/modules/OLED-128x32-I2C-display/)
 
 [screen with controller price 892 L.E](https://ar.aliexpress.com/item/1005008100309113.html?spm=a2g0o.detail.pcDetailTopMoreOtherSeller.11.3291b6mlb6mlbx&gps-id=pcDetailTopMoreOtherSeller&scm=1007.40196.439370.0&scm_id=1007.40196.439370.0&scm-url=1007.40196.439370.0&pvid=7e18cc69-c32f-4d2a-9404-3535d1eaa094&_t=gps-id:pcDetailTopMoreOtherSeller,scm-url:1007.40196.439370.0,pvid:7e18cc69-c32f-4d2a-9404-3535d1eaa094,tpp_buckets:668%232846%238114%231999&pdp_ext_f=%7B%22order%22%3A%2285%22%2C%22eval%22%3A%221%22%2C%22sceneId%22%3A%2230050%22%2C%22fromPage%22%3A%22recommend%22%7D&pdp_npi=6%40dis%21EGP%21894.31%21894.31%21%21%2116.89%2116.89%21%402103892f17590729504528034e0e2b%2112000043743644140%21rec%21EG%21%21ABX%211%210%21n_tag%3A-29910%3Bd%3A5e2ef444%3Bm03_new_user%3A-29895&utparam-url=scene%3ApcDetailTopMoreOtherSeller%7Cquery_from%3A%7Cx_object_id%3A1005008100309113%7C_p_origin_prod%3A
 )
