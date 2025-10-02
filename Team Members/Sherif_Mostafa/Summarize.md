@@ -1,13 +1,14 @@
 ---
 
-# 🧤 Implementation and Design gloves that convert sign language to speech out from speaker
+# 🧤 Implementation and Design gloves that convert sign language to speech that out from speakers
 
-- paper 1
-- paper 2
-- paper 3
-- papar 4
-- paper 5
-- paper 6
+| paper headline | link | description |
+| paper 1 | - | - |
+| paper 2 | - | - |
+| paper 3 | - | - |
+| papar 4 | - | - |
+| paper 5 | - | - |
+| paper 6 | - | - |
 
 ---
 
