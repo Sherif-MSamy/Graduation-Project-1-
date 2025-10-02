@@ -51,7 +51,7 @@ The system consists of the glasses (display + sensors) and a **mobile app** that
 * **Dr. Essam Aloleimi**
 
 ---
-## scientific papers
+## 📃 Scientific Papers
 
 [IEEE](https://ieeexplore.ieee.org)
 [arxiv](https://arxiv.org)
