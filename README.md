@@ -73,7 +73,7 @@ The system consists of the glasses (display + sensors) and a **mobile app** that
 
 ---
 
-## 🎓 Students
+## 🎓 Team members
 
 Name	| Email | Student ID
 ---	| ---	| --- |
