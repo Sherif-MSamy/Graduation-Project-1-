@@ -1,5 +1,16 @@
 ---
 
+# implementation and design gloves that convert sign language to speech out from speaker
+
+- paper 1
+- paper 2
+- paper 3
+- papar 4
+- paper 5
+- paper 6
+
+---
+
 # 📺 Transparent screen
 -[how to use transparent screen 1](https://www.youtube.com/watch?v=FdbJVyrHCOg)
 
