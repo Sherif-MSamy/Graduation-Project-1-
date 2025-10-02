@@ -1,7 +1,7 @@
 # Summarization
-[how to use transparent screen 1](https://www.youtube.com/watch?v=FdbJVyrHCOg]
+[how to use transparent screen 1](https://www.youtube.com/watch?v=FdbJVyrHCOg)
 
-[how to use transparent screen 2](https://www.youtube.com/watch?v=LJy5pXSwdQg]
+[how to use transparent screen 2](https://www.youtube.com/watch?v=LJy5pXSwdQg)
 
 [OLED I2C Display 0.91 Inch 128 by 32 Arduino Tutorial](https://startingelectronics.org/tutorials/arduino/modules/OLED-128x32-I2C-display/)
 
