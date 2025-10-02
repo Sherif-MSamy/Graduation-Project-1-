@@ -5,7 +5,6 @@
 </p>
 
 ---
-
    
 ## 📖 Project Overview
 
@@ -45,10 +44,32 @@ The system consists of the glasses (display + sensors) and a **mobile app** that
 * Lightweight, portable, and cost-effective design.
 
 ---
+
 ## 🧑‍🏫 Supervisors
 
 * **Dr. Sabah Saad**
 * **Dr. Essam Aloleimi**
+
+---
+## scientific papers
+
+[IEEE](https://ieeexplore.ieee.org)
+[arxiv](https://arxiv.org)
+[dl](https://dl.acm.org)
+[springer](https://link.springer.com)
+[science](https://www.sciencedirect.com)
+[google scholar](https://scholar.google.com)
+[jstor](https://www.jstor.org)
+[elsevier](https://www.elsevier.com)
+[plos](https://journals.plos.org)
+[frontiersin](https://www.frontiersin.org)
+[mdpi](https://www.mdpi.com)
+[research gate](https://www.researchgate.net)
+[wiley](https://onlinelibrary.wiley.com)
+[sagepub](https://journals.sagepub.com)
+[ijcse](https://www.ijcseonline.org)
+[elsevier](https://www.journals.elsevier)
+[jair](https://jair.org/index)
 
 ---
 
