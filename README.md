@@ -87,7 +87,7 @@ The system consists of the glasses (display + sensors) and a **mobile app** that
 
 Date | Topic | Description | With Supervisor 
 ---|----|---|----
-9/23 | Assigned Supervisors| N/A| N/A
+9/23 | Assigned Supervisors | N/A | N/A
 9/24 | Meeting | Brain storming and descussing multible topics for the graduation  | Yes 
 9/27 | Meeting | Selecting topic of our gradution project| Yes
 9/28 | Meeting | github session by/ Ahmed Emad | No
