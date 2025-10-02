@@ -83,7 +83,7 @@ Maryam Alsayed Menshawi 	| mariem435101@feng.bu.edu.eg | 231903644
 Omar Mohamed Adel Mostafa	| omar.mohamed21@feng.bu.edu.eg | 221902996
 Salma Gamal Saadon	 | salma414216@feng.bu.edu.eg | 221903217
 
-## Gantt Chart
+## 📈 Gantt Chart
 
 Date | Topic | Description | With Supervisor 
 ---|----|---|----
