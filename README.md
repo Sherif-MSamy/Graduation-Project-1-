@@ -89,7 +89,7 @@ Salma Gamal Saadon	 | salma414216@feng.bu.edu.eg | 221903217
 ## 📈 Gantt Chart
 
 Date | Topic | Description | With Supervisor 
----|----|---|----
+--- | --- | --- | ---
 9/23 | Assigned Supervisors | N/A | N/A
 9/24 | Meeting | Brain storming and descussing multible topics for the graduation  | Yes 
 9/27 | Meeting | Selecting topic of our gradution project| Yes
