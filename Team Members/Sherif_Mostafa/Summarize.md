@@ -1,5 +1,9 @@
 ---
 
+[flex sensor price 1250 L.E](https://www.ram-e-shop.com/shop/sf8606-long-flex-bending-sensor-4-5-114mm-7360)
+
+---
+
 # 🧤 Implementation and Design gloves that convert sign language to speech that out from speakers
 
 paper headline | link | description
