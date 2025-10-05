@@ -49,9 +49,15 @@ Context is vital for improving model performance, especially in tasks like Autom
 [Read more about Context](Context%20In%20AI%20Models.md)
 
 ## Papers
-1. **[ASR Error Correction using Large Language Modelsst](./Papers/ASR%20Error%20Correction%20using%20Large%20Language%20Modelsst.pdf)**
+1. **[ASR Error Correction using Large Language Models](./Papers/ASR_Error_Correction_Summary.md)**
+   *This paper explores how Large Language Models (LLMs) can significantly improve Automatic Speech Recognition (ASR) accuracy by correcting errors in transcriptions, especially by leveraging N-best lists and constrained decoding for more robust performance.*
+   [Detailed Resource (PDF)](./Papers/ASR%20Error%20Correction%20using%20Large%20Language%20Modelsst.pdf)
 
-2. **[Can Whisper perform speech-based in-context learning](./Papers/Can%20Whisper%20perform%20speech-based%20in-context%20learning_.pdf)**
+2. **[Can Whisper perform speech-based in-context learning?](./Papers/Whisper_In_Context_Learning_Summary.md)**
+   *This research investigates the in-context learning capabilities of OpenAI's Whisper ASR models, introducing Speech-based In-Context Learning (SICL) to adapt models at test-time with minimal examples, leading to notable Word Error Rate reductions in dialectal speech.*
+   [Detailed Resource (PDF)](./Papers/Can%20Whisper%20perform%20speech-based%20in-context%20learning_.pdf)
 
-3. **[Whisper paper (openAI)](./Papers/whisper%20Paper(openAI).pdf)**
+3. **[Whisper paper (openAI)](./Papers/Whisper_Paper_OpenAI_Summary.md)**
+   *This foundational paper introduces OpenAI's Whisper, a robust speech recognition system trained on a massive, weakly supervised dataset. It demonstrates that scaling data enables zero-shot transfer and strong generalization across multiple languages and tasks, approaching human-level accuracy.*
+   [Detailed Resource (PDF)](./Papers/whisper%20Paper(openAI).pdf)
 
