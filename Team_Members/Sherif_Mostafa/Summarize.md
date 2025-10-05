@@ -93,19 +93,14 @@
 
 
 # Scientific Papers
-| # | Paper Headline | Description |
-|---|----------------|--------------|
-| 1 | [A Systematic Review of Commercial Smart Gloves](https://pmc.ncbi.nlm.nih.gov/articles/PMC8070066/) | Comprehensive review of smart glove tech (motion tracking, haptic feedback); highly relevant for understanding device capabilities. |
-| 2 | [Sign Language Translation: A Survey of Approaches and Techniques](https://www.mdpi.com/2079-9292/12/12/2678) | Overview of SLT tech, including sensor-based and vision-based approaches; useful for understanding the full translation pipeline. |
-| 3 | [Smart glove teaches new physical skills](https://news.mit.edu/2024/smart-glove-teaches-new-physical-skills-0220) | Details a smart glove from MIT that captures and reproduces tactile signals for skill learning; directly relevant to capturing sign language gestures. |
-| 4 | [Artificial Intelligence for Sign Language Translation](https://aisel.aisnet.org/cais/vol53/iss1/22/) | Presents an AI-based translator using a transformer network to analyze gestures; supports the AI translation component of your project. |
-| 5 | [Real-Time Bidirectional Sign Language Translator](https://www.ijert.org/real-time-bidirectional-sign-language-translator-through-machine-learning) | Describes a machine learning-based system for bidirectional translation, aligning closely with your goal of a complete communication system. |
-| 6 | [Glove-Based Classification of Hand Gestures for Arabic Sign Language Using Faster-CNN](https://www.ej-eng.org/index.php/ejeng/article/view/3092) | Smart glove for recognizing alpha-numeric ArSL characters; direct support for glove-based ArSL recognition. |
-| 7 | [ATLASLang MTS 1: Arabic Text Language into Arabic Sign](https://www.sciencedirect.com/science/article/pii/S1877050919300699) | Machine translation from Arabic text to ArSL; supports the text/generated speech-to-sign direction of your bidirectional system. |
-| 8 | [A wearable sign language translation device utilizing](https://www.sciencedirect.com/science/article/abs/pii/S2211285524011777) | Wearable translation system using silicone-hydrogel hybrid triboelectric sensors; demonstrates advanced sensor technology. |
-| 9 | [A Review on Systems-Based Sensory Gloves for Sign](https://pmc.ncbi.nlm.nih.gov/articles/PMC6069389/) | Comprehensive review of sensory glove tech; useful for understanding sensor types, system architectures, and challenges. |
-| 10 | [Wearable-tech glove translates sign language into speech](https://newsroom.ucla.edu/releases/glove-translates-sign-language-to-speech) | Glove translating American Sign Language to speech in real-time; strong example of the speech-output side of a system. |
-
+| # | Paper Headline | Published Date | Description |
+|---|----------------|----------------|--------------|
+| 1 | [Adaptive tactile interaction transfer via digitally embroidered smart gloves](https://news.mit.edu/2024/smart-glove-teaches-new-physical-skills-0220) | 2024 | Details a smart glove from MIT that captures and reproduces tactile signals for skill learning; directly relevant to capturing sign language gestures. |
+| 2 | [Sign Language Translation: A Survey of Approaches and Techniques](https://www.mdpi.com/2079-9292/12/12/2678) | 2023 | Overview of SLT tech, including sensor-based and vision-based approaches; useful for understanding the full translation pipeline. |
+| 3 | [Artificial Intelligence for Sign Language Translation](https://aisel.aisnet.org/cais/vol53/iss1/22/) | 2023 | Presents an AI-based translator using a transformer network to analyze gestures; supports the AI translation component of your project. |
+| 4 | [Real-Time Bidirectional Sign Language Translator](https://www.ijert.org/real-time-bidirectional-sign-language-translator-through-machine-learning) | 2023 | Describes a machine learning-based system for bidirectional translation, aligning closely with your goal of a complete communication system. |
+| 5 | [Glove-Based Classification of Hand Gestures for Arabic Sign Language Using Faster-CNN](https://www.ej-eng.org/index.php/ejeng/article/view/3092) | 2023 | Smart glove for recognizing alpha-numeric ArSL characters; direct support for glove-based ArSL recognition. |
+| 6 | [A Systematic Review of Commercial Smart Gloves](https://pmc.ncbi.nlm.nih.gov/articles/PMC8070066/) | 2021 | Comprehensive review of smart glove tech (motion tracking, haptic feedback); highly relevant for understanding device capabilities. |
 ---
 
 # Components
