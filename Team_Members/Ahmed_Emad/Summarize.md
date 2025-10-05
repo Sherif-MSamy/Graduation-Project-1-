@@ -57,7 +57,4 @@ Context is vital for improving model performance, especially in tasks like Autom
    *This research investigates the in-context learning capabilities of OpenAI's Whisper ASR models, introducing Speech-based In-Context Learning (SICL) to adapt models at test-time with minimal examples, leading to notable Word Error Rate reductions in dialectal speech.*
    [Detailed Resource (PDF)](./Papers/Can%20Whisper%20perform%20speech-based%20in-context%20learning_.pdf)
 
-3. **[Whisper paper (openAI)](./Papers/Whisper_Paper_OpenAI_Summary.md)**
-   *This foundational paper introduces OpenAI's Whisper, a robust speech recognition system trained on a massive, weakly supervised dataset. It demonstrates that scaling data enables zero-shot transfer and strong generalization across multiple languages and tasks, approaching human-level accuracy.*
-   [Detailed Resource (PDF)](./Papers/whisper%20Paper(openAI).pdf)
 
