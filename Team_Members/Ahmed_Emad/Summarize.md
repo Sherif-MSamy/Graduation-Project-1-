@@ -65,4 +65,11 @@ Context is vital for improving model performance, especially in tasks like Autom
    *This research investigates the in-context learning capabilities of OpenAI's Whisper ASR models, introducing Speech-based In-Context Learning (SICL) to adapt models at test-time with minimal examples, leading to notable Word Error Rate reductions in dialectal speech.*
    [Detailed Resource (PDF)](./Papers/Lost%20in%20the%20Middle_%20How%20Language%20Models%20Use%20Long%20Contexts.pdf)
 
+--- End of content ---
+
+## Whisper Model
+The Hugging Face OpenAI Whisper space provides an interactive web-based demonstration of OpenAI's Whisper model for automatic speech recognition (ASR) and speech translation. Users can upload or record audio, or provide YouTube links, to convert speech to text (transcription) or translate it into English. The underlying Whisper model, often `openai/whisper-large-v3`, is a state-of-the-art Transformer-based model known for its robustness to noise, multilingual capabilities, and strong performance across various languages and accents.
+
+[Hugging Face Whisper Space](https://huggingface.co/spaces/openai/whisper)
+
 
