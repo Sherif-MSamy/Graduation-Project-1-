@@ -95,12 +95,12 @@
 # Scientific Papers
 | # | Paper Headline | Published Date | Description |
 |---|----------------|----------------|--------------|
-| 1 | [Real-Time Bidirectional Sign Language Translator](https://www.ijert.org/real-time-bidirectional-sign-language-translator-through-machine-learning) | 2025 | Describes a machine learning-based system for bidirectional translation, aligning closely with your goal of a complete communication system. |
-| 2 | [Adaptive tactile interaction transfer via digitally embroidered smart gloves](https://news.mit.edu/2024/smart-glove-teaches-new-physical-skills-0220) | 2024 | Details a smart glove from MIT that captures and reproduces tactile signals for skill learning; directly relevant to capturing sign language gestures. |
-| 3 | [Sign Language Translation: A Survey of Approaches and Techniques](https://www.mdpi.com/2079-9292/12/12/2678) | 2023 | Overview of SLT tech, including sensor-based and vision-based approaches; useful for understanding the full translation pipeline. |
-| 4 | [Artificial Intelligence for Sign Language Translation](https://aisel.aisnet.org/cais/vol53/iss1/22/) | 2023 | Presents an AI-based translator using a transformer network to analyze gestures; supports the AI translation component of your project. |
-| 5 | [Glove-Based Classification of Hand Gestures for Arabic Sign Language Using Faster-CNN](https://www.ej-eng.org/index.php/ejeng/article/view/3092) | 2023 | Smart glove for recognizing alpha-numeric ArSL characters; direct support for glove-based ArSL recognition. |
-| 6 | [A Systematic Review of Commercial Smart Gloves](https://pmc.ncbi.nlm.nih.gov/articles/PMC8070066/) | 2021 | Comprehensive review of smart glove tech (motion tracking, haptic feedback); highly relevant for understanding device capabilities. |
+| 1 | [Real-Time Bidirectional Sign Language Translator](https://www.ijert.org/real-time-bidirectional-sign-language-translator-through-machine-learning) | 2025 | [Summary](./1-%20Real-Time%20Bidirectional%20Sign%20Language%20Translator%20Through%20Machine%20Learning.md) |
+| 2 | [Adaptive tactile interaction transfer via digitally embroidered smart gloves](https://news.mit.edu/2024/smart-glove-teaches-new-physical-skills-0220) | 2024 | [Summary](./2-%20Adaptive%20tactile%20interaction%20transfer%20via%20digitally%20embroidered%20smart%20gloves.md) |
+| 3 | [Sign Language Translation: A Survey of Approaches and Techniques](https://www.mdpi.com/2079-9292/12/12/2678) | 2023 | [Summary](./3-%20Sign%20Language%20Translation%20-%20A%20Survey%20of%20Approaches%20and%20Techniques.md) |
+| 4 | [Artificial Intelligence for Sign Language Translation](https://aisel.aisnet.org/cais/vol53/iss1/22/) | 2023 | [Summary](./4-%20Artificial%20Intelligence%20for%20Sign%20Language%20Translation%20%E2%80%93%20A%20Design%20Science%20Research%20Study%20Science%20Research%20Study.md) |
+| 5 | [Glove-Based Classification of Hand Gestures for Arabic Sign Language Using Faster-CNN](https://www.ej-eng.org/index.php/ejeng/article/view/3092) | 2023 | [Summary](./5-%20Glove-Based%20Classification%20of%20Hand%20Gestures%20for%20%20%20Arabic%20Sign%20Language%20Using%20Faster-CNN.md) |
+| 6 | [A Systematic Review of Commercial Smart Gloves](https://pmc.ncbi.nlm.nih.gov/articles/PMC8070066/) | 2021 | [Summary](./6-%20A%20Systematic%20Review%20of%20Commercial%20Smart%20Gloves%20-%20Current%20Status%20and%20Applications.md) |
 ---
 
 # Components
