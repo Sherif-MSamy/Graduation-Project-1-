@@ -9,7 +9,7 @@ Omar Mohamed Adel Mostafa	| omar.mohamed21@feng.bu.edu.eg | 221902996
 Salma Gamal Saadon	 | salma414216@feng.bu.edu.eg | 221903217
 ---
 
-## 📃 Scientific Papers
+## 📃 Scientific Papers Resources
 
 - [arXiv](https://arxiv.org/) - For pre-print papers on a wide range of AI topics.
 - [Google Scholar](https://scholar.google.com/) - A comprehensive search engine for scholarly literature.
