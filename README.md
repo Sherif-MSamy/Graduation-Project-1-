@@ -1,5 +1,4 @@
-## 🎓 Team members
----
+# 🎓 Team members
 Name	| Email | Student ID
 ---	| ---	| --- |
 Sherif Mostafa Samy Ahmed	| sherif414190@feng.bu.edu.eg	 | 221903216
@@ -9,8 +8,7 @@ Omar Mohamed Adel Mostafa	| omar.mohamed21@feng.bu.edu.eg | 221902996
 Salma Gamal Saadon	 | salma414216@feng.bu.edu.eg | 221903217
 ---
 
-## 📃 Scientific Papers
-
+# 📃 Scientific Papers Resources
 - [arXiv](https://arxiv.org/) - For pre-print papers on a wide range of AI topics.
 - [Google Scholar](https://scholar.google.com/) - A comprehensive search engine for scholarly literature.
 - [ACL Anthology](https://aclanthology.org/) - The primary repository for papers in the field of Natural Language Processing (NLP).
@@ -19,8 +17,7 @@ Salma Gamal Saadon	 | salma414216@feng.bu.edu.eg | 221903217
 - [CVPR](https://openaccess.thecvf.com/CVPR2023) - Conference on Computer Vision and Pattern Recognition for lip-reading and other visual tasks.
 - [IEEE/ACM Transactions on Audio, Speech, and Language Processing](https://ieeexplore.ieee.org/xpl/RecentIssue.jsp?punumber=6570655) - A leading journal in the field.
 
-## 📈 Gantt Chart
-
+# 📈 Gantt Chart
 Date | Topic | Description | With Supervisor 
 --- | --- | --- | ---
 9/23 | Assigned Supervisors | N/A | N/A
