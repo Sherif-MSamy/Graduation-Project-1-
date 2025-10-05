@@ -21,7 +21,9 @@ Salma Gamal Saadon	 | salma414216@feng.bu.edu.eg | 221903217
 Date | Topic | Description | With Supervisor 
 --- | --- | --- | ---
 9/23 | Assigned Supervisors | N/A | N/A
-9/24 | Meeting | Brain storming and descussing multible topics for the graduation project | Yes 
-9/27 | Meeting | Select the topic of our gradution project| Yes
+<<<<<<< HEAD
+9/24 | Meeting | Brain storming and discussing multiple topics for the graduation project | Yes 
+9/27 | Meeting | Selecting the topic of our graduation project| Yes
 9/28 | Meeting | github session by: Ahmed Emad | No
-5/10 | Meeting | Scientific papers discussion | No
+10/05 | Meeting | Scientific papers discussion | No
+>>>>>>> 1030cd9d9111aeecbe040d0693d4745c4e8e922d
