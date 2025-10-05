@@ -24,3 +24,4 @@ Date | Topic | Description | With Supervisor
 9/24 | Meeting | Brain storming and descussing multible topics for the graduation  | Yes 
 9/27 | Meeting | Selecting topic of our gradution project| Yes
 9/28 | Meeting | github session by/ Ahmed Emad | No
+10/05 | Meeting | Paper discussing | No
