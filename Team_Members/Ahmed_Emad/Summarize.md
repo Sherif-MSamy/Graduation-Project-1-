@@ -49,12 +49,20 @@ Context is vital for improving model performance, especially in tasks like Autom
 [Read more about Context](Context%20In%20AI%20Models.md)
 
 ## Papers
-1. **[ASR Error Correction using Large Language Models](./Papers/ASR_Error_Correction_Summary.md)**
+1. **[ASR Error Correction using Large Language Models](./summaries/ASR_Error_Correction_Summary.md)**
    *This paper explores how Large Language Models (LLMs) can significantly improve Automatic Speech Recognition (ASR) accuracy by correcting errors in transcriptions, especially by leveraging N-best lists and constrained decoding for more robust performance.*
    [Detailed Resource (PDF)](./Papers/ASR%20Error%20Correction%20using%20Large%20Language%20Modelsst.pdf)
 
-2. **[Can Whisper perform speech-based in-context learning?](./Papers/Whisper_In_Context_Learning_Summary.md)**
+2. **[Can Whisper perform speech-based in-context learning?](./summaries/Whisper_In_Context_Learning_Summary.md)**
    *This research investigates the in-context learning capabilities of OpenAI's Whisper ASR models, introducing Speech-based In-Context Learning (SICL) to adapt models at test-time with minimal examples, leading to notable Word Error Rate reductions in dialectal speech.*
    [Detailed Resource (PDF)](./Papers/Can%20Whisper%20perform%20speech-based%20in-context%20learning_.pdf)
+
+3. **[End-to-End Speech Recognition Contextualization with Large Language Models](./summaries/End-to-End_Speech_Recognition_Contextualization_with_Large_Language_Models.md)**
+   *This paper explores how Large Language Models (LLMs) can significantly improve Automatic Speech Recognition (ASR) accuracy by correcting errors in transcriptions, especially by leveraging N-best lists and constrained decoding for more robust performance.*
+   [Detailed Resource (PDF)](./Papers/END-TO-END%20SPEECH%20RECOGNITION%20CONTEXTUALIZATION%20WITH%20LARGE.pdf)
+
+4. **[Lost in the Middle: How Language Models Use Long Contexts](./summaries/Lost_in_the_Middle_How_Language_Models_Use_Long_Contexts.md)**
+   *This research investigates the in-context learning capabilities of OpenAI's Whisper ASR models, introducing Speech-based In-Context Learning (SICL) to adapt models at test-time with minimal examples, leading to notable Word Error Rate reductions in dialectal speech.*
+   [Detailed Resource (PDF)](./Papers/Lost%20in%20the%20Middle_%20How%20Language%20Models%20Use%20Long%20Contexts.pdf)
 
 
