@@ -129,126 +129,21 @@ The survey highlights the significant potential of SLT technology in:
 
 This survey provides a comprehensive overview of the state-of-the-art in sign language translation, categorizing approaches by their methodological focus and identifying the most promising directions for future research. The paper emphasizes the critical need for more extensive datasets, robust evaluation measures, and innovative approaches to handle the unique challenges of sign language as a visual-spatial language with complex grammatical structures. The work serves as a valuable resource for researchers and practitioners working to advance accessibility and communication for the deaf and hard-of-hearing community.
 
-### Mind Map
+### Additional Technical Insights
 
-```mermaid
-mindmap
-  root((Sign Language Translation Survey))
-    (Introduction)
-      - Sign language as visual-spatial language
-      - Communication barriers: DHH vs non-DHH
-      - SLR vs SLT distinction
-      - Background and motivation
-    (SLT Frameworks)
-      - **sign2gloss2text (S2G2T)**
-        - Two-step translation process
-        - Gloss as intermediate representation
-        - Sequential processing pipeline
-      - **sign2text (S2T)**
-        - Direct end-to-end translation
-        - Reduced complexity
-        - End-to-end optimization
-      - **sign2(gloss+text) (S2(G+T))**
-        - Simultaneous dual output
-        - Shared encoder architecture
-        - Multi-task learning
-      - **gloss2text (G2T)**
-        - Text generation from gloss
-        - NLP techniques application
-        - Syntax and grammar modeling
-    (Technical Architecture)
-      - **Encoder-Decoder Structure**
-        - Feature extraction encoder
-        - Sequence generation decoder
-        - Attention mechanisms
-      - **Transformer Framework**
-        - Self-attention layers
-        - Positional encoding
-        - Multi-head attention
-      - **Feature Processing**
-        - Spatial embedding layers
-        - Temporal modeling
-        - Tokenization processes
-    (Literature Review)
-      - **Improving SLR Performance**
-        - Global visual semantic capture
-        - Temporal semantic pyramids
-        - Hierarchical fusion models
-        - Hand/pose estimation techniques
-        - Visual attention mechanisms
-      - **Enhancing SLT Performance**
-        - DeepASL systems
-        - Hybrid sequence encoders
-        - Connectionist temporal fusion
-        - Sequence-to-sequence models
-        - Multimodal fusion
-        - Attention-based architectures
-      - **Data Scarcity Solutions**
-        - Back-translation methods
-        - Synthetic data generation
-        - Transfer learning approaches
-        - GAN-based augmentation
-        - Cross-domain adaptation
-        - Few-shot learning
-    (Datasets & Evaluation)
-      - **Key Datasets**
-        - RWTH-PHOENIX-Weather-2014T
-        - CSL-Daily
-        - ASLG-PC12
-        - Spreadthesign-Ten (SP-10)
-        - Regional sign language datasets
-      - **Evaluation Metrics**
-        - WER, Acc, Recall (SLR)
-        - BLEU, ROUGE, METEOR, CIDEr (SLT)
-        - Custom SL evaluation metrics
-    (Technical Challenges)
-      - **Data Issues**
-        - Limited dataset availability
-        - Annotation quality concerns
-        - Imbalanced data distribution
-      - **Technical Hurdles**
-        - Non-manual markers
-        - Regional dialect variations
-        - Temporal alignment
-        - Real-world robustness
-      - **Computational Constraints**
-        - Processing requirements
-        - Memory limitations
-        - Efficiency vs accuracy trade-offs
-    (Recent Advances)
-      - **Deep Learning Models**
-        - CNN-based approaches
-        - RNN/LSTM methods
-        - Transformer architectures
-        - Graph neural networks
-      - **Multi-Modal Techniques**
-        - Visual-audio integration
-        - Pose-based methods
-        - Optical flow analysis
-      - **Cross-Modal Translation**
-        - Sign-to-text conversion
-        - Text-to-sign synthesis
-        - Multi-language support
-    (Future Directions)
-      - **Technological Innovations**
-        - Few-shot learning approaches
-        - Self-supervised methods
-        - Continual learning systems
-        - Neural architecture search
-      - **Application Expansion**
-        - Real-time deployment
-        - Mobile applications
-        - Educational tools
-        - Assistive technologies
-      - **Dataset Development**
-        - Multilingual resources
-        - Standardized protocols
-        - Benchmark challenges
-        - Ethical considerations
-    (Impact & Applications)
-      - Education accessibility
-      - Healthcare communication
-      - Public services
-      - Social integration
-      - Workplace inclusion
-```
+#### Encoder-Decoder Architectures in Depth:
+The encoder-decoder architecture forms the backbone of most SLT systems, with the encoder processing visual sign language inputs and the decoder generating corresponding textual outputs. The encoder typically consists of convolutional neural networks (CNNs) or vision transformers that extract spatial features from sign language frames, followed by recurrent neural networks (RNNs) or temporal transformers that capture sequential patterns. The decoder employs attention mechanisms to align relevant visual features with corresponding textual elements, ensuring accurate translation between modalities.
+
+#### Attention Mechanisms and Alignment:
+Attention mechanisms play a crucial role in SLT systems, enabling the model to focus on relevant spatial and temporal regions during the translation process. Spatial attention allows the model to concentrate on specific body parts (hands, face, torso) that carry significant linguistic information. Temporal attention mechanisms align sign language sequences with corresponding text, addressing the challenge that sign and text sequences often have different temporal structures and lengths.
+
+#### Gloss-Based Translation Approaches:
+Gloss-based translation approaches leverage intermediate linguistic representations that capture the semantic content of sign language in a more structured format than raw video. Glosses serve as a bridge between visual signs and natural language text, often following the grammatical structure of the sign language. These approaches typically involve two stages: a sign-to-gloss recognition phase followed by a gloss-to-text translation phase, though some systems attempt to learn these mappings jointly.
+
+#### Multimodal Fusion Techniques:
+Sign language inherently involves multiple modalities including handshapes, movements, facial expressions, and body posture. Advanced SLT systems employ multimodal fusion techniques that integrate information from these different sources. These methods range from simple concatenation of features to more sophisticated attention-based fusion mechanisms that can dynamically weight the importance of different modalities based on the linguistic content being expressed.
+
+#### Evaluation Methodologies and Metrics:
+Evaluating SLT systems presents unique challenges due to the multiple modalities and linguistic structures involved. Traditional machine translation metrics like BLEU and METEOR are adapted for SLT evaluation, though they may not fully capture the nuances of sign language. Additional metrics consider the temporal alignment of translations, preservation of non-manual markers, and cultural appropriateness of translations. Automatic evaluation is often supplemented with human evaluation studies to assess translation quality more comprehensively.
+
+

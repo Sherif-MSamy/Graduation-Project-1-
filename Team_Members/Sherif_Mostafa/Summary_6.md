@@ -211,134 +211,24 @@ This comprehensive systematic review examines the current landscape of commercia
 
 This systematic review reveals that while significant interest exists in commercial smart gloves with numerous active development initiatives, the field still requires standardization and comparison frameworks to facilitate better market development and research applications. The 24 identified commercial smart gloves demonstrate diverse capabilities across hand tracking, kinesthetic feedback, and tactile feedback, but lack unified evaluation criteria. The study highlights the need for reference models to support end users and researchers in comparing and selecting appropriate devices. Despite the technology's 40-year development history and recent advances, smart gloves have yet to achieve mainstream adoption, though specialized applications in medicine, simulation, and motion capture show promising commercial viability. The review establishes a foundation for future development by providing detailed analysis of current capabilities and identifying key areas for advancement.
 
-### Mind Map
+### Additional Technical Insights
 
-```mermaid
-mindmap
-  root((Systematic Review of Commercial Smart Gloves))
-    (Research Context)
-      - 40 years of development
-      - Mainstream adoption not yet achieved
-      - Recent improvements and research use
-      - Technology gap identification
-    (Systematic Methodology)
-      - PRISMA guidelines
-      - Database searches (MDPI, Elsevier, Springer, etc.)
-      - Search terms: cyber glove, data glove, haptic glove, etc.
-      - Time period: 2015-2021
-      - Inclusion/Exclusion criteria
-    (Human Hand Model)
-      - 23 degrees of freedom
-      - 4 DoF per finger (except thumb)
-      - 6 DoF for thumb
-      - 3 DoF for wrist
-      - Detailed movement classification
-    (Three Primary Capabilities)
-      - **Pose Estimation & Motion Tracking**
-        - IMU technology
-        - Bend/flex sensors
-        - Strain/stretch sensors
-        - Rotational sensors
-        - Hybrid approaches
-      - **Kinesthetic Feedback**
-        - Passive actuation (impedance)
-        - Active actuation (admittance)
-        - Servo motors
-        - Magnetic brakes
-        - Pneumatic systems
-      - **Tactile Feedback**
-        - Vibration technology
-        - Linear resonant actuators (LRA)
-        - Fingertip placement
-        - Texture simulation
-    (Glove Categories)
-      - **Exoskeleton**
-        - Back-of-hand structure
-        - String/link attachments
-        - High-precision feedback
-      - **Fabric**
-        - Full coverage design
-        - Textile construction
-        - Comfort optimization
-        - Component integration
-      - **Strips**
-        - Partial coverage
-        - Targeted placement
-        - Weight reduction
-        - Natural movement
-      - **Open Fingertips**
-        - Fingertip access
-        - Tactile sensitivity
-        - Hybrid approach
-    (Technical Features)
-      - Weight: 50-300 grams
-      - Battery: 2-10 hours
-      - Wireless connectivity
-      - Size adaptability
-      - Durability considerations
-    (Market Analysis)
-      - High pricing: >€1000
-      - Premium positioning
-      - Specialized applications
-      - Limited consumer market
-    (Applications)
-      - **Medical & Healthcare**
-        - Surgical training
-        - Rehabilitation
-        - Telemedicine
-        - Medical simulation
-      - **Motion Capture**
-        - Entertainment industry
-        - Biomechanics research
-        - Sports training
-        - Virtual production
-      - **Gaming & VR**
-        - Immersive experiences
-        - VR/AR interaction
-        - Accessibility
-        - New mechanics
-      - **Simulation & Training**
-        - Industrial training
-        - Emergency response
-        - Military applications
-        - Professional development
-      - **3D Manipulation**
-        - Design & modeling
-        - Engineering applications
-        - Art & creativity
-        - Scientific visualization
-      - **XR Applications**
-        - Virtual reality
-        - Augmented reality
-        - Mixed reality
-        - Extended experiences
-    (Key Findings)
-      - 24 commercial gloves identified
-      - Specialized applications viable
-      - Technology not mature for all fields
-      - Research adoption increasing
-      - Diverse capabilities
-    (Market Trends)
-      - Sensor fusion adoption
-      - Portability focus
-      - Wireless connectivity
-      - Miniaturization
-      - Specialized focus
-    (Future Directions)
-      - Standardization needs
-      - Open-source initiatives
-      - Cost reduction
-      - User experience
-      - Performance metrics
-    (Research Implications)
-      - Framework development
-      - Comparison standards
-      - Performance metrics
-      - Cross-application learning
-    (Conclusion)
-      - Growing interest
-      - Active initiatives
-      - Standardization needed
-      - Foundation established
-      - Future advancement areas identified
-```
+#### Inertial Measurement Unit (IMU) Technology:
+IMUs are critical components in many commercial smart gloves, providing comprehensive motion tracking through three types of sensors: accelerometers measure linear acceleration, gyroscopes measure angular velocity, and magnetometers provide orientation relative to the Earth's magnetic field. Advanced IMU systems combine these measurements using sensor fusion algorithms like Kalman filters to provide accurate and stable estimates of hand position and orientation. The accuracy of IMU-based tracking can be affected by magnetic interference, drift over time, and the need for frequent recalibration, making them most suitable for applications where absolute positioning is less critical than relative movement tracking.
+
+#### Flex Sensor Technology and Calibration:
+Flex sensors are resistive devices that change their electrical resistance based on the degree of bending. These sensors are typically made from materials like conductive polymers or carbon-based composites that exhibit piezoresistive properties. For accurate gesture recognition, flex sensors require careful calibration to account for manufacturing variations, hysteresis effects, and individual differences in finger flexibility. Advanced calibration procedures may include individual finger range-of-motion assessment and adaptive algorithms that adjust sensitivity based on user-specific characteristics.
+
+#### Haptic Feedback Systems:
+Kinesthetic feedback systems in commercial gloves employ various actuation technologies to provide force feedback. Servo motor-based systems offer precise control over force magnitude and direction but can be bulky and power-intensive. Magnetic friction brake systems provide variable resistance based on electrical current without generating active forces, making them suitable for passive haptic feedback. Pneumatic systems use compressed air to create forces but require external air supply or compressors. The selection of haptic technology involves trade-offs between force magnitude, power consumption, size, weight, and cost.
+
+#### Sensor Fusion Techniques:
+Modern commercial smart gloves often combine multiple sensor types to improve tracking accuracy and robustness. Sensor fusion algorithms combine data from IMUs, flex sensors, and other components using techniques like complementary filtering, Kalman filtering, or machine learning-based approaches. These algorithms can compensate for the limitations of individual sensor types—for example, using IMU data for dynamic movements while relying on flex sensors for static hand postures where IMU data becomes unreliable.
+
+#### Ergonomic and Usability Considerations:
+Commercial smart gloves must balance technical capabilities with user comfort for extended wear. Weight distribution is critical, as the human hand is sensitive to unbalanced loads that can cause fatigue. Power management is essential for wireless systems, with battery placement affecting both balance and weight. Materials must allow natural hand movement while securing sensors and electronics in place. The design must also consider hand size variations, with adjustable straps or sizing options to accommodate the population range.
+
+#### Wireless Communication Protocols:
+Modern commercial smart gloves utilize various wireless technologies to connect with computing systems without hindering hand movement. Bluetooth Low Energy (BLE) is commonly used for its low power consumption and widespread compatibility with consumer devices. Wi-Fi provides higher bandwidth for applications requiring high data throughput, such as real-time motion capture. Some systems use proprietary protocols optimized for low latency and high reliability in specific applications. The choice of wireless technology affects range, latency, power consumption, and compatibility with different computing platforms.
+
+

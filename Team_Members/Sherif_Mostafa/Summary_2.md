@@ -89,67 +89,21 @@ This paper presents an innovative adaptive smart glove system developed by MIT C
 - **Assistive Technology**: Providing tactile feedback for individuals with sensory impairments
 - **Industrial Applications**: Enabling precise manipulation and control in various industries
 
-### Mind Map
+### Additional Technical Insights
 
-```mermaid
-mindmap
-  root((Adaptive Tactile Interaction Transfer))
-    (Digital Fabrication)
-      - Digital embroidery machines
-      - Computer-generated cutouts
-      - 10-minute fabrication process
-      - Customizable designs
-    (Smart Glove Components)
-      - Piezoresistive force sensors
-      - Vibrotactile haptic actuators
-      - Fabric-based wearables
-      - High-resolution tactile sensing
-    (Capabilities)
-      - Record tactile interactions
-      - Reproduce tactile interactions
-      - Transfer tactile interactions
-      - Capture expert movements
-    (Machine Learning Pipeline)
-      - Adaptive modeling of user perception
-      - Optimization of haptic feedback
-      - Few-shot adaptation (15 seconds)
-      - Personalized based on 12 user training
-    (Key Innovations)
-      - Digital embroidery integration
-      - High-resolution tactile sensing
-      - Adaptive control algorithms
-      - Seamless textile integration
-    (Applications)
-      - **Physical Skill Learning**
-        - Piano playing guidance
-        - Motor skill development
-        - Craft and skill training
-      - **Robot Teleoperation**
-        - Tactile feedback for control
-        - Delicate grasping operations
-        - Expert-to-robot knowledge transfer
-      - **VR Training**
-        - Immersive tactile feedback
-        - Virtual environment learning
-        - Enhanced sensory experience
-    (Experimental Findings)
-      - Higher game scores with haptics
-      - Successful robot grasping tasks
-      - Effective skill transfer from experts
-      - Personalized feedback optimization
-    (Technical Specifications)
-      - Smartphone-like haptic feedback
-      - Human skin-level tactile resolution
-      - Quick user adaptation (15 seconds)
-      - Custom fit to user hands
-    (Impact Areas)
-      - Education
-      - Robotics
-      - Assistive Technology
-      - Industrial Applications
-    (Future Work)
-      - Extend to other wearables
-      - Address physical movement effects
-      - Improve magnetic interference resistance
-      - Expand optimization pipeline
-```
+#### Digital Embroidery Manufacturing Process:
+The system utilizes digital embroidery machines to precisely embed conductive threads and sensors into textile substrates. This manufacturing approach allows for precise placement of sensors and actuators with sub-millimeter accuracy. The process involves creating digital patterns that specify the exact locations for embedding different types of tactile sensors and haptic actuators. The embroidery technique creates robust, washable connections that maintain functionality over extended use periods.
+
+#### Advanced Haptic Feedback Algorithms:
+The haptic feedback system employs sophisticated algorithms to deliver precise tactile sensations that correspond to different types of physical interactions. These algorithms account for the temporal patterns of touch, pressure variations, and spatial distribution of sensations across the fingers. The system can simulate a wide range of tactile experiences, from gentle touches to firm grips, and can adjust the intensity and timing of haptic feedback based on the specific task being performed.
+
+#### Machine Learning Adaptation Framework:
+The adaptive ML component uses transfer learning techniques to rapidly calibrate to new users with minimal training data. The system employs a two-stage learning process: first, a general model trained on multiple users provides a baseline for haptic preferences, then rapid personalization fine-tunes the model based on individual responses. The algorithm uses neural networks to map sensory inputs to optimal haptic outputs for each user, considering factors such as sensitivity thresholds, response times, and preference patterns.
+
+#### Sensor Fusion and Signal Processing:
+The system integrates multiple types of sensors including piezoresistive force sensors, accelerometers, and gyroscopes to capture comprehensive tactile and movement data. Advanced signal processing algorithms filter noise, compensate for sensor drift, and extract relevant features from the raw sensor data. The system employs real-time filtering techniques to ensure responsive feedback while maintaining accuracy in dynamic environments.
+
+#### Wireless Communication and Power Management:
+The gloves incorporate low-power wireless communication protocols to minimize latency while maximizing battery life. Power management algorithms optimize energy consumption by selectively activating components only when needed and using predictive algorithms to pre-emptively adjust system parameters. The wireless system supports both short-range applications (e.g., smartphone connectivity) and longer-range applications (e.g., robot teleoperation).
+
+

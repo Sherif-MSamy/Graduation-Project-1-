@@ -109,83 +109,24 @@ The research follows the Design Science Research (DSR) paradigm with the followi
 
 This design science research study successfully demonstrates the development of an AI-based sign language translator using a transformer neural network architecture. The research contributes to the field by providing both practical artifacts (the ML pipeline and translator application) and methodological insights for developing inclusive technologies. The system's validation in emergency communication scenarios with over 200 phrases demonstrates its real-world applicability. The study contributes to AI for social good by addressing significant communication challenges faced by deaf individuals and provides a scalable framework for future developments in sign language translation technology.
 
-### Mind Map
+### Additional Technical Insights
 
-```mermaid
-mindmap
-  root((AI for Sign Language Translation - DSR Study))
-    (Research Context)
-      - 750K deaf people in EU
-      - 4M+ deaf people in US
-      - Daily communication barriers
-      - Digital society challenges
-    (DSR Methodology)
-      - Design Science Research approach
-      - Problem relevance
-      - Design objective
-      - Design evaluation
-      - Rigorous approach
-    (Core Architecture)
-      - Transformer neural network
-      - 500+ data points analysis
-      - Facial and gestural processing
-      - Real-time capabilities
-    (Developed Artifacts)
-      - **ML Pipeline**
-        - Data preparation
-        - Preprocessing with MediaPipe
-        - Model training
-        - Data augmentation
-        - Continuous evolution
-      - **Translator Application**
-        - Web interface
-        - Real-time recognition
-        - Text output
-        - Emergency focus
-        - Scalable design
-    (Key Features)
-      - Large-scale data processing
-      - Multi-modal recognition
-      - Real-time translation
-      - Domain-specific instantiation
-    (Demonstration)
-      - Emergency call scenario
-      - 200+ phrases validation
-      - Multiple evaluation metrics
-      - Real-world testing
-    (Results)
-      - Successful text translation
-      - Robust pipeline development
-      - Practical validation achieved
-      - Real-world challenge addressed
-    (Lessons Learned)
-      - **Content-Related**
-        - Multi-modal communication needs
-        - Language evolution considerations
-        - User appearance factors
-        - Cultural sensitivity
-      - **Technical**
-        - Domain-specific styles
-        - Data dependency
-        - Algorithm selection
-        - Scalability needs
-    (Contributions)
-      - **Practical Impact**
-        - Social inclusion
-        - Emergency support
-        - Daily accessibility
-      - **Research**
-        - AI for social good
-        - DSR methodology
-        - Framework development
-      - **Technical**
-        - Adaptable pipeline
-        - Scalable prototype
-        - Real-world validation
-    (Future Directions)
-      - Domain expansion
-      - Language coverage
-      - Enhanced recognition
-      - Mobile integration
-      - Performance optimization
-```
+#### Transformer Architecture Specifics:
+The transformer neural network architecture employed in this system utilizes self-attention mechanisms to process sequential sign language data. Unlike traditional RNNs that process sequences step-by-step, transformers can attend to all positions in the input sequence simultaneously, allowing for better modeling of long-range dependencies in sign language. The architecture includes multiple attention heads, enabling the model to focus on different aspects of the input simultaneously, such as hand position, facial expressions, and body posture.
+
+#### Data Point Analysis:
+The system analyzes over 500 data points from facial and gestural expressions, capturing comprehensive information about sign language production. These data points include landmarks on the hands (21 keypoints per hand using MediaPipe), facial features (468 facial landmarks), and body pose (33 body keypoints). This high-dimensional feature space enables the system to capture the full complexity of sign language, including handshape, movement, location, and non-manual markers like facial expressions.
+
+#### MediaPipe Integration:
+The system leverages Google's MediaPipe framework for real-time multimodal processing, specifically for pose estimation and facial landmark detection. MediaPipe provides pre-trained models for detecting hand landmarks, facial features, and body pose, which are essential for sign language recognition. The framework enables efficient preprocessing of video input into structured data that can be fed into the transformer network.
+
+#### Data Augmentation Techniques:
+To improve model robustness and generalization, the system employs various data augmentation techniques specific to sign language. These include temporal warping to simulate different signing speeds, geometric transformations to account for different camera angles and distances, and noise injection to make the model robust to real-world variations in lighting and background conditions.
+
+#### Emergency Call Context Optimization:
+The system was specifically optimized for emergency call scenarios by incorporating domain-specific vocabulary and contextual understanding. The 200+ phrase dataset includes critical emergency-related signs and expressions, and the model was trained to prioritize accuracy for these high-stakes interactions. Special attention was given to ensuring the system can handle stress-induced variations in signing patterns that might occur during emergency situations.
+
+#### Web Application Architecture:
+The translator application is implemented as a web-based system using modern web technologies to ensure accessibility across different devices and platforms. The architecture includes real-time video processing capabilities using web-based frameworks, client-side model inference to minimize latency, and responsive design to accommodate users with different technical capabilities and internet connectivity levels.
+
+
