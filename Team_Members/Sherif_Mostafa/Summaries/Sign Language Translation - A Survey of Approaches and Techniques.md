@@ -1,4 +1,4 @@
-## 3- Sign Language Translation - A Survey of Approaches and Techniques
+## Sign Language Translation - A Survey of Approaches and Techniques
 
 ### Summary
 

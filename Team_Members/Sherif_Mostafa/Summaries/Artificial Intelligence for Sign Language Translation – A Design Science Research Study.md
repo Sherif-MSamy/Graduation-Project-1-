@@ -1,4 +1,4 @@
-## 4- Artificial Intelligence for Sign Language Translation – A Design Science Research Study
+## Artificial Intelligence for Sign Language Translation – A Design Science Research Study
 
 ### Summary
 

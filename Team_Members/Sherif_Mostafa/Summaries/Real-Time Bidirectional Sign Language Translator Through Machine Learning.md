@@ -1,4 +1,4 @@
-## 1- Real-Time Bidirectional Sign Language Translator Through Machine Learning
+## Real-Time Bidirectional Sign Language Translator Through Machine Learning
 
 ### Summary
 
