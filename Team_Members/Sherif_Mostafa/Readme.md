@@ -40,8 +40,8 @@ Design and implementation of a smart system that converts sign language to voice
 ## Scientific Papers
 
 ### Camera-Based Papers (2020-2025)
-| Year | Paper | Description |
+| Year | Paper weblink | Paper |
 |------|-------|-------------|
-| 2023 | [Sign Language Translation: A Survey of Approaches and Techniques](https://www.mdpi.com/2079-9292/12/12/2678) | Comprehensive overview of camera-based sign language translation methods |
-| 2023 | [Artificial Intelligence for Sign Language Translation](https://aisel.aisnet.org/cais/vol53/iss1/22/) | AI-based approach using computer vision for sign language recognition |
-| 2025 | [Real-Time Bidirectional Sign Language Translator](https://www.ijert.org/real-time-bidirectional-sign-language-translator-through-machine-learning) | Camera-based system for bidirectional translation between sign language and text/speech |
+| 2023 | [Sign Language Translation: A Survey of Approaches and Techniques](https://www.mdpi.com/2079-9292/12/12/2678) | [PDF](Scientific-Papers/Sign%20Language%20Translation%20-%20A%20Survey%20of%20Approaches%20and%20Techniques.pdf) |
+| 2023 | [Artificial Intelligence for Sign Language Translation](https://aisel.aisnet.org/cais/vol53/iss1/22/) | [PDF](Scientific-Papers/Artificial%20Intelligence%20for%20Sign%20Language%20Translation%20%E2%80%93%20A%20Design%20Science%20Research%20Study%20Science%20Research%20Study.pdf) |
+| 2025 | [Real-Time Bidirectional Sign Language Translator](https://www.ijert.org/real-time-bidirectional-sign-language-translator-through-machine-learning) | [PDF](Scientific-Papers/Real-Time%20Bidirectional%20Sign%20Language%20Translator%20Through%20Machine%20Learning.pdf) |
