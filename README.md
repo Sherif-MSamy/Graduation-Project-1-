@@ -11,15 +11,15 @@ Salma Gamal Saadon	 | salma414216@feng.bu.edu.eg | 221903217
 
 # Similar projects
 
-* [DIY RPI ZERO BASED SMART GLASSES](https://www.youtube.com/watch?v=uuQEPN67MKQ)
+1. [DIY RPI ZERO BASED SMART GLASSES](https://www.youtube.com/watch?v=uuQEPN67MKQ)
 
-* [Onyx Classic - Final Onyx AR Glasses](https://www.youtube.com/watch?v=LJy5pXSwdQg)
+2. [Onyx Classic - Final Onyx AR Glasses](https://www.youtube.com/watch?v=LJy5pXSwdQg)
 
-* [DIY fully working Smart Glasses under 20$! - Arduino/ESP 32 Project](https://youtu.be/FTfMG_iYbMw?si=VmKur9NQLKV0Nk0b)
+3. [DIY fully working Smart Glasses under 20$! - Arduino/ESP 32 Project](https://youtu.be/FTfMG_iYbMw?si=VmKur9NQLKV0Nk0b)
 
-* [Open Source Smart Glasses - DIY AR](https://www.youtube.com/watch?v=PwmGNWkpKW8)
+4. [Open Source Smart Glasses - DIY AR](https://www.youtube.com/watch?v=PwmGNWkpKW8)
 
-* [OLD VERSION - DIY Smart Glasses at home! - Arduino/ESP Project](https://www.youtube.com/watch?v=FdbJVyrHCOg)
+5. [OLD VERSION - DIY Smart Glasses at home! - Arduino/ESP Project](https://www.youtube.com/watch?v=FdbJVyrHCOg)
 
 ---
 
