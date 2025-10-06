@@ -10,7 +10,6 @@ Salma Gamal Saadon	 | salma414216@feng.bu.edu.eg | 221903217
 ---
 
 # Similar projects
-
 1. [DIY RPI ZERO BASED SMART GLASSES](https://www.youtube.com/watch?v=uuQEPN67MKQ)
 
 2. [Onyx Classic - Final Onyx AR Glasses](https://www.youtube.com/watch?v=LJy5pXSwdQg)
