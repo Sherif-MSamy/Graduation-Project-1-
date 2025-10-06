@@ -42,3 +42,4 @@ Date | Topic | Description | With Supervisor
 9/27 | Meeting | Selecting the topic of our graduation project| Yes
 9/28 | Meeting | github session by: Ahmed Emad | No
 10/05 | Meeting | Scientific papers discussion | No
+10/06 | 1 to 1 Meeting | Select Components | No
