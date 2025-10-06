@@ -1,115 +1,26 @@
-ince all the **AI models (including Whisper Large V3)** run on your **phone**, you just need a **lightweight controller** for the glasses that handles sensors, mic, display, and sends/receives data to the phone.
+# Components
 
-Let’s break this down clearly 👇
+## Glasses
 
----
+* [Radxa Zero - AED 195.24](https://www.amazon.ae/gp/product/B0CZCKG1WJ/ref=ewc_pr_img_1?smid=A2QUTRSO1ZHRN9&th=1)
 
-## 🧠 Your Smart Glasses Architecture
+* [Full screen for 2 eyes - AED 58.14](https://www.amazon.ae/Marhynchus-Display-Resolution-Interface-Function/dp/B0FNQW4J9D/ref=sr_1_12?crid=2DUISUBK062A2&dib=eyJ2IjoiMSJ9.M8S6Iku5CM-C1GqnMcU7wWuzUAShaG3yPb_18_VdpWjD-37DZDNcY-hNfNdNITadK4PYnIU3J2fhKtLgVUdpz_QSYSZLm80ULpQRtYl5u6RCahHAyAzkxDqBnnD12sSfrUFobFgUcLA4G6MslA6zwQJ9gPa1RwbSL8FCwhsW6C-dB1yBv0HZkcGY-spHfaobv6js1Gj-4Dac7ypCl4yma4htyAVfNVv41oncJV5uiTe1UF7YxbYR_DQJqYtJWAHoSJagOeIJvZ1R6wIcS03U_Co2oi7r4dIwo2NAWo49B5E.uY8xnFfxqB79o3YPPbjiI1899aihnbW9-0CYS7NiIEo&dib_tag=se&keywords=embedded+screen+4+inch&qid=1759775402&sprefix=embedded+screen+4+inch%2Caps%2C132&sr=8-12)
 
-```
-        ┌──────────────────────────────┐
-        │          Smartphone          │
-        │------------------------------│
-        │  - Runs Whisper Large V3     │
-        │  - Runs 2 other AI models    │
-        │  - Handles all inference     │
-        │  - Sends results (text/audio)│
-        │  - Powers via battery        │
-        └──────────┬───────────────────┘
-                   │ (USB-C / Wi-Fi / BLE)
-                   ▼
-        ┌──────────────────────────────┐
-        │     Radxa ZERO 3W / Pi Z2W   │
-        │------------------------------│
-        │  - Mic / camera interface    │
-        │  - Buttons / sensors / display│
-        │  - Sends data to phone       │
-        │  - Receives output           │
-        └──────────────────────────────┘
-```
+* [Mic]()
 
----
+## Gloves
 
-## 🔌 Which Board to Use (Since Processing Is Offloaded)
+* [Speaker]()
 
-If your phone does *all the AI work*, you just need something:
+#### AND
 
-* **Tiny**
-* **Low power**
-* **Good wireless connection**
-* **Capable of handling sensors & streaming audio/video**
+* [Camera Module - AED 79.16](https://www.amazon.ae/gp/product/B0CPM292WP/ref=ewc_pr_img_2?smid=A2QUTRSO1ZHRN9&psc=1)
+* [Radxa Camera - AED 136.61](https://www.amazon.ae/gp/product/B0D3D353ZT/ref=ewc_pr_img_3?smid=A2QUTRSO1ZHRN9&psc=1)
 
-### 🏆 Recommendation: **Radxa ZERO 3W**
+#### OR
+* [flex sensor 114 mm - LE 1250](https://www.ram-e-shop.com/shop/sf8606-long-flex-bending-sensor-4-5-114mm-7360)
+* [Flex Sensor 4.5" - AED 130.00](https://www.amazon.ae/ALSR-SparkFun-Flex-Sensor-4-5/dp/B01DSRZOFW/ref=sr_1_8?crid=1L7640QS8K0GH&dib=eyJ2IjoiMSJ9.SKEMJaVALwQiUK6_hUwykxvOWTyJqKTRTFNvwH-tyJDU3PPsW_p0Ga1NOHPeoFBLize-_M1ZK_R0lRNlindCBImpD9aJ1j2b2IUWwCNR2agr2N1ONQB7rYUaTZUYn77fI534Jy6RdPCYil1-hT75ig61LAGK_w-0mJHc9d2E86bNBhlmY701fMkR7OWtT6Mh-0LRp2jqXEi00wGOgXsZV66lGaA5W5u0WDr7WVWrL-OYFNFbyMQeHKP2LzMcN45NYTF_NjQK458n-oyN-n7iNg1h0U2AghXfld2S44MN0to.Mt_JL8gNOeASD1SsvXyry5JHEQ5X-mqPGXiVpVnvEHs&dib_tag=se&keywords=flex+sensor&qid=1759777634&sprefix=flex+sensor%2Caps%2C136&sr=8-8)
 
-Here’s why it wins in your scenario:
+* [Gyro]()
 
-| Feature                        | Why It Matters                                       |
-| ------------------------------ | ---------------------------------------------------- |
-| **Wi-Fi 6 + BT 5.4**           | Stable, low-latency link for streaming to your phone |
-| **1–8 GB RAM options**         | Lets you buffer audio/video or run small utilities   |
-| **USB-C OTG**                  | Direct USB-C link to your phone (acts as accessory)  |
-| **Super small**                | Same size as Pi Zero 2 W                             |
-| **Runs Debian/Ubuntu/Android** | Easy to code (Python, C++, Node.js, etc.)            |
-| **More powerful GPIO & I/O**   | For mic arrays, small cameras, buttons, etc.         |
-
-> 🔋 Bonus: It’s still efficient — around **2–6 W** — easy to power with a slim 5 V Li-ion pack.
-
----
-
-## 🧩 How to Connect to Your Phone
-
-You have 3 solid options depending on how “tethered” you want the setup to look:
-
-### 1️⃣ **USB-C Cable (Best latency, most reliable)**
-
-* Phone provides power **and** data.
-* Radxa acts as a “USB gadget” (like an external mic/camera or HID device).
-* Ideal for low-latency audio → Whisper → response loop.
-
-📱 *Looks neat with a flat, flexible USB-C cable along the temple.*
-
----
-
-### 2️⃣ **Wi-Fi 6 Direct Connection (wireless mode)**
-
-* Radxa connects to your phone hotspot or Wi-Fi Direct.
-* You run a lightweight server on the phone (FastAPI / Node / Flutter backend).
-* Radxa streams mic/audio → server → AI → back to Radxa display/speaker.
-
-⚡ *Good balance of freedom and simplicity.*
-
----
-
-### 3️⃣ **Bluetooth 5.4**
-
-* Simpler for small data (speech commands, control signals).
-* But not ideal for continuous audio streaming due to limited bandwidth.
-
-🎤 *Best for voice triggers or button-based commands.*
-
----
-
-## 🧠 How the Workload Splits
-
-| Task                           | Device                           |
-| ------------------------------ | -------------------------------- |
-| Audio Capture                  | Radxa                            |
-| Audio Preprocessing (optional) | Radxa                            |
-| Audio Transmission             | Radxa → Phone                    |
-| Whisper Large (STT)            | Phone                            |
-| Text/Command AI                | Phone                            |
-| Display / Feedback             | Radxa (e.g., OLED, LEDs, buzzer) |
-
----
-
-## 💡 TL;DR
-
-* ✅ Use **Radxa ZERO 3W** — perfect balance of size, power, and wireless capability.
-* 🚫 Pi Zero 2 W is okay but slower, older Wi-Fi, and less future-proof.
-* 🔌 Connect via USB-C or Wi-Fi Direct to your phone.
-* 📱 Let the **phone handle all AI** (Whisper, vision, LLM, etc.).
-* 🕶️ The Radxa becomes your **wearable I/O bridge**, not a compute node.
-
----
-
-Would you like me to design a **clean wiring + connection diagram** (phone ↔ Radxa ↔ mic/display/buttons) showing how it can fit inside a smart-glass setup or a small neck module? It can help you visualize exactly where each part goes and how to route cables neatly.
+* [Accelerometer]()

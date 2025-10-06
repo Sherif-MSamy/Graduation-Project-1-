@@ -6,6 +6,21 @@ Ahmed Emad El-Sayed Ragab	| ahmed403351@feng.bu.edu.eg	 | 231903628
 Maryam Alsayed Menshawi 	| mariem435101@feng.bu.edu.eg | 231903644
 Omar Mohamed Adel Mostafa	| omar.mohamed21@feng.bu.edu.eg | 221902996
 Salma Gamal Saadon	 | salma414216@feng.bu.edu.eg | 221903217
+
+---
+
+# Similar projects
+
+* [DIY RPI ZERO BASED SMART GLASSES](https://www.youtube.com/watch?v=uuQEPN67MKQ)
+
+* [Onyx Classic - Final Onyx AR Glasses](https://www.youtube.com/watch?v=LJy5pXSwdQg)
+
+* [DIY fully working Smart Glasses under 20$! - Arduino/ESP 32 Project](https://youtu.be/FTfMG_iYbMw?si=VmKur9NQLKV0Nk0b)
+
+* [Open Source Smart Glasses - DIY AR](https://www.youtube.com/watch?v=PwmGNWkpKW8)
+
+* [OLD VERSION - DIY Smart Glasses at home! - Arduino/ESP Project](https://www.youtube.com/watch?v=FdbJVyrHCOg)
+
 ---
 
 # 📃 Scientific Papers Resources
@@ -16,6 +31,8 @@ Salma Gamal Saadon	 | salma414216@feng.bu.edu.eg | 221903217
 - [Interspeech](https://www.isca-speech.org/iscaweb/index.php/archive/online-archive) - Another top conference for speech processing.
 - [CVPR](https://openaccess.thecvf.com/CVPR2023) - Conference on Computer Vision and Pattern Recognition for lip-reading and other visual tasks.
 - [IEEE/ACM Transactions on Audio, Speech, and Language Processing](https://ieeexplore.ieee.org/xpl/RecentIssue.jsp?punumber=6570655) - A leading journal in the field.
+
+---
 
 # 📈 Gantt Chart
 Date | Topic | Description | With Supervisor 
