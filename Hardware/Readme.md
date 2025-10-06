@@ -8,18 +8,21 @@
 
 * [Mic]()
 
+---
+
 ## Gloves
 
 * [Speaker]()
 
-#### AND
-
+#### Cameras
 * [Camera Module - AED 79.16](https://www.amazon.ae/gp/product/B0CPM292WP/ref=ewc_pr_img_2?smid=A2QUTRSO1ZHRN9&psc=1)
 * [Radxa Camera - AED 136.61](https://www.amazon.ae/gp/product/B0D3D353ZT/ref=ewc_pr_img_3?smid=A2QUTRSO1ZHRN9&psc=1)
 
-#### OR
-* [flex sensor 114 mm - LE 1250](https://www.ram-e-shop.com/shop/sf8606-long-flex-bending-sensor-4-5-114mm-7360)
-* [Flex Sensor 4.5" - AED 130.00](https://www.amazon.ae/ALSR-SparkFun-Flex-Sensor-4-5/dp/B01DSRZOFW/ref=sr_1_8?crid=1L7640QS8K0GH&dib=eyJ2IjoiMSJ9.SKEMJaVALwQiUK6_hUwykxvOWTyJqKTRTFNvwH-tyJDU3PPsW_p0Ga1NOHPeoFBLize-_M1ZK_R0lRNlindCBImpD9aJ1j2b2IUWwCNR2agr2N1ONQB7rYUaTZUYn77fI534Jy6RdPCYil1-hT75ig61LAGK_w-0mJHc9d2E86bNBhlmY701fMkR7OWtT6Mh-0LRp2jqXEi00wGOgXsZV66lGaA5W5u0WDr7WVWrL-OYFNFbyMQeHKP2LzMcN45NYTF_NjQK458n-oyN-n7iNg1h0U2AghXfld2S44MN0to.Mt_JL8gNOeASD1SsvXyry5JHEQ5X-mqPGXiVpVnvEHs&dib_tag=se&keywords=flex+sensor&qid=1759777634&sprefix=flex+sensor%2Caps%2C136&sr=8-8)
+### OR
+#### Sensors
+* [Flex sensor 114 mm - LE 1250](https://www.ram-e-shop.com/shop/sf8606-long-flex-bending-sensor-4-5-114mm-7360)
+* [Flex Sensor 56 mm - LE 850](https://www.ram-e-shop.com/shop/sf10264-short-flex-bending-sensor-2-2-56mm-6738)
+* [Flex Sensor 2.2" - AED 60](https://www.amazon.ae/Robodo-FSENS-Flex-Sensor-2-2/dp/B00QV9Q1SE/ref=sr_1_2?dib=eyJ2IjoiMSJ9.SKEMJaVALwQiUK6_hUwykxvOWTyJqKTRTFNvwH-tyJDU3PPsW_p0Ga1NOHPeoFBLize-_M1ZK_R0lRNlindCBImpD9aJ1j2b2IUWwCNR2agr2N1ONQB7rYUaTZUYn77fI534Jy6RdPCYil1-hT75ig61LAGK_w-0mJHc9d2E86bNBhlmY701fMkR7OWtT6Mh-0LRp2jqXEi00wGOgXsZV66lGaA5W5u0WDr7WVWrL-OYFNFbyMQeHKP2LzMcN45NYJAqkB9vDGoYpfi9dYrg_wvqSJUvw_Drj-8n7a4oFOA.jiSVTRrY4IvXH02sBwoghvhkNMNUsp90_XZIcpsWgzM&dib_tag=se&keywords=flex+sensor&qid=1759779405&sr=8-2)
 
 * [Gyro]()
 
