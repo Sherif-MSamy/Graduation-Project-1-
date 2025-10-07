@@ -8,6 +8,6 @@
 | 4. | MIC | N/A | N/A | N/A | N/A | N/A |
 | 5. | Camera for sign language| N/A | N/A | N/A | N/A | N/A |
 | 6. | Speaker for sign language| N/A | N/A | N/A | N/A | N/A |
-| 7. | power supply | N/A | N/A | N/A | N/A | N/A |
+| 7. | Power Supply | N/A | N/A | N/A | N/A | N/A |
 
 ### 👓[CAD file for Glasses design that can printed on 3D printer]()
