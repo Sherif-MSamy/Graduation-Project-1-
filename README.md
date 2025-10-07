@@ -1,4 +1,6 @@
-# Similar Projects
+# 📖[Project Book](.\Theoretical\Book\README.md)
+
+# 💡Related Projects
 1. [DIY RPI ZERO BASED SMART GLASSES](https://www.youtube.com/watch?v=uuQEPN67MKQ)
 
 2. [Onyx Classic - Final Onyx AR Glasses](https://www.youtube.com/watch?v=LJy5pXSwdQg)
@@ -8,8 +10,6 @@
 4. [Open Source Smart Glasses - DIY AR](https://www.youtube.com/watch?v=PwmGNWkpKW8)
 
 5. [OLD VERSION - DIY Smart Glasses at home! - Arduino/ESP Project](https://www.youtube.com/watch?v=FdbJVyrHCOg)
-
----
 
 # 📈 Gantt Chart
 Date | Topic | Description | With Supervisor 

@@ -1,4 +1,4 @@
-# Graduation Project Book Template
+# Graduation Project Book
 
 ## Book Structure Table
 

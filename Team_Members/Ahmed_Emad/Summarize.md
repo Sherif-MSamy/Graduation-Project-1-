@@ -85,25 +85,25 @@ Let’s break this down clearly 👇
 ## 🧠 Your Smart Glasses Architecture
 
 ```
-        ┌──────────────────────────────┐
-        │          Smartphone          │
-        │------------------------------│
-        │  - Runs Whisper Large V3     │
-        │  - Runs 2 other AI models    │
-        │  - Handles all inference     │
-        │  - Sends results (text/audio)│
-        │  - Powers via battery        │
-        └──────────┬───────────────────┘
+        ┌───────────────────────────────┐
+        │          Smartphone           │
+        │-------------------------------│
+        │  - Runs Whisper Large V3      │
+        │  - Runs 2 other AI models     │
+        │  - Handles all inference      │
+        │  - Sends results (text/audio) │
+        │  - Powers via battery         │
+        └──────────┬────────────────────┘
                    │ (USB-C / Wi-Fi / BLE)
                    ▼
-        ┌──────────────────────────────┐
-        │     Radxa ZERO 3W / Pi Z2W   │
-        │------------------------------│
-        │  - Mic / camera interface    │
+        ┌───────────────────────────────┐
+        │     Radxa ZERO 3W / Pi Z2W    │
+        │-------------------------------│
+        │  - Mic / camera interface     │
         │  - Buttons / sensors / display│
-        │  - Sends data to phone       │
-        │  - Receives output           │
-        └──────────────────────────────┘
+        │  - Sends data to phone        │
+        │  - Receives output            │
+        └───────────────────────────────┘
 ```
 
 ---
