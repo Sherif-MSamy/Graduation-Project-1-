@@ -14,3 +14,17 @@
 ### 👓[CAD file for Glasses design that can printed on 3D printer for Fund]()
 
 ---
+
+## Explanation of Components
+
+*   **Controller (Waveshare Jetson Orin Nano):** This is the "brain" of the project. It's a powerful, compact computer specifically designed for running artificial intelligence tasks. You'll need this to process the data from the camera and microphone, run the sign language and speech recognition models, and generate the translated output in real-time. The heatsink is essential to keep it cool during these intensive operations.
+
+*   **Screen (Waveshare 2.4inch LCD):** This small display will serve as the primary visual output for the user. It can be used to show the translated text from speech or sign language, display system status, or provide other visual feedback. Its small size makes it ideal for integrating into a wearable device like glasses.
+
+*   **Digital Microphone (Hollyland Lark M2):** This is for capturing high-quality audio. A wireless lapel microphone is a great choice because it allows the user to speak naturally without being tethered to the device. This audio input is then fed into the speech recognition model running on the Jetson Orin Nano.
+
+*   **Camera (IMX219-160):** This camera is the "eyes" of the system for sign language translation. It will capture the user's hand gestures. The 8-megapixel resolution and wide-angle lens are important for capturing clear images with enough detail and a wide field of view for the AI model to accurately interpret the signs.
+
+*   **Speaker:** These small speakers will provide the audio output for the project. When sign language is translated into speech, these speakers will voice the translation. They can also be used for other audio cues and notifications from the system.
+
+*   **Power Supply (Samsung 10000mAh 25W):** This is a portable battery (power bank) to make your project mobile. The 10000mAh capacity will provide several hours of use, and the 25W output is crucial to supply enough power to the Jetson Orin Nano and all the other components.
