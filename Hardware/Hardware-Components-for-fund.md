@@ -11,20 +11,24 @@
 | 6. | Power Supply | Samsung 10000mAh 25W | AED 205.00 | EGP 2,651.59 | UAE | [Link](https://www.amazon.ae/Samsung-10000mAh-Battery-Ports-Beige/dp/B0CVGVG7NW/ref=sr_1_2?dib=eyJ2IjoiMSJ9.-aexLD515fUs-aOLMf7pApFjveaq56UtdvGqVkSo094Ae_xS6d0HRKFXZgyplRFemjm0VXjdNy0CWWjIyhYOxDnt4PbpNSFfid3XvVeUDfQ7QqKsRkZXREvqqxuHp1djKd9p5aR7bggmmof8ZR0M0QIceomzLqOdzb3P8kbGB7rth9Y-GbvRTaBkbqhq2GstLT2uS-gOnzU6SfbxcSzR0p4_soalE0XoGNazB1gEjfgLrqC_4bWFL-f0tXqrkXBjbWrHov8sDOh0ILA1peFt5rjdhCUpeLvu2gNPUomzmkA.j3Qvy9kR_w_XRMrtD__qhxh6zKrQQbAGEvwJdxrXw44&dib_tag=se&keywords=Samsung+20%2C000+mAh+25+W&qid=1760029476&sr=8-2) | N/A |
 | **Total** | **-** | **-** | **AED 2,485.80** | **EGP 32,152.83** | **-** | **-** | **-** |
 
-### 👓[CAD file for Glasses design that can printed on 3D printer for Fund]()
-
 ---
 
-## Explanation of Components
+# Explanation of Components
 
-*   **Controller (Waveshare Jetson Orin Nano):** This is the "brain" of the project. It's a powerful, compact computer specifically designed for running artificial intelligence tasks. You'll need this to process the data from the camera and microphone, run the sign language and speech recognition models, and generate the translated output in real-time. The heatsink is essential to keep it cool during these intensive operations.
+### 1. Controller (Waveshare Jetson Orin Nano):
+*   This is the "brain" of the project. It's a powerful, compact computer specifically designed for running artificial intelligence tasks. we'll need this to process the data from the camera and microphone, run the sign language and speech recognition models, and generate the translated output in real-time. The heatsink is essential to keep it cool during these intensive operations.
 
-*   **Screen (Waveshare 2.4inch LCD):** This small display will serve as the primary visual output for the user. It can be used to show the translated text from speech or sign language, display system status, or provide other visual feedback. Its small size makes it ideal for integrating into a wearable device like glasses.
+### 2. Screen (Waveshare 2.4inch LCD):
+*   This small display will serve as the primary visual output for the user. It can be used to show the recognizing text from speech, Its small size makes it ideal for integrating into a wearable device like glasses.
 
-*   **Digital Microphone (Hollyland Lark M2):** This is for capturing high-quality audio. A wireless lapel microphone is a great choice because it allows the user to speak naturally without being tethered to the device. This audio input is then fed into the speech recognition model running on the Jetson Orin Nano.
+### 3. Digital Microphone (Hollyland Lark M2):
+*   This is for capturing high-quality audio. A wireless lapel microphone is a great choice because it allows the user to speak naturally without being tethered to the device. This audio input is then fed into the speech recognition model running on the Jetson Orin Nano.
 
-*   **Camera (IMX219-160):** This camera is the "eyes" of the system for sign language translation. It will capture the user's hand gestures. The 8-megapixel resolution and wide-angle lens are important for capturing clear images with enough detail and a wide field of view for the AI model to accurately interpret the signs.
+### 4. Camera (IMX219-160):
+*   This camera is the "eyes" of the system for sign language translation. It will capture the user's hand gestures. The 8-megapixel resolution and wide-angle lens are important for capturing clear images with enough detail and a wide field of view for the AI model to accurately interpret the signs.
 
-*   **Speaker:** These small speakers will provide the audio output for the project. When sign language is translated into speech, these speakers will voice the translation. They can also be used for other audio cues and notifications from the system.
+### 5. Speaker:
+*   These small speakers will provide the audio output for the project. When sign language is translated into speech, these speakers will voice the translation.
 
-*   **Power Supply (Samsung 10000mAh 25W):** This is a portable battery (power bank) to make your project mobile. The 10000mAh capacity will provide several hours of use, and the 25W output is crucial to supply enough power to the Jetson Orin Nano and all the other components.
+### 6. Power Supply (Samsung 10000mAh 25W):
+*   The 10000mAh capacity will provide several hours of use, and the 25W output is crucial to supply enough power to the Jetson Orin Nano and all the other components.
