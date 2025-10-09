@@ -1,12 +1,14 @@
 # Hardware Components
 
-| # | Type | Part Name | Price | Country | Purchase Link | Datasheet |
-| --- | --- | --- | --- | --- | --- | --- |
-| 1. | Controller | N/A | N/A | N/A | N/A | N/A |
-| 2. | Heatsink for Controller | N/A | N/A | N/A | N/A | N/A |
-| 3. | Screen up to 5 inch| N/A | N/A | N/A | N/A | N/A |
-| 4. | MIC | N/A | N/A | N/A | N/A | N/A |
-| 5. | Camera for sign language| N/A | N/A | N/A | N/A | N/A |
-| 6. | Speaker for sign language| N/A | N/A | N/A | N/A | N/A |
+| # | Type | Part Name | Price (AED) | Price (EGP) | Country | Purchase Link | Datasheet |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 1. | Controller | Raspberry Pi Zero 2 WH | AED 116.27 | EGP 1,505.69 | UAE | [Link](https://www.amazon.ae/Raspberry-Pi-Zero-WH-Pre-Soldered/dp/B0DB2JBD9C/ref=sr_1_1?crid=29LGYWWRERQ0&dib=eyJ2IjoiMSJ9.2p4SJm-iLKFEXtXScROrxgxYOCGFEhCMNUnmTwljtCF1zZhIAnsxw_OmC7hhMVIVxaJfRTWECt7pKQsYlHGmi5atD7XkbuQJ_amps4JO-5E9BIG_J271NXMeShObd6s_RzmDYOm_JzsBsyGFJRyVi6kMn4H4g0S22WKnNcHh8UIsD1rHA2FiZTZVwdDwr7KY9TfY_chlSNf_hm4qBTmhhQkLMtEdxwJjhZDNCFcfTuxkmRaJ7Q6LyA1XSYb1GkZjM1_5CB2MA2mzWjuI5AMsxwljw_AmVqTXI7GF7EQeSqI.62zb1zpYPIDsQAj3HU5PZ5WV-ROPdxaj5vIMU9Rt0ug&dib_tag=se&keywords=Raspberry+Pi+Zero+2+W&qid=1760016342&sprefix=raspberry+pi+zero+2+w%2Caps%2C110&sr=8-1) | [Link](./raspberry-pi-zero-2-w-product-brief.pdf) |
+| 2. | Heatsink for Controller | Aluminum Heatsink Cooler | AED 47.45 | EGP 613.48 | UAE | [Link](https://www.amazon.ae/Waveshare-Heatsink-Thermal-Aluminum-Raspberry/dp/B09VFHJF85/ref=sr_1_1?crid=20A6QAQ0MAJGL&dib=eyJ2IjoiMSJ9.8ONETBXTQP6SnZ3Wq8F_AVVlAh1XghAtsYYBYnzwLL_AAcC-bBAhXMI8v-iEQ5WTogr-7RgqggC3igDj1R-ucVroigFiOxlgb4d-95L_x-71Nf_eXswr-_B-q7HEWqHXkIi8L3DzZbA0oRE1nBl29ecELDofGx3nSlOz2RJ91qH3H4yBwAasDx2nZ2wX9Ba626iwsbgKfDbqMwMOZ3clPviSb1qI_t5_gwOuXVO-IgM_bNR1JlLaQd0YgBv6c9gDkJv15FH0gSQnTQmCDwAQH5qk9eXGGEP-cASSlWF0V7U.8Fr7TPF8wjLsbGdt6cwmXvv5E3vKFUBcVCfYVThQZUM&dib_tag=se&keywords=raspberry+pi+zero+2+wh+heatsink&qid=1760016580&sprefix=raspberry+pi+zero+2+wh+heatsink%2Caps%2C118&sr=8-1) | N/A |
+| 3. | Screen up to 5 inch | Waveshare 2.4inch LCD Display Module TFT | AED 77.97 | EGP 1,009.71 | UAE | [Link](https://www.amazon.ae/Wonrabai-Waveshare-2-4inch-Resolution-Compatible/dp/B0CY7QJ8K8/ref=sr_1_5?crid=1LQQ54MHCRRH2&dib=eyJ2IjoiMSJ9.1WAXvEgCNCH-XJkn1Ly_XaURcqU-ppiEioCKXbAsqYkRS8Q2yrUEU01TShJbzSgRIWU5O03DIwjEUtJE6dE9L-1dyb9eeMpvaiB2zBDLoaFhW1wNwsptF_bo6nWvEqtUwk6af4rmMXLPCM1fXUrYS9uAEdpLO9uo84jSDL7YLGLi2VU03-YKcw6Y23iA8iPqqf3hNPskOtt5Rw45ZDt6EWwe93EMJCrK984Iohe9sXQxEP0s3dJdNSsYeUxAcHwh8RzG8rpc08wbb3cr2fbb89AyDiPKlBPnSad0KauhFfs.Rf8UUDQYY3JfKM-U32QmXT-JUXA9OAH4QWjNUOPtWIg&dib_tag=se&keywords=tft+lcd+pi&qid=1760018156&sprefix=TFT+LCD%2Caps%2C177&sr=8-5) | [Link](https://www.waveshare.com/2.4inch-lcd-module.htm) |
+| 4. | Digital microphone | N/A | N/A | N/A | N/A | [Link]() | N/A |
+| 5. | Camera for sign language | Besomi Electronics 5MP Camera Module 1080p 720p | AED 121.45 | EGP 1,570.86 | UAE | [Link](https://www.amazon.ae/Raspberry-Pi-Camera-Megapixel-RPI-CAM-V2/dp/B01ER2SKFS/ref=sr_1_4?crid=1LEG8VKJGUV5C&dib=eyJ2IjoiMSJ9.mOQb7yHcyXKj8ZSXY8p2oFf13Eu44TGIpWLlWh4GotvqCsM-Iorf-SwGJ4r17WaEnK38qi8y50fvmB04bNaWz4EPvKn2SIKlp5jsSaIL6UI0D_vVerkZUfBw0EWaPczp_KXiCfNl40-5LSnHY1hMsfN4e6K_oTi_c1rBHYpeeRQdqUoAk5kT9i6P91NIMNdnjnu39LIJiRWza-H0DVZP9ZCg9x65fJL5mmkjLfREoyfsu4ynUhhH2BwZzU9oKA6MKDDPy0hBuVgZskBLOKXf9la4IGkHTf19h5HcNitLb3Y.9BFVr-U2YN2V9hmGTp-ZtDUSaecYgDDI-BnaasdAvXk&dib_tag=se&keywords=pi%2Bcam&qid=1760020876&sprefix=pi%2Bcam%2Caps%2C120&sr=8-4&th=1) | N/A |
+| 6. | Speaker for sign language | N/A | N/A | N/A | N/A | [Link]() | N/A |
+| 7. | Battery | N/A | N/A | N/A | N/A | [Link]() | N/A |
+| **Total** | **-** | **-** | **AED** | **EGP** | **-** | **-** | **-** |
 
 ### 👓[CAD file for Glasses read to print on 3D printer]()
