@@ -11,4 +11,4 @@
 | 7. | Battery | N/A | N/A | N/A | N/A | [Link]() | N/A |
 | **Total** | **-** | **-** | **AED** | **EGP** | **-** | **-** | **-** |
 
-### 👓[CAD file for Glasses read to print on 3D printer]()
+### 👓[CAD file for Glasses design that can printed on 3D printer]()
