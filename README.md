@@ -16,7 +16,8 @@ Date | Topic | Description | With Supervisor
 --- | --- | --- | ---
 9/23 | Assigned Supervisors | N/A | N/A
 9/24 | Meeting | Brain storming and discussing multiple topics for the graduation project | Yes 
-9/27 | Meeting | Selecting the topic of our graduation project| Yes
+9/27 | Meeting | Selecting the topic of our graduation project | Yes
 9/28 | Meeting | github session by: Ahmed Emad | No
 10/05 | Meeting | Scientific papers discussion | No
-10/06 | 1 to 1 Meeting | Select Components | No
+10/06 | 1 to 1 Meeting | Select the hardware components | No
+10/09 | 1 to 1 Meeting | Enhancing the hardware components | No
