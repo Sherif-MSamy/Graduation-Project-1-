@@ -21,5 +21,5 @@ Date | Topic | Description | With Supervisor
 5 oct | Meeting | Scientific papers discussion | No
 6 oct | 1 to 1 Meeting | Select the hardware components | No
 9 oct | 1 to 1 Meeting | Enhancing the hardware components | No
-22 oct | HW Components | The hardware components arrived | no
+22 oct | HW Components | The hardware components arrived | No
 21 nov | Meeting | Scientific papers discussion | Yes
