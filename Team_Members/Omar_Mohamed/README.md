@@ -1,1 +1,0 @@
-# Summarization for Omar's work
