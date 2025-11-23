@@ -1,12 +1,4 @@
-# Smart Gloves for Sign Language to Voice Conversion
-
-Design and implementation of a smart system that converts sign language to voice output, aimed at improving communication accessibility for the deaf and hard-of-hearing community.
-
-## Table of Contents
-1. [Technology Comparison: Sensors/Gloves vs Camera Systems](#technology-comparison)
-2. [Required Components](#required-components)
-3. [Practical Assessment](#practical-assessment)
-4. [Scientific Papers](#scientific-papers)
+# Smart Gloves VS Camera based
 
 ## Technology Comparison: Sensors/Gloves vs Camera Systems {#technology-comparison}
 ### Comparison Summary
