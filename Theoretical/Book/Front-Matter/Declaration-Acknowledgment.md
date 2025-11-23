@@ -1,11 +1,7 @@
-# Declaration/Acknowledgment
+We would like to express our deepest gratitude to our esteemed supervisors, Dr. Sabah Saad and Dr. Essam Aloleimi, for their invaluable guidance, unwavering support, and profound insights throughout the duration of this project. Their expertise and encouragement were instrumental in shaping this work.
 
-## Student Declaration of Original Work
+Our sincere appreciation also extends to our dedicated team members: Sherif Mostafa Samy Ahmed, Maryam Alsayed Menshawi, Ahmed Emad El-Sayed Ragab, Salma Gamal Saadon, and Omar Mohamed Adel Mostafa. Their collaborative spirit, hard work, and commitment were essential to the successful completion of this endeavor.
 
-I hereby declare that this project is my original work and has not been submitted elsewhere for academic credit.
+We are also grateful for the resources and supportive environment provided during this project.
 
-Signature: _________________ Date: _________________
-
-## Acknowledgments to Contributors
-
-I would like to acknowledge and thank all those who contributed to the successful completion of this project.
+Finally, we wish to thank our families and friends for their continuous encouragement, understanding, and patience. Your support has been a constant source of motivation.
