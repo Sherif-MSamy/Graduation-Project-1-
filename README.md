@@ -23,3 +23,4 @@ Date | Topic | Description | With Supervisor
 9 oct | 1 to 1 Meeting | Enhancing the hardware components | No
 22 oct | HW Components | The hardware components arrived | No
 21 nov | Meeting | Scientific papers discussion | Yes
+24 nov | Meeting | Init Word Book | No
