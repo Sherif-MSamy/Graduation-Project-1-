@@ -1,54 +1,35 @@
 ```plantuml
 @startuml
-title Corrected Flowchart for Deaf-Mute Assistance Device
+actor User
+participant Camera
+participant Microphone
+participant "ASR Model" as ASR
+participant "SLR Model" as SLR
+participant Display
+participant TTS
+participant Speaker
 
-start
+User -> Device: Power On
+Device -> Hardware: Initialize
+Device -> Software: Load Modules
 
-:Power On Device;
+loop While device is on
+    User -> Device: Input
 
-partition Initialization {
-    :Initialize Hardware
-    (Camera, Microphone, Display, Speakers);
-    :Load Software Modules
-    (ASR, SLR, TTS);
-}
+    alt Audio Detected
+        User -> Microphone: Speak
+        Microphone -> ASR: Audio
+        ASR -> Device: Text
+        Device -> Display: Show Text
 
-:Ready for Input;
+    else Gesture Detected
+        User -> Camera: Perform Sign
+        Camera -> SLR: Video
+        SLR -> Device: Text (for TTS only)
+        Device -> TTS: Convert Text to Speech
+        TTS -> Speaker: Speech Output
 
-repeat
-    :Await User Interaction
-    (Detects audio input or visual gesture);
-
-    if (Audio Detected?) then (yes)
-        partition "Mode 1: Speech-to-Text" {
-            :Capture Audio via Microphone Array;
-            note right
-                - Noise Reduction
-                - Direction of Arrival Estimation
-            end note
-            :Process Audio with ASR Model
-            (e.g., Whisper, Wav2Vec 2.0);
-            :Generate Text from Speech;
-            :Display Transcription on Screen;
-        }
-    else (no, Visual Gesture Detected)
-        partition "Mode 2: Sign-to-Speech" {
-            :Capture Video via Camera;
-            :Process Video with SLR Model
-            (e.g., CNN, Transformer-based);
-            :Recognize Sign Language Gestures;
-            :Convert Recognized Signs to Text;
-            :Display Transcription on Screen;
-            if (Enable Speech Output?) then (yes)
-              :Synthesize Speech from Text
-              (TTS Engine);
-              :Play Synthesized Speech via Speaker;
-            endif
-        }
-    endif
-repeat while (Device is On?) is (yes)
-
-stop
-
+    end
+end
 @enduml
 ```
