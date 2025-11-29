@@ -1,10 +1,10 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.27 (MiKTeX 25.4) (preloaded format=pdflatex 2025.11.29)  29 NOV 2025 13:31
+This is pdfTeX, Version 3.141592653-2.6-1.40.27 (MiKTeX 25.4) (preloaded format=pdflatex 2025.11.29)  30 NOV 2025 00:44
 entering extended mode
  restricted \write18 enabled.
  file:line:error style messages enabled.
  %&-line parsing enabled.
-**d:/Projects/Software_Engineering/Artificial_Intelligence/Deaf-Mute-Assistance-Device/Theoretical/Book/book_structure.tex
-(d:/Projects/Software_Engineering/Artificial_Intelligence/Deaf-Mute-Assistance-Device/Theoretical/Book/book_structure.tex
+**d:/Projects/Software_Engineering/Artificial_Intelligence/Deaf-Mute-Assistance-Device/Theoretical/Book/Graduation_Project_Book.tex
+(d:/Projects/Software_Engineering/Artificial_Intelligence/Deaf-Mute-Assistance-Device/Theoretical/Book/Graduation_Project_Book.tex
 LaTeX2e <2025-11-01>
 L3 programming layer <2025-11-06>
 (C:\Users\EngSherifMostafa\AppData\Local\Programs\MiKTeX\tex/latex/base\report.cls
@@ -196,8 +196,8 @@ Package: setspace 2022/12/04 v6.7b set line spacing
 ) (C:\Users\EngSherifMostafa\AppData\Local\Programs\MiKTeX\tex/latex/l3backend\l3backend-pdftex.def
 File: l3backend-pdftex.def 2025-10-09 L3 backend support: PDF output (pdfTeX)
 \l__color_backend_stack_int=\count299
-) (book_structure.aux)
-\openout1 = `book_structure.aux'.
+) (Graduation_Project_Book.aux)
+\openout1 = `Graduation_Project_Book.aux'.
 
 LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 21.
 LaTeX Font Info:    ... okay on input line 21.
@@ -237,9 +237,9 @@ Package epstopdf-base Info: Redefining graphics rule for `.eps' on input line 48
 File: epstopdf-sys.cfg 2021/03/18 v2.0 Configuration of epstopdf for MiKTeX
 ))
 Package hyperref Info: Link coloring OFF on input line 21.
- (book_structure.out) (book_structure.out)
+ (Graduation_Project_Book.out) (Graduation_Project_Book.out)
 \@outlinefile=\write3
-\openout3 = `book_structure.out'.
+\openout3 = `Graduation_Project_Book.out'.
 
 
 *geometry* driver: auto-detecting
@@ -276,12 +276,12 @@ Package hyperref Info: Link coloring OFF on input line 21.
 * \@reversemarginfalse
 * (1in=72.27pt=25.4mm, 1cm=28.453pt)
 
-<../Logo/logo_FENG.png, id=246, 853.1875pt x 853.1875pt>
+<../Logo/logo_FENG.png, id=266, 853.1875pt x 853.1875pt>
 File: ../Logo/logo_FENG.png Graphic file (type png)
 <use ../Logo/logo_FENG.png>
 Package pdftex.def Info: ../Logo/logo_FENG.png  used on input line 28.
 (pdftex.def)             Requested size: 85.34978pt x 85.35826pt.
-<../Logo/logo_CCEP.jpeg, id=247, 542.025pt x 376.2858pt>
+<../Logo/logo_CCEP.jpeg, id=267, 542.025pt x 376.2858pt>
 File: ../Logo/logo_CCEP.jpeg Graphic file (type jpg)
 <use ../Logo/logo_CCEP.jpeg>
 Package pdftex.def Info: ../Logo/logo_CCEP.jpeg  used on input line 30.
@@ -297,7 +297,7 @@ l.70 \chapter
 
 ] [2
 
-] (book_structure.toc
+] (Graduation_Project_Book.toc
 LaTeX Font Info:    External font `cmex10' loaded for size
 (Font)              <12> on input line 5.
 LaTeX Font Info:    External font `cmex10' loaded for size
@@ -306,78 +306,96 @@ LaTeX Font Info:    External font `cmex10' loaded for size
 (Font)              <6> on input line 5.
  [3
 
-])
+] [4])
 \tf@toc=\write4
-\openout4 = `book_structure.toc'.
+\openout4 = `Graduation_Project_Book.toc'.
 
- [4] (book_structure.lof)
+ [5] (Graduation_Project_Book.lof)
 \tf@lof=\write5
-\openout5 = `book_structure.lof'.
-
- [5
-
-] (book_structure.lot)
-\tf@lot=\write6
-\openout6 = `book_structure.lot'.
+\openout5 = `Graduation_Project_Book.lof'.
 
  [6
 
-] [7
+] (Graduation_Project_Book.lot)
+\tf@lot=\write6
+\openout6 = `Graduation_Project_Book.lot'.
+
+ [7
+
+] [8
 
 ]
 Chapter 1.
-[8
-
-]
-Chapter 2.
 [9
 
 ]
+<../Figures/Paper12_page01.jpg, id=401, 623.32875pt x 203.25937pt>
+File: ../Figures/Paper12_page01.jpg Graphic file (type jpg)
+<use ../Figures/Paper12_page01.jpg>
+Package pdftex.def Info: ../Figures/Paper12_page01.jpg  used on input line 97.
+(pdftex.def)             Requested size: 386.95894pt x 126.18387pt.
+ [10 <../Figures/Paper12_page01.jpg>]
+<../Figures/Paper13_page07.png, id=413, 666.99188pt x 650.43pt>
+File: ../Figures/Paper13_page07.png Graphic file (type png)
+<use ../Figures/Paper13_page07.png>
+Package pdftex.def Info: ../Figures/Paper13_page07.png  used on input line 113.
+(pdftex.def)             Requested size: 338.5863pt x 330.1865pt.
+ [11 <../Figures/Paper13_page07.png>] [12] [13]
+<../Figures/Paper20_page02.jpg, id=458, 780.9175pt x 619.31375pt>
+File: ../Figures/Paper20_page02.jpg Graphic file (type jpg)
+<use ../Figures/Paper20_page02.jpg>
+Package pdftex.def Info: ../Figures/Paper20_page02.jpg  used on input line 166.
+(pdftex.def)             Requested size: 386.95894pt x 306.87782pt.
+ [14 <../Figures/Paper20_page02.jpg>]
+Chapter 2.
+[15
+
+]
 Chapter 3.
-[10
+[16
 
 ]
 Chapter 4.
-[11
+[17
 
 ]
 Chapter 5.
-[12
+[18
 
 ]
 Chapter 6.
-[13
+[19
 
 ]
 Chapter 7.
-(book_structure.bbl [14
+(Graduation_Project_Book.bbl [20
 
-]) [15
+] [21
 
-]
+]) [22]
 Appendix A.
-[16
+[23
 
-] (book_structure.aux)
+] (Graduation_Project_Book.aux)
  ***********
 LaTeX2e <2025-11-01>
 L3 programming layer <2025-11-06>
  ***********
-Package rerunfilecheck Info: File `book_structure.out' has not changed.
-(rerunfilecheck)             Checksum: BC832A17613C99EBE93785E3137EC098;9516.
+Package rerunfilecheck Info: File `Graduation_Project_Book.out' has not changed.
+(rerunfilecheck)             Checksum: 9B71975400198BE218C4683EACC602D4;10625.
  ) 
 Here is how much of TeX's memory you used:
- 9781 strings out of 467871
- 155643 string characters out of 5413051
- 577894 words of memory out of 5000000
- 38479 multiletter control sequences out of 15000+600000
- 632928 words of font info for 57 fonts, out of 8000000 for 9000
+ 9853 strings out of 467871
+ 157538 string characters out of 5413051
+ 580818 words of memory out of 5000000
+ 38522 multiletter control sequences out of 15000+600000
+ 633265 words of font info for 58 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
- 75i,6n,79p,1528b,478s stack positions out of 10000i,1000n,20000p,200000b,200000s
-<C:/Users/EngSherifMostafa/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmbx12.pfb><C:/Users/EngSherifMostafa/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmr12.pfb><C:/Users/EngSherifMostafa/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmti12.pfb>
-Output written on book_structure.pdf (17 pages, 247973 bytes).
+ 75i,6n,79p,1537b,558s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ <C:\Users\EngSherifMostafa\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\tcrm1200.pk><C:/Users/EngSherifMostafa/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmbx12.pfb><C:/Users/EngSherifMostafa/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmr12.pfb><C:/Users/EngSherifMostafa/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmti12.pfb>
+Output written on Graduation_Project_Book.pdf (24 pages, 466384 bytes).
 PDF statistics:
- 424 PDF objects out of 1000 (max. 8388607)
- 84 named destinations out of 1000 (max. 500000)
- 499 words of extra memory for PDF output out of 10000 (max. 10000000)
+ 547 PDF objects out of 1000 (max. 8388607)
+ 112 named destinations out of 1000 (max. 500000)
+ 554 words of extra memory for PDF output out of 10000 (max. 10000000)
 

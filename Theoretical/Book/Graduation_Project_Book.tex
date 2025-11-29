@@ -1,0 +1,307 @@
+\documentclass[12pt, a4paper]{report}
+\usepackage[utf8]{inputenc}
+\usepackage{graphicx}
+\usepackage{titlesec}
+\usepackage[hidelinks]{hyperref}
+\usepackage{geometry}
+\usepackage{fancyhdr}
+\usepackage{setspace}
+
+% Geometry settings
+\geometry{
+ a4paper,
+ total={170mm,257mm},
+ left=25mm,
+ top=25mm,
+}
+
+% Line spacing
+\onehalfspacing
+
+\begin{document}
+
+% --- Front Matter ---
+\begin{titlepage}
+    \centering
+    \begin{figure}[h!]
+        \centering
+        \includegraphics[height=3cm]{../Logo/logo_FENG.png}
+        \hfill
+        \includegraphics[height=3cm]{../Logo/logo_CCEP.jpeg}
+    \end{figure}
+    
+    \vspace{0.5cm} 
+    {\large \bfseries Benha University\\ Faculty of Engineering\\ Communication and Computer Engineering \par}
+    
+    \vspace{2cm} 
+    {\Huge \bfseries Graduation Project Book\\ Deaf-Mute Assistance Device \par}
+    
+    \vspace{1cm} 
+    
+    {\large \textbf{Team Members} \par}
+    {\large Sherif Mostafa Samy Ahmed \par}
+    {\large Maryam Alsayed Menshawi \par}
+    {\large Ahmed Emad El-Sayed Ragab \par}
+    {\large Salma Gamal Saadon \par}
+    {\large Omar Mohamed Adel Mostafa \par}
+    
+    \vspace{1.5cm} 
+    
+    {\large \textbf{Supervisors:} \par}
+    {\large Dr. Sabah Saad \par}
+    {\large Dr. Essam Aloleimi \par}    
+    
+    \vfill
+    
+    {\large \today \par}
+\end{titlepage}
+
+\chapter*{Acknowledgment}
+\addcontentsline{toc}{chapter}{Acknowledgment}
+
+We wish to express our profound gratitude to \textbf{Allah Almighty} for bestowing upon us the strength, knowledge, and perseverance required to accomplish this work.
+
+We extend our sincere appreciation to our distinguished supervisors, \textbf{Dr. Sabah Saad} and \textbf{Dr. Essam Aloleimi}, for their invaluable guidance, technical expertise, and continuous support throughout the lifecycle of this project. Their insightful feedback and scholarly mentorship were instrumental in shaping the research direction and overcoming technical challenges.
+
+We also gratefully acknowledge the Department of Computer Engineering at the Faculty of Engineering at Shoubra, Benha University, for providing the academic environment and necessary resources that facilitated this research.
+
+Finally, we are deeply indebted to our parents and families for their unwavering support, patience, and encouragement, which have served as a constant source of motivation throughout our academic journey.
+
+\chapter*{Abstract}
+\addcontentsline{toc}{chapter}{Abstract}
+
+This graduation project addresses the significant communication challenges faced by individuals with hearing impairments, particularly within the context of the Egyptian Arabic dialect and noisy environments. Existing speech recognition technologies often exhibit limited accuracy and adaptability for regional dialects, hindering real-time assistive applications. To overcome these limitations, this research presents the development of a novel wearable solution: smart glasses equipped with an advanced Automatic Speech Recognition (ASR) system. The system leverages state-of-the-art ASR models, specifically fine-tuned for the intricacies of Egyptian Arabic, and integrates a sophisticated microphone array for robust noise cancellation. The methodology involved designing a lightweight, affordable hardware prototype and developing specialized algorithms to ensure minimal latency in transcribing spoken language into real-time subtitles displayed on the smart glasses. The primary outcome is a functional prototype capable of accurately transcribing Egyptian Arabic speech in diverse acoustic settings, thereby significantly enhancing communication accessibility and fostering greater independence for the hearing-impaired community. This work lays foundational groundwork for future bidirectional communication capabilities, including the integration of Sign Language Recognition.
+
+\tableofcontents
+\listoffigures
+\listoftables
+
+\chapter*{List of Abbreviations}
+\addcontentsline{toc}{chapter}{List of Abbreviations}
+% Insert List of Abbreviations here
+
+% --- Chapter 1: Introduction ---
+\chapter{Introduction}
+
+\section{Background of the Study}
+Communication is the cornerstone of human interaction, serving as the primary medium for expressing needs, emotions, and exchanging information. For the hearing-impaired community, however, this fundamental human right is often obstructed by significant barriers. According to the World Health Organization (WHO), over 5\% of the world's population requires rehabilitation to address their disabling hearing loss. In the Arab world, and specifically in Egypt, the prevalence of hearing impairment highlights a critical need for accessible assistive technologies that can operate effectively in the local linguistic and acoustic context.
+
+Historically, solutions have ranged from cochlear implants to basic hearing aids, which amplify sound but do not resolve the challenge of comprehension in complex acoustic environments or for profound deafness. The advent of Artificial Intelligence (AI), particularly in the domain of Natural Language Processing (NLP) and Automatic Speech Recognition (ASR), has opened new frontiers. ASR systems have evolved from Hidden Markov Models (HMMs) to advanced End-to-End (E2E) Deep Neural Networks (DNNs).
+
+Recent breakthroughs, notably OpenAI's Whisper model, have demonstrated state-of-the-art performance in multilingual speech recognition. Whisper leverages a weakly supervised learning approach trained on 680,000 hours of labeled audio, enabling it to generalize well across various domains \cite{radford2023robust}. This large-scale weak supervision allows the model to perform robustly in zero-shot settings on standard benchmarks. However, the application of such models in real-time, wearable scenarios for specific dialects—such as Egyptian Arabic—remains an active area of research. The challenge lies not only in the linguistic adaptation but also in the computational constraints of wearable hardware and the acoustic unpredictability of real-world environments.
+
+The integration of ASR into wearable devices, such as smart glasses, represents a paradigm shift in assistive technology. By converting spoken language into visual subtitles in real-time, these devices can bridge the communication gap, offering independence and social inclusion. As noted in recent systematic reviews, AI-powered smart glasses are emerging as a "critical interface for proactive health management," offering transformative potential for improving the independence and quality of life for users with sensory impairments \cite{wang2025systematic}. This project explores the convergence of advanced ASR, noise cancellation using microphone arrays, and low-latency processing to create a viable Deaf-Mute Assistance Device.
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=0.8\textwidth]{../Figures/Paper12_page01.jpg}
+    \caption{Overview of ASR Model Architecture suitable for multilingual tasks, as discussed in recent long-form transcription studies \cite{bain2023whisperx}.}
+    \label{fig:whisper_arch}
+\end{figure}
+
+\section{Problem Statement}
+Despite the efficacy of modern ASR systems, several critical challenges hinder their practical deployment for the deaf community in Egypt. These challenges are multifaceted, spanning linguistic specificity, environmental robustness, and the stringent latency requirements of real-time interaction.
+
+\subsection{Linguistic Challenges: The Egyptian Arabic Dialect}
+Standard ASR models are predominantly trained on Modern Standard Arabic (MSA) or English. They frequently fail to generalize to low-resource dialects like Egyptian Arabic (EGY), which is characterized by unique phonological features, extensive code-switching (mixing Arabic and English), and a rapidly evolving slang vocabulary. Research explicitly indicates that "Whisper zero-shot is robust on standard benchmarks but fails to generalize to unseen dialects, showing significant performance deterioration" when applied to diverse Arabic dialects \cite{talafha2023nshot}. This "generalization gap" implies that a user speaking natural Egyptian Arabic would experience a high Word Error Rate (WER), rendering the device frustrating and unusable for daily vernacular communication.
+
+\subsection{Environmental Robustness: The Noise Problem}
+Real-world environments are rarely silent. Background noise, reverberation, and competing speakers drastically degrade ASR performance. A critical issue with end-to-end models like Whisper is their tendency to "hallucinate" output during periods of silence or non-speech background noise. Recent studies have investigated these "Whisper hallucinations," finding that hallucinations from non-speech audio are frequent and can lead to the generation of coherent but entirely fabricated text \cite{baranski2025investigation}. This phenomenon is particularly dangerous for an assistive device, as the user might believe a conversation is happening when it is not. Furthermore, without robust Speech Enhancement (SE), the input signal quality remains poor. While active noise cancellation (ANC) using MEMS microphone arrays has been shown to be effective for high-frequency noise and improving ASR WER \cite{liu2020active}, integrating these hardware-software solutions into a cohesive, low-power wearable form factor remains a significant engineering challenge.
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=0.7\textwidth]{../Figures/Paper13_page07.png}
+    \caption{Block Diagram of a Dual-Microphone Sound Localization and Speech Enhancement System. Such systems are essential for isolating the target speaker in noisy environments \cite{tao2022sound}.}
+    \label{fig:mic_array}
+\end{figure}
+
+\subsection{Temporal Latency and Contextual Constraints}
+For a conversation to be natural, the delay between speech and caption display must be minimal. Offline ASR models process entire audio files, which is unsuitable for live interaction. Streaming ASR, which processes audio in chunks, introduces challenges in context retention and accuracy. Turning Whisper into a real-time transcription system requires overcoming significant latency hurdles \cite{machacek2023turning}. Moreover, effective streaming requires adapting the model to handle continuous input streams without losing context. Research into "Unified Two-pass (U2)" decoding structures demonstrates the complexity of maintaining generalization while reducing latency in streaming scenarios \cite{zhou2025adapting}.
+
+\section{Objectives of the Project}
+The primary goal of this project is to develop a holistic, wearable assistive system that empowers hearing-impaired individuals to communicate effectively in their native dialect.
+
+\subsection{Main Objective}
+To design, implement, and validate a prototype of smart glasses capable of performing real-time, accurate speech-to-text transcription for Egyptian Arabic, robust to environmental noise.
+
+\subsection{Specific Objectives}
+\begin{enumerate}
+    \item \textbf{ASR Optimization:} To fine-tune and adapt the Whisper model for the Egyptian Arabic dialect using techniques suited for low-resource settings. This objective directly addresses the finding that zero-shot models fail to generalize to unseen dialects \cite{talafha2023nshot}, aiming to minimize WER on Egyptian Arabic test sets. We will also investigate the model's in-context learning capabilities \cite{wang2024can}.
+    \item \textbf{Speech Enhancement:} To implement a microphone array system (e.g., MEMS array) utilizing algorithms such as those based on temporal differences and dual-microphone localization \cite{felcyn2022enhancing}, \cite{tao2022sound}. The goal is to improve Signal-to-Noise Ratio (SNR) and mitigate the issue of non-speech hallucinations \cite{baranski2025investigation}.
+    \item \textbf{Real-Time Processing:} To develop a streaming inference pipeline that ensures a "Real-Time Factor" suitable for natural conversation. We will implement architectures like the "Unified Two-pass (U2) decoding structure" to improve streaming performance \cite{zhou2025adapting} and leverage optimization techniques for real-time transcription \cite{machacek2023turning}.
+    \item \textbf{Hardware Integration:} To integrate the software stack onto a portable computing unit (e.g., Jetson Orin or Raspberry Pi) and a head-mounted display unit, ensuring wearability and battery efficiency.
+    \item \textbf{Contextual Error Correction:} To explore the use of Large Language Models (LLMs) for post-processing ASR output. Recent research suggests that ASR error correction using LLMs can significantly improve transcription accuracy \cite{ma2025asr}.
+\end{enumerate}
+
+\section{Scope and Limitations}
+\subsection{Scope}
+The project focuses on the \textbf{Egyptian Arabic} dialect as the primary target language. The hardware scope includes the development of a head-mounted display prototype and a processing unit. The software scope covers the full pipeline from audio acquisition, pre-processing (noise cancellation), ASR inference, to text display. We will also explore the foundational steps for bidirectional communication, although the primary focus remains on the Speech-to-Text (STT) component.
+
+\subsection{Limitations}
+\begin{itemize}
+    \item \textbf{Compute Power:} Running Large Transformer models on edge devices is constrained by memory and thermal limits. We may need to rely on model quantization or smaller model variants.
+    \item \textbf{Battery Life:} Continuous real-time processing consumes significant power, limiting the device's operational duration without a bulky power source.
+    \item \textbf{Complex Acoustic Scenes:} While the system aims to handle noise, "Cocktail Party" scenarios with multiple overlapping speakers remain a difficult challenge for current source separation algorithms.
+\end{itemize}
+
+\section{Significance of the Study}
+This project holds significant value for both the scientific community and society at large.
+\begin{itemize}
+    \item \textbf{Social Impact:} It directly improves the quality of life for the deaf community in Egypt. As noted in recent systematic reviews, AI-powered smart glasses are a promising critical interface for proactive health management and fostering independence \cite{wang2025systematic}. By providing a reliable means of communication, the device can reduce social isolation and enhance employability.
+    \item \textbf{Technical Contribution:} It contributes to the scarce body of research on Arabic Dialect ASR and real-time edge deployment of Transformer models. The project addresses the gap in generalizing ASR to unseen dialects \cite{talafha2023nshot} and tests the viability of streaming architectures \cite{zhou2025adapting} in a resource-constrained environment.
+    \item \textbf{Innovation:} The integration of modern LLM-based error correction \cite{ma2025asr} with streaming ASR on a wearable platform represents a novel approach. Furthermore, addressing the "hallucination" problem \cite{baranski2025investigation} in a practical application contributes to the robustness of safety-critical AI systems.
+\end{itemize}
+
+\section{Organization of the Report}
+The remainder of this report is organized as follows:
+\textbf{Chapter 2 (Literature Review)} provides a comprehensive analysis of existing ASR technologies, speech enhancement algorithms, and previous attempts at smart glasses, citing key works such as the Robust Speech Recognition via Large-Scale Weak Supervision \cite{radford2023robust}.
+\textbf{Chapter 3 (Methodology)} details the system architecture, data collection, and the specific algorithms used for ASR and noise cancellation.
+\textbf{Chapter 4 (Implementation)} describes the development environment, hardware setup, and software coding standards.
+\textbf{Chapter 5 (Testing and Results)} presents the experimental validation, performance metrics (WER, Latency), and user testing results.
+\textbf{Chapter 6 (Discussion)} interprets the findings, compares them with state-of-the-art solutions, and analyzes limitations.
+\textbf{Chapter 7 (Conclusion)} summarizes the achievements and outlines future research directions.
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=0.8\textwidth]{../Figures/Paper20_page02.jpg}
+    \caption{Illustration of a Streaming ASR Architecture, demonstrating the mechanism for chunk-wise processing required for real-time performance \cite{zhou2025adapting}.}
+    \label{fig:streaming_asr}
+\end{figure}
+
+% --- Chapter 2: Literature Review ---
+\chapter{Literature Review}
+\section{Theoretical Background}
+% Content for 2.1
+
+\section{Related Work}
+% Content for 2.2
+
+\section{Technology Review}
+% Content for 2.3
+
+\section{Gap Analysis}
+% Content for 2.4
+
+\section{Conceptual Framework}
+% Content for 2.5
+
+% --- Chapter 3: Methodology / Research Design ---
+\chapter{Methodology and Research Design}
+\section{Research Approach}
+% Content for 3.1
+
+\section{System Design}
+\subsection{Architecture Design}
+% Content for 3.2.1
+
+\subsection{Component Design}
+% Content for 3.2.2
+
+\section{Tools and Technologies Used}
+\subsection{Software Tools}
+% Content for 3.3.1
+
+\subsection{Hardware Requirements}
+% Content for 3.3.2
+
+\subsection{Frameworks and Libraries}
+% Content for 3.3.3
+
+\section{Development Process}
+% Content for 3.4
+
+\section{Data Collection Methods}
+% Content for 3.5
+
+\section{Ethical Considerations}
+% Content for 3.6
+
+% --- Chapter 4: Implementation ---
+\chapter{Implementation}
+\section{Development Environment Setup}
+% Content for 4.1
+
+\section{System Implementation}
+\subsection{Module 1 Implementation}
+% Content for 4.2.1
+
+\subsection{Module 2 Implementation}
+% Content for 4.2.2
+
+\subsection{Module 3 Implementation}
+% Content for 4.2.3
+
+\section{Coding Standards and Best Practices}
+% Content for 4.3
+
+\section{Integration Process}
+% Content for 4.4
+
+\section{Challenges and Solutions}
+% Content for 4.5
+
+% --- Chapter 5: Testing and Results ---
+\chapter{Testing and Results}
+\section{Testing Strategy}
+\subsection{Unit Testing}
+% Content for 5.1.1
+
+\subsection{Integration Testing}
+% Content for 5.1.2
+
+\subsection{System Testing}
+% Content for 5.1.3
+
+\section{Test Cases and Procedures}
+% Content for 5.2
+
+\section{Performance Evaluation}
+% Content for 5.3
+
+\section{Results Analysis}
+% Content for 5.4
+
+\section{System Validation}
+% Content for 5.5
+
+% --- Chapter 6: Discussion ---
+\chapter{Discussion}
+\section{Interpretation of Results}
+% Content for 6.1
+
+\section{Comparison with Existing Solutions}
+% Content for 6.2
+
+\section{Project Objectives Achievement}
+% Content for 6.3
+
+\section{Limitations}
+% Content for 6.4
+
+\section{Future Enhancements}
+% Content for 6.5
+
+% --- Chapter 7: Conclusion ---
+\chapter{Conclusion}
+\section{Summary of Achievements}
+% Content for 7.1
+
+\section{Contributions to the Field}
+% Content for 7.2
+
+\section{Recommendations for Future Work}
+% Content for 7.3
+
+% --- Back Matter ---
+\bibliographystyle{ieeetr}
+\nocite{*}
+\bibliography{references} 
+\addcontentsline{toc}{chapter}{References}
+% Ensure you have a references.bib file
+
+\appendix
+\chapter{Appendices}
+\addcontentsline{toc}{chapter}{Appendices}
+% Appendices content here
+
+\end{document}
