@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.27 (MiKTeX 25.4) (preloaded format=pdflatex 2025.11.29)  30 NOV 2025 00:44
+This is pdfTeX, Version 3.141592653-2.6-1.40.27 (MiKTeX 25.4) (preloaded format=pdflatex 2025.11.29)  30 NOV 2025 01:16
 entering extended mode
  restricted \write18 enabled.
  file:line:error style messages enabled.
@@ -193,50 +193,120 @@ Package: fancyhdr 2025/02/07 v5.2 Extensive control of page headers and footers
 \@temptokenb=\toks22
 ) (C:\Users\EngSherifMostafa\AppData\Local\Programs\MiKTeX\tex/latex/setspace\setspace.sty
 Package: setspace 2022/12/04 v6.7b set line spacing
+) (C:\Users\EngSherifMostafa\AppData\Local\Programs\MiKTeX\tex/latex/amsmath\amsmath.sty
+Package: amsmath 2025/07/09 v2.17z AMS math features
+\@mathmargin=\skip68
+
+For additional information on amsmath, use the `?' option.
+(C:\Users\EngSherifMostafa\AppData\Local\Programs\MiKTeX\tex/latex/amsmath\amstext.sty
+Package: amstext 2024/11/17 v2.01 AMS text
+ (C:\Users\EngSherifMostafa\AppData\Local\Programs\MiKTeX\tex/latex/amsmath\amsgen.sty
+File: amsgen.sty 1999/11/30 v2.0 generic functions
+\@emptytoks=\toks23
+\ex@=\dimen168
+)) (C:\Users\EngSherifMostafa\AppData\Local\Programs\MiKTeX\tex/latex/amsmath\amsbsy.sty
+Package: amsbsy 1999/11/29 v1.2d Bold Symbols
+\pmbraise@=\dimen169
+) (C:\Users\EngSherifMostafa\AppData\Local\Programs\MiKTeX\tex/latex/amsmath\amsopn.sty
+Package: amsopn 2022/04/08 v2.04 operator names
+)
+\inf@bad=\count299
+LaTeX Info: Redefining \frac on input line 233.
+\uproot@=\count300
+\leftroot@=\count301
+LaTeX Info: Redefining \overline on input line 398.
+LaTeX Info: Redefining \colon on input line 409.
+\classnum@=\count302
+\DOTSCASE@=\count303
+LaTeX Info: Redefining \ldots on input line 495.
+LaTeX Info: Redefining \dots on input line 498.
+LaTeX Info: Redefining \cdots on input line 619.
+\Mathstrutbox@=\box54
+\strutbox@=\box55
+LaTeX Info: Redefining \big on input line 721.
+LaTeX Info: Redefining \Big on input line 722.
+LaTeX Info: Redefining \bigg on input line 723.
+LaTeX Info: Redefining \Bigg on input line 724.
+\big@size=\dimen170
+LaTeX Font Info:    Redeclaring font encoding OML on input line 742.
+LaTeX Font Info:    Redeclaring font encoding OMS on input line 743.
+\macc@depth=\count304
+LaTeX Info: Redefining \bmod on input line 904.
+LaTeX Info: Redefining \pmod on input line 909.
+LaTeX Info: Redefining \smash on input line 939.
+LaTeX Info: Redefining \relbar on input line 969.
+LaTeX Info: Redefining \Relbar on input line 970.
+\c@MaxMatrixCols=\count305
+\dotsspace@=\muskip18
+\c@parentequation=\count306
+\dspbrk@lvl=\count307
+\tag@help=\toks24
+\row@=\count308
+\column@=\count309
+\maxfields@=\count310
+\andhelp@=\toks25
+\eqnshift@=\dimen171
+\alignsep@=\dimen172
+\tagshift@=\dimen173
+\tagwidth@=\dimen174
+\totwidth@=\dimen175
+\lineht@=\dimen176
+\@envbody=\toks26
+\multlinegap=\skip69
+\multlinetaggap=\skip70
+\mathdisplay@stack=\toks27
+LaTeX Info: Redefining \[ on input line 2950.
+LaTeX Info: Redefining \] on input line 2951.
 ) (C:\Users\EngSherifMostafa\AppData\Local\Programs\MiKTeX\tex/latex/l3backend\l3backend-pdftex.def
 File: l3backend-pdftex.def 2025-10-09 L3 backend support: PDF output (pdfTeX)
-\l__color_backend_stack_int=\count299
+\l__color_backend_stack_int=\count311
 ) (Graduation_Project_Book.aux)
 \openout1 = `Graduation_Project_Book.aux'.
 
-LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 21.
-LaTeX Font Info:    ... okay on input line 21.
-LaTeX Font Info:    Checking defaults for OMS/cmsy/m/n on input line 21.
-LaTeX Font Info:    ... okay on input line 21.
-LaTeX Font Info:    Checking defaults for OT1/cmr/m/n on input line 21.
-LaTeX Font Info:    ... okay on input line 21.
-LaTeX Font Info:    Checking defaults for T1/cmr/m/n on input line 21.
-LaTeX Font Info:    ... okay on input line 21.
-LaTeX Font Info:    Checking defaults for TS1/cmr/m/n on input line 21.
-LaTeX Font Info:    ... okay on input line 21.
-LaTeX Font Info:    Checking defaults for OMX/cmex/m/n on input line 21.
-LaTeX Font Info:    ... okay on input line 21.
-LaTeX Font Info:    Checking defaults for U/cmr/m/n on input line 21.
-LaTeX Font Info:    ... okay on input line 21.
-LaTeX Font Info:    Checking defaults for PD1/pdf/m/n on input line 21.
-LaTeX Font Info:    ... okay on input line 21.
-LaTeX Font Info:    Checking defaults for PU/pdf/m/n on input line 21.
-LaTeX Font Info:    ... okay on input line 21.
+LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 22.
+LaTeX Font Info:    ... okay on input line 22.
+LaTeX Font Info:    Checking defaults for OMS/cmsy/m/n on input line 22.
+LaTeX Font Info:    ... okay on input line 22.
+LaTeX Font Info:    Checking defaults for OT1/cmr/m/n on input line 22.
+LaTeX Font Info:    ... okay on input line 22.
+LaTeX Font Info:    Checking defaults for T1/cmr/m/n on input line 22.
+LaTeX Font Info:    ... okay on input line 22.
+LaTeX Font Info:    Checking defaults for TS1/cmr/m/n on input line 22.
+LaTeX Font Info:    ... okay on input line 22.
+LaTeX Font Info:    Checking defaults for OMX/cmex/m/n on input line 22.
+LaTeX Font Info:    ... okay on input line 22.
+LaTeX Font Info:    Checking defaults for U/cmr/m/n on input line 22.
+LaTeX Font Info:    ... okay on input line 22.
+LaTeX Font Info:    Checking defaults for PD1/pdf/m/n on input line 22.
+LaTeX Font Info:    ... okay on input line 22.
+LaTeX Font Info:    Checking defaults for PU/pdf/m/n on input line 22.
+LaTeX Font Info:    ... okay on input line 22.
  (C:\Users\EngSherifMostafa\AppData\Local\Programs\MiKTeX\tex/context/base/mkii\supp-pdf.mkii
 [Loading MPS to PDF converter (version 2006.09.02).]
-\scratchcounter=\count300
-\scratchdimen=\dimen168
-\scratchbox=\box54
-\nofMPsegments=\count301
-\nofMParguments=\count302
-\everyMPshowfont=\toks23
-\MPscratchCnt=\count303
-\MPscratchDim=\dimen169
-\MPnumerator=\count304
-\makeMPintoPDFobject=\count305
-\everyMPtoPDFconversion=\toks24
+\scratchcounter=\count312
+\scratchdimen=\dimen177
+\scratchbox=\box56
+\nofMPsegments=\count313
+\nofMParguments=\count314
+\everyMPshowfont=\toks28
+\MPscratchCnt=\count315
+\MPscratchDim=\dimen178
+\MPnumerator=\count316
+\makeMPintoPDFobject=\count317
+\everyMPtoPDFconversion=\toks29
 ) (C:\Users\EngSherifMostafa\AppData\Local\Programs\MiKTeX\tex/latex/epstopdf-pkg\epstopdf-base.sty
 Package: epstopdf-base 2020-01-24 v2.11 Base part for package epstopdf
+ (C:\Users\EngSherifMostafa\AppData\Local\Programs\MiKTeX\tex/latex/grfext\grfext.sty
+Package: grfext 2019/12/03 v1.3 Manage graphics extensions (HO)
+)
 Package epstopdf-base Info: Redefining graphics rule for `.eps' on input line 485.
+Package grfext Info: Graphics extension search list:
+(grfext)             [.pdf,.png,.jpg,.mps,.jpeg,.jbig2,.jb2,.PDF,.PNG,.JPG,.JPEG,.JBIG2,.JB2,.eps]
+(grfext)             \AppendGraphicsExtensions on input line 504.
  (C:\Users\EngSherifMostafa\AppData\Local\Programs\MiKTeX\tex/latex/00miktex\epstopdf-sys.cfg
 File: epstopdf-sys.cfg 2021/03/18 v2.0 Configuration of epstopdf for MiKTeX
 ))
-Package hyperref Info: Link coloring OFF on input line 21.
+Package hyperref Info: Link coloring OFF on input line 22.
  (Graduation_Project_Book.out) (Graduation_Project_Book.out)
 \@outlinefile=\write3
 \openout3 = `Graduation_Project_Book.out'.
@@ -276,15 +346,15 @@ Package hyperref Info: Link coloring OFF on input line 21.
 * \@reversemarginfalse
 * (1in=72.27pt=25.4mm, 1cm=28.453pt)
 
-<../Logo/logo_FENG.png, id=266, 853.1875pt x 853.1875pt>
+<../Logo/logo_FENG.png, id=331, 853.1875pt x 853.1875pt>
 File: ../Logo/logo_FENG.png Graphic file (type png)
 <use ../Logo/logo_FENG.png>
-Package pdftex.def Info: ../Logo/logo_FENG.png  used on input line 28.
+Package pdftex.def Info: ../Logo/logo_FENG.png  used on input line 29.
 (pdftex.def)             Requested size: 85.34978pt x 85.35826pt.
-<../Logo/logo_CCEP.jpeg, id=267, 542.025pt x 376.2858pt>
+<../Logo/logo_CCEP.jpeg, id=332, 542.025pt x 376.2858pt>
 File: ../Logo/logo_CCEP.jpeg Graphic file (type jpg)
 <use ../Logo/logo_CCEP.jpeg>
-Package pdftex.def Info: ../Logo/logo_CCEP.jpeg  used on input line 30.
+Package pdftex.def Info: ../Logo/logo_CCEP.jpeg  used on input line 31.
 (pdftex.def)             Requested size: 122.9511pt x 85.35826pt.
 [1
 
@@ -292,19 +362,12 @@ Package pdftex.def Info: ../Logo/logo_CCEP.jpeg  used on input line 30.
 pdfTeX warning (ext4): destination with the same identifier (name{page.1}) has been already used, duplicate ignored
 <to be read again> 
                    \relax 
-l.70 \chapter
+l.71 \chapter
              *{Abstract} [1
 
 ] [2
 
-] (Graduation_Project_Book.toc
-LaTeX Font Info:    External font `cmex10' loaded for size
-(Font)              <12> on input line 5.
-LaTeX Font Info:    External font `cmex10' loaded for size
-(Font)              <8> on input line 5.
-LaTeX Font Info:    External font `cmex10' loaded for size
-(Font)              <6> on input line 5.
- [3
+] (Graduation_Project_Book.toc [3
 
 ] [4])
 \tf@toc=\write4
@@ -316,65 +379,182 @@ LaTeX Font Info:    External font `cmex10' loaded for size
 
  [6
 
-] (Graduation_Project_Book.lot)
+] [7] (Graduation_Project_Book.lot)
 \tf@lot=\write6
 \openout6 = `Graduation_Project_Book.lot'.
 
- [7
+ [8
 
-] [8
+] [9
 
 ]
 Chapter 1.
-[9
+[10
 
 ]
-<../Figures/Paper12_page01.jpg, id=401, 623.32875pt x 203.25937pt>
+<../Figures/Paper12_page01.jpg, id=547, 623.32875pt x 203.25937pt>
 File: ../Figures/Paper12_page01.jpg Graphic file (type jpg)
 <use ../Figures/Paper12_page01.jpg>
-Package pdftex.def Info: ../Figures/Paper12_page01.jpg  used on input line 97.
+Package pdftex.def Info: ../Figures/Paper12_page01.jpg  used on input line 98.
 (pdftex.def)             Requested size: 386.95894pt x 126.18387pt.
- [10 <../Figures/Paper12_page01.jpg>]
-<../Figures/Paper13_page07.png, id=413, 666.99188pt x 650.43pt>
+ [11 <../Figures/Paper12_page01.jpg>]
+<../Figures/Paper13_page07.png, id=557, 666.99188pt x 650.43pt>
 File: ../Figures/Paper13_page07.png Graphic file (type png)
 <use ../Figures/Paper13_page07.png>
-Package pdftex.def Info: ../Figures/Paper13_page07.png  used on input line 113.
+Package pdftex.def Info: ../Figures/Paper13_page07.png  used on input line 114.
 (pdftex.def)             Requested size: 338.5863pt x 330.1865pt.
- [11 <../Figures/Paper13_page07.png>] [12] [13]
-<../Figures/Paper20_page02.jpg, id=458, 780.9175pt x 619.31375pt>
+ [12 <../Figures/Paper13_page07.png>] [13] [14]
+<../Figures/Paper20_page02.jpg, id=599, 780.9175pt x 619.31375pt>
 File: ../Figures/Paper20_page02.jpg Graphic file (type jpg)
 <use ../Figures/Paper20_page02.jpg>
-Package pdftex.def Info: ../Figures/Paper20_page02.jpg  used on input line 166.
+Package pdftex.def Info: ../Figures/Paper20_page02.jpg  used on input line 167.
 (pdftex.def)             Requested size: 386.95894pt x 306.87782pt.
- [14 <../Figures/Paper20_page02.jpg>]
+ [15 <../Figures/Paper20_page02.jpg>]
 Chapter 2.
-[15
-
-]
-Chapter 3.
 [16
 
 ]
+<../Figures/Paper11_page04.jpg, id=617, 599.99156pt x 530.73282pt>
+File: ../Figures/Paper11_page04.jpg Graphic file (type jpg)
+<use ../Figures/Paper11_page04.jpg>
+Package pdftex.def Info: ../Figures/Paper11_page04.jpg  used on input line 203.
+(pdftex.def)             Requested size: 386.95894pt x 342.29979pt.
+ [17 <../Figures/Paper11_page04.jpg>] [18]
+<../Figures/Paper11_page05.jpg, id=635, 453.19313pt x 220.57407pt>
+File: ../Figures/Paper11_page05.jpg Graphic file (type jpg)
+<use ../Figures/Paper11_page05.jpg>
+Package pdftex.def Info: ../Figures/Paper11_page05.jpg  used on input line 251.
+(pdftex.def)             Requested size: 386.95894pt x 188.33698pt.
+ [19]
+<../Figures/Paper09_page04.jpg, id=645, 678.535pt x 339.2675pt>
+File: ../Figures/Paper09_page04.jpg Graphic file (type jpg)
+<use ../Figures/Paper09_page04.jpg>
+Package pdftex.def Info: ../Figures/Paper09_page04.jpg  used on input line 262.
+(pdftex.def)             Requested size: 386.95894pt x 193.47766pt.
+<../Figures/Paper01_page03.png, id=648, 797.98125pt x 246.9225pt>
+File: ../Figures/Paper01_page03.png Graphic file (type png)
+<use ../Figures/Paper01_page03.png>
+Package pdftex.def Info: ../Figures/Paper01_page03.png  used on input line 269.
+(pdftex.def)             Requested size: 386.95894pt x 119.73842pt.
+ [20 <../Figures/Paper11_page05.jpg> <../Figures/Paper09_page04.jpg>]
+<../Figures/Paper22_page04.jpg, id=657, 613.29124pt x 439.6425pt>
+File: ../Figures/Paper22_page04.jpg Graphic file (type jpg)
+<use ../Figures/Paper22_page04.jpg>
+Package pdftex.def Info: ../Figures/Paper22_page04.jpg  used on input line 280.
+(pdftex.def)             Requested size: 386.95894pt x 277.39215pt.
+<../Figures/Paper17_page20.png, id=662, 1042.64531pt x 552.56438pt>
+File: ../Figures/Paper17_page20.png Graphic file (type png)
+<use ../Figures/Paper17_page20.png>
+Package pdftex.def Info: ../Figures/Paper17_page20.png  used on input line 290.
+(pdftex.def)             Requested size: 386.95894pt x 205.06953pt.
+
+Underfull \hbox (badness 10000) in paragraph at lines 307--307
+[]\OT1/cmr/bx/n/12 Accuracy
+ []
+
+
+Underfull \hbox (badness 7704) in paragraph at lines 307--307
+[]\OT1/cmr/m/n/12 High (State-of-
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 309--309
+[]\OT1/cmr/m/n/12 Moderate
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 309--309
+\OT1/cmr/m/n/12 (Batch in-fer-
+ []
+
+
+Underfull \hbox (badness 3250) in paragraph at lines 311--311
+[]\OT1/cmr/bx/n/12 Offline Ca-pa-
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 313--313
+[]\OT1/cmr/m/n/12 Free (Open
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 315--316
+[]\OT1/cmr/m/n/12 Low (Needs
+ []
+
+[21 <../Figures/Paper01_page03.png (PNG copy)>] [22 <../Figures/Paper22_page04.jpg>] [23 <../Figures/Paper17_page20.png>]
+<../Figures/Paper21_page04.jpg, id=679, 831.105pt x 448.67625pt>
+File: ../Figures/Paper21_page04.jpg Graphic file (type jpg)
+<use ../Figures/Paper21_page04.jpg>
+Package pdftex.def Info: ../Figures/Paper21_page04.jpg  used on input line 343.
+(pdftex.def)             Requested size: 386.95894pt x 208.8993pt.
+ [24 <../Figures/Paper21_page04.jpg>] [25]
+Chapter 3.
+<../Figures/Paper03_page03.png, id=704, 479.7925pt x 308.15125pt>
+File: ../Figures/Paper03_page03.png Graphic file (type png)
+<use ../Figures/Paper03_page03.png>
+Package pdftex.def Info: ../Figures/Paper03_page03.png  used on input line 374.
+(pdftex.def)             Requested size: 386.95894pt x 248.52907pt.
+[26
+
+]
+<../Charts/plantuml_flowchart_for_the_whole_project.png, id=715, 692.5875pt x 644.4075pt>
+File: ../Charts/plantuml_flowchart_for_the_whole_project.png Graphic file (type png)
+<use ../Charts/plantuml_flowchart_for_the_whole_project.png>
+Package pdftex.def Info: ../Charts/plantuml_flowchart_for_the_whole_project.png  used on input line 387.
+(pdftex.def)             Requested size: 435.32419pt x 405.04475pt.
+ [27 <../Figures/Paper03_page03.png (PNG copy)>]
+<../Figures/Paper20_page03.jpg, id=722, 743.77875pt x 363.3575pt>
+File: ../Figures/Paper20_page03.jpg Graphic file (type jpg)
+<use ../Figures/Paper20_page03.jpg>
+Package pdftex.def Info: ../Figures/Paper20_page03.jpg  used on input line 410.
+(pdftex.def)             Requested size: 386.95894pt x 189.04677pt.
+ [28 <../Charts/plantuml_flowchart_for_the_whole_project.png>]
+<../Figures/Paper12_page04.jpg, id=732, 519.44063pt x 369.63094pt>
+File: ../Figures/Paper12_page04.jpg Graphic file (type jpg)
+<use ../Figures/Paper12_page04.jpg>
+Package pdftex.def Info: ../Figures/Paper12_page04.jpg  used on input line 419.
+(pdftex.def)             Requested size: 386.95894pt x 275.35564pt.
+ [29 <../Figures/Paper20_page03.jpg> <../Figures/Paper12_page04.jpg>]
+<../Figures/Paper13_page10.png, id=741, 1046.40938pt x 478.03593pt>
+File: ../Figures/Paper13_page10.png Graphic file (type png)
+<use ../Figures/Paper13_page10.png>
+Package pdftex.def Info: ../Figures/Paper13_page10.png  used on input line 442.
+(pdftex.def)             Requested size: 386.95894pt x 176.7757pt.
+ [30] [31 <../Figures/Paper13_page10.png>] [32]
 Chapter 4.
-[17
+[33
 
 ]
 Chapter 5.
-[18
+[34
 
 ]
 Chapter 6.
-[19
+[35
 
 ]
 Chapter 7.
-(Graduation_Project_Book.bbl [20
+(Graduation_Project_Book.bbl [36
 
-] [21
+] [37
 
-]) [22]
+]) [38]
 Appendix A.
-[23
+
+Underfull \hbox (badness 1448) in paragraph at lines 583--583
+[]\OT1/cmr/m/n/12 Field tri-als, La-tency mea-sure-ment, User
+ []
+
+[39
+
+]
+Appendix B.
+[40
+
+]
+Appendix C.
+[41
 
 ] (Graduation_Project_Book.aux)
  ***********
@@ -382,20 +562,20 @@ LaTeX2e <2025-11-01>
 L3 programming layer <2025-11-06>
  ***********
 Package rerunfilecheck Info: File `Graduation_Project_Book.out' has not changed.
-(rerunfilecheck)             Checksum: 9B71975400198BE218C4683EACC602D4;10625.
+(rerunfilecheck)             Checksum: C456E52266E33548522CECD7232E6A2F;14407.
  ) 
 Here is how much of TeX's memory you used:
- 9853 strings out of 467871
- 157538 string characters out of 5413051
- 580818 words of memory out of 5000000
- 38522 multiletter control sequences out of 15000+600000
- 633265 words of font info for 58 fonts, out of 8000000 for 9000
+ 10795 strings out of 467871
+ 172641 string characters out of 5413051
+ 595215 words of memory out of 5000000
+ 39365 multiletter control sequences out of 15000+600000
+ 633939 words of font info for 61 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
- 75i,6n,79p,1537b,558s stack positions out of 10000i,1000n,20000p,200000b,200000s
- <C:\Users\EngSherifMostafa\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\tcrm1200.pk><C:/Users/EngSherifMostafa/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmbx12.pfb><C:/Users/EngSherifMostafa/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmr12.pfb><C:/Users/EngSherifMostafa/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmti12.pfb>
-Output written on Graduation_Project_Book.pdf (24 pages, 466384 bytes).
+ 75i,10n,79p,1537b,563s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ <C:\Users\EngSherifMostafa\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\tcrm1200.pk><C:/Users/EngSherifMostafa/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmbx12.pfb><C:/Users/EngSherifMostafa/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmex10.pfb><C:/Users/EngSherifMostafa/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmmi12.pfb><C:/Users/EngSherifMostafa/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmmi8.pfb><C:/Users/EngSherifMostafa/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmr12.pfb><C:/Users/EngSherifMostafa/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmr6.pfb><C:/Users/EngSherifMostafa/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmr8.pfb><C:/Users/EngSherifMostafa/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmsy10.pfb><C:/Users/EngSherifMostafa/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmti12.pfb>
+Output written on Graduation_Project_Book.pdf (42 pages, 1836295 bytes).
 PDF statistics:
- 547 PDF objects out of 1000 (max. 8388607)
- 112 named destinations out of 1000 (max. 500000)
- 554 words of extra memory for PDF output out of 10000 (max. 10000000)
+ 894 PDF objects out of 1000 (max. 8388607)
+ 188 named destinations out of 1000 (max. 500000)
+ 742 words of extra memory for PDF output out of 10000 (max. 10000000)
 
