@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.27 (MiKTeX 25.4) (preloaded format=pdflatex 2025.11.29)  29 NOV 2025 01:07
+This is pdfTeX, Version 3.141592653-2.6-1.40.27 (MiKTeX 25.4) (preloaded format=pdflatex 2025.11.29)  29 NOV 2025 02:01
 entering extended mode
  restricted \write18 enabled.
  file:line:error style messages enabled.
@@ -276,12 +276,12 @@ Package hyperref Info: Link coloring OFF on input line 21.
 * \@reversemarginfalse
 * (1in=72.27pt=25.4mm, 1cm=28.453pt)
 
-<../Logo/logo_FENG.png, id=250, 853.1875pt x 853.1875pt>
+<../Logo/logo_FENG.png, id=246, 853.1875pt x 853.1875pt>
 File: ../Logo/logo_FENG.png Graphic file (type png)
 <use ../Logo/logo_FENG.png>
 Package pdftex.def Info: ../Logo/logo_FENG.png  used on input line 28.
 (pdftex.def)             Requested size: 85.34978pt x 85.35826pt.
-<../Logo/logo_CCEP.jpeg, id=251, 542.025pt x 376.2858pt>
+<../Logo/logo_CCEP.jpeg, id=247, 542.025pt x 376.2858pt>
 File: ../Logo/logo_CCEP.jpeg Graphic file (type jpg)
 <use ../Logo/logo_CCEP.jpeg>
 Package pdftex.def Info: ../Logo/logo_CCEP.jpeg  used on input line 30.
@@ -292,73 +292,71 @@ Package pdftex.def Info: ../Logo/logo_CCEP.jpeg  used on input line 30.
 pdfTeX warning (ext4): destination with the same identifier (name{page.1}) has been already used, duplicate ignored
 <to be read again> 
                    \relax 
-l.64 \chapter
-             *{Acknowledgment} [1
+l.70 \chapter
+             *{Abstract} [1
 
 ] [2
 
-] [3
-
 ] (book_structure.toc
 LaTeX Font Info:    External font `cmex10' loaded for size
-(Font)              <12> on input line 6.
+(Font)              <12> on input line 5.
 LaTeX Font Info:    External font `cmex10' loaded for size
-(Font)              <8> on input line 6.
+(Font)              <8> on input line 5.
 LaTeX Font Info:    External font `cmex10' loaded for size
-(Font)              <6> on input line 6.
- [4
+(Font)              <6> on input line 5.
+ [3
 
 ])
 \tf@toc=\write4
 \openout4 = `book_structure.toc'.
 
- [5] (book_structure.lof)
+ [4] (book_structure.lof)
 \tf@lof=\write5
 \openout5 = `book_structure.lof'.
 
- [6
+ [5
 
 ] (book_structure.lot)
 \tf@lot=\write6
 \openout6 = `book_structure.lot'.
 
- [7
+ [6
 
-] [8
+] [7
 
 ]
 Chapter 1.
-[9
+[8
 
 ]
 Chapter 2.
-[10
+[9
 
 ]
 Chapter 3.
-[11
+[10
 
 ]
 Chapter 4.
-[12
+[11
 
 ]
 Chapter 5.
-[13
+[12
 
 ]
 Chapter 6.
-[14
+[13
 
 ]
 Chapter 7.
-(book_structure.bbl [15
+(book_structure.bbl [14
 
-]) [16
+]) [15
 
 ]
 Appendix A.
-[17
+[16
 
 ] (book_structure.aux)
  ***********
@@ -366,20 +364,20 @@ LaTeX2e <2025-11-01>
 L3 programming layer <2025-11-06>
  ***********
 Package rerunfilecheck Info: File `book_structure.out' has not changed.
-(rerunfilecheck)             Checksum: E63D28E81DE2B38DEA612CD09737752B;9616.
+(rerunfilecheck)             Checksum: BC832A17613C99EBE93785E3137EC098;9516.
  ) 
 Here is how much of TeX's memory you used:
- 9784 strings out of 467871
- 155672 string characters out of 5413051
+ 9781 strings out of 467871
+ 155643 string characters out of 5413051
  577894 words of memory out of 5000000
- 38480 multiletter control sequences out of 15000+600000
+ 38479 multiletter control sequences out of 15000+600000
  632928 words of font info for 57 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
- 75i,6n,79p,533b,478s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 75i,6n,79p,1528b,478s stack positions out of 10000i,1000n,20000p,200000b,200000s
 <C:/Users/EngSherifMostafa/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmbx12.pfb><C:/Users/EngSherifMostafa/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmr12.pfb><C:/Users/EngSherifMostafa/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmti12.pfb>
-Output written on book_structure.pdf (18 pages, 247971 bytes).
+Output written on book_structure.pdf (17 pages, 247973 bytes).
 PDF statistics:
- 434 PDF objects out of 1000 (max. 8388607)
- 86 named destinations out of 1000 (max. 500000)
- 507 words of extra memory for PDF output out of 10000 (max. 10000000)
+ 424 PDF objects out of 1000 (max. 8388607)
+ 84 named destinations out of 1000 (max. 500000)
+ 499 words of extra memory for PDF output out of 10000 (max. 10000000)
 
