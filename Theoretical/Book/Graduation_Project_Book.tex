@@ -79,7 +79,48 @@ This graduation project addresses the significant communication challenges faced
 
 \chapter*{List of Abbreviations}
 \addcontentsline{toc}{chapter}{List of Abbreviations}
-% Insert List of Abbreviations here
+\begin{description}
+    \item[AI] Artificial Intelligence
+    \item[ASR] Automatic Speech Recognition
+    \item[ANC] Active Noise Cancellation
+    \item[AT] Assistive Technology
+    \item[BoH] Bag of Hallucinations
+    \item[CTC] Connectionist Temporal Classification
+    \item[DSR] Design Science Research
+    \item[DNN] Deep Neural Network
+    \item[DSP] Digital Signal Processing
+    \item[E2E] End-to-End
+    \item[EGY] Egyptian Arabic
+    \item[ICL] In-Context Learning
+    \item[I2S] Inter-IC Sound
+    \item[LID] Language Identification
+    \item[LLM] Large Language Model
+    \item[LMS] Least Mean Squares
+    \item[LoRA] Low-Rank Adaptation
+    \item[MEMS] Micro-Electro-Mechanical Systems
+    \item[MGB-2] Multi-Genre Broadcast (dataset)
+    \item[MSA] Modern Standard Arabic
+    \item[NLP] Natural Language Processing
+    \item[PCM] Pulse-Code Modulation
+    \item[RLS] Recursive Least Squares
+    \item[RMA] Resonant Microphone Array
+    \item[RNN] Recurrent Neural Network
+    \item[RTF] Real-Time Factor
+    \item[SE] Speech Enhancement
+    \item[SICL] Speech-based In-Context Learning
+    \item[SL] Sound Localization
+    \item[SLR] Sign Language Recognition
+    \item[SNR] Signal-to-Noise Ratio
+    \item[ST] Speech-to-Text
+    \item[STT] Speech-to-Text
+    \item[TDP] Thermal Design Power
+    \item[TDOA] Time Difference of Arrival
+    \item[TOPS] Tera Operations Per Second
+    \item[U2] Unified Two-pass
+    \item[VAD] Voice Activity Detection
+    \item[WER] Word Error Rate
+    \item[WHO] World Health Organization
+\end{description}
 
 % --- Chapter 1: Introduction ---
 \chapter{Introduction}
@@ -315,9 +356,18 @@ A comparative analysis of leading ASR engines reveals distinct trade-offs:
 \textbf{Robustness} & High (Noise tolerant) & High & Low (Needs clean audio) \\
 \hline
 \end{tabular}
-\caption{Comparison of ASR Technologies for Assistive Devices.}
-\label{tab:asr_comparison}
+\caption{Overview of Hardware-based Signal Enhancement Techniques.}
+\label{tab:hardware_comparison}
 \end{table}
+
+\subsection{Summary of Related Work}
+To summarize the landscape of related work:
+\begin{itemize}
+    \item \cite{talafha2023nshot} and \cite{wang2024can} expand on the evaluation protocol established by \cite{radford2023robust}, showing that while Whisper is robust, it still benefits significantly from adaptation techniques (fine-tuning or in-context learning).
+    \item \cite{machacek2023turning} and \cite{zhou2025adapting} offer competing approaches to streaming: \cite{machacek2023turning} wraps the standard model in a smart buffering policy, whereas \cite{zhou2025adapting} modifies the model architecture (CTC) for true streaming.
+    \item \cite{baranski2025investigation} and \cite{bain2023whisperx} both tackle the issue of hallucinations caused by silence, but \cite{bain2023whisperx} solves it via VAD pre-processing, while \cite{baranski2025investigation} solves it via text post-processing.
+    \item \cite{felcyn2022enhancing}, \cite{liu2020active}, and \cite{tao2022sound} provide the front-end solution: improving the raw audio quality so that ASR models receive cleaner input.
+\end{itemize}
 
 While Google STT offers excellent streaming out-of-the-box, its reliance on internet connectivity makes it unsuitable for a standalone assistive device. Vosks is fast and offline but lacks the accuracy required for nuanced dialect transcription. Whisper provides the best balance of accuracy and offline capability, provided the latency can be managed.
 
@@ -449,8 +499,7 @@ The project execution follows a structured timeline, ensuring all dependencies a
 
 \begin{figure}[ht]
     \centering
-    % \includegraphics[width=1.0\textwidth]{../Charts/project_gantt_chart.png}
-    \textit{[Gantt Chart image to be inserted]}
+    \includegraphics[width=1.0\textwidth]{../Charts/GanttChart.png}
     \caption{Gantt Chart illustrating the project timeline, major phases, and key milestones from September 2024 to Final Delivery.}
     \label{fig:gantt_chart}
 \end{figure}
@@ -611,20 +660,6 @@ Connectivity & Wi-Fi 802.11ac (for cloud sync/updates), Bluetooth 5.0 (for mobil
 \label{tab:hardware_specs}
 \end{table}
 
-\chapter{User Manual}
-\section{Getting Started}
-\begin{enumerate}
-    \item \textbf{Power On:} Connect the device to the power bank. The LED indicator on the frame will glow \textbf{BLUE} to indicate initialization.
-    \item \textbf{Calibration:} Put on the glasses. Look straight ahead. The display will show a "Calibrating..." message for 3 seconds. Remain silent during this phase to allow the noise floor estimation to stabilize.
-    \item \textbf{Operation:} Once the LED turns \textbf{GREEN}, the device is ready. Speech detected in the environment will automatically appear as text on the display.
-    \item \textbf{Mobile Pairing:} Open the "Deaf-Assist" app on your smartphone. Connect to the device via Bluetooth to adjust font size, brightness, or review conversation history.
-\end{enumerate}
 
-\section{Troubleshooting}
-\begin{itemize}
-    \item \textbf{No Text Displayed:} Ensure the environment is not too noisy (>85dB). Check if the microphone ports are obstructed.
-    \item \textbf{High Latency:} Restart the device to clear the audio buffer. Ensure the battery is charged above 20\%.
-    \item \textbf{LED Flashing Red:} System error. Connect to the mobile app to view the error log.
-\end{itemize}
 
 \end{document}
