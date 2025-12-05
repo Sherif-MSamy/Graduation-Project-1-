@@ -20,14 +20,14 @@ A.~Radford, J.~W. Kim, T.~Xu, G.~Brockman, C.~McLeavey, and I.~Sutskever,
 T.~Tao {\em et~al.}, ``Sound localization and speech enhancement algorithm
   based on dual-microphone,'' {\em Sensors}, vol.~22, p.~715, Jan 2022.
 
-\bibitem{wang2024can}
-S.~Wang, C.-H. Yang, J.~Wu, and C.~Zhang, ``Can whisper perform speech-based
-  in-context learning?,'' {\em arXiv preprint arXiv:2309.07081}, 2024.
-
 \bibitem{zhou2025adapting}
 H.~Zhou {\em et~al.}, ``Adapting whisper for streaming speech recognition via
   two-pass decoding,'' in {\em Proc. Interspeech}, (Rotterdam, The
   Netherlands), pp.~4428--4432, 2025.
+
+\bibitem{wang2024can}
+S.~Wang, C.-H. Yang, J.~Wu, and C.~Zhang, ``Can whisper perform speech-based
+  in-context learning?,'' {\em arXiv preprint arXiv:2309.07081}, 2024.
 
 \bibitem{baranski2025investigation}
 M.~Barański, J.~Jasiński, J.~Bartolewska, S.~Kacprzak, M.~Witkowski, and

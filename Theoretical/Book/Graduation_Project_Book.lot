@@ -1,16 +1,18 @@
+\contentsline {table}{\numberline {1}{\ignorespaces List of Abbreviations (Part 1).}}{9}{table.0.1}%
+\contentsline {table}{\numberline {2}{\ignorespaces List of Abbreviations (Part 2).}}{10}{table.0.2}%
 \addvspace {10\p@ }
 \addvspace {10\p@ }
-\contentsline {table}{\numberline {2.1}{\ignorespaces Comparison of Whisper Benchmarking and Adaptation approaches.}}{26}{table.2.1}%
-\contentsline {table}{\numberline {2.2}{\ignorespaces Approaches to ASR Error Analysis and Mitigation.}}{28}{table.2.2}%
-\contentsline {table}{\numberline {2.3}{\ignorespaces Comparison of Streaming and Long-form ASR Architectures.}}{29}{table.2.3}%
-\contentsline {table}{\numberline {2.4}{\ignorespaces Comparison of Hardware-based Signal Enhancement Techniques.}}{30}{table.2.4}%
-\contentsline {table}{\numberline {2.5}{\ignorespaces Comparison of ASR Model Features.}}{31}{table.2.5}%
+\contentsline {table}{\numberline {2.1}{\ignorespaces Comparison of Whisper Benchmarking and Adaptation approaches.}}{25}{table.2.1}%
+\contentsline {table}{\numberline {2.2}{\ignorespaces Approaches to ASR Error Analysis and Mitigation.}}{27}{table.2.2}%
+\contentsline {table}{\numberline {2.3}{\ignorespaces Comparison of Streaming and Long-form ASR Architectures.}}{28}{table.2.3}%
+\contentsline {table}{\numberline {2.4}{\ignorespaces Comparison of Hardware-based Signal Enhancement Techniques.}}{29}{table.2.4}%
+\contentsline {table}{\numberline {2.5}{\ignorespaces Comparison of ASR Model Features.}}{30}{table.2.5}%
 \addvspace {10\p@ }
 \addvspace {10\p@ }
 \addvspace {10\p@ }
 \addvspace {10\p@ }
 \addvspace {10\p@ }
 \addvspace {10\p@ }
-\contentsline {table}{\numberline {A.1}{\ignorespaces Detailed Project Timeline Breakdown.}}{49}{table.A.1}%
+\contentsline {table}{\numberline {A.1}{\ignorespaces Detailed Project Timeline Breakdown.}}{47}{table.A.1}%
 \addvspace {10\p@ }
-\contentsline {table}{\numberline {B.1}{\ignorespaces Detailed Hardware Specifications of the Prototype.}}{50}{table.B.1}%
+\contentsline {table}{\numberline {B.1}{\ignorespaces Detailed Hardware Specifications of the Prototype.}}{48}{table.B.1}%
