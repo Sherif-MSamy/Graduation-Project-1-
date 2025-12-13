@@ -1,3 +1,4 @@
+import 'package:app/home_connected_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -7,10 +8,12 @@ class MainScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    SystemChrome.setSystemUIOverlayStyle(SystemUiOverlayStyle.light.copyWith(
-      statusBarColor: Colors.transparent,
-      statusBarIconBrightness: Brightness.dark,
-    ));
+    SystemChrome.setSystemUIOverlayStyle(
+      SystemUiOverlayStyle.light.copyWith(
+        statusBarColor: Colors.transparent,
+        statusBarIconBrightness: Brightness.dark,
+      ),
+    );
     return Scaffold(
       body: SafeArea(
         child: Container(
@@ -27,32 +30,13 @@ class MainScreen extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 30.0),
             child: Column(
               children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    const SizedBox(width: 24),
-                    SvgPicture.asset(
-                      'assets/status_bar_icon.svg',
-                      height: 13.937,
-                    ),
-                    GestureDetector(
-                      onTap: () {
-                        // TODO: Implement settings functionality
-                      },
-                      child: SvgPicture.asset(
-                        'assets/settings_icon.svg',
-                        width: 24,
-                        height: 24,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 20),
+                const SizedBox(
+                  height: 40,
+                ), // Added top spacing since bar is gone
+                // --- User Guide Button ---
                 _buildGlassmorphicButton(
                   height: 250,
-                  onTap: () {
-                    // TODO: Implement User Guide functionality
-                  },
+                  onTap: null,
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
@@ -75,10 +59,17 @@ class MainScreen extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 20),
+
+                // --- Connect Button ---
                 _buildGlassmorphicButton(
                   height: 100,
                   onTap: () {
-                    // TODO: Implement connect functionality
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => const HomeConnectedScreen(),
+                      ),
+                    );
                   },
                   child: const Text(
                     'Connect',
@@ -90,6 +81,41 @@ class MainScreen extends StatelessWidget {
                     ),
                   ),
                 ),
+
+                const SizedBox(
+                  height: 20,
+                ), // Spacing between Connect and Settings
+                // --- Settings Button ---
+                _buildGlassmorphicButton(
+                  height: 100,
+                  onTap: () {
+                    // TODO: Implement settings functionality
+                  },
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      SvgPicture.asset(
+                        'assets/settings_icon.svg',
+                        width: 35,
+                        height: 35,
+                        colorFilter: const ColorFilter.mode(
+                          Color(0xFF424242),
+                          BlendMode.srcIn,
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      const Text(
+                        'Settings',
+                        style: TextStyle(
+                          fontFamily: 'Inria Sans',
+                          fontWeight: FontWeight.bold,
+                          fontSize: 32,
+                          color: Color(0xFF424242),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ],
             ),
           ),
@@ -98,8 +124,11 @@ class MainScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildGlassmorphicButton(
-      {required double height, required VoidCallback onTap, required Widget child}) {
+  Widget _buildGlassmorphicButton({
+    required double height,
+    VoidCallback? onTap,
+    required Widget child,
+  }) {
     return GestureDetector(
       onTap: onTap,
       child: Container(
@@ -108,30 +137,30 @@ class MainScreen extends StatelessWidget {
         decoration: BoxDecoration(
           color: const Color.fromRGBO(255, 255, 255, 0.4),
           borderRadius: BorderRadius.circular(20),
-          boxShadow: [
+          boxShadow: const [
             BoxShadow(
-              color: const Color.fromRGBO(255, 255, 255, 0.3),
+              color: Color.fromRGBO(255, 255, 255, 0.3),
               spreadRadius: 1,
               blurRadius: 1,
-              offset: const Offset(1, 1),
+              offset: Offset(1, 1),
             ),
             BoxShadow(
-              color: const Color.fromRGBO(255, 255, 255, 0.2),
+              color: Color.fromRGBO(255, 255, 255, 0.2),
               spreadRadius: 1,
               blurRadius: 1,
-              offset: const Offset(1, 1),
+              offset: Offset(1, 1),
             ),
             BoxShadow(
-              color: const Color.fromRGBO(255, 255, 255, 0.3),
+              color: Color.fromRGBO(255, 255, 255, 0.3),
               spreadRadius: 1,
               blurRadius: 1,
-              offset: const Offset(-1, -1),
+              offset: Offset(-1, -1),
             ),
             BoxShadow(
-              color: const Color.fromRGBO(255, 255, 255, 0.2),
+              color: Color.fromRGBO(255, 255, 255, 0.2),
               spreadRadius: 1,
               blurRadius: 1,
-              offset: const Offset(-1, -1),
+              offset: Offset(-1, -1),
             ),
           ],
         ),
@@ -140,5 +169,3 @@ class MainScreen extends StatelessWidget {
     );
   }
 }
-
-
