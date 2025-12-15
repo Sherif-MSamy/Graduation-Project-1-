@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.27 (MiKTeX 25.4) (preloaded format=pdflatex 2025.12.5)  5 DEC 2025 14:21
+This is pdfTeX, Version 3.141592653-2.6-1.40.27 (MiKTeX 25.4) (preloaded format=pdflatex 2025.12.5)  5 DEC 2025 18:59
 entering extended mode
  restricted \write18 enabled.
  file:line:error style messages enabled.
@@ -1197,14 +1197,14 @@ Chapter 7.
 
 ] [45
 
-]) [46]
+] [46]) [47]
 Appendix A.
 
 Underfull \hbox (badness 1448) in paragraph at lines 819--819
 []\OT1/cmr/m/n/12 Field tri-als, La-tency mea-sure-ment, User
  []
 
-[47
+[48
 
 
 pdfTeX warning (ext4): destination with the same identifier (name{table.A.1}) has been already used, duplicate ignored
@@ -1213,7 +1213,7 @@ pdfTeX warning (ext4): destination with the same identifier (name{table.A.1}) ha
 l.826 \chapter
               {Technical Specifications}]
 Appendix B.
-[48
+[49
 
 
 pdfTeX warning (ext4): destination with the same identifier (name{table.B.1}) has been already used, duplicate ignored
@@ -1229,17 +1229,17 @@ Package rerunfilecheck Info: File `Graduation_Project_Book.out' has not changed.
 (rerunfilecheck)             Checksum: 95827EE4A5164F79B0C4459F9C6A5C94;14230.
  ) 
 Here is how much of TeX's memory you used:
- 10919 strings out of 467871
- 175510 string characters out of 5413052
- 606896 words of memory out of 5000000
- 39473 multiletter control sequences out of 15000+600000
+ 10953 strings out of 467871
+ 176149 string characters out of 5413052
+ 607520 words of memory out of 5000000
+ 39490 multiletter control sequences out of 15000+600000
  633939 words of font info for 61 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
  75i,11n,79p,1537b,605s stack positions out of 10000i,1000n,20000p,200000b,200000s
  <C:\Users\EngSherifMostafa\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\tcrm1200.pk><C:/Users/EngSherifMostafa/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmbx12.pfb><C:/Users/EngSherifMostafa/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmex10.pfb><C:/Users/EngSherifMostafa/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmmi12.pfb><C:/Users/EngSherifMostafa/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmmi8.pfb><C:/Users/EngSherifMostafa/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmr12.pfb><C:/Users/EngSherifMostafa/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmr6.pfb><C:/Users/EngSherifMostafa/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmr8.pfb><C:/Users/EngSherifMostafa/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmsy10.pfb><C:/Users/EngSherifMostafa/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmti12.pfb>
-Output written on Graduation_Project_Book.pdf (49 pages, 3554220 bytes).
+Output written on Graduation_Project_Book.pdf (50 pages, 3562486 bytes).
 PDF statistics:
- 1007 PDF objects out of 1200 (max. 8388607)
- 204 named destinations out of 1000 (max. 500000)
+ 1033 PDF objects out of 1200 (max. 8388607)
+ 221 named destinations out of 1000 (max. 500000)
  771 words of extra memory for PDF output out of 10000 (max. 10000000)
 

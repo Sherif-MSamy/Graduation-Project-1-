@@ -74,8 +74,8 @@
 \contentsline {section}{\numberline {7.1}Summary of Achievements}{44}{section.7.1}%
 \contentsline {section}{\numberline {7.2}Contributions to the Field}{44}{section.7.2}%
 \contentsline {section}{\numberline {7.3}Recommendations for Future Work}{44}{section.7.3}%
-\contentsline {chapter}{References}{46}{chapter*.8}%
-\contentsline {chapter}{\numberline {A}Project Timeline and Management}{47}{appendix.A}%
-\contentsline {section}{\numberline {A.1}Detailed Gantt Chart}{47}{section.A.1}%
-\contentsline {chapter}{\numberline {B}Technical Specifications}{48}{appendix.B}%
-\contentsline {section}{\numberline {B.1}Hardware Components}{48}{section.B.1}%
+\contentsline {chapter}{References}{47}{chapter*.8}%
+\contentsline {chapter}{\numberline {A}Project Timeline and Management}{48}{appendix.A}%
+\contentsline {section}{\numberline {A.1}Detailed Gantt Chart}{48}{section.A.1}%
+\contentsline {chapter}{\numberline {B}Technical Specifications}{49}{appendix.B}%
+\contentsline {section}{\numberline {B.1}Hardware Components}{49}{section.B.1}%
