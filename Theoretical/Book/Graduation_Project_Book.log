@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.27 (MiKTeX 25.4) (preloaded format=pdflatex 2025.12.5)  5 DEC 2025 18:59
+This is pdfTeX, Version 3.141592653-2.6-1.40.27 (MiKTeX 25.4) (preloaded format=pdflatex 2025.12.17)  17 DEC 2025 03:40
 entering extended mode
  restricted \write18 enabled.
  file:line:error style messages enabled.
@@ -347,12 +347,12 @@ Package hyperref Info: Link coloring OFF on input line 24.
 * \@reversemarginfalse
 * (1in=72.27pt=25.4mm, 1cm=28.453pt)
 
-<../Logo/logo_FENG.png, id=323, 853.1875pt x 853.1875pt>
+<../Logo/logo_FENG.png, id=211, 853.1875pt x 853.1875pt>
 File: ../Logo/logo_FENG.png Graphic file (type png)
 <use ../Logo/logo_FENG.png>
 Package pdftex.def Info: ../Logo/logo_FENG.png  used on input line 31.
 (pdftex.def)             Requested size: 85.34978pt x 85.35826pt.
-<../Logo/logo_CCEP.jpeg, id=324, 542.025pt x 376.2858pt>
+<../Logo/logo_CCEP.jpeg, id=212, 542.025pt x 376.2858pt>
 File: ../Logo/logo_CCEP.jpeg Graphic file (type jpg)
 <use ../Logo/logo_CCEP.jpeg>
 Package pdftex.def Info: ../Logo/logo_CCEP.jpeg  used on input line 33.
@@ -370,60 +370,60 @@ l.73 \chapter
 
 ] (Graduation_Project_Book.toc [3
 
-] [4])
+])
 \tf@toc=\write4
 \openout4 = `Graduation_Project_Book.toc'.
 
- [5] (Graduation_Project_Book.lof [6
+ [4] (Graduation_Project_Book.lof [5
 
 ])
 \tf@lof=\write5
 \openout5 = `Graduation_Project_Book.lof'.
 
- [7] (Graduation_Project_Book.lot)
+ [6] (Graduation_Project_Book.lot)
 \tf@lot=\write6
 \openout6 = `Graduation_Project_Book.lot'.
 
- [8
+ [7
 
 ]
 Underfull \hbox (badness 10000) in paragraph at lines 124--124
 []\OT1/cmr/m/n/12 Micro-Electro-Mechanical Sys-
  []
 
-[9
+[8
 
 
 pdfTeX warning (ext4): destination with the same identifier (name{table.0.1}) has been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
 l.129 \newpage
-              ] [10
+              ] [9
 pdfTeX warning (ext4): destination with the same identifier (name{table.0.2}) has been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
 l.173 \chapter
               {Introduction}]
 Chapter 1.
-[11
+[10
 
 ]
-<../Figures/Paper03_page05.png, id=590, 888.31876pt x 182.6825pt>
+<../Figures/Paper03_page05.png, id=446, 888.31876pt x 182.6825pt>
 File: ../Figures/Paper03_page05.png Graphic file (type png)
 <use ../Figures/Paper03_page05.png>
 Package pdftex.def Info: ../Figures/Paper03_page05.png  used on input line 186.
 (pdftex.def)             Requested size: 435.32419pt x 89.52356pt.
-<../Figures/Paper12_page01.jpg, id=591, 623.32875pt x 203.25937pt>
+<../Figures/Paper12_page01.jpg, id=447, 623.32875pt x 203.25937pt>
 File: ../Figures/Paper12_page01.jpg Graphic file (type jpg)
 <use ../Figures/Paper12_page01.jpg>
 Package pdftex.def Info: ../Figures/Paper12_page01.jpg  used on input line 193.
 (pdftex.def)             Requested size: 386.95894pt x 126.18387pt.
-<../Figures/Paper21_page03.jpg, id=596, 798.985pt x 313.17pt>
+<../Figures/Paper21_page03.jpg, id=452, 798.985pt x 313.17pt>
 File: ../Figures/Paper21_page03.jpg Graphic file (type jpg)
 <use ../Figures/Paper21_page03.jpg>
 Package pdftex.def Info: ../Figures/Paper21_page03.jpg  used on input line 206.
 (pdftex.def)             Requested size: 386.95894pt x 151.67223pt.
- [12
+ [11
 pdfTeX warning (ext4): destination with the same identifier (name{figure.1.1}) has been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
@@ -434,91 +434,91 @@ pdfTeX warning (ext4): destination with the same identifier (name{figure.1.2}) h
                                                   \__shipout_drop_firstpage_...
 l.213 ...ironmental Robustness: The Noise Problem}
                                                    <../Figures/Paper03_page05.png (PNG copy)> <../Figures/Paper12_page01.jpg>]
-<../Figures/Paper11_page08.jpg, id=608, 342.27875pt x 447.6725pt>
+<../Figures/Paper11_page08.jpg, id=463, 342.27875pt x 447.6725pt>
 File: ../Figures/Paper11_page08.jpg Graphic file (type jpg)
 <use ../Figures/Paper11_page08.jpg>
 Package pdftex.def Info: ../Figures/Paper11_page08.jpg  used on input line 218.
 (pdftex.def)             Requested size: 386.95894pt x 506.15092pt.
- [13
+ [12
 pdfTeX warning (ext4): destination with the same identifier (name{figure.1.3}) has been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
 l.222 
        <../Figures/Paper21_page03.jpg>]
-<../Figures/Paper13_page07.png, id=615, 666.99188pt x 650.43pt>
+<../Figures/Paper13_page07.png, id=471, 666.99188pt x 650.43pt>
 File: ../Figures/Paper13_page07.png Graphic file (type png)
 <use ../Figures/Paper13_page07.png>
 Package pdftex.def Info: ../Figures/Paper13_page07.png  used on input line 225.
 (pdftex.def)             Requested size: 338.5863pt x 330.1865pt.
- [14
+ [13
 pdfTeX warning (ext4): destination with the same identifier (name{figure.1.4}) has been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
 l.229 
        <../Figures/Paper11_page08.jpg>]
-<../Figures/Paper20_page02.jpg, id=626, 780.9175pt x 619.31375pt>
+<../Figures/Paper20_page02.jpg, id=482, 780.9175pt x 619.31375pt>
 File: ../Figures/Paper20_page02.jpg Graphic file (type jpg)
 <use ../Figures/Paper20_page02.jpg>
 Package pdftex.def Info: ../Figures/Paper20_page02.jpg  used on input line 235.
 (pdftex.def)             Requested size: 386.95894pt x 306.87782pt.
- [15
+ [14
 pdfTeX warning (ext4): destination with the same identifier (name{figure.1.5}) has been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
 l.246 \subsection{Specific Objectives}
-                                       <../Figures/Paper13_page07.png>] [16
+                                       <../Figures/Paper13_page07.png>] [15
 pdfTeX warning (ext4): destination with the same identifier (name{figure.1.6}) has been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
 l.252     \item \textbf
                        {Contextual Error Correction:} To explore the use of ... <../Figures/Paper20_page02.jpg>]
-<../Figures/Paper02_page02.png, id=652, 803.0pt x 297.11pt>
+<../Figures/Paper02_page02.png, id=508, 803.0pt x 297.11pt>
 File: ../Figures/Paper02_page02.png Graphic file (type png)
 <use ../Figures/Paper02_page02.png>
 Package pdftex.def Info: ../Figures/Paper02_page02.png  used on input line 257.
 (pdftex.def)             Requested size: 386.95894pt x 143.17786pt.
- [17
+ [16
 pdfTeX warning (ext4): destination with the same identifier (name{figure.1.7}) has been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
 l.276     \item \textbf
-                       {Social Impact:} It directly improves the quality of ... <../Figures/Paper02_page02.png (PNG copy)>] [18]
+                       {Social Impact:} It directly improves the quality of ... <../Figures/Paper02_page02.png (PNG copy)>] [17]
 Chapter 2.
-[19
+[18
 
 ]
-<../Figures/Paper11_page04.jpg, id=684, 599.99156pt x 530.73282pt>
+<../Figures/Paper11_page04.jpg, id=540, 599.99156pt x 530.73282pt>
 File: ../Figures/Paper11_page04.jpg Graphic file (type jpg)
 <use ../Figures/Paper11_page04.jpg>
 Package pdftex.def Info: ../Figures/Paper11_page04.jpg  used on input line 321.
 (pdftex.def)             Requested size: 386.95894pt x 342.29979pt.
-<../Figures/Paper11_page11.jpg, id=688, 508.90125pt x 434.37282pt>
+<../Figures/Paper11_page11.jpg, id=544, 508.90125pt x 434.37282pt>
 File: ../Figures/Paper11_page11.jpg Graphic file (type jpg)
 <use ../Figures/Paper11_page11.jpg>
 Package pdftex.def Info: ../Figures/Paper11_page11.jpg  used on input line 330.
 (pdftex.def)             Requested size: 386.95894pt x 330.29909pt.
-<../Figures/Paper11_page05.jpg, id=692, 453.19313pt x 220.57407pt>
+<../Figures/Paper11_page05.jpg, id=548, 453.19313pt x 220.57407pt>
 File: ../Figures/Paper11_page05.jpg Graphic file (type jpg)
 <use ../Figures/Paper11_page05.jpg>
 Package pdftex.def Info: ../Figures/Paper11_page05.jpg  used on input line 339.
 (pdftex.def)             Requested size: 386.95894pt x 188.33698pt.
- [20
+ [19
 pdfTeX warning (ext4): destination with the same identifier (name{figure.2.1}) has been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
 l.347 
        <../Figures/Paper11_page04.jpg>]
-<../Figures/Paper13_page15.png, id=699, 1040.38687pt x 395.22656pt>
+<../Figures/Paper13_page15.png, id=555, 1040.38687pt x 395.22656pt>
 File: ../Figures/Paper13_page15.png Graphic file (type png)
 <use ../Figures/Paper13_page15.png>
 Package pdftex.def Info: ../Figures/Paper13_page15.png  used on input line 353.
 (pdftex.def)             Requested size: 386.95894pt x 146.99742pt.
- [21
+ [20
 pdfTeX warning (ext4): destination with the same identifier (name{figure.2.2}) has been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
 l.363 \]
-         <../Figures/Paper11_page11.jpg>] [22
+         <../Figures/Paper11_page11.jpg>] [21
 pdfTeX warning (ext4): destination with the same identifier (name{figure.2.3}) has been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
@@ -528,8 +528,8 @@ pdfTeX warning (ext4): destination with the same identifier (name{figure.2.4}) h
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
 l.370 \begin{itemize}
-                      <../Figures/Paper11_page05.jpg> <../Figures/Paper13_page15.png>] [23]
-<../Figures/Paper11_page10.jpg, id=718, 600.74437pt x 602.25pt>
+                      <../Figures/Paper11_page05.jpg> <../Figures/Paper13_page15.png>] [22]
+<../Figures/Paper11_page10.jpg, id=574, 600.74437pt x 602.25pt>
 File: ../Figures/Paper11_page10.jpg Graphic file (type jpg)
 <use ../Figures/Paper11_page10.jpg>
 Package pdftex.def Info: ../Figures/Paper11_page10.jpg  used on input line 394.
@@ -669,18 +669,18 @@ Underfull \hbox (badness 10000) in paragraph at lines 409--410
 \OT1/cmr/m/n/12 adap-ta-tion with-out
  []
 
-[24
+[23
 pdfTeX warning (ext4): destination with the same identifier (name{figure.2.5}) has been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
 l.419 
        <../Figures/Paper11_page10.jpg>]
-<../Figures/Paper09_page04.jpg, id=727, 678.535pt x 339.2675pt>
+<../Figures/Paper09_page04.jpg, id=582, 678.535pt x 339.2675pt>
 File: ../Figures/Paper09_page04.jpg Graphic file (type jpg)
 <use ../Figures/Paper09_page04.jpg>
 Package pdftex.def Info: ../Figures/Paper09_page04.jpg  used on input line 422.
 (pdftex.def)             Requested size: 386.95894pt x 193.47766pt.
-<../Figures/Paper01_page03.png, id=730, 797.98125pt x 246.9225pt>
+<../Figures/Paper01_page03.png, id=585, 797.98125pt x 246.9225pt>
 File: ../Figures/Paper01_page03.png Graphic file (type png)
 <use ../Figures/Paper01_page03.png>
 Package pdftex.def Info: ../Figures/Paper01_page03.png  used on input line 429.
@@ -775,7 +775,7 @@ Underfull \hbox (badness 1655) in paragraph at lines 442--443
 \OT1/cmr/m/n/12 netic/semantic er-rors
  []
 
-<../Figures/Paper22_page02.jpg, id=735, 831.105pt x 438.63875pt>
+<../Figures/Paper22_page02.jpg, id=590, 831.105pt x 438.63875pt>
 File: ../Figures/Paper22_page02.jpg Graphic file (type jpg)
 <use ../Figures/Paper22_page02.jpg>
 Package pdftex.def Info: ../Figures/Paper22_page02.jpg  used on input line 455.
@@ -885,7 +885,7 @@ Underfull \hbox (badness 1348) in paragraph at lines 472--472
 \OT1/cmr/m/n/12 seg-men-ta-tion + Forced
  []
 
-[25
+[24
 pdfTeX warning (ext4): destination with the same identifier (name{table.2.1}) has been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
@@ -1035,7 +1035,7 @@ Underfull \hbox (badness 10000) in paragraph at lines 519--520
 []\OT1/cmr/m/n/12 Low (Needs
  []
 
-[26
+[25
 pdfTeX warning (ext4): destination with the same identifier (name{figure.2.6}) has been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
@@ -1045,7 +1045,7 @@ pdfTeX warning (ext4): destination with the same identifier (name{figure.2.7}) h
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
 l.529     \item \cite
-                     {talafha2023nshot} and \cite{wang2024can} expand on the... <../Figures/Paper09_page04.jpg> <../Figures/Paper01_page03.png (PNG copy)>] [27
+                     {talafha2023nshot} and \cite{wang2024can} expand on the... <../Figures/Paper09_page04.jpg> <../Figures/Paper01_page03.png (PNG copy)>] [26
 pdfTeX warning (ext4): destination with the same identifier (name{table.2.2}) has been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
@@ -1055,49 +1055,49 @@ pdfTeX warning (ext4): destination with the same identifier (name{figure.2.8}) h
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
 l.533 \end{itemize}
-                    <../Figures/Paper22_page02.jpg>] [28
+                    <../Figures/Paper22_page02.jpg>] [27
 pdfTeX warning (ext4): destination with the same identifier (name{table.2.3}) has been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
 l.544 
-      ] [29
+      ] [28
 pdfTeX warning (ext4): destination with the same identifier (name{table.2.4}) has been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
 l.550     \item \textbf
                        {Environmental Adaptability:} Current noise cancellat...]
-<../Figures/Paper17_page20.png, id=779, 1042.64531pt x 552.56438pt>
+<../Figures/Paper17_page20.png, id=635, 1042.64531pt x 552.56438pt>
 File: ../Figures/Paper17_page20.png Graphic file (type png)
 <use ../Figures/Paper17_page20.png>
 Package pdftex.def Info: ../Figures/Paper17_page20.png  used on input line 561.
 (pdftex.def)             Requested size: 386.95894pt x 205.06953pt.
-<../Figures/Paper17_page23.png, id=784, 725.71124pt x 545.03625pt>
+<../Figures/Paper17_page23.png, id=640, 725.71124pt x 545.03625pt>
 File: ../Figures/Paper17_page23.png Graphic file (type png)
 <use ../Figures/Paper17_page23.png>
 Package pdftex.def Info: ../Figures/Paper17_page23.png  used on input line 570.
 (pdftex.def)             Requested size: 386.95894pt x 290.62263pt.
-<../Figures/Paper21_page04.jpg, id=790, 831.105pt x 448.67625pt>
+<../Figures/Paper21_page04.jpg, id=646, 831.105pt x 448.67625pt>
 File: ../Figures/Paper21_page04.jpg Graphic file (type jpg)
 <use ../Figures/Paper21_page04.jpg>
 Package pdftex.def Info: ../Figures/Paper21_page04.jpg  used on input line 579.
 (pdftex.def)             Requested size: 386.95894pt x 208.8993pt.
- [30
+ [29
 pdfTeX warning (ext4): destination with the same identifier (name{table.2.5}) has been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
 l.582     \end{figure}
                       ]
-<../Figures/Paper22_page06.jpg, id=803, 626.34pt x 1059.96pt>
+<../Figures/Paper22_page06.jpg, id=658, 626.34pt x 1059.96pt>
 File: ../Figures/Paper22_page06.jpg Graphic file (type jpg)
 <use ../Figures/Paper22_page06.jpg>
 Package pdftex.def Info: ../Figures/Paper22_page06.jpg  used on input line 586.
 (pdftex.def)             Requested size: 386.95894pt x 654.87175pt.
- [31
+ [30
 pdfTeX warning (ext4): destination with the same identifier (name{figure.2.9}) has been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
 l.597 \chapter
-              {Methodology and Research Design} <../Figures/Paper17_page20.png>] [32
+              {Methodology and Research Design} <../Figures/Paper17_page20.png>] [31
 pdfTeX warning (ext4): destination with the same identifier (name{figure.2.10}) has been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
@@ -1107,27 +1107,27 @@ pdfTeX warning (ext4): destination with the same identifier (name{figure.2.11}) 
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
 l.597 \chapter
-              {Methodology and Research Design} <../Figures/Paper17_page23.png> <../Figures/Paper21_page04.jpg>] [33
+              {Methodology and Research Design} <../Figures/Paper17_page23.png> <../Figures/Paper21_page04.jpg>] [32
 pdfTeX warning (ext4): destination with the same identifier (name{figure.2.12}) has been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
 l.597 \chapter
               {Methodology and Research Design} <../Figures/Paper22_page06.jpg>]
 Chapter 3.
-<../Figures/Paper03_page03.png, id=822, 479.7925pt x 308.15125pt>
+<../Figures/Paper03_page03.png, id=678, 479.7925pt x 308.15125pt>
 File: ../Figures/Paper03_page03.png Graphic file (type png)
 <use ../Figures/Paper03_page03.png>
 Package pdftex.def Info: ../Figures/Paper03_page03.png  used on input line 611.
 (pdftex.def)             Requested size: 386.95894pt x 248.52907pt.
-[34
+[33
 
 ]
-<../Charts/plantuml_flowchart_for_the_whole_project.png, id=833, 692.5875pt x 644.4075pt>
+<../Charts/plantuml_flowchart_for_the_whole_project.png, id=689, 692.5875pt x 644.4075pt>
 File: ../Charts/plantuml_flowchart_for_the_whole_project.png Graphic file (type png)
 <use ../Charts/plantuml_flowchart_for_the_whole_project.png>
 Package pdftex.def Info: ../Charts/plantuml_flowchart_for_the_whole_project.png  used on input line 624.
 (pdftex.def)             Requested size: 435.32419pt x 405.04475pt.
- [35
+ [34
 pdfTeX warning (ext4): destination with the same identifier (name{figure.3.1}) has been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
@@ -1137,109 +1137,98 @@ File: ../Figures/Paper20_page02.jpg Graphic file (type jpg)
 <use ../Figures/Paper20_page02.jpg>
 Package pdftex.def Info: ../Figures/Paper20_page02.jpg  used on input line 647.
 (pdftex.def)             Requested size: 386.95894pt x 306.87782pt.
- [36
+ [35
 pdfTeX warning (ext4): destination with the same identifier (name{figure.3.2}) has been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
 l.653 
        <../Charts/plantuml_flowchart_for_the_whole_project.png>]
-<../Figures/Paper12_page04.jpg, id=850, 519.44063pt x 369.63094pt>
+<../Figures/Paper12_page04.jpg, id=705, 519.44063pt x 369.63094pt>
 File: ../Figures/Paper12_page04.jpg Graphic file (type jpg)
 <use ../Figures/Paper12_page04.jpg>
 Package pdftex.def Info: ../Figures/Paper12_page04.jpg  used on input line 656.
 (pdftex.def)             Requested size: 386.95894pt x 275.35564pt.
- [37
+ [36
 pdfTeX warning (ext4): destination with the same identifier (name{figure.3.3}) has been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
 l.673     \item \textbf
                        {Microphone Array:} A custom PCB featuring 4x \textbf...]
-<../Figures/Paper13_page10.png, id=859, 1046.40938pt x 478.03593pt>
+<../Figures/Paper13_page10.png, id=715, 1046.40938pt x 478.03593pt>
 File: ../Figures/Paper13_page10.png Graphic file (type png)
 <use ../Figures/Paper13_page10.png>
 Package pdftex.def Info: ../Figures/Paper13_page10.png  used on input line 679.
 (pdftex.def)             Requested size: 386.95894pt x 176.7757pt.
-<../Charts/GanttChart.png, id=861, 750.55406pt x 374.90062pt>
+<../Charts/GanttChart.png, id=717, 867.24pt x 578.16pt>
 File: ../Charts/GanttChart.png Graphic file (type png)
 <use ../Charts/GanttChart.png>
 Package pdftex.def Info: ../Charts/GanttChart.png  used on input line 689.
-(pdftex.def)             Requested size: 483.69684pt x 241.61168pt.
- [38
+(pdftex.def)             Requested size: 483.69684pt x 322.47055pt.
+ [37
 pdfTeX warning (ext4): destination with the same identifier (name{figure.3.4}) has been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
 l.697     \item \textbf
-                       {Phase 3: Hardware Prototyping:} PCB design for the m... <../Figures/Paper12_page04.jpg>] [39
+                       {Phase 3: Hardware Prototyping:} PCB design for the m... <../Figures/Paper12_page04.jpg>] [38
 pdfTeX warning (ext4): destination with the same identifier (name{figure.3.5}) has been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
 l.713     \item \textbf
-                       {Privacy and Consent:} The device is designed with a ... <../Figures/Paper13_page10.png>] [40
+                       {Privacy and Consent:} The device is designed with a ... <../Figures/Paper13_page10.png>] (Graduation_Project_Book.bbl [39
 pdfTeX warning (ext4): destination with the same identifier (name{figure.3.6}) has been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
-l.718 \chapter
-              {Implementation} <../Charts/GanttChart.png>]
-Chapter 4.
-[41
+l.1 \begin{thebibliography}{10}
+                                <../Charts/GanttChart.png>] [40
 
-]
-Chapter 5.
-[42
-
-]
-Chapter 6.
-[43
-
-]
-Chapter 7.
-(Graduation_Project_Book.bbl [44
-
-] [45
-
-] [46]) [47]
+] [41]) [42]
 Appendix A.
 
-Underfull \hbox (badness 1448) in paragraph at lines 819--819
-[]\OT1/cmr/m/n/12 Field tri-als, La-tency mea-sure-ment, User
+Underfull \hbox (badness 10000) in paragraph at lines 740--740
+[]\OT1/cmr/bx/n/12 Design &
  []
 
-[48
+
+Overfull \hbox (5.21118pt too wide) in paragraph at lines 744--744
+[]\OT1/cmr/bx/n/12 Documentation| 
+ []
+
+[43
 
 
 pdfTeX warning (ext4): destination with the same identifier (name{table.A.1}) has been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
-l.826 \chapter
+l.751 \chapter
               {Technical Specifications}]
 Appendix B.
-[49
+[44
 
 
 pdfTeX warning (ext4): destination with the same identifier (name{table.B.1}) has been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
-l.852 \end{document}
+l.779 \end{document}
                     ] (Graduation_Project_Book.aux)
  ***********
 LaTeX2e <2025-11-01>
 L3 programming layer <2025-11-06>
  ***********
 Package rerunfilecheck Info: File `Graduation_Project_Book.out' has not changed.
-(rerunfilecheck)             Checksum: 95827EE4A5164F79B0C4459F9C6A5C94;14230.
+(rerunfilecheck)             Checksum: 42B1BC32FA218123F84752BC807BDAA2;9562.
  ) 
 Here is how much of TeX's memory you used:
- 10953 strings out of 467871
- 176149 string characters out of 5413052
- 607520 words of memory out of 5000000
- 39490 multiletter control sequences out of 15000+600000
+ 10892 strings out of 467871
+ 175398 string characters out of 5413051
+ 606493 words of memory out of 5000000
+ 39462 multiletter control sequences out of 15000+600000
  633939 words of font info for 61 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
  75i,11n,79p,1537b,605s stack positions out of 10000i,1000n,20000p,200000b,200000s
  <C:\Users\EngSherifMostafa\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\tcrm1200.pk><C:/Users/EngSherifMostafa/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmbx12.pfb><C:/Users/EngSherifMostafa/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmex10.pfb><C:/Users/EngSherifMostafa/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmmi12.pfb><C:/Users/EngSherifMostafa/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmmi8.pfb><C:/Users/EngSherifMostafa/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmr12.pfb><C:/Users/EngSherifMostafa/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmr6.pfb><C:/Users/EngSherifMostafa/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmr8.pfb><C:/Users/EngSherifMostafa/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmsy10.pfb><C:/Users/EngSherifMostafa/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmti12.pfb>
-Output written on Graduation_Project_Book.pdf (50 pages, 3562486 bytes).
+Output written on Graduation_Project_Book.pdf (45 pages, 3777621 bytes).
 PDF statistics:
- 1033 PDF objects out of 1200 (max. 8388607)
- 221 named destinations out of 1000 (max. 500000)
- 771 words of extra memory for PDF output out of 10000 (max. 10000000)
+ 864 PDF objects out of 1000 (max. 8388607)
+ 188 named destinations out of 1000 (max. 500000)
+ 547 words of extra memory for PDF output out of 10000 (max. 10000000)
 

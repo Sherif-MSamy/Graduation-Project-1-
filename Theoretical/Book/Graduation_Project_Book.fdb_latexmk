@@ -1,14 +1,14 @@
 # Fdb version 4
-["bibtex Graduation_Project_Book"] 1764953992.06015 "Graduation_Project_Book.aux" "Graduation_Project_Book.bbl" "Graduation_Project_Book" 1764953995.28468 0
+["bibtex Graduation_Project_Book"] 1765935619.49858 "Graduation_Project_Book.aux" "Graduation_Project_Book.bbl" "Graduation_Project_Book" 1765935623.10643 0
   "./references.bib" 1764953937 11665 c7b2b2508775653318163a9c49fb6a49 ""
   "C:/Users/EngSherifMostafa/AppData/Local/Programs/MiKTeX/bibtex/bst/bibtex/ieeetr.bst" 1291864344 18361 1a00e58565e7f19bf2b3e1bfb82254ae ""
-  "Graduation_Project_Book.aux" 1764953994 29252 e3a218ca0858d0349f7582f64eebf0d0 "pdflatex"
+  "Graduation_Project_Book.aux" 1765935622 25435 7ac017206723a79b10a8d5ea78dd7dcb "pdflatex"
   (generated)
   "Graduation_Project_Book.bbl"
   "Graduation_Project_Book.blg"
   (rewritten before read)
-["pdflatex"] 1764953992.35687 "d:/Projects/Software_Engineering/Artificial_Intelligence/Deaf-Mute-Assistance-Device/Theoretical/Book/Graduation_Project_Book.tex" "Graduation_Project_Book.pdf" "Graduation_Project_Book" 1764953995.28622 0
-  "../Charts/GanttChart.png" 1764461853 21153 429d3143e6a2dc5ee21dedbc37b92368 ""
+["pdflatex"] 1765935619.8656 "d:/Projects/Software_Engineering/Artificial_Intelligence/Deaf-Mute-Assistance-Device/Theoretical/Book/Graduation_Project_Book.tex" "Graduation_Project_Book.pdf" "Graduation_Project_Book" 1765935623.10715 0
+  "../Charts/GanttChart.png" 1765933781 270381 f1850ccaf6e6b2e5b10fcd74b5b442cc ""
   "../Charts/plantuml_flowchart_for_the_whole_project.png" 1763944011 21757 9e3fe4dcc5d7ec54fd8895d93352c0cd ""
   "../Figures/Paper01_page03.png" 1764417906 213591 00cbc9d7a1a3bce432ae3a7707b0756c ""
   "../Figures/Paper02_page02.png" 1764417906 160544 fe5ab59e3d5e0747d746a6fcb116b696 ""
@@ -36,7 +36,7 @@
   "../Logo/logo_FENG.png" 1763935830 40802 5a93d1c298fb7bae9277525de5a96127 ""
   "C:/Users/EngSherifMostafa/AppData/Local/MiKTeX/fonts/map/pdftex/pdftex.map" 1764770967 82039 32c00b46ec68f3ddea0147d75839907f ""
   "C:/Users/EngSherifMostafa/AppData/Local/MiKTeX/fonts/pk/ljfour/jknappen/ec/dpi600/tcrm1200.pk" 1764452818 14064 1a7f6791985f0777ba3fd666f115437b ""
-  "C:/Users/EngSherifMostafa/AppData/Local/MiKTeX/miktex/data/le/pdftex/pdflatex.fmt" 1764934052 13338835 311d19e0535829e3f084a84ee68a485a ""
+  "C:/Users/EngSherifMostafa/AppData/Local/MiKTeX/miktex/data/le/pdftex/pdflatex.fmt" 1765929102 13338836 fed53c2233cbe448fd9dcb16ba8b51f7 ""
   "C:/Users/EngSherifMostafa/AppData/Local/Programs/MiKTeX/fonts/tfm/jknappen/ec/tcrm1200.tfm" 993062508 1444 95ffe0f19b974d50849790c8225c7ef7 ""
   "C:/Users/EngSherifMostafa/AppData/Local/Programs/MiKTeX/fonts/tfm/public/amsfonts/cmextra/cmex7.tfm" 1233951848 1004 54797486969f23fa377b128694d548df ""
   "C:/Users/EngSherifMostafa/AppData/Local/Programs/MiKTeX/fonts/tfm/public/amsfonts/cmextra/cmex8.tfm" 1233951848 988 bdf658c3bfc2d96d3c8b02cfc1c94c20 ""
@@ -111,14 +111,14 @@
   "C:/Users/EngSherifMostafa/AppData/Local/Programs/MiKTeX/tex/latex/setspace/setspace.sty" 1670403145 22490 8cac309b79a4c53a4ffce4b1b07aead0 ""
   "C:/Users/EngSherifMostafa/AppData/Local/Programs/MiKTeX/tex/latex/titlesec/titlesec.sty" 1736608268 48766 87a17a4ef312a39cd43896e34a679a56 ""
   "C:/Users/EngSherifMostafa/AppData/Local/Programs/MiKTeX/tex/latex/url/url.sty" 1388490452 12796 8edb7d69a20b857904dd0ea757c14ec9 ""
-  "Graduation_Project_Book.aux" 1764953994 29252 e3a218ca0858d0349f7582f64eebf0d0 "pdflatex"
-  "Graduation_Project_Book.bbl" 1764953992 6688 385813cb8a61cf8cee93ff984b0bf468 "bibtex Graduation_Project_Book"
-  "Graduation_Project_Book.lof" 1764953994 5736 5b8d167cd6006c371f2401f126b540aa "pdflatex"
-  "Graduation_Project_Book.lot" 1764953994 1237 967b9a1ac5b89c5be36159d95101ac86 "pdflatex"
-  "Graduation_Project_Book.out" 1764953994 14230 95827ee4a5164f79b0c4459f9c6a5c94 "pdflatex"
-  "Graduation_Project_Book.tex" 1764952049 63445 2057714704b444e055805ea561129a51 ""
-  "Graduation_Project_Book.toc" 1764953994 7028 3afef5ff657d69829c539a42a0239c3e "pdflatex"
-  "d:/Projects/Software_Engineering/Artificial_Intelligence/Deaf-Mute-Assistance-Device/Theoretical/Book/Graduation_Project_Book.tex" 1764952049 63445 2057714704b444e055805ea561129a51 ""
+  "Graduation_Project_Book.aux" 1765935622 25435 7ac017206723a79b10a8d5ea78dd7dcb "pdflatex"
+  "Graduation_Project_Book.bbl" 1765935619 6688 385813cb8a61cf8cee93ff984b0bf468 "bibtex Graduation_Project_Book"
+  "Graduation_Project_Book.lof" 1765935622 5656 ca4e5cc00bd27a1fc5e83ef71648c2ad "pdflatex"
+  "Graduation_Project_Book.lot" 1765935622 1150 581bcff6050ede23b7a7fdce3b87b12f "pdflatex"
+  "Graduation_Project_Book.out" 1765935622 9562 42b1bc32fa218123f84752bc807bdaa2 "pdflatex"
+  "Graduation_Project_Book.tex" 1765935615 61969 537b54debd5afaff878d9368806b5f35 ""
+  "Graduation_Project_Book.toc" 1765935622 4677 2c4c3bb9ccfe0a645a581fa1016b0aac "pdflatex"
+  "d:/Projects/Software_Engineering/Artificial_Intelligence/Deaf-Mute-Assistance-Device/Theoretical/Book/Graduation_Project_Book.tex" 1765935615 61969 537b54debd5afaff878d9368806b5f35 ""
   (generated)
   "Graduation_Project_Book.aux"
   "Graduation_Project_Book.lof"
