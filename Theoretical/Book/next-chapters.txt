@@ -73,3 +73,65 @@
 
 \section{Recommendations for Future Work}
 % Content for 7.3
+
+
+
+
+
+
+% --- Chapter 4: Software Implementation ---
+\chapter{Software Implementation}
+
+\section{Mobile Companion Application}
+To enhance the usability of the smart glasses, a dedicated mobile companion application was developed using \textbf{React Native} and the \textbf{Expo} framework. This cross-platform approach ensures compatibility with both Android and iOS devices, providing a seamless interface for configuration and secondary feedback.
+
+\subsection{Offline Transcription Engine}
+A core feature of the application is its ability to perform \textbf{Offline Speech-to-Text} directly on the smartphone. This is achieved by integrating the \textbf{whisper.rn} library, a React Native binding for the high-performance C++ implementation of Whisper (whisper.cpp).
+Upon first launch, the application downloads a quantized Whisper model (e.g., \texttt{ggml-tiny.en.bin}) to the device's local document directory. This allows the app to function entirely without an internet connection, preserving user privacy and ensuring reliability in low-connectivity environments. The audio pipeline utilizes \textbf{Voice Activity Detection (VAD)} to trigger transcription only when speech is detected, optimizing battery life and processing resources.
+
+\subsection{User Interface and User Experience (UI/UX)}
+The application features a modern, intuitive interface designed with accessibility in mind. The navigation flow consists of three primary screens:
+
+\subsubsection{Landing and Connection}
+The entry screen (Figure \ref{fig:app_landing}) provides a simple, clutter-free interface for initiating the connection with the smart glasses. It features a prominent "Connect" button and access to the User Guide, ensuring that users can quickly set up their session.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.4\textwidth]{../../Software/App Pictures/1.jpg}
+    \caption{The Landing Screen of the Companion App, featuring the connection interface.}
+    \label{fig:app_landing}
+\end{figure}
+
+\subsubsection{Device Configuration}
+Once connected, the user is presented with the "Home Connected" dashboard (Figure \ref{fig:app_settings}). This screen allows for real-time adjustment of the smart glasses' display parameters. Users can toggle between:
+\begin{itemize}
+    \item \textbf{Brightness Control:} Adjusting the luminance of the OLED/Optical display for different lighting conditions.
+    \item \textbf{Font Size:} customizing the text size of the subtitles to accommodate users with varying degrees of visual acuity.
+\end{itemize}
+These settings use a slider interface for granular control, with immediate visual feedback.
+
+\begin{figure}[H]
+    \centering
+    \begin{minipage}{0.45\textwidth}
+        \centering
+        \includegraphics[width=0.9\textwidth]{../../Software/App Pictures/2.jpg}
+        \caption{Settings Dashboard showing Brightness Control.}
+        \label{fig:app_settings}
+    \end{minipage}\hfill
+    \begin{minipage}{0.45\textwidth}
+        \centering
+        \includegraphics[width=0.9\textwidth]{../../Software/App Pictures/3.jpg}
+        \caption{Settings Dashboard showing Font Size Control.}
+        \label{fig:app_font}
+    \end{minipage}
+\end{figure}
+
+\subsubsection{Real-Time Transcription View}
+The Transcription screen (Figure \ref{fig:app_transcription}) serves as a secondary display and history log. It shows the real-time stream of recognized text, separating stable (finalized) text from tentative (streaming) text. Additionally, it integrates a \textbf{Text-to-Speech (TTS)} module, allowing the device to vocalize the transcribed text, which is particularly useful for users who may prefer audio feedback or for verifying the transcription accuracy.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.4\textwidth]{../../Software/App Pictures/4.jpg}
+    \caption{Real-Time Transcription view with history log and recording controls.}
+    \label{fig:app_transcription}
+\end{figure}

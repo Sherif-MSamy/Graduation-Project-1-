@@ -174,20 +174,6 @@ INPUT ..\Figures\Paper03_page05.png
 INPUT ..\Figures\Paper03_page05.png
 INPUT ..\Figures\Paper03_page05.png
 INPUT ..\Figures\Paper03_page05.png
-INPUT ..\Figures\Paper12_page01.jpg
-INPUT ..\Figures\Paper12_page01.jpg
-INPUT ..\Figures\Paper12_page01.jpg
-INPUT ..\Figures\Paper12_page01.jpg
-INPUT ..\Figures\Paper12_page01.jpg
-INPUT ..\Figures\Paper12_page01.jpg
-INPUT ..\Figures\Paper12_page01.jpg
-INPUT ..\Figures\Paper21_page03.jpg
-INPUT ..\Figures\Paper21_page03.jpg
-INPUT ..\Figures\Paper21_page03.jpg
-INPUT ..\Figures\Paper21_page03.jpg
-INPUT ..\Figures\Paper21_page03.jpg
-INPUT ..\Figures\Paper21_page03.jpg
-INPUT ..\Figures\Paper21_page03.jpg
 INPUT ..\Figures\Paper11_page08.jpg
 INPUT ..\Figures\Paper11_page08.jpg
 INPUT ..\Figures\Paper11_page08.jpg
@@ -202,13 +188,6 @@ INPUT ..\Figures\Paper13_page07.png
 INPUT ..\Figures\Paper13_page07.png
 INPUT ..\Figures\Paper13_page07.png
 INPUT ..\Figures\Paper13_page07.png
-INPUT ..\Figures\Paper20_page02.jpg
-INPUT ..\Figures\Paper20_page02.jpg
-INPUT ..\Figures\Paper20_page02.jpg
-INPUT ..\Figures\Paper20_page02.jpg
-INPUT ..\Figures\Paper20_page02.jpg
-INPUT ..\Figures\Paper20_page02.jpg
-INPUT ..\Figures\Paper20_page02.jpg
 INPUT ..\Figures\Paper02_page02.png
 INPUT ..\Figures\Paper02_page02.png
 INPUT ..\Figures\Paper02_page02.png
@@ -224,20 +203,6 @@ INPUT ..\Figures\Paper11_page04.jpg
 INPUT ..\Figures\Paper11_page04.jpg
 INPUT ..\Figures\Paper11_page04.jpg
 INPUT ..\Figures\Paper11_page04.jpg
-INPUT ..\Figures\Paper11_page11.jpg
-INPUT ..\Figures\Paper11_page11.jpg
-INPUT ..\Figures\Paper11_page11.jpg
-INPUT ..\Figures\Paper11_page11.jpg
-INPUT ..\Figures\Paper11_page11.jpg
-INPUT ..\Figures\Paper11_page11.jpg
-INPUT ..\Figures\Paper11_page11.jpg
-INPUT ..\Figures\Paper11_page05.jpg
-INPUT ..\Figures\Paper11_page05.jpg
-INPUT ..\Figures\Paper11_page05.jpg
-INPUT ..\Figures\Paper11_page05.jpg
-INPUT ..\Figures\Paper11_page05.jpg
-INPUT ..\Figures\Paper11_page05.jpg
-INPUT ..\Figures\Paper11_page05.jpg
 INPUT ..\Figures\Paper13_page15.png
 INPUT ..\Figures\Paper13_page15.png
 INPUT ..\Figures\Paper13_page15.png
@@ -259,13 +224,6 @@ INPUT ..\Figures\Paper09_page04.jpg
 INPUT ..\Figures\Paper09_page04.jpg
 INPUT ..\Figures\Paper09_page04.jpg
 INPUT ..\Figures\Paper09_page04.jpg
-INPUT ..\Figures\Paper01_page03.png
-INPUT ..\Figures\Paper01_page03.png
-INPUT ..\Figures\Paper01_page03.png
-INPUT ..\Figures\Paper01_page03.png
-INPUT ..\Figures\Paper01_page03.png
-INPUT ..\Figures\Paper01_page03.png
-INPUT ..\Figures\Paper01_page03.png
 INPUT ..\Figures\Paper22_page02.jpg
 INPUT ..\Figures\Paper22_page02.jpg
 INPUT ..\Figures\Paper22_page02.jpg
@@ -273,13 +231,6 @@ INPUT ..\Figures\Paper22_page02.jpg
 INPUT ..\Figures\Paper22_page02.jpg
 INPUT ..\Figures\Paper22_page02.jpg
 INPUT ..\Figures\Paper22_page02.jpg
-INPUT ..\Figures\Paper17_page20.png
-INPUT ..\Figures\Paper17_page20.png
-INPUT ..\Figures\Paper17_page20.png
-INPUT ..\Figures\Paper17_page20.png
-INPUT ..\Figures\Paper17_page20.png
-INPUT ..\Figures\Paper17_page20.png
-INPUT ..\Figures\Paper17_page20.png
 INPUT ..\Figures\Paper17_page23.png
 INPUT ..\Figures\Paper17_page23.png
 INPUT ..\Figures\Paper17_page23.png
@@ -315,24 +266,38 @@ INPUT ..\Charts\plantuml_flowchart_for_the_whole_project.png
 INPUT ..\Charts\plantuml_flowchart_for_the_whole_project.png
 INPUT ..\Charts\plantuml_flowchart_for_the_whole_project.png
 INPUT ..\Charts\plantuml_flowchart_for_the_whole_project.png
+INPUT ..\..\Software\App Pictures\2.jpg
+INPUT ..\..\Software\App Pictures\2.jpg
+INPUT ..\..\Software\App Pictures\2.jpg
+INPUT ..\..\Software\App Pictures\2.jpg
+INPUT ..\..\Software\App Pictures\2.jpg
+INPUT ..\..\Software\App Pictures\2.jpg
+INPUT ..\..\Software\App Pictures\2.jpg
+INPUT ..\..\Software\App Pictures\4.jpg
+INPUT ..\..\Software\App Pictures\4.jpg
+INPUT ..\..\Software\App Pictures\4.jpg
+INPUT ..\..\Software\App Pictures\4.jpg
+INPUT ..\..\Software\App Pictures\4.jpg
+INPUT ..\..\Software\App Pictures\4.jpg
+INPUT ..\..\Software\App Pictures\4.jpg
 INPUT ..\Figures\Paper20_page02.jpg
 INPUT ..\Figures\Paper20_page02.jpg
 INPUT ..\Figures\Paper20_page02.jpg
 INPUT ..\Figures\Paper20_page02.jpg
-INPUT ..\Figures\Paper12_page04.jpg
-INPUT ..\Figures\Paper12_page04.jpg
-INPUT ..\Figures\Paper12_page04.jpg
-INPUT ..\Figures\Paper12_page04.jpg
-INPUT ..\Figures\Paper12_page04.jpg
-INPUT ..\Figures\Paper12_page04.jpg
-INPUT ..\Figures\Paper12_page04.jpg
-INPUT ..\Figures\Paper13_page10.png
-INPUT ..\Figures\Paper13_page10.png
-INPUT ..\Figures\Paper13_page10.png
-INPUT ..\Figures\Paper13_page10.png
-INPUT ..\Figures\Paper13_page10.png
-INPUT ..\Figures\Paper13_page10.png
-INPUT ..\Figures\Paper13_page10.png
+INPUT ..\Figures\Paper20_page02.jpg
+INPUT ..\Figures\Paper20_page02.jpg
+INPUT ..\Figures\Paper20_page02.jpg
+INPUT ..\Figures\Paper12_page01.jpg
+INPUT ..\Figures\Paper12_page01.jpg
+INPUT ..\Figures\Paper12_page01.jpg
+INPUT ..\Figures\Paper12_page01.jpg
+INPUT ..\Figures\Paper12_page01.jpg
+INPUT ..\Figures\Paper12_page01.jpg
+INPUT ..\Figures\Paper12_page01.jpg
+INPUT ..\Figures\Paper13_page07.png
+INPUT ..\Figures\Paper13_page07.png
+INPUT ..\Figures\Paper13_page07.png
+INPUT ..\Figures\Paper13_page07.png
 INPUT ..\Charts\GanttChart.png
 INPUT ..\Charts\GanttChart.png
 INPUT ..\Charts\GanttChart.png
