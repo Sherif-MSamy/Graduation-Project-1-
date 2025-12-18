@@ -1,0 +1,779 @@
+\documentclass[12pt, a4paper]{report}
+\usepackage[utf8]{inputenc}
+\usepackage{graphicx}
+\usepackage{titlesec}
+\usepackage[hidelinks]{hyperref}
+\usepackage{geometry}
+\usepackage{fancyhdr}
+\usepackage{setspace}
+\usepackage{amsmath}
+\usepackage{float}
+
+
+% Geometry settings
+\geometry{
+ a4paper,
+ total={170mm,257mm},
+ left=25mm,
+ top=25mm,
+}
+
+% Line spacing
+\onehalfspacing
+
+\begin{document}
+
+% --- Front Matter ---
+\begin{titlepage}
+    \centering
+    \begin{figure}[h!]
+        \centering
+        \includegraphics[height=3cm]{../Logo/logo_FENG.png}
+        \hfill
+        \includegraphics[height=3cm]{../Logo/logo_CCEP.jpeg}
+    \end{figure}
+    
+    \vspace{0.5cm} 
+    {\large \bfseries Benha University\\ Faculty of Engineering\\ Communication and Computer Engineering \par}
+    
+    \vspace{2cm} 
+    {\Huge \bfseries Graduation Project Book\\ Deaf-Mute Assistance Device \par}
+    
+    \vspace{1cm} 
+    
+    {\large \textbf{Team Members} \par}
+    {\large Sherif Mostafa Samy Ahmed \par}
+    {\large Maryam Alsayed Menshawi \par}
+    {\large Ahmed Emad El-Sayed Ragab \par}
+    {\large Salma Gamal Saadon \par}
+    {\large Omar Mohamed Adel Mostafa \par}
+    
+    \vspace{1.5cm} 
+    
+    {\large \textbf{Supervisors:} \par}
+    {\large Dr. Sabah Saad \par}
+    {\large Dr. Essam Aloleimi \par}    
+    
+    \vfill
+    
+    {\large \today \par}
+\end{titlepage}
+
+\chapter*{Acknowledgment}
+\addcontentsline{toc}{chapter}{Acknowledgment}
+
+We wish to express our profound gratitude to \textbf{Allah Almighty} for bestowing upon us the strength, knowledge, and perseverance required to accomplish this work.
+
+We extend our sincere appreciation to our distinguished supervisors, \textbf{Dr. Sabah Saad} and \textbf{Dr. Essam Aloleimi}, for their invaluable guidance, technical expertise, and continuous support throughout the lifecycle of this project. Their insightful feedback and scholarly mentorship were instrumental in shaping the research direction and overcoming technical challenges.
+
+We also gratefully acknowledge the Department of Computer Engineering at the Faculty of Engineering at Shoubra, Benha University, for providing the academic environment and necessary resources that facilitated this research.
+
+Finally, we are deeply indebted to our parents and families for their unwavering support, patience, and encouragement, which have served as a constant source of motivation throughout our academic journey.
+
+\chapter*{Abstract}
+\addcontentsline{toc}{chapter}{Abstract}
+
+This graduation project addresses the significant communication challenges faced by individuals with hearing impairments, particularly within the context of the Egyptian Arabic dialect and noisy environments. Existing speech recognition technologies often exhibit limited accuracy and adaptability for regional dialects, hindering real-time assistive applications. To overcome these limitations, this research presents the development of a novel wearable solution: smart glasses equipped with an advanced Automatic Speech Recognition (ASR) system. The system leverages state-of-the-art ASR models, specifically fine-tuned for the intricacies of Egyptian Arabic, and integrates a sophisticated microphone array for robust noise cancellation. The methodology involved designing a lightweight, affordable hardware prototype and developing specialized algorithms to ensure minimal latency in transcribing spoken language into real-time subtitles displayed on the smart glasses. The primary outcome is a functional prototype capable of accurately transcribing Egyptian Arabic speech in diverse acoustic settings, thereby significantly enhancing communication accessibility and fostering greater independence for the hearing-impaired community. This work lays foundational groundwork for future bidirectional communication capabilities, including the integration of Sign Language Recognition.
+
+\tableofcontents
+\listoffigures
+\listoftables
+
+\chapter*{Table of Abbreviations}
+\addcontentsline{toc}{chapter}{Table of Abbreviations}
+\begin{table}[H]
+    \centering
+    \resizebox{\textwidth}{!}{%
+    \begin{tabular}{|l|p{6cm}|l|p{6cm}|}
+        \hline
+        \textbf{Abbr.} & \textbf{Description} & \textbf{Abbr.} & \textbf{Description} \\
+        \hline
+        ADC & Analog-to-Digital Conversion & ADI & Arabic Dialect Identification \\
+        \hline
+        AI & Artificial Intelligence & ANC & Active Noise Cancellation \\
+        \hline
+        AR & Augmented Reality & ASR & Automatic Speech Recognition \\
+        \hline
+        AT & Assistive Technology & BoH & Bag of Hallucinations \\
+        \hline
+        CAD & Computer-Aided Design & CPU & Central Processing Unit \\
+        \hline
+        CTC & Connectionist Temporal Classification & DC & Direct Current \\
+        \hline
+        DNN & Deep Neural Network & DSP & Digital Signal Processing \\
+        \hline
+        DSR & Design Science Research & E2E & End-to-End \\
+        \hline
+        EGY & Egyptian Arabic & FFT & Fast Fourier Transform \\
+        \hline
+        GPU & Graphics Processing Unit & HMM & Hidden Markov Model \\
+        \hline
+        I2C & Inter-Integrated Circuit & I2S & Inter-IC Sound \\
+        \hline
+        ICL & In-Context Learning & INT8 & 8-bit Integer \\
+        \hline
+        Li-Po & Lithium Polymer & LID & Language Identification \\
+        \hline
+        LLM & Large Language Model & LMS & Least Mean Squares \\
+        \hline
+        LoRA & Low-Rank Adaptation & MEMS & Micro-Electro-Mechanical Systems \\
+        \hline
+        MGB-2 & Multi-Genre Broadcast (dataset) & MR & Mixed Reality \\
+        \hline
+    \end{tabular}%
+    }
+    \caption{List of Abbreviations (Part 1).}
+    \label{tab:abbreviations_list_part1}
+\end{table}
+
+\newpage
+
+\begin{table}[H]
+    \centering
+    \resizebox{\textwidth}{!}{%
+    \begin{tabular}{|l|p{6cm}|l|p{6cm}|}
+        \hline
+        \textbf{Abbr.} & \textbf{Description} & \textbf{Abbr.} & \textbf{Description} \\
+        \hline
+        MSA & Modern Standard Arabic & NLP & Natural Language Processing \\
+        \hline
+        OLED & Organic Light-Emitting Diode & PCB & Printed Circuit Board \\
+        \hline
+        PCM & Pulse-Code Modulation & RLS & Recursive Least Squares \\
+        \hline
+        RMA & Resonant Microphone Array & RNN & Recurrent Neural Network \\
+        \hline
+        RTF & Real-Time Factor & SE & Speech Enhancement \\
+        \hline
+        SICL & Speech-based In-Context Learning & SL & Sound Localization \\
+        \hline
+        SLR & Sign Language Recognition & SNR & Signal-to-Noise Ratio \\
+        \hline
+        SOTA & State-of-the-Art & SRP-PHAT & Steered Response Power - Phase Transform \\
+        \hline
+        ST & Speech-to-Text & STT & Speech-to-Text \\
+        \hline
+        TDOA & Time Difference of Arrival & TDP & Thermal Design Power \\
+        \hline
+        TOPS & Tera Operations Per Second & U2 & Unified Two-pass \\
+        \hline
+        USB & Universal Serial Bus & VAD & Voice Activity Detection \\
+        \hline
+        VR & Virtual Reality & WER & Word Error Rate \\
+        \hline
+        WHO & World Health Organization & Wi-Fi & Wireless Fidelity \\
+        \hline
+    \end{tabular}%
+    }
+    \caption{List of Abbreviations (Part 2).}
+    \label{tab:abbreviations_list_part2}
+\end{table}
+
+% --- Chapter 1: Introduction ---
+\chapter{Introduction}
+
+\section{Background of the Study}
+Communication is the cornerstone of human interaction, serving as the primary medium for expressing needs, emotions, and exchanging information. For the hearing-impaired community, however, this fundamental human right is often obstructed by significant barriers. According to the World Health Organization (WHO), over 5\% of the world's population requires rehabilitation to address their disabling hearing loss. In the Arab world, and specifically in Egypt, the prevalence of hearing impairment highlights a critical need for accessible assistive technologies that can operate effectively in the local linguistic and acoustic context.
+
+Historically, solutions have ranged from cochlear implants to basic hearing aids, which amplify sound but do not resolve the challenge of comprehension in complex acoustic environments or for profound deafness. The advent of Artificial Intelligence (AI), particularly in the domain of Natural Language Processing (NLP) and Automatic Speech Recognition (ASR), has opened new frontiers. ASR systems have evolved from Hidden Markov Models (HMMs) to advanced End-to-End (E2E) Deep Neural Networks (DNNs).
+
+Recent breakthroughs, notably OpenAI's Whisper model, have demonstrated state-of-the-art performance in multilingual speech recognition. Figure \ref{fig:whisper_arch} illustrates the general architecture of such systems. Whisper leverages a weakly supervised learning approach trained on 680,000 hours of labeled audio, enabling it to generalize well across various domains \cite{radford2023robust}. This large-scale weak supervision allows the model to perform robustly in zero-shot settings on standard benchmarks (see Figure \ref{fig:whisper_zeroshot}). However, the application of such models in real-time, wearable scenarios for specific dialects—such as Egyptian Arabic—remains an active area of research. The challenge lies not only in the linguistic adaptation but also in the computational constraints of wearable hardware and the acoustic unpredictability of real-world environments.
+
+The integration of ASR into wearable devices, such as smart glasses, represents a paradigm shift in assistive technology. By converting spoken language into visual subtitles in real-time, these devices can bridge the communication gap, offering independence and social inclusion. As noted in recent systematic reviews, AI-powered smart glasses are emerging as a "critical interface for proactive health management," offering transformative potential for improving the independence and quality of life for users with sensory impairments \cite{wang2025systematic} (see Figure \ref{fig:glasses_comparison}). This project explores the convergence of advanced ASR, noise cancellation using microphone arrays, and low-latency processing to create a viable Deaf-Mute Assistance Device.
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=0.9\textwidth]{../Figures/Paper03_page05.png}
+    \caption{Functional comparison of AI-powered smart glasses versus MR/VR/AR headsets, highlighting advantages in fashionability and portability [11].}
+    \label{fig:glasses_comparison}
+\end{figure}
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=0.8\textwidth]{../Figures/Paper12_page01.jpg}
+    \caption{Overview of ASR Model Architecture suitable for multilingual tasks, as discussed in recent long-form transcription studies \cite{bain2023whisperx}.}
+    \label{fig:whisper_arch}
+\end{figure}
+
+\section{Problem Statement}
+Despite the efficacy of modern ASR systems, several critical challenges hinder their practical deployment for the deaf community in Egypt. These challenges are multifaceted, spanning linguistic specificity, environmental robustness, and the stringent latency requirements of real-time interaction.
+
+\subsection{Linguistic Challenges: The Egyptian Arabic Dialect}
+Standard ASR models are predominantly trained on Modern Standard Arabic (MSA) or English. They frequently fail to generalize to low-resource dialects like Egyptian Arabic (EGY), which is characterized by unique phonological features, extensive code-switching (mixing Arabic and English), and a rapidly evolving slang vocabulary. Research explicitly indicates that "Whisper zero-shot is robust on standard benchmarks but fails to generalize to unseen dialects, showing significant performance deterioration" when applied to diverse Arabic dialects \cite{talafha2023nshot} (see Figure \ref{fig:arabic_benchmark_table}).
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=0.8\textwidth]{../Figures/Paper21_page03.jpg}
+    \caption{Benchmark results comparing Whisper and XLS-R on various Arabic datasets, demonstrating the performance variability across different dialects \cite{talafha2023nshot}.}
+    \label{fig:arabic_benchmark_table}
+\end{figure}
+
+This "generalization gap" implies that a user speaking natural Egyptian Arabic would experience a high Word Error Rate (WER), rendering the device frustrating and unusable for daily vernacular communication.
+
+\subsection{Environmental Robustness: The Noise Problem}
+Real-world environments are rarely silent. Background noise, reverberation, and competing speakers drastically degrade ASR performance. A critical issue with end-to-end models like Whisper is their tendency to "hallucinate" output during periods of silence or non-speech background noise. Recent studies have investigated these "Whisper hallucinations," finding that hallucinations from non-speech audio are frequent and can lead to the generation of coherent but entirely fabricated text \cite{baranski2025investigation}. This phenomenon is particularly dangerous for an assistive device, as the user might believe a conversation is happening when it is not. Furthermore, while Whisper demonstrates superior robustness in low-SNR conditions (see Figure \ref{fig:whisper_noise_robustness}), without robust Speech Enhancement (SE), the input signal quality remains poor. While active noise cancellation (ANC) using MEMS microphone arrays has been shown to be effective for high-frequency noise and improving ASR WER \cite{liu2020active} (see Figure \ref{fig:mic_array}), integrating these hardware-software solutions into a cohesive, low-power wearable form factor remains a significant engineering challenge.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{../Figures/Paper11_page08.jpg}
+    \caption{Robustness of Whisper against additive noise compared to other models. The red star line indicates Whisper's superior performance in low SNR conditions \cite{radford2023robust}.}
+    \label{fig:whisper_noise_robustness}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\textwidth]{../Figures/Paper13_page07.png}
+    \caption{Block Diagram of a Dual-Microphone Sound Localization and Speech Enhancement System. Such systems are essential for isolating the target speaker in noisy environments \cite{tao2022sound}.}
+    \label{fig:mic_array}
+\end{figure}
+
+\subsection{Temporal Latency and Contextual Constraints}
+For a conversation to be natural, the delay between speech and caption display must be minimal. Offline ASR models process entire audio files, which is unsuitable for live interaction. Streaming ASR, which processes audio in chunks, introduces challenges in context retention and accuracy. Turning Whisper into a real-time transcription system requires overcoming significant latency hurdles \cite{machacek2023turning}. Moreover, effective streaming requires adapting the model to handle continuous input streams without losing context. Research into "Unified Two-pass (U2)" decoding structures demonstrates the complexity of maintaining generalization while reducing latency in streaming scenarios \cite{zhou2025adapting}, as illustrated in Figure \ref{fig:streaming_asr}.
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=0.8\textwidth]{../Figures/Paper20_page02.jpg}
+    \caption{Illustration of a Streaming ASR Architecture, demonstrating the mechanism for chunk-wise processing required for real-time performance \cite{zhou2025adapting}.}
+    \label{fig:streaming_asr}
+\end{figure}
+
+\section{Objectives of the Project}
+The primary goal of this project is to develop a holistic, wearable assistive system that empowers hearing-impaired individuals to communicate effectively in their native dialect.
+
+\subsection{Main Objective}
+To design, implement, and validate a prototype of smart glasses capable of performing real-time, accurate speech-to-text transcription for Egyptian Arabic, robust to environmental noise.
+
+\subsection{Specific Objectives}
+\begin{enumerate}
+    \item \textbf{ASR Optimization:} To fine-tune and adapt the Whisper model for the Egyptian Arabic dialect using techniques suited for low-resource settings. This objective directly addresses the finding that zero-shot models fail to generalize to unseen dialects \cite{talafha2023nshot}, aiming to minimize WER on Egyptian Arabic test sets. We will also investigate the model's in-context learning capabilities \cite{wang2024can} (see Figure \ref{fig:sicl_arch}).
+    \item \textbf{Speech Enhancement:} To implement a microphone array system (e.g., MEMS array) utilizing algorithms such as those based on temporal differences and dual-microphone localization \cite{felcyn2022enhancing}, \cite{tao2022sound}. The goal is to improve Signal-to-Noise Ratio (SNR) and mitigate the issue of non-speech hallucinations \cite{baranski2025investigation}.
+    \item \textbf{Real-Time Processing:} To develop a streaming inference pipeline that ensures a "Real-Time Factor" suitable for natural conversation. We will implement architectures like the "Unified Two-pass (U2) decoding structure" to improve streaming performance \cite{zhou2025adapting} and leverage optimization techniques for real-time transcription \cite{machacek2023turning}.
+    \item \textbf{Hardware Integration:} To integrate the software stack onto a portable computing unit (e.g., Jetson Orin or Raspberry Pi) and a head-mounted display unit, ensuring wearability and battery efficiency.
+    \item \textbf{Contextual Error Correction:} To explore the use of Large Language Models (LLMs) for post-processing ASR output. Recent research suggests that ASR error correction using LLMs can significantly improve transcription accuracy \cite{ma2025asr} (see Figure \ref{fig:llm_correction}).
+\end{enumerate}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{../Figures/Paper02_page02.png}
+    \caption{Schematic comparing traditional text-based In-Context Learning with Speech-based In-Context Learning (SICL), enabling dialect adaptation without weight updates \cite{wang2024can}.}
+    \label{fig:sicl_arch}
+\end{figure}
+
+\section{Scope and Limitations}
+\subsection{Scope}
+The project focuses on the \textbf{Egyptian Arabic} dialect as the primary target language. The hardware scope includes the development of a head-mounted display prototype and a processing unit. The software scope covers the full pipeline from audio acquisition, pre-processing (noise cancellation), ASR inference, to text display. We will also explore the foundational steps for bidirectional communication, although the primary focus remains on the Speech-to-Text (STT) component.
+
+\subsection{Limitations}
+\begin{itemize}
+    \item \textbf{Compute Power:} Running Large Transformer models on edge devices is constrained by memory and thermal limits. We may need to rely on model quantization or smaller model variants.
+    \item \textbf{Battery Life:} Continuous real-time processing consumes significant power, limiting the device's operational duration without a bulky power source.
+    \item \textbf{Complex Acoustic Scenes:} While the system aims to handle noise, "Cocktail Party" scenarios with multiple overlapping speakers remain a difficult challenge for current source separation algorithms.
+\end{itemize}
+
+\section{Significance of the Study}
+This project holds significant value for both the scientific community and society at large.
+\begin{itemize}
+    \item \textbf{Social Impact:} It directly improves the quality of life for the deaf community in Egypt. As noted in recent systematic reviews, AI-powered smart glasses are a promising critical interface for proactive health management and fostering independence \cite{wang2025systematic}. By providing a reliable means of communication, the device can reduce social isolation and enhance employability.
+    \item \textbf{Technical Contribution:} It contributes to the scarce body of research on Arabic Dialect ASR and real-time edge deployment of Transformer models. The project addresses the gap in generalizing ASR to unseen dialects \cite{talafha2023nshot} and tests the viability of streaming architectures \cite{zhou2025adapting} in a resource-constrained environment.
+    \item \textbf{Innovation:} The integration of modern LLM-based error correction \cite{ma2025asr} with streaming ASR on a wearable platform represents a novel approach. Furthermore, addressing the "hallucination" problem \cite{baranski2025investigation} in a practical application contributes to the robustness of safety-critical AI systems.
+\end{itemize}
+
+\section{Organization of the Report}
+The remainder of this report is organized as follows:
+\textbf{Chapter 2 (Literature Review)} provides a comprehensive analysis of existing ASR technologies, speech enhancement algorithms, and previous attempts at smart glasses, citing key works such as the Robust Speech Recognition via Large-Scale Weak Supervision \cite{radford2023robust}.
+\textbf{Chapter 3 (Methodology)} details the system architecture, data collection, and the specific algorithms used for ASR and noise cancellation.
+\textbf{Chapter 4 (Implementation)} describes the development environment, hardware setup, and software coding standards.
+\textbf{Chapter 5 (Testing and Results)} presents the experimental validation, performance metrics (WER, Latency), and user testing results.
+\textbf{Chapter 6 (Discussion)} interprets the findings, compares them with state-of-the-art solutions, and analyzes limitations.
+\textbf{Chapter 7 (Conclusion)} summarizes the achievements and outlines future research directions.
+
+% --- Chapter 2: Literature Review ---
+\chapter{Literature Review}
+
+\section{Theoretical Background}
+The development of a robust Deaf-Mute Assistance Device necessitates a deep understanding of several interdisciplinary fields, primarily Automatic Speech Recognition (ASR), Digital Signal Processing (DSP) for speech enhancement, and Low-Latency Edge Computing. This section elucidates the fundamental theories underpinning these domains.
+
+\subsection{Transformer Architecture in ASR}
+The paradigm shift from Recurrent Neural Networks (RNNs) to Transformer architectures has revolutionized ASR. Unlike RNNs, which process data sequentially, Transformers rely on the self-attention mechanism to weigh the significance of different parts of the input data simultaneously. The core equation for scaled dot-product attention is defined as:
+\[
+\text{Attention}(Q, K, V) = \text{softmax}\left(\frac{QK^T}{\sqrt{d_k}}\right)V
+\]
+where $Q$, $K$, and $V$ represent the Query, Key, and Value matrices, respectively.
+
+A critical enhancement in the Transformer is \textbf{Multi-Head Attention}. Instead of performing a single attention function, the model projects the queries, keys, and values $h$ times with different, learned linear projections to $d_k$, $d_k$, and $d_v$ dimensions. These are performed in parallel, allowing the model to jointly attend to information from different representation subspaces at different positions. The output is calculated as:
+\[
+\text{MultiHead}(Q, K, V) = \text{Concat}(\text{head}_1, ..., \text{head}_h)W^O
+\]
+where each head is defined as:
+\[
+\text{head}_i = \text{Attention}(QW_i^Q, KW_i^K, VW_i^V)
+\]
+This mechanism enables the model to capture various linguistic nuances simultaneously; for instance, one head might focus on syntactic dependencies (e.g., verb-object relationships), while another attends to semantic context or phonetic alignment.
+
+Crucial to the Transformer's success are \textbf{Positional Encodings}. Since the model contains no recurrence or convolution, it requires information about the relative or absolute position of the tokens in the sequence. These encodings are added to the input embeddings, often using sine and cosine functions of different frequencies:
+\[
+PE_{(pos, 2i)} = \sin(pos / 10000^{2i/d_{\text{model}}})
+\]
+The Whisper model, a cornerstone of this project, utilizes an encoder-decoder Transformer structure trained on weakly supervised data \cite{radford2023robust}. Figure \ref{fig:whisper_architecture} details this architecture.
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=0.8\textwidth]{../Figures/Paper11_page04.jpg}
+    \caption{The Transformer-based architecture of the Whisper model, utilizing an Encoder-Decoder structure with special tokens for multitask learning \cite{radford2023robust}.}
+    \label{fig:whisper_architecture}
+\end{figure}
+
+Figure \ref{fig:whisper_scaling} illustrates the scaling laws and performance improvements with model size.
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=0.8\textwidth]{../Figures/Paper11_page11.jpg}
+    \caption{Scaling laws of the Whisper model in a zero-shot setting, showing consistent performance gains across tasks as parameter count increases \cite{radford2023robust}.}
+    \label{fig:whisper_scaling}
+\end{figure}
+
+The architectural hyperparameters for the different model sizes are detailed in Figure \ref{fig:whisper_hyperparameters}.
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=0.8\textwidth]{../Figures/Paper11_page05.jpg}
+    \caption{Hyperparameters of the Whisper model family, detailing the dimensions and parameter counts for varying model sizes from Tiny to Large [6].}
+    \label{fig:whisper_hyperparameters}
+\end{figure}
+
+\subsection{Digital Signal Processing for Speech Enhancement}
+Before an audio signal reaches the ASR engine, it must be rigorously cleaned to maximize transcription accuracy. \textbf{Digital Signal Processing (DSP)} techniques are paramount for this preprocessing stage. 
+One fundamental approach is \textbf{Spectral Subtraction}, which estimates the noise spectrum during non-speech periods and subtracts it from the noisy speech spectrum. While effective for stationary noise (like a fan), it can introduce "musical noise" artifacts if not carefully tuned.
+
+More adaptive methods involve \textbf{Adaptive Filtering}, utilizing algorithms such as Least Mean Squares (LMS) or Recursive Least Squares (RLS). These algorithms iteratively adjust the filter coefficients to minimize the error between the desired signal and the output, effectively tracking and canceling non-stationary noise sources.
+Furthermore, temporal processing techniques leverage the time difference of arrival (TDOA) of sound waves. Felcyn and Raszewski \cite{felcyn2022enhancing} demonstrated that analyzing temporal differences in signals from a MEMS microphone array can significantly enhance speech intelligibility by spatially filtering out interference.
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=0.8\textwidth]{../Figures/Paper13_page15.png}
+    \caption{Visual comparison of spectrograms showing speech enhancement in high-noise conditions. Panel (h) demonstrates the effectiveness of the proposed algorithm in removing background noise while preserving speech harmonics \cite{tao2022sound}.}
+    \label{fig:spectrogram_comparison}
+\end{figure}
+
+\subsection{Microphone Array Beamforming and MEMS}
+To extract clear speech signals in noisy environments, Microphone Arrays employing Beamforming techniques are essential. Beamforming works by combining signals from multiple omnidirectional microphones to create a directional response, effectively "steering" the listening beam towards the speaker. 
+The fundamental \textbf{Delay-and-Sum Beamformer} aligns the signals from an array by compensating for the time-of-arrival differences. Mathematically, the output $y(t)$ is given by:
+\[
+y(t) = \sum_{m=1}^{M} w_m x_m(t - \tau_m)
+\]
+where $M$ is the number of microphones, $x_m(t)$ is the signal received by the $m$-th microphone, $w_m$ is the weight applied to that microphone (often used for shading to control side-lobes), and $\tau_m$ is the steering delay required to align the wavefronts from the desired direction.
+
+A critical consideration in array design is \textbf{Spatial Aliasing}. Similar to temporal aliasing, spatial aliasing occurs when the inter-microphone spacing $d$ is too large relative to the wavelength $\lambda$ of the incoming sound. Specifically, if $d > \lambda/2$, the array cannot uniquely distinguish the direction of arrival for high-frequency signals, creating "grating lobes" where the array becomes sensitive to noise from unintended directions. This constraint dictates the physical layout of the MEMS array on the smart glasses.
+
+\subsection{Whisper's Weak Supervision and Multitask Learning}
+Whisper's robustness stems from its training on a massive dataset of 680,000 hours of diverse audio. Unlike traditional supervised learning which relies on gold-standard human transcripts, Whisper utilizes \textbf{Weak Supervision}, learning from noisy internet data. Crucially, it is trained as a multitask model. Beyond simple ASR, it learns to perform:
+\begin{itemize}
+    \item \textbf{Voice Activity Detection (VAD):} distinguishing speech from silence.
+    \item \textbf{Language Identification (LID):} automatically detecting the spoken language.
+    \item \textbf{Timestamp Prediction:} aligning text with specific time segments in the audio.
+\end{itemize}
+This multitask approach acts as a powerful regularizer, forcing the model to learn a rich, generalized representation of audio that is less brittle to domain shifts than models trained solely on transcription \cite{radford2023robust}.
+
+\subsection{Large Language Models (LLMs) in ASR}
+Modern ASR systems are increasingly integrating \textbf{Large Language Models (LLMs)} to refine their outputs. An LLM models the probability of a word sequence $P(w_1, w_2, ..., w_N)$ based on vast amounts of text data. In the context of ASR, the acoustic model generates a list of potential transcriptions (N-best list). The LLM can then "rescore" this list by calculating the probability of each sequence, $P(W)$, effectively acting as a powerful language prior.
+\[
+\hat{W} = \arg\max_{W} (\log P(O|W) + \lambda \log P_{\text{LLM}}(W))
+\]
+where $P(O|W)$ is the acoustic likelihood and $\lambda$ weighs the language model's contribution. This integration is particularly effective for correcting phonetically similar but semantically incorrect words \cite{ma2025asr}.
+
+\section{Related Work}
+This section critically examines recent advancements in ASR, speech enhancement, and wearable assistive technologies, highlighting key findings and methodologies relevant to our project.
+
+\subsection{State-of-the-Art ASR Models and Benchmarking}
+Radford et al. \cite{radford2023robust} demonstrated that large-scale weak supervision enables zero-shot transfer to various benchmarks without the need for fine-tuning. This contrasts with self-supervised models like \textbf{Wav2Vec 2.0}, which learn representations from unlabeled audio and then fine-tune on labeled data. While Wav2Vec 2.0 is highly data-efficient, it often struggles with domain shifts (e.g., background music) compared to Whisper.
+
+However, applying these models to Arabic presents unique challenges. Talafha et al. \cite{talafha2023nshot} conducted an extensive N-shot benchmark of Whisper on diverse Arabic dialects using datasets like \textbf{MGB-2} (Multi-Genre Broadcast) and \textbf{ADI-5} (Arabic Dialect Identification). Their findings reveal a stark disparity: while Whisper might achieve a Word Error Rate (WER) of around 15\% on clear Modern Standard Arabic (MSA), performance significantly deteriorates to over 40\% on specific, unseen dialects like Egyptian or Maghrebi Arabic in zero-shot settings. This "generalization gap" underscores the critical necessity for dialect-specific adaptation strategies, such as LoRA fine-tuning, rather than relying on the base model out-of-the-box.
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=0.8\textwidth]{../Figures/Paper11_page10.jpg}
+    \caption{Comparison of Whisper's WER against commercial ASR systems and human transcription on the Kincaid46 dataset [6].}
+    \label{fig:whisper_zeroshot}
+\end{figure}
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{|p{3cm}|p{4cm}|p{4cm}|p{4cm}|}
+\hline
+\textbf{Paper} & \textbf{Core Focus} & \textbf{Methodology} & \textbf{Key Findings} \\
+\hline
+\textbf{Robust Speech Recognition via Large-Scale Weak Supervision [6]} & Large-scale weak supervision & Trained on 680k hours of multitask data. Zero-shot evaluation. & State-of-the-art robustness; weak supervision generalizes better than small-scale fine-tuning. \\
+\hline
+\textbf{N-Shot Benchmarking of Whisper on Diverse Arabic Speech Recognition [2]} & Arabic Dialect Benchmarking & Zero-shot \& fine-tuning on MGB-2, ADI-5. & Zero-shot beats XLS-R but degrades significantly on unseen dialects like Egyptian. \\
+\hline
+\textbf{CAN WHISPER PERFORM SPEECH-BASED IN-CONTEXT LEARNING [3]} & Speech-based In-Context Learning & Prompting with audio-text pairs without gradient updates. & Significant WER reduction for dialect adaptation without weight updates. \\
+\hline
+\end{tabular}
+\caption{Comparison of Whisper Benchmarking and Adaptation approaches.}
+\label{tab:whisper_benchmarking}
+\end{table}
+
+\subsection{ASR Hallucinations and Error Correction}
+A critical vulnerability of E2E models is the generation of "hallucinations"—outputting text that does not correspond to any speech in the audio, often triggered by silence or non-speech sounds. Barański et al. \cite{baranski2025investigation} investigated this phenomenon, categorizing hallucinations into types such as \textbf{repeating phrases}, \textbf{inventing plausible but incorrect sentences}, and \textbf{transcribing background music lyrics}. They proposed a "Bag of Hallucinations" metric to quantify these errors. Figure \ref{fig:hallucinations} visualizes the frequency and types of these errors.
+To rectify these inaccuracies, Ma et al. \cite{ma2025asr} proposed using Large Language Models (LLMs) for post-processing ASR hypotheses. By utilizing N-best lists generated by the ASR decoder, LLMs can leverage semantic context to correct phonetic errors, significantly reducing Word Error Rate (WER).
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=0.8\textwidth]{../Figures/Paper09_page04.jpg}
+    \caption{Analysis of Whisper ASR hallucinations induced by non-speech audio segments \cite{baranski2025investigation}.}
+    \label{fig:hallucinations}
+\end{figure}
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=0.8\textwidth]{../Figures/Paper01_page03.png}
+    \caption{Pipeline for ASR Error Correction using Large Language Models (LLMs) to refine transcription output \cite{ma2025asr}.}
+    \label{fig:llm_correction}
+\end{figure}
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{|p{3cm}|p{4cm}|p{4cm}|p{4cm}|}
+\hline
+\textbf{Paper} & \textbf{Focus Area} & \textbf{Methodology} & \textbf{Proposed Solution} \\
+\hline
+\textbf{Investigation of Whisper ASR Hallucinations Induced by Non-Speech Audio [1]} & Hallucination Analysis & Analyzed output on non-speech audio; "Bag of Hallucinations". & Post-processing filter based on repetition and specific phrases. \\
+\hline
+\textbf{ASR Error Correction using Large Language Models [8]} & LLM Error Correction & N-best lists input to LLM (T5, ChatGPT) for rescoring. & LLMs correct phonetic/semantic errors using N-best context. \\
+\hline
+\end{tabular}
+\caption{Approaches to ASR Error Analysis and Mitigation.}
+\label{tab:error_analysis}
+\end{table}
+
+\subsection{Real-Time Streaming Architectures}
+Transforming offline models like Whisper into real-time streaming systems involves overcoming the "context-latency trade-off." There is a fundamental architectural difference between \textbf{Token-level streaming} models (like RNN-Transducers or connectionist temporal classification) which process audio frame-by-frame, and \textbf{Attention-based models} like Whisper which require access to the full global context window to compute self-attention.
+Macháček et al. \cite{machacek2023turning} explored methods to adapt Whisper by buffering and processing audio chunks. Their \textbf{"LocalAgreement" policy} is a pivotal contribution (see Figure \ref{fig:local_agreement}): it compares the transcription outputs of overlapping audio chunks. If the end of the previous chunk matches the beginning of the current chunk, that segment is considered "stable" and displayed to the user; otherwise, it is re-evaluated.
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=0.8\textwidth]{../Figures/Paper22_page02.jpg}
+    \caption{Visual explanation of the "LocalAgreement" streaming policy, identifying stable common prefixes across overlapping buffers \cite{machacek2023turning}.}
+    \label{fig:local_agreement}
+\end{figure}
+
+Zhou et al. \cite{zhou2025adapting} advanced this by proposing a Unified Two-pass (U2) decoding structure, which combines a streaming transducer for low latency with an attention-based decoder for high accuracy.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{|p{3cm}|p{3cm}|p{4.5cm}|p{4.5cm}|}
+\hline
+\textbf{Paper} & \textbf{Problem} & \textbf{Proposed Method} & \textbf{Key Result} \\
+\hline
+\textbf{Turning Whisper into Real-Time Transcription System [4]} & Streaming Latency & "Whisper-Streaming" with LocalAgreement policy. & ~3.3s latency; viable for captioning but computationally expensive. \\
+\hline
+\textbf{Adapting Whisper for Streaming Speech Recognition via Two-Pass Decoding [9]} & Native Streaming & "U2 Whisper": Hybrid CTC/Attention with Two-Pass decoding. & Real-time on CPU; hybrid tokenizer improves efficiency. \\
+\hline
+\textbf{WhisperX Time-Accurate Speech Transcription of Long-Form Audio [5]} & Long-form Alignment & "WhisperX": VAD segmentation + Forced Alignment. & SOTA timestamp accuracy and reduced hallucinations. \\
+\hline
+\end{tabular}
+\caption{Comparison of Streaming and Long-form ASR Architectures.}
+\label{tab:streaming_asr}
+\end{table}
+
+\subsection{Speech Enhancement with MEMS Arrays}
+The efficacy of ASR is heavily dependent on input signal quality. Liu et al. \cite{liu2020active} demonstrated an Active Noise Cancellation (ANC) system using a MEMS resonant microphone array. Their approach achieved significant noise reduction in the 5–9 kHz frequency range, directly benefiting ASR performance in noisy environments. Similarly, Felcyn and Raszewski \cite{felcyn2022enhancing} utilized temporal differences in incoming signals on a MEMS array to enhance speech clarity, proving that hardware-level preprocessing is a vital component of any robust ASR pipeline.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{|p{3cm}|p{3cm}|p{4.5cm}|p{4.5cm}|}
+\hline
+\textbf{Paper} & \textbf{Hardware Setup} & \textbf{Algorithm} & \textbf{Application} \\
+\hline
+\textbf{Enhancing Speech Signals Based on an MEMS Microphone Array and Temporal Differences in the Incoming Signal [7]} & 5-mic MEMS array & Delay-Sum Beamforming + Spectral Subtraction & Smart home voice control; ~6dB SNR improvement. \\
+\hline
+\textbf{Active Noise Cancellation with MEMS Resonant Microphone Array [10]} & MEMS Resonant Array & ANC with adaptive filters & Cancels high-pitch noise (5-9kHz) using resonant sensitivity. \\
+\hline
+\textbf{Sound Localization and Speech Enhancement Algorithm Based on Dual-Microphone [12]} & Dual-mic array & TDOA + SRP-PHAT + Post-Wiener filtering & Low-cost source localization and enhancement. \\
+\hline
+\end{tabular}
+\caption{Comparison of Hardware-based Signal Enhancement Techniques.}
+\label{tab:hardware_enhancement}
+\end{table}
+
+\section{Technology Review}
+This section compares the key technologies identified for the project, justifying the selection of specific components and algorithms.
+
+\subsection{ASR Models Comparison}
+A comparative analysis of leading ASR engines reveals distinct trade-offs:
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{|p{3cm}|p{3cm}|p{3cm}|p{3cm}|}
+\hline
+\textbf{Feature} & \textbf{OpenAI Whisper} & \textbf{Google STT} & \textbf{Vosks (Kaldi)} \\
+\hline
+\textbf{Accuracy (WER)} & High (State-of-the-Art) & High & Medium \\
+\hline
+\textbf{Latency} & Moderate (Batch inference) & Low (Streaming API) & Low (Local decoding) \\
+\hline
+\textbf{Offline Capable} & Yes & No (Cloud API) & Yes \\
+\hline
+\textbf{Cost} & Free (Open Source) & Paid & Free \\
+\hline
+\textbf{Robustness} & High (Noise tolerant) & High & Low (Needs clean audio) \\
+\hline
+\end{tabular}
+\caption{Comparison of ASR Model Features.}
+\label{tab:asr_model_comparison}
+\end{table}
+
+\subsection{Summary of Related Work}
+To summarize the landscape of related work:
+\begin{itemize}
+    \item \cite{talafha2023nshot} and \cite{wang2024can} expand on the evaluation protocol established by \cite{radford2023robust}, showing that while Whisper is robust, it still benefits significantly from adaptation techniques (fine-tuning or in-context learning).
+    \item \cite{machacek2023turning} and \cite{zhou2025adapting} offer competing approaches to streaming: \cite{machacek2023turning} wraps the standard model in a smart buffering policy, whereas \cite{zhou2025adapting} modifies the model architecture (CTC) for true streaming.
+    \item \cite{baranski2025investigation} and \cite{bain2023whisperx} both tackle the issue of hallucinations caused by silence, but \cite{bain2023whisperx} solves it via VAD pre-processing, while \cite{baranski2025investigation} solves it via text post-processing.
+    \item \cite{felcyn2022enhancing}, \cite{liu2020active}, and \cite{tao2022sound} provide the front-end solution: improving the raw audio quality so that ASR models receive cleaner input.
+\end{itemize}
+
+While Google STT offers excellent streaming out-of-the-box, its reliance on internet connectivity makes it unsuitable for a standalone assistive device. Vosks is fast and offline but lacks the accuracy required for nuanced dialect transcription. Whisper provides the best balance of accuracy and offline capability, provided the latency can be managed.
+
+\subsection{Hardware Platforms: Edge Computing Specifications}
+Wearable ASR requires a careful balance between computational throughput (TOPS) and thermal design power (TDP). 
+\textbf{NVIDIA Jetson Orin Nano:} This platform is built on the Ampere architecture, offering \textbf{40 TOPS} of AI performance and \textbf{1024 CUDA cores}. This massive parallel processing capability allows it to run Transformer models like Whisper efficiently with relatively low latency. However, its power envelope ranges from \textbf{7W to 15W}, necessitating a substantial battery pack.
+\textbf{Raspberry Pi 5:} Featuring a \textbf{Quad-core Arm Cortex-A76 processor clocked at 2.4GHz} and a VideoCore VII GPU, the Pi 5 is a significant upgrade over its predecessors. However, it lacks dedicated tensor acceleration (like CUDA cores). Running Whisper on a Pi 5 relies on CPU inference, which necessitates heavy optimization techniques.
+
+\subsection{Optimization Frameworks}
+To make Transformer models viable on edge devices, specialized inference frameworks are essential. \textbf{Faster-Whisper} utilizes \textbf{CTranslate2}, an inference engine that implements diverse optimizations like weights quantization and layer fusion, often achieving 4x speedups compared to standard PyTorch implementations. \textbf{Whisper.cpp} is another critical framework, implemented in C/C++ based on \textbf{GGML}, which facilitates high-performance integer quantization (e.g., 4-bit or 8-bit integers) on commodity CPUs, making it a prime candidate for the Raspberry Pi architecture.
+
+\section{Gap Analysis}
+Despite the extensive literature, significant gaps remain that this project aims to address:
+\begin{enumerate}
+    \item \textbf{Social Impact of Latency:} While many papers discuss latency in technical terms, few address its profound social impact on the deaf community. A transcription delay exceeding \textbf{500ms} disrupts the natural "turn-taking" rhythm of conversation, leading to awkward pauses and potential social exclusion. Existing Egyptian Arabic systems often fail to meet this strict real-time requirement.
+    \item \textbf{Code-Switching Challenges:} Egyptian speakers frequently intersperse English terms within Arabic sentences (e.g., "Start the meeting"). Standard monolingual models often fail to switch contexts rapidly enough, leading to transcription errors at these boundaries.
+    \item \textbf{Environmental Adaptability:} Current noise cancellation systems are typically static. They do not dynamically adjust their aggressiveness based on the acoustic scene (e.g., a quiet library vs. a busy street), which can lead to signal distortion in quiet environments or insufficient suppression in loud ones.
+    \item \textbf{Hallucination Mitigation in Wearables:} While hallucination detection exists \cite{baranski2025investigation}, integrating these safeguards into a resource-constrained wearable device has not been sufficiently explored.
+\end{enumerate}
+
+\section{Conceptual Framework}
+Based on the review and gap analysis, the conceptual framework for the "Deaf-Mute Assistance Device" is proposed. The system operates on a sequential data flow with specific protocols for low-latency communication:
+\begin{enumerate}
+    \item \textbf{Acoustic Capture:} A MEMS microphone array captures the raw audio environment, interfacing with the processing unit via the \textbf{I2S (Inter-IC Sound)} protocol to ensure high-fidelity digital audio transfer. Figure \ref{fig:anc_mems} illustrates the experimental setup for such a capture system.
+    
+    \begin{figure}[ht]
+        \centering
+        \includegraphics[width=0.8\textwidth]{../Figures/Paper17_page20.png}
+        \caption{Experimental setup and results for Active Noise Cancellation (ANC) using a MEMS resonant microphone array \cite{liu2020active}.}
+        \label{fig:anc_mems}
+    \end{figure}
+
+    \item \textbf{Preprocessing:} A DSP module applies Beamforming and ANC \cite{liu2020active} to isolate the target speaker and suppress background noise. As demonstrated in Figure \ref{fig:anc_psd}, this step is crucial for reducing noise density.
+    
+    \begin{figure}[ht]
+        \centering
+        \includegraphics[width=0.8\textwidth]{../Figures/Paper17_page23.png}
+        \caption{Power Spectral Density comparison showing significant noise reduction (up to ~20-30 dB) achieved by the adaptive filter approach \cite{liu2020active}.}
+        \label{fig:anc_psd}
+    \end{figure}
+
+    \item \textbf{Streaming Inference:} The enhanced audio is fed into a fine-tuned, streaming-optimized Whisper model \cite{zhou2025adapting}. Fine-tuning is essential to address the dialectal performance gap (Figure \ref{fig:arabic_benchmark}), while streaming optimization balances the latency-accuracy trade-off (Figure \ref{fig:realtime_arch}).
+    
+    \begin{figure}[ht]
+        \centering
+        \includegraphics[width=0.8\textwidth]{../Figures/Paper21_page04.jpg}
+        \caption{Benchmarking results of Whisper on diverse Arabic dialects, highlighting the performance gap for Egyptian Arabic \cite{talafha2023nshot}.}
+        \label{fig:arabic_benchmark}
+    \end{figure}
+
+    \begin{figure}[ht]
+        \centering
+        \includegraphics[width=0.8\textwidth]{../Figures/Paper22_page06.jpg}
+        \caption{Trade-off between Latency and Word Error Rate (WER) for streaming Whisper across different chunk sizes [4].}
+        \label{fig:realtime_arch}
+    \end{figure}
+
+    \item \textbf{Post-Processing:} An LLM-based error correction module \cite{ma2025asr} refines the text, correcting dialect-specific errors and removing hallucinations.
+    \item \textbf{Visualization:} The final text is transmitted to the smart glasses display module via \textbf{WebSockets} or a high-speed serial interface, ensuring minimal rendering delay \cite{wang2025systematic}.
+\end{enumerate}
+This integrated approach leverages the strengths of each technology to solve the specific challenges of real-time, robust communication for the hearing impaired in Egypt.
+
+% --- Chapter 3: Methodology / Research Design ---
+\chapter{Methodology and Research Design}
+
+\section{Research Approach}
+This project adopts the \textbf{Design Science Research (DSR)} methodology, a rigorous paradigm specifically tailored for the creation and evaluation of IT artifacts intended to solve identified organizational or societal problems. Given our objective to develop a novel assistive device for the deaf-mute community, DSR provides the ideal framework to bridge the gap between theoretical ASR advancements and practical, wearable utility.
+
+The DSR cycle employed herein consists of three iterative cycles:
+\begin{enumerate}
+    \item \textbf{The Relevance Cycle:} We began by defining the problem context—the communication barrier for Egyptian Arabic speakers—and defining the requirements for a solution (low latency, high accuracy, wearability). This was grounded in the literature review presented in Chapter 2 (see Figure \ref{fig:research_context}).
+    \item \textbf{The Design Cycle:} This core phase involves the iterative construction of the artifact (the smart glasses system). It encompasses the architectural design, algorithm selection (e.g., Whisper vs. Wav2Vec), and hardware prototyping. This cycle is recursive; initial prototypes are built, tested, and refined based on performance metrics.
+    \item \textbf{The Rigor Cycle:} To ensure scientific validity, we draw upon the knowledge base of ASR, DSP, and Edge Computing. We ensure that our design choices (e.g., using MEMS arrays for ANC) are grounded in established theories \cite{tao2022sound} and that our evaluation contributes back to the scientific body of knowledge regarding dialectal ASR.
+\end{enumerate}
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=0.8\textwidth]{../Figures/Paper03_page03.png}
+    \caption{Contextualizing the smart glasses artifact within the broader ecosystem of digital health and assistive technologies \cite{wang2025systematic}.}
+    \label{fig:research_context}
+\end{figure}
+
+\section{System Design}
+The system is architected as a modular, real-time processing pipeline designed to minimize latency while maximizing transcription accuracy. It is divided into three logical layers: the \textbf{Sensing Layer}, the \textbf{Processing Layer}, and the \textbf{Interaction Layer}.
+
+\subsection{Architecture Design}
+The high-level architecture is visualized in Figure \ref{fig:system_flowchart}. The flow initiates with the \textbf{Power On} sequence, initializing the hardware peripherals (Microphone Array, Display Unit) and loading the software modules (ASR Engine, VAD).
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=0.9\textwidth]{../Charts/plantuml_flowchart_for_the_whole_project.png}
+    \caption{Flowchart of Mode 1: Speech-to-Text functionality, illustrating the sequential control flow from initialization to real-time transcription.}
+    \label{fig:system_flowchart}
+\end{figure}
+
+The \textbf{Sensing Layer} comprises a multi-channel MEMS microphone array responsible for capturing the acoustic environment. This layer performs the initial analog-to-digital conversion (ADC) and transmits raw PCM data via the I2S interface to the processing unit.
+
+The \textbf{Processing Layer} is the computational brain, hosted on an embedded edge device (e.g., NVIDIA Jetson Orin Nano). It executes the heavy lifting:
+\begin{itemize}
+    \item \textbf{Signal Preprocessing:} Applying Delay-and-Sum beamforming to spatially filter the audio.
+    \item \textbf{Voice Activity Detection (VAD):} Utilizing a lightweight model to discard silence and non-speech packets, preserving battery and compute cycles.
+    \item \textbf{ASR Inference:} Running the optimized Whisper model to generate text.
+\end{itemize}
+
+The \textbf{Interaction Layer} receives the text stream and renders it onto the optical display of the smart glasses, ensuring the font size, contrast, and position are optimized for readability without obstructing the user's field of view.
+
+\subsection{Component Design}
+\subsubsection{Software Components: Streaming ASR Engine}
+The core of the software stack is the ASR engine. Standard Whisper processes audio in 30-second windows, which introduces unacceptable latency for real-time conversation. To mitigate this, we implement a \textbf{Unified Two-pass (U2)} decoding structure or a chunk-based streaming approach.
+As shown in Figure \ref{fig:streaming_arch}, the streaming architecture utilizes a \textbf{Hybrid CTC/Attention} mechanism. The Connectionist Temporal Classification (CTC) branch provides rapid, frame-synchronous predictions (low latency), while the Attention decoder (Seq2Seq) refines these predictions using global context (high accuracy). This hybrid approach allows us to display immediate, tentative text to the user (via CTC) and update it with corrected text (via Attention) as more context becomes available \cite{zhou2025adapting}.
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=0.8\textwidth]{../Figures/Paper20_page02.jpg}
+    \caption{Schematic of the streaming ASR architecture, highlighting the chunk processing mechanism required to reduce latency below 500ms \cite{zhou2025adapting}.}
+    \label{fig:streaming_arch}
+\end{figure}
+
+Furthermore, we integrate \textbf{WhisperX} for precise forced alignment. As illustrated in Figure \ref{fig:whisperx_align}, WhisperX uses a phoneme-based model to align the generated text timestamps with the audio signal accurately. This is crucial for "captioning" experiences where the text must appear exactly when the word is spoken.
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=0.8\textwidth]{../Figures/Paper12_page04.jpg}
+    \caption{WhisperX alignment module ensuring time-accurate synchronization between the spoken word and the displayed text \cite{bain2023whisperx}.}
+    \label{fig:whisperx_align}
+\end{figure}
+
+\section{Tools and Technologies Used}
+\subsection{Software Tools}
+\begin{itemize}
+    \item \textbf{PyTorch:} The primary deep learning framework used for model training and fine-tuning. Its dynamic computation graph facilitates rapid prototyping of the Transformer architecture.
+    \item \textbf{Faster-Whisper:} A reimplementation of OpenAI's Whisper using \textbf{CTranslate2}, a fast inference engine for Transformer models. It utilizes weight quantization (INT8) to reduce memory footprint by up to 4x and improve inference speed on both CPU and GPU.
+    \item \textbf{Flutter:} Used for developing the mobile companion application, providing a cross-platform interface for device configuration (e.g., WiFi setup, font settings).
+    \item \textbf{PlantUML:} utilized for modeling system behavior and visualizing architectural flows.
+\end{itemize}
+
+\subsection{Hardware Requirements}
+\begin{itemize}
+    \item \textbf{Processing Unit:} The \textbf{NVIDIA Jetson Orin Nano} is selected for its 40 TOPS of AI performance, essential for running the Transformer encoder in real-time. Alternatively, the \textbf{Raspberry Pi 5} is evaluated as a cost-effective baseline.
+    \item \textbf{Microphone Array:} A custom PCB featuring 4x \textbf{INMP441} MEMS microphones arranged in a circular geometry. This geometry is critical for omnidirectional beamforming capabilities. As shown in Figure \ref{fig:mic_array_details}, the spatial arrangement determines the array's frequency response and aliasing characteristics \cite{tao2022sound}.
+    \item \textbf{Display Module:} An 0.96-inch OLED display or a waveguide-based optical module for projecting text.
+\end{itemize}
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=0.8\textwidth]{../Figures/Paper13_page10.png}
+    \caption{Adaptive speech enhancement workflow utilizing FFT, spectral subtraction, and post-Wiener filtering [12].}
+    \label{fig:mic_array_details}
+\end{figure}
+
+\section{Development Process}
+The project execution follows a structured timeline, ensuring all dependencies are met. The development is categorized into five distinct phases, from initial research to final validation (see Figure \ref{fig:gantt_chart}).
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=1.0\textwidth]{../Charts/GanttChart.png}
+    \caption{Gantt Chart illustrating the project timeline, major phases, and key milestones from September 2025 to Final Delivery.}
+    \label{fig:gantt_chart}
+\end{figure}
+
+\begin{enumerate}
+    \item \textbf{Phase 1: Research \& System Design:} Literature review, component selection, and architectural blueprinting.
+    \item \textbf{Phase 2: Core ASR Model Development:} Dataset preparation, fine-tuning Whisper on Egyptian Arabic, and implementing the streaming wrapper.
+    \item \textbf{Phase 3: Hardware Prototyping:} PCB design for the microphone array, enclosure modeling (CAD), and integration with the Jetson/Pi.
+    \item \textbf{Phase 4: Integration:} Combining the hardware and software stacks, optimizing the "Real-Time Factor" (RTF).
+    \item \textbf{Phase 5: Testing \& Validation:} Field testing with users, measuring WER in noisy environments, and refining the UI/UX.
+\end{enumerate}
+
+\section{Data Collection Methods}
+Training a robust dialectal model requires high-quality, diverse data. Our data collection strategy is threefold:
+\begin{enumerate}
+    \item \textbf{Public Datasets:} We utilize the \textbf{MGB-2} (Multi-Genre Broadcast) dataset, which contains substantial Arabic speech, and the \textbf{Common Voice} dataset (Arabic subset).
+    \item \textbf{YouTube Scraping:} To capture the specific nuances of Egyptian slang and code-switching, we curate a custom dataset by scraping high-quality audio from Egyptian podcasts and vlogs, using auto-generated captions as "noisy" ground truth which is then manually verified.
+    \item \textbf{Synthetic Data Augmentation:} To improve noise robustness, we perform offline augmentation, mixing clean speech with various noise profiles (street noise, babble noise, wind) at different Signal-to-Noise Ratios (SNRs) ranging from 0dB to 20dB. This forces the model to learn invariant features \cite{radford2023robust}.
+\end{enumerate}
+
+\section{Ethical Considerations}
+Developing a device that constantly listens to its environment raises significant ethical questions.
+\begin{itemize}
+    \item \textbf{Privacy and Consent:} The device is designed with a "Privacy by Design" philosophy. Audio data is processed locally on the edge device (Jetson/Pi) and is \textbf{never} uploaded to the cloud. The RAM buffer is strictly circular and overwritten continuously; no audio is permanently stored.
+    \item \textbf{Bystander Awareness:} To address the privacy of bystanders, the device includes a hardware LED indicator that illuminates whenever the microphone array is active, signaling that transcription is in progress.
+    \item \textbf{Bias and Fairness:} ASR models can exhibit bias against specific accents or speech impediments. We actively mitigate this by ensuring our training dataset is balanced across gender, age, and regional Egyptian accents to prevent discriminatory performance.
+\end{itemize}
+
+% --- Back Matter ---
+\bibliographystyle{ieeetr}
+\nocite{*}
+\bibliography{references} 
+\addcontentsline{toc}{chapter}{References}
+% Ensure you have a references.bib file
+
+\appendix
+\chapter{Project Timeline and Management}
+\section{Gantt Chart}
+The following table details the execution timeline for the project phases.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{|p{3cm}|p{9cm}|p{3cm}|}
+\hline
+\textbf{Phase} & \textbf{Main Activities} & \textbf{Timeline} \\
+\hline
+\textbf{Planning} & Brainstorming sessions, Github setup, Papers discussions & Sep 23 - Nov 30 \\
+\hline
+\textbf{Research} & Extensive Scientific Papers Review (Literature Survey) & Oct 01 - Dec 15 \\
+\hline
+\textbf{Design \& Hardware} & System design, Hardware component selection, Purchasing, and Assembly & Oct 15 - Nov 20 \\
+\hline
+\textbf{Development} & Whisper model fine-tuning, Noise canceling algorithm development, Mobile application development & Dec 01 - Dec 15 \\
+\hline
+\textbf{Documentation} & Writing and finalizing the Graduation Project Book & Dec 01 - Jan 10 \\
+\hline
+\end{tabular}
+\caption{Consolidated Project Timeline.}
+\label{tab:gantt_table}
+\end{table}
+
+\chapter{Technical Specifications}
+\section{Hardware Components}
+\begin{table}[ht]
+\centering
+\begin{tabular}{|p{4cm}|p{10cm}|}
+\hline
+\textbf{Component} & \textbf{Specification} \\
+\hline
+Processing Unit & \textbf{Raspberry Pi Zero 2 WH}: Quad-core 64-bit Arm Cortex-A53 (1GHz), 512MB LPDDR2 SDRAM, 2.4GHz Wi-Fi, Bluetooth 4.2. \\
+& \textit{Alternative}: \textbf{Waveshare Jetson Orin Nano Super AI}: High-performance AI processing with integrated heatsink for advanced ASR. \\
+\hline
+Display & \textbf{Waveshare 2.4inch LCD Display Module TFT}: Small form-factor, suitable for smart glasses integration. \\
+\hline
+Microphone & \textbf{Hollyland Lark M2 Wireless Lapel Microphone Combo}: High-quality audio capture with excellent noise cancellation. \\
+\hline
+Camera & \textbf{Waveshare Camera (Future Work)}: 8-Megapixel for potential sign language recognition. \\
+\hline
+Speaker & \textbf{Mini Speaker (Future Work)}: For audio feedback and potential text-to-speech. \\
+\hline
+Power Supply & \textbf{Portable Power Supply}: Ensures extended operation for wearable device. \\
+\hline
+\end{tabular}
+\caption{Detailed Hardware Specifications of the Prototype.}
+\label{tab:hardware_specs}
+\end{table}
+
+
+
+\end{document}
