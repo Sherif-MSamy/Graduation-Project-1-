@@ -100,25 +100,27 @@ This graduation project addresses the significant communication challenges faced
         \hline
         BLEU & Bilingual Evaluation Understudy & BoH & Bag of Hallucinations \\
         \hline
-        CTC & Connectionist Temporal Classification & DC & Direct Current \\
+        CAD & Computer-Aided Design & CER & Character Error Rate \\
         \hline
-        DNN & Deep Neural Network & DSP & Digital Signal Processing \\
+        CPU & Central Processing Unit & CTC & Connectionist Temporal Classification \\
         \hline
-        DSR & Design Science Research & E2E & End-to-End \\
+        DC & Direct Current & DNN & Deep Neural Network \\
         \hline
-        EGY & Egyptian Arabic & FFT & Fast Fourier Transform \\
+        DSP & Digital Signal Processing & DSR & Design Science Research \\
         \hline
-        GGML & (Quantization library for machine learning) & GPU & Graphics Processing Unit \\
+        E2E & End-to-End & EGY & Egyptian Arabic \\
         \hline
-        HMM & Hidden Markov Model & I2C & Inter-Integrated Circuit \\
+        FFT & Fast Fourier Transform & GGML & (Quantization library for machine learning) \\
         \hline
-        I2S & Inter-IC Sound & ICL & In-Context Learning \\
+        GPU & Graphics Processing Unit & HMM & Hidden Markov Model \\
         \hline
-        IDE & Integrated Development Environment & INT8 & 8-bit Integer \\
+        I2C & Inter-Integrated Circuit & I2S & Inter-IC Sound \\
         \hline
-        LCD & Liquid Crystal Display & LED & Light-Emitting Diode \\
+        ICL & In-Context Learning & IDE & Integrated Development Environment \\
         \hline
-        Li-Po & Lithium Polymer & LID & Language Identification \\
+        INT8 & 8-bit Integer & LCD & Liquid Crystal Display \\
+        \hline
+        LED & Light-Emitting Diode & Li-Po & Lithium Polymer \\
         \hline
     \end{tabular}%
     }
@@ -195,7 +197,7 @@ Recent breakthroughs, notably OpenAI's Whisper model, have demonstrated state-of
 
 The integration of ASR into wearable devices, such as smart glasses, represents a paradigm shift in assistive technology. By converting spoken language into visual subtitles in real-time, these devices can bridge the communication gap, offering independence and social inclusion. As noted in recent systematic reviews, AI-powered smart glasses are emerging as a "critical interface for proactive health management," offering transformative potential for improving the independence and quality of life for users with sensory impairments \cite{wang2025systematic} (see Figure \ref{fig:glasses_comparison}). This project explores the convergence of advanced ASR, noise cancellation using microphone arrays, and low-latency processing to create a viable Deaf-Mute Assistance Device.
 
-\begin{figure}[ht]
+\begin{figure}[H]
     \centering
     \includegraphics[width=0.9\textwidth]{../Figures/Paper03_page05.png}
     \caption{Functional comparison of AI-powered smart glasses versus MR/VR/AR headsets, highlighting advantages in fashionability and portability \cite{wang2025systematic}.}
@@ -220,20 +222,13 @@ potentially reducing their effectiveness for hearing-impaired students or non-na
 This "generalization gap" implies that a user speaking natural Egyptian Arabic would experience a high Word Error Rate (WER), rendering the device frustrating and unusable for daily vernacular communication.
 
 \subsection{Environmental Robustness: The Noise Problem}
-Real-world environments are rarely silent. Background noise, reverberation, and competing speakers drastically degrade ASR performance. A critical issue with end-to-end models like Whisper is their tendency to "hallucinate" output during periods of silence or non-speech background noise. Recent studies have investigated these "Whisper hallucinations," finding that hallucinations from non-speech audio are frequent and can lead to the generation of coherent but entirely fabricated text \cite{baranski2025investigation}. This phenomenon is particularly dangerous for an assistive device, as the user might believe a conversation is happening when it is not. Furthermore, while Whisper demonstrates superior robustness in low-SNR conditions (see Figure \ref{fig:whisper_noise_robustness}), without robust Speech Enhancement (SE), the input signal quality remains poor. While active noise cancellation (ANC) using MEMS microphone arrays has been shown to be effective for high-frequency noise and improving ASR WER \cite{liu2020active} (see Figure \ref{fig:mic_array}), integrating these hardware-software solutions into a cohesive, low-power wearable form factor remains a significant engineering challenge.
+Real-world environments are rarely silent. Background noise, reverberation, and competing speakers drastically degrade ASR performance. A critical issue with end-to-end models like Whisper is their tendency to "hallucinate" output during periods of silence or non-speech background noise. Recent studies have investigated these "Whisper hallucinations," finding that hallucinations from non-speech audio are frequent and can lead to the generation of coherent but entirely fabricated text \cite{baranski2025investigation}. This phenomenon is particularly dangerous for an assistive device, as the user might believe a conversation is happening when it is not. Furthermore, while Whisper demonstrates superior robustness in low-SNR conditions (see Figure \ref{fig:whisper_noise_robustness}), without robust Speech Enhancement (SE), the input signal quality remains poor. While active noise cancellation (ANC) using MEMS microphone arrays has been shown to be effective for high-frequency noise and improving ASR WER \cite{liu2020active}, integrating these hardware-software solutions into a cohesive, low-power wearable form factor remains a significant engineering challenge.
 
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.8\textwidth]{../Figures/Paper11_page08.jpg}
     \caption{Robustness of Whisper against additive noise compared to other models. The red star line indicates Whisper's superior performance in low SNR conditions \cite{radford2023robust}.}
     \label{fig:whisper_noise_robustness}
-\end{figure}
-
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.7\textwidth]{../Figures/Paper13_page07.png}
-    \caption{Block Diagram of a Dual-Microphone Sound Localization and Speech Enhancement System. Such systems are essential for isolating the target speaker in noisy environments \cite{tao2022sound}.}
-    \label{fig:mic_array}
 \end{figure}
 
 \subsection{Temporal Latency and Contextual Constraints}
@@ -326,7 +321,7 @@ PE_{(pos, 2i)} = \sin(pos / 10000^{2i/d_{\text{model}}})
 \]
 The Whisper model, a cornerstone of this project, utilizes an encoder-decoder Transformer structure trained on weakly supervised data \cite{radford2023robust}. Figure \ref{fig:whisper_architecture} details this architecture.
 
-\begin{figure}[ht]
+\begin{figure}[H]
     \centering
     \includegraphics[width=0.8\textwidth]{../Figures/Paper11_page04.jpg}
     \caption{The Transformer-based architecture of the Whisper model, utilizing an Encoder-Decoder structure with special tokens for multitask learning \cite{radford2023robust}.}
@@ -340,7 +335,7 @@ One fundamental approach is \textbf{Spectral Subtraction}, which estimates the n
 More adaptive methods involve \textbf{Adaptive Filtering}, utilizing algorithms such as Least Mean Squares (LMS) or Recursive Least Squares (RLS). These algorithms iteratively adjust the filter coefficients to minimize the error between the desired signal and the output, effectively tracking and canceling non-stationary noise sources.
 Furthermore, temporal processing techniques leverage the time difference of arrival (TDOA) of sound waves. Felcyn and Raszewski \cite{felcyn2022enhancing} demonstrated that analyzing temporal differences in signals from a MEMS microphone array can significantly enhance speech intelligibility by spatially filtering out interference.
 
-\begin{figure}[ht]
+\begin{figure}[H]
     \centering
     \includegraphics[width=0.8\textwidth]{../Figures/Paper13_page15.png}
     \caption{Visual comparison of spectrograms showing speech enhancement in high-noise conditions. Panel (h) demonstrates the effectiveness of the proposed algorithm in removing background noise while preserving speech harmonics \cite{tao2022sound}.}
@@ -381,7 +376,7 @@ Radford et al. \cite{radford2023robust} demonstrated that large-scale weak super
 
 However, applying these models to Arabic presents unique challenges. Talafha et al. \cite{talafha2023nshot} conducted an extensive N-shot benchmark of Whisper on diverse Arabic dialects using datasets like \textbf{MGB-2} (Multi-Genre Broadcast) and \textbf{ADI-5} (Arabic Dialect Identification). Their findings reveal a stark disparity: while Whisper might achieve a Word Error Rate (WER) of around 15\% on clear Modern Standard Arabic (MSA), performance significantly deteriorates to over 40\% on specific, unseen dialects like Egyptian or Maghrebi Arabic in zero-shot settings. This "generalization gap" underscores the critical necessity for dialect-specific adaptation strategies, such as LoRA fine-tuning, rather than relying on the base model out-of-the-box.
 
-\begin{figure}[ht]
+\begin{figure}[H]
     \centering
     \includegraphics[width=0.8\textwidth]{../Figures/Paper11_page10.jpg}
     \caption{Comparison of Whisper's WER against commercial ASR systems and human transcription on the Kincaid46 dataset \cite{radford2023robust}.}
@@ -394,11 +389,11 @@ However, applying these models to Arabic presents unique challenges. Talafha et 
 \hline
 \textbf{Paper} & \textbf{Core Focus} & \textbf{Methodology} & \textbf{Key Findings} \\
 \hline
-\textbf{Robust Speech Recognition via Large-Scale Weak Supervision [6]} & Large-scale weak supervision & Trained on 680k hours of multitask data. Zero-shot evaluation. & State-of-the-art robustness; weak supervision generalizes better than small-scale fine-tuning. \\
+\textbf{Robust Speech Recognition via Large-Scale Weak Supervision \cite{radford2023robust}} & Large-scale weak supervision & Trained on 680k hours of multitask data. Zero-shot evaluation. & State-of-the-art robustness; weak supervision generalizes better than small-scale fine-tuning. \\
 \hline
-\textbf{N-Shot Benchmarking of Whisper on Diverse Arabic Speech Recognition [2]} & Arabic Dialect Benchmarking & Zero-shot \& fine-tuning on MGB-2, ADI-5. & Zero-shot beats XLS-R but degrades significantly on unseen dialects like Egyptian. \\
+\textbf{N-Shot Benchmarking of Whisper on Diverse Arabic Speech Recognition \cite{talafha2023nshot}} & Arabic Dialect Benchmarking & Zero-shot \& fine-tuning on MGB-2, ADI-5. & Zero-shot beats XLS-R but degrades significantly on unseen dialects like Egyptian. \\
 \hline
-\textbf{CAN WHISPER PERFORM SPEECH-BASED IN-CONTEXT LEARNING [3]} & Speech-based In-Context Learning & Prompting with audio-text pairs without gradient updates. & Significant WER reduction for dialect adaptation without weight updates. \\
+\textbf{CAN WHISPER PERFORM SPEECH-BASED IN-CONTEXT LEARNING \cite{wang2024can}} & Speech-based In-Context Learning & Prompting with audio-text pairs without gradient updates. & Significant WER reduction for dialect adaptation without weight updates. \\
 \hline
 \end{tabular}
 \caption{Comparison of Whisper Benchmarking and Adaptation approaches.}
@@ -416,15 +411,15 @@ To rectify these inaccuracies, Ma et al. \cite{ma2025asr} proposed using Large L
     \label{fig:hallucinations}
 \end{figure}
 
-\begin{table}[ht]
+\begin{table}[H]
 \centering
 \begin{tabular}{|p{3cm}|p{4cm}|p{4cm}|p{4cm}|}
 \hline
 \textbf{Paper} & \textbf{Focus Area} & \textbf{Methodology} & \textbf{Proposed Solution} \\
 \hline
-\textbf{Investigation of Whisper ASR Hallucinations Induced by Non-Speech Audio [1]} & Hallucination Analysis & Analyzed output on non-speech audio; "Bag of Hallucinations". & Post-processing filter based on repetition and specific phrases. \\
+\textbf{Investigation of Whisper ASR Hallucinations Induced by Non-Speech Audio \cite{baranski2025investigation}} & Hallucination Analysis & Analyzed output on non-speech audio; "Bag of Hallucinations". & Post-processing filter based on repetition and specific phrases. \\
 \hline
-\textbf{ASR Error Correction using Large Language Models [8]} & LLM Error Correction & N-best lists input to LLM (T5, ChatGPT) for rescoring. & LLMs correct phonetic/semantic errors using N-best context. \\
+\textbf{ASR Error Correction using Large Language Models \cite{ma2025asr}} & LLM Error Correction & N-best lists input to LLM (T5, ChatGPT) for rescoring. & LLMs correct phonetic/semantic errors using N-best context. \\
 \hline
 \end{tabular}
 \caption{Approaches to ASR Error Analysis and Mitigation.}
@@ -446,7 +441,7 @@ maintaining real-time performance. These approaches represent promising directio
 latency in attention-based ASR systems and are considered as potential extensions to the 
 proposed system in future development phases.
 
-\begin{figure}[ht]
+\begin{figure}[H]
     \centering
     \includegraphics[width=0.8\textwidth]{../Figures/Paper22_page02.jpg}
     \caption{A visual explanation of the "LocalAgreement" streaming policy
@@ -460,11 +455,11 @@ used to adapt Whisper for real-time inference \cite{machacek2023turning}.}
 \hline
 \textbf{Paper} & \textbf{Problem} & \textbf{Proposed Method} & \textbf{Key Result} \\
 \hline
-\textbf{Turning Whisper into Real-Time Transcription System [4]} & Streaming Latency & "Whisper-Streaming" with LocalAgreement policy. & ~3.3s latency; viable for captioning but computationally expensive. \\
+\textbf{Turning Whisper into Real-Time Transcription System \cite{machacek2023turning}} & Streaming Latency & "Whisper-Streaming" with LocalAgreement policy. & ~3.3s latency; viable for captioning but computationally expensive. \\
 \hline
-\textbf{Adapting Whisper for Streaming Speech Recognition via Two-Pass Decoding [9]} & Native Streaming & "U2 Whisper": Hybrid CTC/Attention with Two-Pass decoding. & Real-time on CPU; hybrid tokenizer improves efficiency. \\
+\textbf{Adapting Whisper for Streaming Speech Recognition via Two-Pass Decoding \cite{zhou2025adapting}} & Native Streaming & "U2 Whisper": Hybrid CTC/Attention with Two-Pass decoding. & Real-time on CPU; hybrid tokenizer improves efficiency. \\
 \hline
-\textbf{WhisperX Time-Accurate Speech Transcription of Long-Form Audio [5]} & Long-form Alignment & "WhisperX": VAD segmentation + Forced Alignment. & SOTA timestamp accuracy and reduced hallucinations. \\
+\textbf{WhisperX Time-Accurate Speech Transcription of Long-Form Audio \cite{bain2023whisperx}} & Long-form Alignment & "WhisperX": VAD segmentation + Forced Alignment. & SOTA timestamp accuracy and reduced hallucinations. \\
 \hline
 \end{tabular}
 \caption{Comparison of Streaming and Long-form ASR Architectures.}
@@ -481,17 +476,24 @@ microphone arrays to enhance speech clarity. These studies highlight the importa
 level preprocessing as a critical component of robust ASR pipelines, particularly for real-world 
 deployment scenarios.
 
-\begin{table}[ht]
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\textwidth]{../Figures/Paper13_page07.png}
+    \caption{Block Diagram of a Dual-Microphone Sound Localization and Speech Enhancement System. Such systems are essential for isolating the target speaker in noisy environments \cite{tao2022sound}.}
+    \label{fig:mic_array}
+\end{figure}
+
+\begin{table}[H]
 \centering
 \begin{tabular}{|p{3cm}|p{3cm}|p{4.5cm}|p{4.5cm}|}
 \hline
 \textbf{Paper} & \textbf{Hardware Setup} & \textbf{Algorithm} & \textbf{Application} \\
 \hline
-\textbf{Enhancing Speech Signals Based on an MEMS Microphone Array and Temporal Differences in the Incoming Signal [7]} & 5-mic MEMS array & Delay-Sum Beamforming + Spectral Subtraction & Smart home voice control; ~6dB SNR improvement. \\
+\textbf{Enhancing Speech Signals Based on an MEMS Microphone Array and Temporal Differences in the Incoming Signal \cite{felcyn2022enhancing}} & 5-mic MEMS array & Delay-Sum Beamforming + Spectral Subtraction & Smart home voice control; ~6dB SNR improvement. \\
 \hline
-\textbf{Active Noise Cancellation with MEMS Resonant Microphone Array [10]} & MEMS Resonant Array & ANC with adaptive filters & Cancels high-pitch noise (5-9kHz) using resonant sensitivity. \\
+\textbf{Active Noise Cancellation with MEMS Resonant Microphone Array \cite{liu2020active}} & MEMS Resonant Array & ANC with adaptive filters & Cancels high-pitch noise (5-9kHz) using resonant sensitivity. \\
 \hline
-\textbf{Sound Localization and Speech Enhancement Algorithm Based on Dual-Microphone [12]} & Dual-mic array & TDOA + SRP-PHAT + Post-Wiener filtering & Low-cost source localization and enhancement. \\
+\textbf{Sound Localization and Speech Enhancement Algorithm Based on Dual-Microphone \cite{tao2022sound}} & Dual-mic array & TDOA + SRP-PHAT + Post-Wiener filtering & Low-cost source localization and enhancement. \\
 \hline
 \end{tabular}
 \caption{Comparison of Hardware-based Signal Enhancement Techniques.}
@@ -567,7 +569,7 @@ Based on the review and gap analysis, the conceptual framework for the "Deaf-Mut
 
     \item \textbf{Preprocessing:} A DSP module applies Beamforming and ANC \cite{liu2020active} to isolate the target speaker and suppress background noise. As demonstrated in Figure \ref{fig:anc_psd}, this step is crucial for reducing noise density.
     
-    \begin{figure}[ht]
+    \begin{figure}[H]
         \centering
         \includegraphics[width=0.8\textwidth]{../Figures/Paper17_page23.png}
         \caption{Power Spectral Density comparison showing significant noise reduction (up to ~20-30 dB) achieved by the adaptive filter approach \cite{liu2020active}.}
@@ -576,14 +578,14 @@ Based on the review and gap analysis, the conceptual framework for the "Deaf-Mut
 
     \item \textbf{Streaming Inference:} The enhanced audio is fed into a fine-tuned, streaming-optimized Whisper model \cite{zhou2025adapting}. Fine-tuning is essential to address the dialectal performance gap (Figure \ref{fig:arabic_benchmark}), while streaming optimization balances the latency-accuracy trade-off (Figure \ref{fig:realtime_arch}).
     
-    \begin{figure}[ht]
+    \begin{figure}[H]
         \centering
         \includegraphics[width=0.8\textwidth]{../Figures/Paper21_page04.jpg}
         \caption{Benchmarking results of Whisper on diverse Arabic dialects, highlighting the performance gap for Egyptian Arabic \cite{talafha2023nshot}.}
         \label{fig:arabic_benchmark}
     \end{figure}
 
-    \begin{figure}[ht]
+    \begin{figure}[H]
         \centering
         \includegraphics[width=0.8\textwidth]{../Figures/Paper22_page06.jpg}
         \caption{Trade-off between Latency and Word Error Rate (WER) for streaming Whisper across different chunk sizes \cite{machacek2023turning}.}
@@ -607,7 +609,7 @@ The DSR cycle employed herein consists of three iterative cycles:
     \item \textbf{The Rigor Cycle:} To ensure scientific validity, we draw upon the knowledge base of ASR, DSP, and Edge Computing. We ensure that our design choices (e.g., using MEMS arrays for ANC) are grounded in established theories \cite{tao2022sound} and that our evaluation contributes back to the scientific body of knowledge regarding dialectal ASR.
 \end{enumerate}
 
-\begin{figure}[ht]
+\begin{figure}[H]
     \centering
     \includegraphics[width=0.8\textwidth]{../Figures/Paper03_page03.png}
     \caption{Contextualizing the smart glasses artifact within the broader ecosystem of digital health and assistive technologies \cite{wang2025systematic}.}
@@ -620,7 +622,7 @@ The system is architected as a modular, real-time processing pipeline designed t
 \subsection{Architecture Design}
 The high-level architecture is visualized in Figure \ref{fig:system_flowchart}. The flow initiates with the \textbf{Power On} sequence, initializing the hardware peripherals (Microphone Array, Display Unit) and loading the software modules (ASR Engine, VAD).
 
-\begin{figure}[ht]
+\begin{figure}[H]
     \centering
     \includegraphics[width=0.9\textwidth]{../Charts/plantuml_flowchart_for_the_whole_project.png}
     \caption{Flowchart of Mode 1: Speech-to-Text functionality, illustrating the sequential control flow from initialization to real-time transcription.}
@@ -671,14 +673,14 @@ model, WhisperX aligns generated text with audio timestamps, improving the accur
 display. Figure \ref{fig:streaming_arch} illustrates the streaming architecture, and Figure \ref{fig:whisperx_align} demonstrates WhisperX forced 
 alignment.
 
-\begin{figure}[ht]
+\begin{figure}[H]
     \centering
     \includegraphics[width=0.8\textwidth]{../Figures/Paper20_page02.jpg}
     \caption{Schematic of the streaming ASR architecture, highlighting the chunk processing mechanism required to reduce latency below 500ms \cite{zhou2025adapting}.}
     \label{fig:streaming_arch}
 \end{figure}
 
-\begin{figure}[ht]
+\begin{figure}[H]
     \centering
     \includegraphics[width=0.8\textwidth]{../Figures/Paper12_page01.jpg}
     \caption{WhisperX pipeline illustrating the VAD, Segmentation, Transcription, and Forced Alignment stages \cite{bain2023whisperx}.}
@@ -763,7 +765,7 @@ Developing a device that constantly listens to its environment raises significan
 \section{Gantt Chart}
 The following table details the execution timeline for the project phases.
 
-\begin{table}[ht]
+\begin{table}[H]
 \centering
 \begin{tabular}{|p{3cm}|p{9cm}|p{3cm}|}
 \hline
@@ -786,7 +788,7 @@ The following table details the execution timeline for the project phases.
 
 \chapter{Technical Specifications}
 \section{Hardware Components}
-\begin{table}[ht]
+\begin{table}[H]
 \centering
 \begin{tabular}{|p{4cm}|p{10cm}|}
 \hline

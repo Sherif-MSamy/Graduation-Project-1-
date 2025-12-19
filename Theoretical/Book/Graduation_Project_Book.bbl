@@ -11,13 +11,13 @@ A.~Radford, J.~W. Kim, T.~Xu, G.~Brockman, C.~McLeavey, and I.~Sutskever,
   40th Int. Conf. Mach. Learn. (ICML)}, (Honolulu, HI, USA), pp.~28492--28518,
   2023.
 
-\bibitem{tao2022sound}
-T.~Tao {\em et~al.}, ``Sound localization and speech enhancement algorithm
-  based on dual-microphone,'' {\em Sensors}, vol.~22, p.~715, Jan 2022.
-
 \bibitem{wang2024can}
 S.~Wang, C.-H. Yang, J.~Wu, and C.~Zhang, ``Can whisper perform speech-based
   in-context learning?,'' {\em arXiv preprint arXiv:2309.07081}, 2024.
+
+\bibitem{tao2022sound}
+T.~Tao {\em et~al.}, ``Sound localization and speech enhancement algorithm
+  based on dual-microphone,'' {\em Sensors}, vol.~22, p.~715, Jan 2022.
 
 \bibitem{baranski2025investigation}
 M.~Barański, J.~Jasiński, J.~Bartolewska, S.~Kacprzak, M.~Witkowski, and
