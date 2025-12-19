@@ -28,9 +28,9 @@
 \contentsline {subsection}{\numberline {2.2.3}Real-Time Streaming Architectures}{24}{subsection.2.2.3}%
 \contentsline {subsection}{\numberline {2.2.4}Speech Enhancement with MEMS Arrays}{26}{subsection.2.2.4}%
 \contentsline {section}{\numberline {2.3}Technology Review}{26}{section.2.3}%
-\contentsline {subsection}{\numberline {2.3.1}ASR Models Comparison}{27}{subsection.2.3.1}%
+\contentsline {subsection}{\numberline {2.3.1}ASR Models Comparison}{26}{subsection.2.3.1}%
 \contentsline {subsection}{\numberline {2.3.2}Summary of Related Work}{27}{subsection.2.3.2}%
-\contentsline {subsection}{\numberline {2.3.3}Hardware Platforms: Edge Computing Specifications}{28}{subsection.2.3.3}%
+\contentsline {subsection}{\numberline {2.3.3}Hardware Platforms: Edge Computing Specifications}{27}{subsection.2.3.3}%
 \contentsline {subsection}{\numberline {2.3.4}Optimization Frameworks}{28}{subsection.2.3.4}%
 \contentsline {section}{\numberline {2.4}Gap Analysis}{28}{section.2.4}%
 \contentsline {section}{\numberline {2.5}Conceptual Framework}{29}{section.2.5}%
@@ -44,10 +44,10 @@
 \contentsline {subsection}{\numberline {3.3.1}Software Tools}{37}{subsection.3.3.1}%
 \contentsline {subsection}{\numberline {3.3.2}Hardware Requirements}{37}{subsection.3.3.2}%
 \contentsline {section}{\numberline {3.4}Development Process}{38}{section.3.4}%
-\contentsline {section}{\numberline {3.5}Data Background of Whisper}{39}{section.3.5}%
-\contentsline {section}{\numberline {3.6}Ethical Considerations}{40}{section.3.6}%
-\contentsline {chapter}{References}{43}{chapter*.8}%
-\contentsline {chapter}{\numberline {A}Project Timeline and Management}{44}{appendix.A}%
-\contentsline {section}{\numberline {A.1}Gantt Chart}{44}{section.A.1}%
-\contentsline {chapter}{\numberline {B}Technical Specifications}{45}{appendix.B}%
-\contentsline {section}{\numberline {B.1}Hardware Components}{45}{section.B.1}%
+\contentsline {section}{\numberline {3.5}Data Background of Whisper}{38}{section.3.5}%
+\contentsline {section}{\numberline {3.6}Ethical Considerations}{39}{section.3.6}%
+\contentsline {chapter}{References}{42}{chapter*.8}%
+\contentsline {chapter}{\numberline {A}Project Timeline and Management}{43}{appendix.A}%
+\contentsline {section}{\numberline {A.1}Gantt Chart}{43}{section.A.1}%
+\contentsline {chapter}{\numberline {B}Technical Specifications}{44}{appendix.B}%
+\contentsline {section}{\numberline {B.1}Hardware Components}{44}{section.B.1}%

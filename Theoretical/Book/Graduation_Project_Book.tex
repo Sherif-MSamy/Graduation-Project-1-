@@ -8,6 +8,7 @@
 \usepackage{setspace}
 \usepackage{amsmath}
 \usepackage{float}
+\usepackage[babel]{microtype}
 
 
 % Geometry settings
@@ -92,11 +93,11 @@ This graduation project addresses the significant communication challenges faced
         \hline
         AI & Artificial Intelligence & ANC & Active Noise Cancellation \\
         \hline
-        AR & Augmented Reality & ASR & Automatic Speech Recognition \\
+        API & Application Programming Interface & AR & Augmented Reality \\
         \hline
-        AT & Assistive Technology & BoH & Bag of Hallucinations \\
+        ASR & Automatic Speech Recognition & AT & Assistive Technology \\
         \hline
-        CAD & Computer-Aided Design & CPU & Central Processing Unit \\
+        BLEU & Bilingual Evaluation Understudy & BoH & Bag of Hallucinations \\
         \hline
         CTC & Connectionist Temporal Classification & DC & Direct Current \\
         \hline
@@ -106,19 +107,17 @@ This graduation project addresses the significant communication challenges faced
         \hline
         EGY & Egyptian Arabic & FFT & Fast Fourier Transform \\
         \hline
-        GPU & Graphics Processing Unit & HMM & Hidden Markov Model \\
+        GGML & (Quantization library for machine learning) & GPU & Graphics Processing Unit \\
         \hline
-        I2C & Inter-Integrated Circuit & I2S & Inter-IC Sound \\
+        HMM & Hidden Markov Model & I2C & Inter-Integrated Circuit \\
         \hline
-        ICL & In-Context Learning & INT8 & 8-bit Integer \\
+        I2S & Inter-IC Sound & ICL & In-Context Learning \\
+        \hline
+        IDE & Integrated Development Environment & INT8 & 8-bit Integer \\
+        \hline
+        LCD & Liquid Crystal Display & LED & Light-Emitting Diode \\
         \hline
         Li-Po & Lithium Polymer & LID & Language Identification \\
-        \hline
-        LLM & Large Language Model & LMS & Least Mean Squares \\
-        \hline
-        LoRA & Low-Rank Adaptation & MEMS & Micro-Electro-Mechanical Systems \\
-        \hline
-        MGB-2 & Multi-Genre Broadcast (dataset) & MR & Mixed Reality \\
         \hline
     \end{tabular}%
     }
@@ -135,33 +134,47 @@ This graduation project addresses the significant communication challenges faced
         \hline
         \textbf{Abbr.} & \textbf{Description} & \textbf{Abbr.} & \textbf{Description} \\
         \hline
-        MSA & Modern Standard Arabic & NLP & Natural Language Processing \\
+        LLM & Large Language Model & LMS & Least Mean Squares \\
         \hline
-        OLED & Organic Light-Emitting Diode & PCB & Printed Circuit Board \\
+        LoRA & Low-Rank Adaptation & LPDDR2 & Low-Power Double Data Rate 2 \\
         \hline
-        PCM & Pulse-Code Modulation & RLS & Recursive Least Squares \\
+        MEMS & Micro-Electro-Mechanical Systems & MGB-2 & Multi-Genre Broadcast (dataset) \\
+        \hline
+        MR & Mixed Reality & MSA & Modern Standard Arabic \\
+        \hline
+        NLP & Natural Language Processing & OLED & Organic Light-Emitting Diode \\
+        \hline
+        PCB & Printed Circuit Board & PCM & Pulse-Code Modulation \\
+        \hline
+        RAM & Random Access Memory & RLS & Recursive Least Squares \\
         \hline
         RMA & Resonant Microphone Array & RNN & Recurrent Neural Network \\
         \hline
-        RTF & Real-Time Factor & SE & Speech Enhancement \\
+        RTF & Real-Time Factor & SDRAM & Synchronous Dynamic Random-Access Memory \\
         \hline
-        SICL & Speech-based In-Context Learning & SL & Sound Localization \\
+        SE & Speech Enhancement & SICL & Speech-based In-Context Learning \\
         \hline
-        SLR & Sign Language Recognition & SNR & Signal-to-Noise Ratio \\
+        SL & Sound Localization & SLR & Sign Language Recognition \\
         \hline
-        SOTA & State-of-the-Art & SRP-PHAT & Steered Response Power - Phase Transform \\
+        SNR & Signal-to-Noise Ratio & SOTA & State-of-the-Art \\
         \hline
-        ST & Speech-to-Text & STT & Speech-to-Text \\
+        SRP-PHAT & Steered Response Power - Phase Transform & STT & Speech-to-Text \\
         \hline
         TDOA & Time Difference of Arrival & TDP & Thermal Design Power \\
         \hline
-        TOPS & Tera Operations Per Second & U2 & Unified Two-pass \\
+        TFT & Thin-Film Transistor & TOPS & Tera Operations Per Second \\
         \hline
-        USB & Universal Serial Bus & VAD & Voice Activity Detection \\
+        TTS & Text-to-Speech & U2 & Unified Two-pass \\
+        \hline
+        UI & User Interface & USB & Universal Serial Bus \\
+        \hline
+        UX & User Experience & VAD & Voice Activity Detection \\
         \hline
         VR & Virtual Reality & WER & Word Error Rate \\
         \hline
         WHO & World Health Organization & Wi-Fi & Wireless Fidelity \\
+        \hline
+        XLS-R & Cross-lingual Speech Representations & & \\
         \hline
     \end{tabular}%
     }
@@ -629,14 +642,14 @@ The \textbf{Interaction Layer} serves as the primary gateway for user feedback a
     \begin{minipage}{0.45\textwidth}
         \centering
         \includegraphics[width=0.85\textwidth]{../../Software/App Pictures/2.jpg}
-        \caption*{ (a) Settings Interface}
+        \caption{Home Screen}
     \end{minipage}\hfill
     \begin{minipage}{0.45\textwidth}
         \centering
         \includegraphics[width=0.85\textwidth]{../../Software/App Pictures/4.jpg}
-        \caption*{ (b) Transcription View}
+        \caption{Transcription View}
     \end{minipage}
-    \caption{Visual interfaces of the Mobile Companion Application illustrating the primary interaction points for configuration and transcription monitoring.}
+    \caption{Visual interfaces of the Mobile Companion Application for the Home page and transcription screens.}
     \label{fig:app_interaction_screens}
 \end{figure}
 
@@ -674,30 +687,24 @@ alignment.
 \section{Tools and Technologies Used}
 \subsection{Software Tools}
 \begin{itemize}
-    \item \textbf{PyTorch:} The primary deep learning framework used for model training and fine-tuning. Its dynamic computation graph facilitates rapid prototyping of Transformer architectures.
-    \item \textbf{Faster-Whisper:} A reimplementation of OpenAI’s Whisper using CTranslate2, a fast inference engine for Transformer models. It utilizes weight quantization (INT8) to reduce memory footprint and improve inference speed on both CPU and GPU.
-    \item \textbf{Whisper-cpp:} Lightweight C++ implementation of Whisper optimized for streaming and low latency transcription, suitable for embedded or wearable systems.
+    \item \textbf{Whisper.cpp:} High-performance inference of OpenAI's Whisper automatic speech recognition (ASR) model.
+    \item \textbf{Whisper.rn:} is a React Native binding for whisper.cpp that enables developers to run OpenAI's Whisper speech recognition models directly on mobile devices. It performs all transcription entirely offline, ensuring data privacy and eliminating the need for internet access or external API tokens. The library features a specialized real-time transcriber with integrated Voice Activity Detection (VAD) to handle live audio streams and continuous speech efficiently. it delivers high-performance, low-latency results optimized for the limited resources of smartphones and tablets.
+    \item \textbf{PyTorch / Tensorflow:} The primary deep learning framework used for model training and fine-tuning. Its dynamic computation graph facilitates rapid prototyping of Transformer architectures.
     \item \textbf{React Native:} Used for developing the web/mobile companion application, providing a cross platform interface for device configuration (e.g., Wi-Fi setup, font settings, subtitle display).
     \item \textbf{Librosa / NumPy / SciPy / Pandas:} Libraries for audio preprocessing, feature extraction, signal processing, and data manipulation.
     \item \textbf{WebSockets / Socket.IO:} For real-time communication between the wearable device and the companion application.
     \item \textbf{PlantUML:} Utilized for modeling system behavior and visualizing architectural flows.
-    \item \textbf{VS Code:} Development IDEs for Python and C++ code.
+    \item \textbf{VS-Code:} Development IDEs for Python and C++ code.
     \item \textbf{Git / GitHub:} Version control and collaborative development platform.
+    \item \textbf{Latex:} For documentation and report writing.
 \end{itemize}
 
 \subsection{Hardware Requirements}
 \begin{itemize}
     \item \textbf{Processing Unit:} The \textbf{Raspberry Pi Zero 2 WH} is utilized for the current prototype due to its low power consumption and compact size. The \textbf{NVIDIA Jetson Orin Nano} is identified as the optimal platform for future iterations requiring higher TOPS.
-    \item \textbf{Microphone Array:} A custom configuration using \textbf{INMP441} MEMS microphones arranged to facilitate omnidirectional beamforming. As shown in Figure \ref{fig:mic_array_details}, the spatial arrangement determines the array's frequency response and aliasing characteristics \cite{tao2022sound}.
+    \item \textbf{Microphone Array:} A custom configuration using \textbf{INMP441} MEMS microphones arranged to facilitate omnidirectional beamforming. As shown in Figure \ref{fig:mic_array}, the spatial arrangement determines the array's frequency response and aliasing characteristics \cite{tao2022sound}.
     \item \textbf{Display Module:} An 0.96-inch OLED display or a waveguide-based optical module for projecting text.
 \end{itemize}
-
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.8\textwidth]{../Figures/Paper13_page07.png}
-    \caption{Block Diagram of the Sound Localization algorithm which relies on time differences between microphones, highlighting spatial processing aspects \cite{tao2022sound}.}
-    \label{fig:mic_array_details}
-\end{figure}
 
 \section{Development Process}
 The project execution follows a structured timeline, ensuring all dependencies are met. The development is categorized into five distinct phases, from initial research to final validation (see Figure \ref{fig:gantt_chart}).
@@ -705,7 +712,7 @@ The project execution follows a structured timeline, ensuring all dependencies a
 \begin{enumerate}
     \item \textbf{Phase 1: Research \& System Design:} Literature review, component selection, and architectural blueprinting.
     \item \textbf{Phase 2: Core ASR Model Development:} Dataset preparation, fine-tuning Whisper on Egyptian Arabic, and implementing the streaming wrapper.
-    \item \textbf{Phase 3: Hardware Prototyping:} PCB design for the microphone array, enclosure modeling (CAD), and integration with the Jetson/Pi.
+    \item \textbf{Phase 3: Hardware Prototyping:} Prepareing microphone array, make glasses design, and integration with the Jetson/Pi.
     \item \textbf{Phase 4: Integration:} Combining the hardware and software stacks, optimizing the "Real-Time Factor" (RTF).
     \item \textbf{Phase 5: Testing \& Validation:} Field testing with users, measuring WER in noisy environments, and refining the UI/UX.
 \end{enumerate}
@@ -785,7 +792,7 @@ The following table details the execution timeline for the project phases.
 \textbf{Component} & \textbf{Specification} \\
 \hline
 Processing Unit & \textbf{Raspberry Pi Zero 2 WH}: Quad-core 64-bit Arm Cortex-A53 (1GHz), 512MB LPDDR2 SDRAM, 2.4GHz Wi-Fi, Bluetooth 4.2. \\
-& \textit{Target (Future)}: \textbf{Waveshare Jetson Orin Nano Super AI}: High-performance AI processing with integrated heatsink for advanced ASR. \\
+& \textit{Target (Future)}: \textbf{Jetson Orin Nano Super AI}: High-performance AI processing with integrated heatsink for advanced ASR. \\
 \hline
 Display & \textbf{Waveshare 2.4inch LCD Display Module TFT}: Small form-factor, 240x320 resolution, suitable for smart glasses integration. \\
 \hline

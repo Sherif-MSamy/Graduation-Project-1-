@@ -100,6 +100,14 @@ INPUT C:\Users\EngSherifMostafa\AppData\Local\Programs\MiKTeX\tex\latex\amsmath\
 INPUT C:\Users\EngSherifMostafa\AppData\Local\Programs\MiKTeX\tex\latex\amsmath\amsopn.sty
 INPUT C:\Users\EngSherifMostafa\AppData\Local\Programs\MiKTeX\tex\latex\float\float.sty
 INPUT C:\Users\EngSherifMostafa\AppData\Local\Programs\MiKTeX\tex\latex\float\float.sty
+INPUT C:\Users\EngSherifMostafa\AppData\Local\Programs\MiKTeX\tex\latex\microtype\microtype.sty
+INPUT C:\Users\EngSherifMostafa\AppData\Local\Programs\MiKTeX\tex\latex\microtype\microtype.sty
+INPUT C:\Users\EngSherifMostafa\AppData\Local\Programs\MiKTeX\tex\latex\microtype\microtype-pdftex.def
+INPUT C:\Users\EngSherifMostafa\AppData\Local\Programs\MiKTeX\tex\latex\microtype\microtype-pdftex.def
+INPUT C:\Users\EngSherifMostafa\AppData\Local\Programs\MiKTeX\tex\latex\microtype\microtype-pdftex.def
+INPUT C:\Users\EngSherifMostafa\AppData\Local\Programs\MiKTeX\tex\latex\microtype\microtype.cfg
+INPUT C:\Users\EngSherifMostafa\AppData\Local\Programs\MiKTeX\tex\latex\microtype\microtype.cfg
+INPUT C:\Users\EngSherifMostafa\AppData\Local\Programs\MiKTeX\tex\latex\microtype\microtype.cfg
 INPUT C:\Users\EngSherifMostafa\AppData\Local\Programs\MiKTeX\tex\latex\l3backend\l3backend-pdftex.def
 INPUT C:\Users\EngSherifMostafa\AppData\Local\Programs\MiKTeX\tex\latex\l3backend\l3backend-pdftex.def
 INPUT .\Graduation_Project_Book.aux
@@ -122,6 +130,9 @@ OUTPUT Graduation_Project_Book.pdf
 INPUT .\Graduation_Project_Book.out
 INPUT .\Graduation_Project_Book.out
 OUTPUT Graduation_Project_Book.out
+INPUT C:\Users\EngSherifMostafa\AppData\Local\Programs\MiKTeX\tex\latex\microtype\mt-cmr.cfg
+INPUT C:\Users\EngSherifMostafa\AppData\Local\Programs\MiKTeX\tex\latex\microtype\mt-cmr.cfg
+INPUT C:\Users\EngSherifMostafa\AppData\Local\Programs\MiKTeX\tex\latex\microtype\mt-cmr.cfg
 INPUT ..\Logo\logo_FENG.png
 INPUT ..\Logo\logo_FENG.png
 INPUT ..\Logo\logo_FENG.png
@@ -294,10 +305,6 @@ INPUT ..\Figures\Paper12_page01.jpg
 INPUT ..\Figures\Paper12_page01.jpg
 INPUT ..\Figures\Paper12_page01.jpg
 INPUT ..\Figures\Paper12_page01.jpg
-INPUT ..\Figures\Paper13_page07.png
-INPUT ..\Figures\Paper13_page07.png
-INPUT ..\Figures\Paper13_page07.png
-INPUT ..\Figures\Paper13_page07.png
 INPUT ..\Charts\GanttChart.png
 INPUT ..\Charts\GanttChart.png
 INPUT ..\Charts\GanttChart.png

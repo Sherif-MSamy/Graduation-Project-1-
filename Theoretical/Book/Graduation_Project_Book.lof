@@ -9,18 +9,17 @@
 \contentsline {figure}{\numberline {2.3}{\ignorespaces Comparison of Whisper's WER against commercial ASR systems and human transcription on the Kincaid46 dataset \cite {radford2023robust}.}}{22}{figure.2.3}%
 \contentsline {figure}{\numberline {2.4}{\ignorespaces Analysis of Whisper ASR hallucinations induced by non-speech audio segments \cite {baranski2025investigation}.}}{24}{figure.2.4}%
 \contentsline {figure}{\numberline {2.5}{\ignorespaces A visual explanation of the "LocalAgreement" streaming policy used to adapt Whisper for real-time inference \cite {machacek2023turning}.}}{25}{figure.2.5}%
-\contentsline {figure}{\numberline {2.6}{\ignorespaces Power Spectral Density comparison showing significant noise reduction (up to ~20-30 dB) achieved by the adaptive filter approach \cite {liu2020active}.}}{30}{figure.2.6}%
+\contentsline {figure}{\numberline {2.6}{\ignorespaces Power Spectral Density comparison showing significant noise reduction (up to ~20-30 dB) achieved by the adaptive filter approach \cite {liu2020active}.}}{29}{figure.2.6}%
 \contentsline {figure}{\numberline {2.7}{\ignorespaces Benchmarking results of Whisper on diverse Arabic dialects, highlighting the performance gap for Egyptian Arabic \cite {talafha2023nshot}.}}{30}{figure.2.7}%
 \contentsline {figure}{\numberline {2.8}{\ignorespaces Trade-off between Latency and Word Error Rate (WER) for streaming Whisper across different chunk sizes \cite {machacek2023turning}.}}{31}{figure.2.8}%
 \addvspace {10\p@ }
 \contentsline {figure}{\numberline {3.1}{\ignorespaces Contextualizing the smart glasses artifact within the broader ecosystem of digital health and assistive technologies \cite {wang2025systematic}.}}{33}{figure.3.1}%
 \contentsline {figure}{\numberline {3.2}{\ignorespaces Flowchart of Mode 1: Speech-to-Text functionality, illustrating the sequential control flow from initialization to real-time transcription.}}{34}{figure.3.2}%
-\contentsline {figure}{\numberline {3.3}{\ignorespaces *}}{35}{figure.3.3}%
-\contentsline {figure}{\numberline {3.4}{\ignorespaces *}}{35}{figure.3.4}%
-\contentsline {figure}{\numberline {3.5}{\ignorespaces Visual interfaces of the Mobile Companion Application illustrating the primary interaction points for configuration and transcription monitoring.}}{35}{figure.3.5}%
+\contentsline {figure}{\numberline {3.3}{\ignorespaces Home Screen}}{35}{figure.3.3}%
+\contentsline {figure}{\numberline {3.4}{\ignorespaces Transcription View}}{35}{figure.3.4}%
+\contentsline {figure}{\numberline {3.5}{\ignorespaces Visual interfaces of the Mobile Companion Application for the Home page and transcription screens.}}{35}{figure.3.5}%
 \contentsline {figure}{\numberline {3.6}{\ignorespaces Schematic of the streaming ASR architecture, highlighting the chunk processing mechanism required to reduce latency below 500ms \cite {zhou2025adapting}.}}{36}{figure.3.6}%
 \contentsline {figure}{\numberline {3.7}{\ignorespaces WhisperX pipeline illustrating the VAD, Segmentation, Transcription, and Forced Alignment stages \cite {bain2023whisperx}.}}{36}{figure.3.7}%
-\contentsline {figure}{\numberline {3.8}{\ignorespaces Block Diagram of the Sound Localization algorithm which relies on time differences between microphones, highlighting spatial processing aspects \cite {tao2022sound}.}}{38}{figure.3.8}%
-\contentsline {figure}{\numberline {3.9}{\ignorespaces Gantt Chart illustrating the project timeline, major phases, and key milestones from September 2025 to Final Delivery.}}{40}{figure.3.9}%
+\contentsline {figure}{\numberline {3.8}{\ignorespaces Gantt Chart illustrating the project timeline, major phases, and key milestones from September 2025 to Final Delivery.}}{39}{figure.3.8}%
 \addvspace {10\p@ }
 \addvspace {10\p@ }
