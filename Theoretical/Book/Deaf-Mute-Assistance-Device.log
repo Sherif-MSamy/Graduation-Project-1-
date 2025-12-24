@@ -1,10 +1,10 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.27 (MiKTeX 25.4) (preloaded format=pdflatex 2025.12.19)  19 DEC 2025 19:44
+This is pdfTeX, Version 3.141592653-2.6-1.40.27 (MiKTeX 25.4) (preloaded format=pdflatex 2025.12.19)  25 DEC 2025 00:39
 entering extended mode
  restricted \write18 enabled.
  file:line:error style messages enabled.
  %&-line parsing enabled.
-**d:/Projects/Software_Engineering/Artificial_Intelligence/Deaf-Mute-Assistance-Device/Theoretical/Book/Graduation_Project_Book.tex
-(d:/Projects/Software_Engineering/Artificial_Intelligence/Deaf-Mute-Assistance-Device/Theoretical/Book/Graduation_Project_Book.tex
+**d:/Projects/Software_Engineering/Artificial_Intelligence/Deaf-Mute-Assistance-Device/Theoretical/Book/Deaf-Mute-Assistance-Device.tex
+(d:/Projects/Software_Engineering/Artificial_Intelligence/Deaf-Mute-Assistance-Device/Theoretical/Book/Deaf-Mute-Assistance-Device.tex
 LaTeX2e <2025-11-01>
 L3 programming layer <2025-11-06>
 (C:\Users\EngSherifMostafa\AppData\Local\Programs\MiKTeX\tex/latex/base\report.cls
@@ -327,8 +327,8 @@ LaTeX Info: Redefining \microtypesetup on input line 3065.
 ) (C:\Users\EngSherifMostafa\AppData\Local\Programs\MiKTeX\tex/latex/l3backend\l3backend-pdftex.def
 File: l3backend-pdftex.def 2025-10-09 L3 backend support: PDF output (pdfTeX)
 \l__color_backend_stack_int=\count316
-) (Graduation_Project_Book.aux)
-\openout1 = `Graduation_Project_Book.aux'.
+) (Deaf-Mute-Assistance-Device.aux)
+\openout1 = `Deaf-Mute-Assistance-Device.aux'.
 
 LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 26.
 LaTeX Font Info:    ... okay on input line 26.
@@ -368,9 +368,9 @@ Package epstopdf-base Info: Redefining graphics rule for `.eps' on input line 48
 File: epstopdf-sys.cfg 2021/03/18 v2.0 Configuration of epstopdf for MiKTeX
 ))
 Package hyperref Info: Link coloring OFF on input line 26.
- (Graduation_Project_Book.out) (Graduation_Project_Book.out)
+ (Deaf-Mute-Assistance-Device.out) (Deaf-Mute-Assistance-Device.out)
 \@outlinefile=\write3
-\openout3 = `Graduation_Project_Book.out'.
+\openout3 = `Deaf-Mute-Assistance-Device.out'.
 
 
 *geometry* driver: auto-detecting
@@ -451,21 +451,21 @@ l.75 \chapter
 
 ] [2
 
-] (Graduation_Project_Book.toc [3
+] (Deaf-Mute-Assistance-Device.toc [3
 
 ])
 \tf@toc=\write4
-\openout4 = `Graduation_Project_Book.toc'.
+\openout4 = `Deaf-Mute-Assistance-Device.toc'.
 
- [4] (Graduation_Project_Book.lof [5
+ [4] (Deaf-Mute-Assistance-Device.lof [5
 
 ])
 \tf@lof=\write5
-\openout5 = `Graduation_Project_Book.lof'.
+\openout5 = `Deaf-Mute-Assistance-Device.lof'.
 
- [6] (Graduation_Project_Book.lot)
+ [6] (Deaf-Mute-Assistance-Device.lot)
 \tf@lot=\write6
-\openout6 = `Graduation_Project_Book.lot'.
+\openout6 = `Deaf-Mute-Assistance-Device.lot'.
 
  [7
 
@@ -1138,7 +1138,7 @@ pdfTeX warning (ext4): destination with the same identifier (name{figure.3.8}) h
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
 l.751     \item \textbf
-                       {Bystander Awareness:} To address the privacy of byst... <../Charts/GanttChart.png>] (Graduation_Project_Book.bbl [41] [42
+                       {Bystander Awareness:} To address the privacy of byst... <../Charts/GanttChart.png>] (Deaf-Mute-Assistance-Device.bbl [41] [42
 
 ] [43]) [44]
 Appendix A.
@@ -1168,24 +1168,24 @@ pdfTeX warning (ext4): destination with the same identifier (name{table.B.1}) ha
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
 l.819 \end{document}
-                    ] (Graduation_Project_Book.aux)
+                    ] (Deaf-Mute-Assistance-Device.aux)
  ***********
 LaTeX2e <2025-11-01>
 L3 programming layer <2025-11-06>
  ***********
-Package rerunfilecheck Info: File `Graduation_Project_Book.out' has not changed.
+Package rerunfilecheck Info: File `Deaf-Mute-Assistance-Device.out' has not changed.
 (rerunfilecheck)             Checksum: D61B7AE98A4D6CBB1DD76C8AF0744CA7;9580.
  ) 
 Here is how much of TeX's memory you used:
  14020 strings out of 467871
- 229099 string characters out of 5413051
- 704936 words of memory out of 5000000
+ 229259 string characters out of 5413051
+ 704956 words of memory out of 5000000
  42366 multiletter control sequences out of 15000+600000
  639866 words of font info for 160 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
- 75i,11n,79p,1537b,628s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 75i,11n,79p,1541b,628s stack positions out of 10000i,1000n,20000p,200000b,200000s
  <C:\Users\EngSherifMostafa\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\tcrm1200.pk><C:/Users/EngSherifMostafa/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmbx12.pfb><C:/Users/EngSherifMostafa/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmex10.pfb><C:/Users/EngSherifMostafa/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmmi12.pfb><C:/Users/EngSherifMostafa/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmmi8.pfb><C:/Users/EngSherifMostafa/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmr12.pfb><C:/Users/EngSherifMostafa/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmr6.pfb><C:/Users/EngSherifMostafa/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmr8.pfb><C:/Users/EngSherifMostafa/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmsy10.pfb><C:/Users/EngSherifMostafa/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmti12.pfb>
-Output written on Graduation_Project_Book.pdf (47 pages, 5084719 bytes).
+Output written on Deaf-Mute-Assistance-Device.pdf (47 pages, 5084719 bytes).
 PDF statistics:
  839 PDF objects out of 1000 (max. 8388607)
  182 named destinations out of 1000 (max. 500000)
