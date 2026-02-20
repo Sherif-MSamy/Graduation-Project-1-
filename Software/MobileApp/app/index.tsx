@@ -2,7 +2,7 @@ import { StyleSheet, View, Text, Pressable } from "react-native";
 import { Link } from "expo-router";
 import { LinearGradient } from 'expo-linear-gradient';
 import { BlurView } from 'expo-blur';
-import Svg, { Path } from "react-native-svg";
+import { SettingsIcon, UserGuideIcon } from "../components/Icons";
 
 export default function Index() {
   return (
@@ -12,17 +12,28 @@ export default function Index() {
       end={{ x: 1, y: 1 }}
       style={styles.container}
     >
-      {/* --- User Guide Box (Fixed Height) --- */}
-      <View style={[styles.glassContainer]}>
-        <BlurView intensity={50} tint="light" style={styles.blurContent}>
-          <UserGuideIcon width={48} height={48} color="#424242" />
-          <Text style={styles.userGuideText}>User Guide</Text>
-        </BlurView>
+      {/* --- Settings Button --- */}
+      <View style={styles.header}>
+        <Link href="/settings" asChild>
+          <Pressable style={styles.settingsButton}>
+            <SettingsIcon color="#424242" />
+          </Pressable>
+        </Link>
       </View>
+
+      {/* --- User Guide Box --- */}
+      <Link href="/user_guide" asChild>
+        <Pressable style={styles.glassContainer}>
+          <BlurView intensity={50} tint="light" style={styles.blurContent}>
+            <UserGuideIcon width={48} height={48} color="#424242" />
+            <Text style={styles.userGuideText}>User Guide</Text>
+          </BlurView>
+        </Pressable>
+      </Link>
       
-      {/* --- Connect Button Wrapper (Forces Layout to Fill Space) --- */}
+      {/* --- Connect Button --- */}
       <View style={styles.fillSpace}>
-        <Link href="/home_connected" asChild>
+        <Link href="/home" asChild>
           <Pressable style={styles.connectglassContainer}>
              <BlurView intensity={40} tint="light" style={styles.blurContent}>
                 <Text style={styles.connectButtonText}>Connect</Text>
@@ -35,30 +46,34 @@ export default function Index() {
   );
 }
 
-// SVG Component
-function UserGuideIcon({ width = 36, height = 36, color = "#424242" }) {
-  return (
-    <Svg width={width} height={height} viewBox="0 0 36 36" fill="none">
-      <Path d="M4 36C2.9 36 1.95867 35.6087 1.176 34.826C0.393333 34.0433 0.00133333 33.1013 0 32V4C0 2.9 0.392 1.95867 1.176 1.176C1.96 0.393333 2.90133 0.00133333 4 0H32C33.1 0 34.042 0.392 34.826 1.176C35.61 1.96 36.0013 2.90133 36 4V32C36 33.1 35.6087 34.042 34.826 34.826C34.0433 35.61 33.1013 36.0013 32 36H4ZM4 4V32H32V4H28V18L23 15L18 18V4H4Z" fill={color} />
-    </Svg>
-  );
-}
-
 const styles = StyleSheet.create({
   container: {
     flex: 1,
     paddingHorizontal: 20,
     paddingVertical: 40,
     gap: 20,
-    // alignItems: 'center' removed here to let children stretch naturally
+  },
+  header: {
+    flexDirection: 'row',
+    justifyContent: 'flex-start',
+    marginBottom: 5,
+  },
+  settingsButton: {
+    width: 50,
+    height: 50,
+    borderRadius: 12,
+    backgroundColor: "rgba(255, 255, 255, 0.3)",
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: "rgba(255, 255, 255, 0.5)",
   },
   fillSpace: {
     flex: 0,  
-    height: 100,       // This forces the wrapper to take all remaining height
-    width: "100%",    // This ensures it spans the full width
+    height: 100,       
+    width: "100%",    
   },
   glassContainer: {
-        // Ensures the container fills its parent (the wrapper)
     width: "100%",
     height: 300,   
     borderRadius: 20,
@@ -68,7 +83,6 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(255, 255, 255, 0.1)",
   },
   connectglassContainer: {
-    
     width: "100%",
     height: 100,   
     borderRadius: 20,
