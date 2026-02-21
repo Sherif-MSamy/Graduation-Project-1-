@@ -20,31 +20,33 @@ class GlassGUI:
         self.root = tk.Tk()
         self.root.title("Whisper Glass")
         
-        # Set to fullscreen or small window
-        self.root.geometry("600x400")
+        # Optimized for Waveshare 2.4-inch LCD (320x240)
+        self.root.geometry("320x240")
+        self.root.attributes('-fullscreen', True) # Fullscreen to remove window borders
         self.root.attributes('-topmost', True)
         self.root.configure(bg='black')
+        self.root.config(cursor="none") # Hide mouse cursor on the LCD
         
         # Default settings
-        self.brightness_val = 60 
-        self.font_size = 24
+        self.brightness_val = 80 # Higher default for visibility
+        self.font_size = 18      # Scaled for 2.4 inch screen
         
         # Arabic-friendly fonts usually available on Linux
         self.font_family = "DejaVu Sans" 
         
         # Text display
-        self.text_var = tk.StringVar(value="Waiting for connection...")
+        self.text_var = tk.StringVar(value="Ready...")
         self.label = tk.Label(
             self.root, 
             textvariable=self.text_var,
             fg=self.get_hex_color(),
             bg='black',
             font=(self.font_family, self.font_size),
-            wraplength=560,
-            justify="right",
-            anchor="se"
+            wraplength=310, # Slightly less than screen width
+            justify="center",
+            anchor="center"
         )
-        self.label.pack(expand=True, fill="both", padx=20, pady=20)
+        self.label.pack(expand=True, fill="both", padx=5, pady=5)
         
         self.current_text = ""
 

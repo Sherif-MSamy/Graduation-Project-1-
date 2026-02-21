@@ -20,3 +20,16 @@
     - Camera
     - SPI -> Enable (for lcd)
     - I2C
+
+## Create env on pi
+    1. Create the virtual environment
+        - python3 -m venv ~/gp_env
+    2. Activate it (you'll need to do this every time you open a new terminal)
+        - source ~/gp_env/bin/activate
+    3. Now install your packages
+        - pip install bless arabic-reshaper python-bidi
+    4. To run your script later:
+        - ~/gp_env/bin/python Software/MobileApp/receiver/gui_receiver.py
+
+## Access via SSH
+    - ssh smartglass-pi@192.168.1.65
