@@ -11,14 +11,20 @@ from bless import (
     GATTAttributePermissions
 )
 from PIL import Image, ImageDraw, ImageFont
-import arabic_reshaper
-from bidi.algorithm import get_display
 
-# 1. Bluetooth UUIDs (Matching your React Native App)
+# 1. Arabic Libraries (like write-on-lcd.py)
+try:
+    import arabic_reshaper
+    from bidi.algorithm import get_display
+    ARABIC_SUPPORT = True
+except ImportError:
+    ARABIC_SUPPORT = False
+
+# 2. Bluetooth UUIDs (Matching your React Native App)
 SERVICE_UUID = "0000ffe0-0000-1000-8000-00805f9b34fb"
 CHARACTERISTIC_UUID = "0000ffe1-0000-1000-8000-00805f9b34fb"
 
-# 2. Setup LCD Library Path
+# 3. Setup LCD Library Path
 POSSIBLE_PYTHON_ROOTS = [
     "/home/smartglass-pi/LCD-show/LCD_Module_code/LCD_Module_RPI_code/RaspberryPi/python",
     "/home/smartglass-pi/LCD-show/RaspberryPi/python",
@@ -51,22 +57,44 @@ class LCDWhisperServer:
         
         # Display State
         self.current_text = ""
-        self.font_size = 35
+        self.font_size = 25
         self.brightness = 100
-        self.font_path = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
+        
+        # Priority for fonts that handle mixed Arabic/English well
+        # NotoSansArabic first for best Arabic support
+        self.font_paths = [
+            "/usr/share/fonts/truetype/noto/NotoSansArabic-Regular.ttf",
+            "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+            "/usr/share/fonts/truetype/freefont/FreeSans.ttf",
+            "/usr/share/fonts/liberation/LiberationSans-Regular.ttf"
+        ]
+        self.font_path = self._find_font()
         
         # Initial Welcome Screen
         self.update_display("Ready for Glass...")
 
+    def _find_font(self):
+        """Finds the first available font from the list."""
+        for path in self.font_paths:
+            if os.path.exists(path):
+                print(f"Using font: {path}")
+                return path
+        print("Warning: No preferred fonts found, falling back to default.")
+        return None
+
     def wrap_text(self, text, font, max_width):
-        """Simple text wrapping for the small screen."""
+        """Wraps text to fit within a given width."""
+        if not text:
+            return []
         words = text.split(' ')
         lines = []
         current_line = []
         for word in words:
             test_line = ' '.join(current_line + [word])
+            # Get width using textbbox
             bbox = font.getbbox(test_line)
-            if (bbox[2] - bbox[0]) <= max_width:
+            w = bbox[2] - bbox[0]
+            if w <= max_width:
                 current_line.append(word)
             else:
                 if current_line: lines.append(' '.join(current_line))
@@ -83,25 +111,38 @@ class LCDWhisperServer:
         image = Image.new("RGB", (self.canvas_width, self.canvas_height), "BLACK")
         draw = ImageDraw.Draw(image)
         
+        # Load Font
         try:
-            font = ImageFont.truetype(self.font_path, self.font_size)
-        except:
+            if self.font_path:
+                font = ImageFont.truetype(self.font_path, self.font_size)
+            else:
+                font = ImageFont.load_default()
+        except Exception as e:
+            print(f"Font error: {e}")
             font = ImageFont.load_default()
 
-        # Wrap and Process Arabic
-        wrapped = self.wrap_text(text_to_show, font, self.canvas_width - 20)
+        # 1. Wrap the text (Logical Order)
+        wrapped_lines = self.wrap_text(text_to_show, font, self.canvas_width - 20)
+
+        # 2. Process Arabic/BiDi for each line individually (like write-on-lcd.py)
         display_lines = []
-        for line in wrapped:
-            # Reshape and BiDi for each line individually
-            reshaped = arabic_reshaper.reshape(line)
-            display_lines.append(get_display(reshaped))
+        if ARABIC_SUPPORT:
+            for line in wrapped_lines:
+                try:
+                    reshaped = arabic_reshaper.reshape(line)
+                    bidi_line = get_display(reshaped)
+                    display_lines.append(bidi_line)
+                except Exception:
+                    display_lines.append(line)
+        else:
+            display_lines = wrapped_lines
 
         # Calculate layout
         ascent, descent = font.getmetrics()
         line_height = ascent + descent + 5
         
-        # Keep only the last lines that fit on the screen
-        max_lines = self.canvas_height // line_height
+        # Keep only the last lines that fit on the screen for real-time scrolling
+        max_lines = max(1, self.canvas_height // line_height)
         display_lines = display_lines[-max_lines:]
         
         total_h = len(display_lines) * line_height
@@ -112,8 +153,10 @@ class LCDWhisperServer:
         text_color = (b_val, b_val, b_val)
 
         for line in display_lines:
+            # Re-calculate width for visual line centering
             bbox = font.getbbox(line)
-            x = (self.canvas_width - (bbox[2] - bbox[0])) / 2
+            line_w = bbox[2] - bbox[0]
+            x = (self.canvas_width - line_w) / 2
             draw.text((x, y), line, fill=text_color, font=font)
             y += line_height
 
@@ -141,6 +184,10 @@ class LCDWhisperServer:
                 if len(self.current_text) > 400:
                     self.current_text = self.current_text[-200:]
                 
+                # Add a space if needed to prevent words from sticking together
+                if self.current_text and not self.current_text.endswith(" ") and not data.startswith(" "):
+                    self.current_text += " "
+                
                 self.current_text += data
                 print(f"Received text: {data}")
             
@@ -155,7 +202,7 @@ async def main():
     server_logic = LCDWhisperServer()
     
     # 2. Setup BLE Server
-    server = BlessServer(name="WhisperGlass")
+    server = BlessServer(name="EchoVision Glasses")
     server.read_request_func = lambda char: b""
     server.write_request_func = server_logic.write_request
 

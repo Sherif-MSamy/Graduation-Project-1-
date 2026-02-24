@@ -8,8 +8,8 @@ import logging
 from PIL import Image, ImageDraw, ImageFont
 
 # constant
-FONT_SIZE = 30
-DISPLAY_TIME = 3
+FONT_SIZE = 25
+DISPLAY_TIME = 5
 
 # 1. Arabic Libraries
 try:
