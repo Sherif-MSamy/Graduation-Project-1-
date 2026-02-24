@@ -33,3 +33,8 @@
 
 ## Access via SSH
     - ssh smartglass-pi@192.168.1.65
+
+
+## Run local server
+    - bun --hot server/src/index.ts
+    - bun --hot web/server.ts
