@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="Tsqjd4c9mWeaRWFQgWwwM1F7HsomzuxbLgRhhLCn">
+
+    <title>مشروعات التخرج – جامعة بنها |     project  اضف  
+</title>
+    <!-- The above 3 meta tags *must* come first in the head; any other head content must come *after* these tags -->
+    <meta name="description" content="جامعة بنها للمشاريع البحثية" >
+    <meta name="keywords" content="" >
+    <meta name='copyright' content='Benha University'/>
+    <meta name='distribution' content='global'/>
+    <!-- Favicons -->
+    <link href=https://gp.bu.edu.eg/assets/img/icon.png rel="icon">
+    <link href=https://gp.bu.edu.eg/assets/img/icon.png rel="apple-touch-icon">
+
+      <!-- Google Fonts -->
+      <link rel="preconnect" href="https://fonts.googleapis.com">
+      <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+      <link href="https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,600;1,700&family=Roboto:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500;1,600;1,700&family=Work+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500;1,600;1,700&display=swap" rel="stylesheet">
+      <!-- Vendor CSS Files -->
+
+
+      <link media="all" type="text/css" rel="stylesheet" href="https://gp.bu.edu.eg/assets/vendor/bootstrap/css/bootstrap.min.css">
+      <link media="all" type="text/css" rel="stylesheet" href="https://gp.bu.edu.eg/assets/vendor/bootstrap-icons/bootstrap-icons.css">
+      <link media="all" type="text/css" rel="stylesheet" href="https://gp.bu.edu.eg/assets/vendor/fontawesome-free/css/all.min.css">
+      <link media="all" type="text/css" rel="stylesheet" href="https://gp.bu.edu.eg/assets/vendor/aos/aos.css">
+      <link media="all" type="text/css" rel="stylesheet" href="https://gp.bu.edu.eg/assets/vendor/glightbox/css/glightbox.min.css">
+      <link media="all" type="text/css" rel="stylesheet" href="https://gp.bu.edu.eg/assets/vendor/swiper/swiper-bundle.min.css">
+      <link media="all" type="text/css" rel="stylesheet" href="https://gp.bu.edu.eg/assets/css/main.css">
+
+      <!-- Template Main CSS File -->
+    
+</head>
+
+<body data-spy="scroll" data-target="#header">
+    <header id="header" class="header fixed-top align-items-center">
+  <div class="container d-flex align-items-center">
+
+
+       <!-- Uncomment the line below if you also wish to use an image logo -->
+       <!-- <img src="assets/img/logo.png" alt=""> -->
+       <!--<img src="https://gp.bu.edu.eg/assets/img/icon.png" title="Hackathon" alt="Hackathon">-->
+       <h3 class="logo ms-auto">
+        <a href=""><img src="https://gp.bu.edu.eg/assets/img/logo2.png" class="img-fluid" > مشروعات التخرج – جامعة بنها</a></h3>
+
+
+
+     <i class="mobile-nav-toggle mobile-nav-show bi bi-list"></i>
+     <i class="mobile-nav-toggle mobile-nav-hide d-none bi bi-x"></i>
+     <nav id="navbar" class="navbar navbar-right" >
+       <ul>
+         <li >
+                    <a href="https://gp.bu.edu.eg"  >
+                                
+                <span>
+                    الرئيسية
+                </span>
+            </a>
+                    </li>
+
+
+    <li >
+                    <a href="https://gp.bu.edu.eg/themes"  >
+                                <i class="fa fa-plus-square-o" aria-hidden="true"></i>
+                <span>
+                    مجالات المشاريع
+                </span>
+            </a>
+                    </li>
+
+<!--<li><a href="https://gp.bu.edu.eg/gallery">Gallery</a></li>-->
+
+                                               <li>
+                          <a href="https://gp.bu.edu.eg/teamdetails" class="text-danger">بيانات الفريق</a>
+                      </li>
+                              
+                            <li class="dropdown">
+                <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" aria-expanded="false">
+                    شريف مصطفي سامي احمد <span class="caret"></span>
+                </a>
+                <ul class="dropdown-menu" role="menu">
+                                       
+
+                    <li>
+                        <a href="https://gp.bu.edu.eg/logout"
+                           onclick="event.preventDefault();
+                                                     document.getElementById('logout-form').submit();">
+                          تسجيل خروج 
+                        </a>
+
+                        <form id="logout-form" action="https://gp.bu.edu.eg/logout" method="POST" style="display: none;">
+                            <input type="hidden" name="_token" value="Tsqjd4c9mWeaRWFQgWwwM1F7HsomzuxbLgRhhLCn">
+                        </form>
+                    </li>
+
+                </ul>
+            </li>
+
+               </ul>
+     </nav><!-- .navbar -->
+
+   </div>
+ </header><!-- End Header -->
+    <div>
+                <style>
+        #addLiveOthers {
+            display: none;
+        }
+
+        #addOthers {
+            display: none;
+        }
+    </style>
+    <section>
+        <!-- ======= Breadcrumbs ======= -->
+        <div class="breadcrumbs d-flex align-items-center" style="direction:rtl;">
+            <div class="container position-relative d-flex flex-column align-items-center aos-init aos-animate"
+                data-aos="fade">
+                <h2> بيانات مشروع التخرج</h2>
+                <ol>
+                    <li><a href=https://gp.bu.edu.eg>الرئيسية</a></li>
+                    <li> تسجيل بيانات المشروع</li>
+                </ol>
+            </div>
+        </div>
+        <!-- End Breadcrumbs -->
+        <section id="content" class="content">
+                                                                                                                <div class="container">
+
+                            <div class="row" style="direction:rtl;">
+                                <div class="col-md-8 ">
+                                    <div class="panel panel-default">
+                                        <div class="panel-heading">
+                                            <h2 style="color:#1b4677;">تسجيل بيانات مشروع التخرج</h2>
+                                            <br><br>
+                                                                                    </div>
+                                        <div class="panel-body">
+
+                                            <form
+                                                action="https://gp.bu.edu.eg/project/item"
+                                                method="post" enctype="multipart/form-data">
+                                                <input type="hidden" name="_token" value="Tsqjd4c9mWeaRWFQgWwwM1F7HsomzuxbLgRhhLCn">
+
+                                                
+                                                <div class="form-group "
+                                                    style="display:none;">
+                                                    <label for="teamdetails_id">teamname</label>
+                                                    <input type="text" name="teamdetails_id" class="form-control"
+                                                        id="teamdetails_id" value="2557"
+                                                        placeholder="userid">
+                                                </div>
+                                                
+                                                <!---------------مجال المشروع--------------->
+
+                                                <div class="panel-heading">
+                                                    <h5 style="color:#1b4677;">مجال المشروع :- حدد المجال الذي يتوافق معه
+                                                        مشروعك (يمكن اختيار أكثر من واحد)</h5>
+                                                </div>
+                                                <div class="form-group" style="direction:rtl;">
+                                                    <label for="themedetails"> </label><br>
+                                                                                                                                                                <h6 style="color:#1b4677;font-size: larger;"> * الطاقة المستدامة
+                                                        </h6>
+                                                                                                                                                                                                                                    <br>
+                                                            <input name="themedetails_id[1][]"
+                                                                type="radio" value="1" />
+                                                            <label>
+                                                                حلول الطاقة المتجددة مثل الطاقة الشمسية وطاقة الرياح</label>
+                                                                                                                    <br>
+                                                            <input name="themedetails_id[1][]"
+                                                                type="radio" value="2" />
+                                                            <label>
+                                                                كفاءة استخدام الطاقة وتقنيات الحد من الانبعاثات الكربونية</label>
+                                                                                                                    <br>
+                                                            <input name="themedetails_id[1][]"
+                                                                type="radio" value="3" />
+                                                            <label>
+                                                                إدارة الموارد الطاقية</label>
+                                                                                                                                                                    <h6 style="color:#1b4677;font-size: larger;"> * المياه والزراعة
+                                                        </h6>
+                                                                                                                                                                                                                                    <br>
+                                                            <input name="themedetails_id[2][]"
+                                                                type="radio" value="4" />
+                                                            <label>
+                                                                إدارة الموارد المائية وتحسين كفاءة الرى</label>
+                                                                                                                    <br>
+                                                            <input name="themedetails_id[2][]"
+                                                                type="radio" value="5" />
+                                                            <label>
+                                                                الزراعة الذكية والتحكم في استهلاك المياه</label>
+                                                                                                                    <br>
+                                                            <input name="themedetails_id[2][]"
+                                                                type="radio" value="6" />
+                                                            <label>
+                                                                أمراض النبات ووقاية النبات</label>
+                                                                                                                    <br>
+                                                            <input name="themedetails_id[2][]"
+                                                                type="radio" value="22" />
+                                                            <label>
+                                                                أساليب الزراعة الحديثة</label>
+                                                                                                                                                                    <h6 style="color:#1b4677;font-size: larger;"> * الغذاء والاقتصاد الدائري
+                                                        </h6>
+                                                                                                                                                                                                                                    <br>
+                                                            <input name="themedetails_id[3][]"
+                                                                type="radio" value="7" />
+                                                            <label>
+                                                                تعزيز الاستدامة في سلسلة التوريد الغذائي وإعادة تدوير النفايات الغذائية</label>
+                                                                                                                    <br>
+                                                            <input name="themedetails_id[3][]"
+                                                                type="radio" value="8" />
+                                                            <label>
+                                                                تقنيات تحويل النفايات العضوية إلى أسمدة أو علف للحيوانات</label>
+                                                                                                                    <br>
+                                                            <input name="themedetails_id[3][]"
+                                                                type="radio" value="9" />
+                                                            <label>
+                                                                حلول للكشف عن الأمراض الحيوانية وزيادة إنتاجية الحيوان والاسماك</label>
+                                                                                                                    <br>
+                                                            <input name="themedetails_id[3][]"
+                                                                type="radio" value="23" />
+                                                            <label>
+                                                                الصناعات الغذائية وسلامة الغذاء</label>
+                                                                                                                    <br>
+                                                            <input name="themedetails_id[3][]"
+                                                                type="radio" value="24" />
+                                                            <label>
+                                                                الاقتصاد الزراعى والاقتصاد الاخضر</label>
+                                                                                                                                                                    <h6 style="color:#1b4677;font-size: larger;"> * المدن الذكية
+                                                        </h6>
+                                                                                                                                                                                                                                    <br>
+                                                            <input name="themedetails_id[4][]"
+                                                                type="radio" value="10" />
+                                                            <label>
+                                                                إدارة المخلفات الصلبة وإعادة التدوير</label>
+                                                                                                                    <br>
+                                                            <input name="themedetails_id[4][]"
+                                                                type="radio" value="11" />
+                                                            <label>
+                                                                النقل المستدام</label>
+                                                                                                                    <br>
+                                                            <input name="themedetails_id[4][]"
+                                                                type="radio" value="12" />
+                                                            <label>
+                                                                المباني الخضراء والتصميم المستدام</label>
+                                                                                                                                                                    <h6 style="color:#1b4677;font-size: larger;"> * الصحة والاستدامة
+                                                        </h6>
+                                                                                                                                                                                                                                    <br>
+                                                            <input name="themedetails_id[5][]"
+                                                                type="radio" value="13" />
+                                                            <label>
+                                                                التطبيب عن بعد والخدمات الصحية الذكية</label>
+                                                                                                                    <br>
+                                                            <input name="themedetails_id[5][]"
+                                                                type="radio" value="14" />
+                                                            <label>
+                                                                تحسين جودة الخدمات الصحية</label>
+                                                                                                                    <br>
+                                                            <input name="themedetails_id[5][]"
+                                                                type="radio" value="15" />
+                                                            <label>
+                                                                تطوير أدوات طبية صديقة للبيئة</label>
+                                                                                                                    <br>
+                                                            <input name="themedetails_id[5][]"
+                                                                type="radio" value="25" />
+                                                            <label>
+                                                                الصحة والدواء</label>
+                                                                                                                                                                    <h6 style="color:#1b4677;font-size: larger;"> * التعليم والتوعية
+                                                        </h6>
+                                                                                                                                                                                                                                    <br>
+                                                            <input name="themedetails_id[6][]"
+                                                                type="radio" value="16" />
+                                                            <label>
+                                                                التعليم الإلكتروني وتطبيقات الذكاء الاصطناعي في التعليم</label>
+                                                                                                                    <br>
+                                                            <input name="themedetails_id[6][]"
+                                                                type="radio" value="17" />
+                                                            <label>
+                                                                تحسين جودة التعليم</label>
+                                                                                                                    <br>
+                                                            <input name="themedetails_id[6][]"
+                                                                type="radio" value="18" />
+                                                            <label>
+                                                                تطبيقات ومنصات تعليمية تفاعلية لتعزيز التعليم الفني والمهني في مجال الاستدامة</label>
+                                                                                                                    <br>
+                                                            <input name="themedetails_id[6][]"
+                                                                type="radio" value="26" />
+                                                            <label>
+                                                                الأمن السيبراني</label>
+                                                                                                                                                                    <h6 style="color:#1b4677;font-size: larger;"> * التكنولوجيا والابتكار
+                                                        </h6>
+                                                                                                                                                                                                                                    <br>
+                                                            <input name="themedetails_id[7][]"
+                                                                type="radio" value="19" />
+                                                            <label>
+                                                                تطبيقات الذكاء الاصطناعي وإنترنت الأشياء في التنمية المستدامة</label>
+                                                                                                                    <br>
+                                                            <input name="themedetails_id[7][]"
+                                                                type="radio" value="20" />
+                                                            <label>
+                                                                حلول تكنولوجية لتحسين جودة الحياة</label>
+                                                                                                                    <br>
+                                                            <input name="themedetails_id[7][]"
+                                                                type="radio" value="21" />
+                                                            <label>
+                                                                حلول تكنولوجية لتعزيز العدالة البيئية ومكافحة الفقر وعدم المساواة</label>
+                                                                                                                    <br>
+                                                            <input name="themedetails_id[7][]"
+                                                                type="radio" value="27" />
+                                                            <label>
+                                                                تطبيقات النانوتكنولوجى</label>
+                                                                                                                                                                    <h6 style="color:#1b4677;font-size: larger;"> * العلوم الاجتماعية والفنون والاداب 
+                                                        </h6>
+                                                                                                                                                                                                                                    <br>
+                                                            <input name="themedetails_id[8][]"
+                                                                type="radio" value="28" />
+                                                            <label>
+                                                                الرسوم المتحركة</label>
+                                                                                                                    <br>
+                                                            <input name="themedetails_id[8][]"
+                                                                type="radio" value="29" />
+                                                            <label>
+                                                                الهوية البصرية</label>
+                                                                                                                    <br>
+                                                            <input name="themedetails_id[8][]"
+                                                                type="radio" value="30" />
+                                                            <label>
+                                                                التراث الشعبي والثقافى</label>
+                                                                                                                    <br>
+                                                            <input name="themedetails_id[8][]"
+                                                                type="radio" value="31" />
+                                                            <label>
+                                                                الخيال العلمي</label>
+                                                                                                                    <br>
+                                                            <input name="themedetails_id[8][]"
+                                                                type="radio" value="32" />
+                                                            <label>
+                                                                الاعلام والسينما</label>
+                                                                                                                                                                    <h6 style="color:#1b4677;font-size: larger;"> * العلوم الأساسية 
+                                                        </h6>
+                                                                                                                                                                                                                                    <br>
+                                                            <input name="themedetails_id[9][]"
+                                                                type="radio" value="33" />
+                                                            <label>
+                                                                الرياضيات</label>
+                                                                                                                    <br>
+                                                            <input name="themedetails_id[9][]"
+                                                                type="radio" value="34" />
+                                                            <label>
+                                                                الفيزياء</label>
+                                                                                                                    <br>
+                                                            <input name="themedetails_id[9][]"
+                                                                type="radio" value="35" />
+                                                            <label>
+                                                                الجيولوجيا</label>
+                                                                                                                    <br>
+                                                            <input name="themedetails_id[9][]"
+                                                                type="radio" value="36" />
+                                                            <label>
+                                                                البيولوجي</label>
+                                                                                                                                                                    <h6 style="color:#1b4677;font-size: larger;"> * الدراسات الاجتماعية والإنسانية(تخصص محاسبة ومراجعة)
+                                                        </h6>
+                                                                                                                                                                                                                                    <br>
+                                                            <input name="themedetails_id[10][]"
+                                                                type="radio" value="37" />
+                                                            <label>
+                                                                التحول الرقمي والتكنولوجيا المالية والاستدامة</label>
+                                                                                                                    <br>
+                                                            <input name="themedetails_id[10][]"
+                                                                type="radio" value="38" />
+                                                            <label>
+                                                                المحاسبة والمراجعة الرقمية</label>
+                                                                                                                    <br>
+                                                            <input name="themedetails_id[10][]"
+                                                                type="radio" value="39" />
+                                                            <label>
+                                                                تحليل التقارير المالية وتنبؤات المحللين الماليين</label>
+                                                                                                                    <br>
+                                                            <input name="themedetails_id[10][]"
+                                                                type="radio" value="40" />
+                                                            <label>
+                                                                تصميم نظم المعلومات المحاسبية بإستخدام الذكاء الاصطناعي</label>
+                                                                                                                    <br>
+                                                            <input name="themedetails_id[10][]"
+                                                                type="radio" value="41" />
+                                                            <label>
+                                                                استخدام تقنيات الذكاء الاصطناعي في المحاسبة الإدارية والتكاليف وإدارة المخاطر</label>
+                                                                                                                                                                    <h6 style="color:#1b4677;font-size: larger;"> * الدراسات الاجتماعية والإنسانية(تخصص إحصاء ورياضة وتأمين)
+                                                        </h6>
+                                                                                                                                                                                                                                    <br>
+                                                            <input name="themedetails_id[11][]"
+                                                                type="radio" value="42" />
+                                                            <label>
+                                                                تحليل البيانات لدعم اتخاذ القرار في المؤسسات</label>
+                                                                                                                    <br>
+                                                            <input name="themedetails_id[11][]"
+                                                                type="radio" value="43" />
+                                                            <label>
+                                                                بناء Platform تفاعلية</label>
+                                                                                                                    <br>
+                                                            <input name="themedetails_id[11][]"
+                                                                type="radio" value="44" />
+                                                            <label>
+                                                                تحليل الاتجاهات في الأسواق والتنبؤ في المجالات المختلفة</label>
+                                                                                                                    <br>
+                                                            <input name="themedetails_id[11][]"
+                                                                type="radio" value="45" />
+                                                            <label>
+                                                                بناء نماذج تنبؤية باستخدام الـ Machine Learning</label>
+                                                                                                                    <br>
+                                                            <input name="themedetails_id[11][]"
+                                                                type="radio" value="46" />
+                                                            <label>
+                                                                تحليل البيانات الضخمة والتعامل معها</label>
+                                                                                                                                                                    <h6 style="color:#1b4677;font-size: larger;"> * الدراسات الاجتماعية والإنسانية(تخصص إقتصاد)
+                                                        </h6>
+                                                                                                                                                                                                                                    <br>
+                                                            <input name="themedetails_id[12][]"
+                                                                type="radio" value="47" />
+                                                            <label>
+                                                                الاقتصاد الرقمي والذكاء الاصطناعي</label>
+                                                                                                                    <br>
+                                                            <input name="themedetails_id[12][]"
+                                                                type="radio" value="48" />
+                                                            <label>
+                                                                التنمية المستدامة والاقتصاد الأخضر</label>
+                                                                                                                    <br>
+                                                            <input name="themedetails_id[12][]"
+                                                                type="radio" value="49" />
+                                                            <label>
+                                                                الشمول المالي والتنمية المالية الرقمية</label>
+                                                                                                                    <br>
+                                                            <input name="themedetails_id[12][]"
+                                                                type="radio" value="50" />
+                                                            <label>
+                                                                المرونة الاقتصادية وإدارة المخاطر العالمية</label>
+                                                                                                                    <br>
+                                                            <input name="themedetails_id[12][]"
+                                                                type="radio" value="51" />
+                                                            <label>
+                                                                الاقتصاد الأزرق واستدامة الموارد المائية</label>
+                                                                                                                                                                    <h6 style="color:#1b4677;font-size: larger;"> * الدراسات الاجتماعية والإنسانية(تخصص إدارة أعمال)
+                                                        </h6>
+                                                                                                                                                                                                                                    <br>
+                                                            <input name="themedetails_id[13][]"
+                                                                type="radio" value="52" />
+                                                            <label>
+                                                                الإدارة الاستراتيجية وريادة الأعمال</label>
+                                                                                                                    <br>
+                                                            <input name="themedetails_id[13][]"
+                                                                type="radio" value="53" />
+                                                            <label>
+                                                                التسويق والتحول الرقمي</label>
+                                                                                                                    <br>
+                                                            <input name="themedetails_id[13][]"
+                                                                type="radio" value="54" />
+                                                            <label>
+                                                                إدارة الموارد البشرية</label>
+                                                                                                                    <br>
+                                                            <input name="themedetails_id[13][]"
+                                                                type="radio" value="55" />
+                                                            <label>
+                                                                السلوك التنظيمي</label>
+                                                                                                                    <br>
+                                                            <input name="themedetails_id[13][]"
+                                                                type="radio" value="56" />
+                                                            <label>
+                                                                إدارة العمليات وسلاسل الإمداد</label>
+                                                                                                                    <br>
+                                                            <input name="themedetails_id[13][]"
+                                                                type="radio" value="57" />
+                                                            <label>
+                                                                الإدارة المالية واتخاذ القرار</label>
+                                                                                                                    <br>
+                                                            <input name="themedetails_id[13][]"
+                                                                type="radio" value="58" />
+                                                            <label>
+                                                                الإدارة العامة والتنمية المحلية</label>
+                                                                                                                                                            </div>
+                                                <!--------------- تفاصيل المشروع--------------->
+
+                                                <div class="panel-heading">
+                                                    <h2 style="color:#1b4677;">تفاصيل المشروع</h2>
+                                                </div>
+
+
+                                                <div class="form-group">
+                                                    <label for="title" class="col-md-4 control-label"><span
+                                                            style="color:#f76c5e;">*</span>عنوان المشروع</label>
+                                                    <div class="col-md-12">
+                                                        <input id="title" type="text" class="form-control"
+                                                            name="title" value="" required autofocus>
+                                                                                                            </div>
+                                                </div>
+
+
+                                                <div class="form-group">
+                                                    <label for="abstract"><span style="color:#f76c5e;">*</span> ملخص فكرة
+                                                        المشروع في 200 كلمة باللغه العربية او الانجليزية</label>
+                                                    <div class="col-md-12">
+                                                        <textarea id="abstract" name="abstract" class="form-control" rows="4" cols="50" required autofocus></textarea>
+                                                    </div>
+                                                                                                    </div>
+
+                                                <div
+                                                    class="form-group">
+                                                    <label for="solvedproblem"><span style="color:#f76c5e;">*</span>المشكلة
+                                                        التي يحلها المشروع</label>
+                                                    <div class="col-md-12">
+                                                        <textarea id="solvedproblem" name="solvedproblem" class="form-control" rows="2" cols="30" required autofocus></textarea>
+                                                    </div>
+                                                                                                    </div>
+
+                                                <div class="form-group">
+                                                    <label for="goal"><span style="color:#f76c5e;">*</span>هدف
+                                                        المشروع</label>
+                                                    <div class="col-md-12">
+                                                        <textarea id="goal" name="goal" class="form-control" rows="2" cols="30" required autofocus></textarea>
+                                                    </div>
+                                                                                                    </div>
+
+                                                <div
+                                                    class="form-group">
+                                                    <label for="expectedresult"><span
+                                                            style="color:#f76c5e;">*</span>المخرجات الرئيسية من المشروع
+                                                    </label>
+                                                    <div class="col-md-12">
+                                                        <textarea id="expectedresult" name="expectedresult" class="form-control" rows="2" cols="30" required
+                                                            autofocus></textarea>
+                                                    </div>
+                                                                                                    </div>
+
+                                                <div class="form-group">
+                                                    <strong><span style="color:#f76c5e;">*</span> المرحلة الحالية
+                                                        للمشروع</strong>
+                                                    <select name="currentstep" class="form-control custom-select">
+                                                        <option value="مجرد فكرة"
+                                                            > مجرد
+                                                            فكرة</option>
+                                                        <option value="إثبات المفهوم"
+                                                            >
+                                                            إثبات المفهوم</option>
+                                                        <option value="نموذج أولي جاهز"
+                                                            >
+                                                            نموذج أولي جاهز</option>
+                                                        <option value="مشروع قيد التنفيذ أو التسويق"
+                                                            >
+                                                            مشروع قيد التنفيذ أو التسويق</option>
+                                                    </select>
+                                                </div>
+
+
+                                                <div class="form-group">
+                                                    <strong><span style="color:#f76c5e;">*</span>هل لديك نموذج أولى واضح
+                                                        للمشروع</strong>
+                                                    <select name="projectmodel" class="form-control custom-select">
+                                                        <option value="نعم"
+                                                            >
+                                                            نعم، يرجى إرفاق التفاصيل</option>
+                                                        <option value="لا و لدينا تصور مبدئي"
+                                                            >
+                                                            لا، ولكن لدينا تصور مبدئي</option>
+                                                    </select>
+                                                </div>
+
+                                                <div class="form-group">
+                                                    <strong><span style="color:#f76c5e;">*</span>هل المشروع حاصل على براءة
+                                                        اختراع أو ملكية فكرية</strong>
+                                                    <select name="patentexist" class="form-control custom-select">
+                                                        <option value="مسجل كبراءة اختراع"
+                                                            >
+                                                            نعم، مسجل كبراءة اختراع</option>
+                                                        <option value="قيد التسجيل"
+                                                            >
+                                                            نعم، لكنه قيد التسجيل</option>
+                                                        <option value="لا"
+                                                            > لا
+                                                        </option>
+                                                    </select>
+                                                </div>
+
+                                                <div class="form-group">
+                                                    <strong><span style="color:#f76c5e;">*</span> هل المشروع حصل على دعم أو
+                                                        تمويل سابقًا</strong>
+                                                    <select name="sponsers" class="form-control custom-select">
+                                                        <option value="جهة أكاديمية"
+                                                            >
+                                                            نعم، من جهة أكاديمية</option>
+                                                        <option value="نعم، من مستثمرين أو حاضنات أعمال "
+                                                            >
+                                                            نعم، من مستثمرين أو حاضنات أعمال</option>
+                                                        <option value=" لا "
+                                                            > لا</option>
+                                                    </select>
+                                                </div>
+
+                                                <div
+                                                    class="form-group">
+                                                    <label for="beneficiaries"><span style="color:#f76c5e;">*</span>
+                                                        المستفيدون من المشروع</label>
+                                                    <div class="col-md-12">
+                                                        <textarea id="beneficiaries" name="beneficiaries" class="form-control" rows="2" cols="30" required
+                                                            autofocus> </textarea>
+                                                    </div>
+                                                                                                    </div>
+
+                                                <div
+                                                    class="form-group">
+                                                    <label for="targetmarket"><span style="color:#f76c5e;">*</span>السوق
+                                                        المستهدف</label>
+                                                    <div class="col-md-12">
+                                                        <textarea id="targetmarket" name="targetmarket" class="form-control" rows="2" cols="30" required
+                                                            autofocus></textarea>
+                                                    </div>
+                                                                                                    </div>
+
+
+                                                <div
+                                                    class="form-group">
+                                                    <label for="marketstrategy"><span
+                                                            style="color:#f76c5e;">*</span>استراتيجية دخول السوق </label>
+                                                    <div class="col-md-12">
+                                                        <textarea id="marketstrategy" name="marketstrategy" class="form-control" rows="2" cols="30" required
+                                                            autofocus></textarea>
+                                                    </div>
+                                                                                                    </div>
+
+                                                <div
+                                                    class="form-group">
+                                                    <label for="expectedpartners"><span style="color:#f76c5e;"></span>هل
+                                                        لديك شركاء محتملون أو جهات مهتمة بدعم المشروع؟</label>
+                                                    <div class="col-md-12">
+                                                        <input type="radio" name="expectedpartners" value="لا"
+                                                            onclick="show(1)" class="test1">لا<br>
+                                                        <input type="radio" name="expectedpartners" value="othersHide"
+                                                            id="showAddOthers" onclick="show(5)">نعم , يرجى ذكرهم<br>
+                                                        <textarea type="text" name ="expectedpartners" id="addOthers" class="form-control" rows="2"
+                                                            cols="30"></textarea>
+                                                    </div>
+                                                                                                    </div>
+
+                                                <div
+                                                    class="form-group">
+                                                    <label for="projecttocompany">
+                                                        <span style="color:#f76c5e;"></span>هل ترغب في تحويل مشروعك إلى
+                                                        شركة؟ إذا كانت الإجابة بنعم أذكر معايير نجاح هذه الشركة؟</label>
+                                                    <div class="col-md-12">
+                                                        <input type="radio" name="projecttocompany" value="لا"
+                                                            onclick="showText(1)" class="test1">لا<br>
+                                                        <input type="radio" name="projecttocompany" value="othersHide"
+                                                            id="showAddLiveOthers" onclick="showText(5)">نعم<br>
+                                                        <textarea type="text" name ="projecttocompany" id="addLiveOthers" class="form-control" rows="2"
+                                                            cols="30"></textarea>
+                                                        <br>
+                                                    </div>
+                                                                                                    </div>
+
+
+
+
+
+                                                <div
+                                                    class="form-group">
+                                                    <label for="currentchallenge"><span
+                                                            style="color:#f76c5e;">*</span>التحديات التي تواجه المشروع
+                                                        حاليًا</label>
+                                                    <div class="col-md-12">
+                                                        <textarea id="currentchallenge" name="currentchallenge" class="form-control" rows="2" cols="30" required
+                                                            autofocus></textarea>
+                                                    </div>
+                                                                                                    </div>
+
+                                                <div class="form-group">
+                                                    <strong><span style="color:#f76c5e;">*</span>الدعم الذي تحتاجه في
+                                                        المشروع</strong>
+                                                    <select name="supportneeded" class="form-control custom-select">
+                                                        <option value="تمويل مالي "
+                                                            >
+                                                            تمويل مالي</option>
+                                                        <option value="	دعم فني واستشارات"
+                                                            >
+                                                            دعم فني واستشارات</option>
+                                                        <option value="	توفير مختبرات أو مساحات عمل"
+                                                            >
+                                                            توفير مختبرات أو مساحات عمل</option>
+                                                        <option value="فرص تسويقية واتصالات مع مستثمرين"
+                                                            >
+                                                            فرص تسويقية واتصالات مع مستثمرين</option>
+                                                    </select>
+                                                </div>
+
+                                                <!--------------- الملفات المرفقة --------------->
+
+                                                <div class="panel-heading">
+                                                    <h5 style="color:#1b4677;"> يرجى إرفاق أي من الوثائق التالية إن وجدت
+                                                    </h5>
+                                                </div>
+
+                                                <div class="form-group">
+                                                    <label for="powerpoint">
+                                                        كتاب المشروع <span
+                                                            style="color:#f76c5e;"></span>(يجب ان يكون امتداد الملف من
+                                                        الاتى: pptx, ppt, pdf .)</label>
+                                                                                                        <input type="file" name="powerpoint" accept=".pdf,.ppt,.pptx">
+                                                </div>
+                                                                                        </div>
+
+                                        <div class="form-group">
+                                            <label for="video" class="col-md-4 control-label"><span
+                                                    style="color:#f76c5e;">(إرفاق رابط الفيديو)</span>فيديو توضيحي
+                                                للمشروع</label>
+
+                                            <div class="col-md-12">
+                                                <input id="video" type="video" class="form-control" name="video"
+                                                    value="" >
+
+                                                                                            </div>
+                                        </div>
+
+                                        <div class="form-group">
+                                            <label for="formaldocuments"> براءة
+                                                اختراع أو وثائق رسمية<span style="color:#f76c5e;">(يجب ان يكون امتداد الملف
+                                                    من الاتى: docx, doc, pdf.)</span></label>
+                                                                                        <input type="file" name="formaldocuments" accept=".pdf,.doc,.docx">
+                                        </div>
+                                                                            </div>
+
+                                    <div class="form-group">
+                                        <label for="supportedresearches">دراسات أو
+                                            أبحاث داعمة<span style="color:#f76c5e;">(يجب ان يكون امتداد الملف من الاتى:
+                                                docx, doc, pdf.)</span></label>
+                                                                                <input type="file" name="supportedresearches" accept=".pdf,.doc,.docx">
+                                    </div>
+                                                                    </div>
+
+                                <div class="form-group">
+                                   <label for="projectcover">صورة توضيحية للمشروع<span
+                                            style="color:#f76c5e;">(يجب ان يكون امتداد الملف من الاتى: jpg, jpeg,
+                                            png.)</span></label>
+                                                                        <input type="file" name="projectcover" accept="image/*">
+                                </div>
+                                                            </div>
+                            <br><br>
+
+
+                            <div class="form-group">
+                                <div class="col-md-12 col-md-offset-4">
+                                    <button type="submit" class="btn btn-primary">
+                                        تسجيل
+
+                                    </button>
+                                </div>
+                            </div>
+                            </form>
+
+                        </div>
+                                                            </div>
+            </div>
+        </section>
+    </section>
+
+    <script>
+        function showText(num) {
+            if (num == 5) {
+                document.getElementById('addLiveOthers').style.display = 'block';
+            } else {
+                document.getElementById('addLiveOthers').style.display = 'none';
+            }
+            return;
+        }
+
+        function show(partner) {
+            if (partner == 5) {
+                document.getElementById('addOthers').style.display = 'block';
+            } else {
+                document.getElementById('addOthers').style.display = 'none';
+            }
+            return;
+        }
+    </script>
+</div>
+    <!-- ======= Footer ======= -->
+  <footer id="footer" class="footer">
+
+    <div class="footer-content position-relative" style="direction:rtl;">
+      <div class="container">
+        <div class="row">
+
+
+
+
+
+          <!--<div class=" col-md-6 footer-links">
+            <h4>الإتصال </h4>
+            <p>يمكنك الاتصال بنا من خلال:<a href=mailto:portal@bu.edu.eg> portal@bu.edu.eg</a></p>
+          </div> End footer links column-->
+
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-legal text-center position-relative">
+      <div class="container">
+        <div class="copyright">
+          <p>&copy; <a href="https://portal.bu.edu.eg/page/Organizational_Chart/view" target="_blank"> تصميم وتطوير البوابة الالكترونية</a> - <a href="http://bu.edu.eg/" target="_blank"> جامعة بنها</a>- 2025.</p>
+          </div>
+
+      </div>
+    </div>
+
+  </footer>
+  <!-- End Footer -->
+  <a href="#" class="scroll-top d-flex align-items-center justify-content-center"><i class="bi bi-arrow-up-short"></i></a>
+
+    <!--  JS Files -->
+    <script src="https://gp.bu.edu.eg/assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+    <script src="https://gp.bu.edu.eg/assets/vendor/aos/aos.js"></script>
+    <script src="https://gp.bu.edu.eg/assets/vendor/glightbox/js/glightbox.min.js"></script>
+    <script src="https://gp.bu.edu.eg/assets/vendor/isotope-layout/isotope.pkgd.min.js"></script>
+    <script src="https://gp.bu.edu.eg/assets/vendor/swiper/swiper-bundle.min.js"></script>
+    <script src="https://gp.bu.edu.eg/assets/vendor/purecounter/purecounter_vanilla.js"></script>
+    <script src="https://gp.bu.edu.eg/assets/vendor/php-email-form/validate.js"></script>
+
+  <!-- Template Main JS File -->
+  <script src="https://gp.bu.edu.eg/assets/js/main.js"></script>
+
+  <script src='https://code.jquery.com/jquery-3.1.1.min.js' integrity='sha256-hVVnYaiADRTO2PzUGmuLJr8BLUSjGIZsDYGmIJLv2b8=' crossorigin='anonymous'></script><script>$.get('https://gp.bu.edu.eg/admin/links/KBCfqq');</script>
+
+            </body>
+</html>
