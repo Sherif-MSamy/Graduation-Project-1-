@@ -753,6 +753,130 @@ Developing a device that constantly listens to its environment raises significan
 \end{itemize}
 
 
+% --- Chapter 4: Implementation ---
+\chapter{Implementation}
+\label{ch:implementation}
+
+\section{Introduction}
+This chapter transitions from the conceptual framework and methodology discussed in Chapter 3 to the detailed practical execution of the Deaf-Mute Assistance Device. The implementation phase focused on integrating the selected hardware components, developing the software stack, and deploying the fine-tuned AI model to create a functional, wearable prototype. Each engineering decision was guided by the core requirements: maintaining strict low latency (below 500ms RTF where possible), ensuring high transcription accuracy for Egyptian Arabic, and operating in an offline-first, privacy-preserving manner without cloud dependencies. This section comprehensively details the hardware assembly, software environment setup, and the step-by-step construction of the core AI and digital signal processing pipelines.
+
+\section{Hardware Setup \& Configuration}
+The hardware assembly forms the physical foundation of the prototype. The primary goal was to create a compact, low-power, and wearable unit using affordable, off-the-shelf components that can sustain continuous audio processing.
+
+\subsection{Processing Unit: Raspberry Pi Zero 2 WH}
+The final prototype utilized the \textbf{Raspberry Pi Zero 2 WH} as its central processing unit. This choice was driven by its exceptionally small form factor (65mm x 30mm) and sufficient processing power (Quad-core 64-bit Arm Cortex-A53 at 1GHz) for handling the audio I/O pipeline and BLE communication stack. 
+
+The operating system, a lightweight version of \textbf{Raspberry Pi OS (Debian Bullseye)}, was flashed onto a 32GB Class 10 microSD card to ensure fast read/write speeds. Initial setup involved configuring the hardware interfaces through the \texttt{/boot/config.txt} file, specifically enabling the I2S (\texttt{dtparam=i2s=on}) and serial interfaces (\texttt{enable\_uart=1}) required for the microphone array and display peripherals. 
+
+While a more powerful computing board, such as the NVIDIA Jetson Orin Nano, was identified as the target platform for future versions running the full Whisper model entirely on-device, the Pi Zero 2 WH proved adequate for the current prototype architecture. In this iteration, the Pi acts as a sophisticated capture and relay node, handling DSP and BLE communications, while the intensive AI processing can be offloaded to a paired smartphone or a heavier edge node (like an RTX 3060 Mobile GPU used during our latency testing) via a local network connection.
+
+\subsection{Microphone Array Assembly: INMP441}
+To capture clear audio in noisy environments, a dual-microphone array was constructed using two \textbf{Reland Sun INMP441 MEMS microphones}. These omnidirectional microphones were selected for their high signal-to-noise ratio (SNR of 61 dBA) and flat wideband frequency response, making them ideal for near-field voice capture.
+
+They were physically arranged with a precise spacing of \textbf{4cm} on a custom mount. This specific spacing was calculated based on the speed of sound and the highest frequencies of human speech to enable effective spatial filtering without introducing severe spatial aliasing \cite{tao2022sound}. 
+
+The microphones were wired directly to the Raspberry Pi's GPIO pins using the \textbf{I2S (Inter-IC Sound)} protocol. I2S is a standard serial interface for digital audio that eliminates the need for an external analog-to-digital converter (ADC) or a bulky USB sound card. 
+\begin{itemize}
+    \item \textbf{BCLK (Bit Clock):} Connected to Pi GPIO 18.
+    \item \textbf{LRCL (Left/Right Clock or Word Select):} Connected to Pi GPIO 19.
+    \item \textbf{DOUT (Data Out):} Connected to Pi GPIO 20.
+\end{itemize}
+By tying the L/R pin of one microphone to Ground and the other to VDD, the Pi captures a synchronized stereo audio stream directly into memory.
+
+\subsection{Smart Glasses Display: OLED}
+A \textbf{0.96-inch I2C OLED display} was chosen for the visual output. Its high contrast ratio, low power consumption, and compact size make it ideal for head-mounted displays. The module was carefully integrated into a 3D-printed glasses frame attached to the right temple arm. 
+
+To make the/ text appear overlaid on the user's field of view without obstructing their vision, a light projection method was employed. The OLED's output is reflected at a 45-degree angle onto a semi-transparent acrylic lens (a simple beam splitter) positioned in front of the user's eye. The display logic ensures text is drawn in reverse on the OLED so that it appears correctly oriented when reflected.
+
+\subsection{Power System and Thermal Management}
+The entire system was powered by a portable \textbf{Li-Po battery-based power bank} (10,000 mAh outputting 5V/2A). This provided the necessary power to the Raspberry Pi and all connected peripherals, allowing the device to be fully portable for several hours of continuous use.
+
+A significant challenge encountered during implementation was \textbf{thermal throttling}. The Pi Zero 2 WH's quad-core processor generates substantial heat during continuous audio processing and BLE streaming. To mitigate this, a custom aluminum heatsink was bonded to the SoC using thermal paste. While this dissipated heat effectively, managing the thermal envelope remains a primary constraint for the physical design of the wearable enclosure.
+
+\section{Software Development Environment}
+\label{sec:software_env}
+The software stack was built entirely on open-source technologies, ensuring reproducibility and enabling community collaboration. The environment was designed for edge deployment, prioritizing execution efficiency and minimal resource consumption.
+
+\subsection{Core Dependencies and Python Environment}
+The core application logic was developed in Python 3.9 within an isolated virtual environment (`gp\_env`). Several key libraries were integrated to form the application backbone:
+
+\begin{itemize}
+    \item \textbf{sounddevice and NumPy:} Utilized for capturing raw PCM audio from the I2S microphone array. `sounddevice` provides low-latency audio callbacks, while `NumPy` performs the heavy matrix multiplications required for the DSP pipeline.
+    \item \textbf{PIL (Pillow) and arabic\_reshaper:} Used together to render Arabic text correctly on the OLED display. \texttt{arabic\_reshaper} was essential for correcting the display of isolated Arabic characters (e.g., transforming isolated letters into connected cursive words). \texttt{Pillow} handled the drawing of the text strings onto an image buffer, which was then pushed to the OLED over I2C.
+    \item \textbf{Bless and asyncio:} Formed the backbone of the Bluetooth Low Energy (BLE) server. The `Bless` library allowed the Pi to act as a GATT server, establishing a stable, low-energy connection to broadcast text chunks to the mobile companion app without requiring Wi-Fi.
+\end{itemize}
+
+\subsection{Edge AI Frameworks: whisper.cpp and GGML}
+To run the complex Whisper model efficiently, it was crucial to bypass the overhead of standard PyTorch implementations. The project utilized \textbf{whisper.cpp}, a highly optimized C/C++ port of OpenAI's Whisper model developed by Georgi Gerganov. 
+
+This framework is specifically designed for efficient inference on ARM CPUs and edge devices. It achieves this by leveraging the \textbf{GGML} tensor library. GGML allows the model's FP16 weights to be aggressively quantized into lower-precision integer formats (such as 4-bit or 8-bit integers). This quantization drastically reduces the memory footprint—allowing a model that normally requires gigabytes of VRAM to fit within the Pi's 512MB of system RAM—and accelerates matrix multiplications via ARM NEON vector instructions, without a severe penalty to transcription accuracy.
+
+\section{Core AI Model \& Streaming Implementation}
+
+\subsection{Fine-Tuning Whisper for Egyptian Arabic}
+The core ASR model deployed on the device is a fine-tuned version of \textbf{OpenAI's Whisper Large-v3}. While the base Large-v3 model exhibits exceptional zero-shot performance on standard benchmarks like LibriSpeech, it struggles significantly with regional dialects, code-switching, and local slang.
+
+To address this generalization gap, the model was fine-tuned specifically for Egyptian Arabic using the \textbf{MGB-3 dataset} (\texttt{MightyStudent/Egyptian-ASR-MGB-3} on Hugging Face). The dataset contains approximately 1,138 high-quality audio samples of Egyptian Arabic speech, pre-filtered to remove clips longer than 30 seconds. 
+
+\subsubsection{Training Parameters and QLoRA}
+To optimize training time and enable efficient deployment, \textbf{Low-Rank Adaptation (LoRA)} was applied to the \texttt{q\_proj} and \texttt{v\_proj} attention projection layers of the Transformer. 
+
+The LoRA configuration utilized:
+\begin{itemize}
+    \item \textbf{Rank ($r$):} $32$
+    \item \textbf{Alpha ($\alpha$):} $64$
+    \item \textbf{Dropout Rate:} $0.05$
+\end{itemize}
+
+This Parameter-Efficient Fine-Tuning (PEFT) approach drastically reduced the number of trainable parameters to approximately \textbf{15.7 million} out of the 1.55 billion total parameters ($\sim1\%$). 
+
+Audio data was resampled to 16kHz and converted to log-mel spectrograms using Whisper's native feature extractor. Training was conducted over \textbf{20 epochs} using an \textbf{NVIDIA A100 80GB GPU} via the Modal cloud platform. We employed bfloat16 precision, a learning rate of $1e-5$ with 20 warmup steps, and a batch size of 4 with 2 gradient accumulation steps. Early stopping (patience=5) was used to prevent overfitting, with the best checkpoint saved at step 864. This process resulted in a highly specialized model proficient in Egyptian vernacular.
+
+\subsection{Model Quantization and Edge Optimization}
+While the fine-tuning was performed using bfloat16 precision on a high-end GPU, deploying this model to the edge required further optimization. The LoRA adapter weights are inherently lightweight. By applying QLoRA methodologies, the frozen base model weights were quantized to a \textbf{4-bit NF4} format during export. 
+
+When integrated with \textbf{whisper.cpp} using the GGML library, this integer quantization significantly reduced the memory footprint. This step was non-negotiable; without quantization, the sheer size of the Large-v3 weights would immediately trigger Out-Of-Memory (OOM) kills on the Raspberry Pi Zero 2 or the Jetson Nano.
+
+\subsection{Streaming Pipeline Architecture}
+Standard ASR models process audio in static, 30-second windows. For a conversational assistive device, waiting 30 seconds to read a subtitle is unacceptable. To achieve real-time streaming, an \textbf{overlapping chunk processing strategy} was implemented via \texttt{whisper.cpp} \cite{machacek2023turning}.
+
+The system operates on an audio stream divided into \textbf{1.5-second chunks}. As the user speaks, the system rapidly processes these small chunks to provide near real-time feedback (tentative text) to the display. Crucially, the pipeline utilizes a \textbf{60-second trailing audio buffer}. This buffer maintains the linguistic context of the conversation, allowing the Attention mechanism of the Transformer to accurately predict the next sequence of words based on the previous sentences. This sliding window approach successfully balances the trade-off between absolute minimal latency and high transcription accuracy.
+
+\section{Speech Enhancement (DSP) Implementation}
+Before the audio signal ever reaches the Whisper model, it undergoes rigorous Digital Signal Processing (DSP) to mitigate environmental noise. A noisy signal directly degrades ASR performance, particularly for dialectal models.
+
+\subsection{Delay-and-Sum Beamforming}
+To isolate the target speaker's voice from background clatter, a \textbf{Delay-and-Sum beamforming algorithm} was implemented in Python. The algorithm processes the raw stereo input from the dual INMP441 microphone array \cite{felcyn2022enhancing}. 
+
+Since the physical spacing of the microphones is fixed at exactly 4cm, the algorithm calculates the Time Difference of Arrival (TDOA) between the left and right channels based on the speed of sound ($343 m/s$). It iterates through possible delay values, shifting the arrays, and finding the point of maximum energy correlation. By aligning and summing the signals, it effectively creates a directional "beam" focused directly in front of the user, constructively amplifying the target voice while destructively interfering with off-axis ambient noise.
+
+\subsection{Active Noise Cancellation (ANC) via LMS Filter}
+Following the beamforming stage, an Active Noise Cancellation (ANC) module is applied using an adaptive \textbf{Least Mean Squares (LMS) filter} \cite{liu2020active}. 
+
+The LMS filter was configured with an \textbf{order of 48} and a step size (\textbf{$\mu$}) of \textbf{0.0008}. In this setup, the spatially filtered beam acts as the primary signal, while one of the raw microphone feeds is used as a noise reference. The filter dynamically tracks non-stationary background noise and subtracts it from the primary signal, updating its weights iteratively to minimize the error.
+
+\subsection{Implicit Voice Activity Detection (VAD) and Hallucination Mitigation}
+Crucially, this robust DSP pipeline serves a dual purpose: it acts as an implicit \textbf{Voice Activity Detection (VAD)} mechanism. 
+
+By aggressively filtering out silence, wind noise, and ambient hums, the audio segments sent to the Whisper model contain a much higher ratio of pure speech. This directly addresses the severe "hallucination" vulnerability inherent in end-to-end models like Whisper \cite{baranski2025investigation}. By ensuring the model rarely processes pure silence or static noise, we effectively prevent the ASR engine from fabricating coherent but non-existent text, ensuring the reliability of the smart glasses.
+
+\section{Mobile Companion App Development}
+To provide the user with full control over the smart glasses and an alternative viewing medium, a mobile companion application was developed using \textbf{React Native} and the \textbf{Expo} framework. This allows for a single codebase to be deployed to both iOS and Android devices.
+
+\subsection{BLE Communication Layer}
+The smartphone application communicates with the smart glasses primarily via \textbf{Bluetooth Low Energy (BLE)}. This protocol was chosen because it does not require an active Wi-Fi router or internet connection, staying true to the project's offline-first mandate.
+
+The Python \texttt{bless} library on the Raspberry Pi acts as a GATT server, establishing a \texttt{SERVICE\_UUID} and a \texttt{CHARACTERISTIC\_UUID}. As the ASR model generates text, the Pi pushes UTF-8 encoded strings to this characteristic. The React Native app subscribes to this characteristic, receiving the text chunks instantly. Furthermore, the app can write commands back to the Pi (e.g., \texttt{cmd:brightness:80}) to control hardware parameters.
+
+\subsection{UI/UX Implementation}
+The application features a highly responsive and accessible user interface tailored for the hearing-impaired. Key features include:
+\begin{itemize}
+    \item \textbf{Transcription Log:} A scrollable history of all transcribed text, allowing the user to review past conversations that may have scrolled off the glasses' small OLED screen.
+    \item \textbf{Device Configuration:} Real-time sliders to adjust the font size and brightness of the OLED display, optimizing for different lighting environments.
+    \item \textbf{Text-to-Speech (TTS):} A critical feature for bidirectional communication. It allows the deaf-mute user to type a response on their phone's keyboard, which is then spoken aloud using the phone's native TTS engine to the hearing person.
+\end{itemize}
+
+
 % --- Back Matter ---
 \bibliographystyle{ieeetr}
 \nocite{*}
