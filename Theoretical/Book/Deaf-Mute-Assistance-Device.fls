@@ -279,7 +279,6 @@ INPUT ../Charts/GanttChart.png
 INPUT ../Charts/GanttChart.png
 INPUT ../Charts/GanttChart.png
 INPUT ../Charts/GanttChart.png
-INPUT /home/sherif/texlive/texmf-dist/fonts/tfm/public/cm/cmtt12.tfm
 INPUT ./Deaf-Mute-Assistance-Device.bbl
 INPUT ./Deaf-Mute-Assistance-Device.bbl
 INPUT Deaf-Mute-Assistance-Device.bbl
@@ -297,4 +296,3 @@ INPUT /home/sherif/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr6.pfb
 INPUT /home/sherif/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr8.pfb
 INPUT /home/sherif/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy10.pfb
 INPUT /home/sherif/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmti12.pfb
-INPUT /home/sherif/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmtt12.pfb
