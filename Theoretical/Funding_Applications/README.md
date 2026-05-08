@@ -1,1 +1,0 @@
-I have noted the requirement for all future writing to be scientific, coherent, and strong in textual structure.
