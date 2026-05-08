@@ -44,7 +44,6 @@
 ## Run python code on 0.96 inch OLED
     - python3 clock.py --display ssd1306 --interface i2c --i2c-port 1 --i2c-address 0x3C
 
-
 ## Send from local machine to pi-os
     - scp /path/to/local/file.txt smartglass-pi@192.168.1.65:/home/smartglass-pi/
     - scp -r /path/to/local/folder smartglass-pi@192.168.1.65:/home/smartglass-pi/
@@ -52,3 +51,6 @@
 ## Run local server
     - bun --hot server/src/index.ts
     - bun --hot web/server.ts
+
+## Run the cam/lcd codes simultaneously
+    - python3 live-feed/main.py & python3 write_on_lcd/ble-display-server-0.96inch.py
