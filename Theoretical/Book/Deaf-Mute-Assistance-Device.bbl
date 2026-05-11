@@ -36,11 +36,11 @@ J.~Felcyn and M.~Raszewski, ``Enhancing speech signals based on an mems micropho
 \bibitem{ma2025asr}
 R.~Ma, M.~Qian, M.~Gales, and K.~Knill, ``Asr error correction using large language models,'' {\em arXiv preprint arXiv:2409.09554}, 2025.
 
-\bibitem{wang2024open}
-Y.~Wang, A.~Alhmoud, and M.~Alqurishi, ``Open universal arabic asr leaderboard,'' {\em arXiv preprint arXiv:2412.13788}, December 2024.
+\bibitem{liu2023lost}
+N.~F. Liu, K.~Lin, J.~Hewitt, A.~Paranjape, M.~Bevilacqua, F.~Petroni, and P.~Liang, ``Lost in the middle: How language models use long contexts,'' {\em arXiv preprint arXiv:2307.03172}, November 2023.
 
-\bibitem{sivasankar2024real}
-R.~Sivasankar, D.~Dharshan, M.~Subiksha, G.~Jennifer, and R.~Rasika, ``Real-time bidirectional sign language translator through machine learning,'' {\em International Journal of Engineering Research \& Technology (IJERT)}, vol.~13, May 2024.
+\bibitem{waisberg2024meta}
+E.~Waisberg, J.~Ong, M.~Masalkhi, N.~Zaman, P.~Sarker, A.~G. Lee, and A.~Tavakkoli, ``Meta smart glasses—large language models and the future for assistive glasses for individuals with vision impairments,'' {\em Eye}, vol.~38, pp.~1036--1038, December 2024.
 
 \bibitem{gulati2020conformer}
 A.~Gulati, J.~Qin, C.-C. Chiu, N.~Parmar, Y.~Zhang, J.~Yu, W.~Han, S.~Wang, Z.~Zhang, Y.~Wu, and R.~Pang, ``Conformer: Convolution-augmented transformer for speech recognition,'' {\em Interspeech 2020}, pp.~5036--5040, October 2020.
@@ -48,23 +48,23 @@ A.~Gulati, J.~Qin, C.-C. Chiu, N.~Parmar, Y.~Zhang, J.~Yu, W.~Han, S.~Wang, Z.~Z
 \bibitem{ma2024extending}
 H.~Ma, Z.~Peng, M.~Shao, J.~Li, and J.~Liu, ``Extending whisper with prompt tuning to target-speaker asr,'' {\em arXiv preprint arXiv:2312.08079}, January 2024.
 
-\bibitem{liang2023sign}
-Z.~Liang, H.~Li, and J.~Chai, ``Sign language translation: A survey of approaches and techniques,'' {\em Electronics}, vol.~12, p.~2678, June 2023.
+\bibitem{vaswani2017attention}
+A.~Vaswani, N.~Shazeer, N.~Parmar, J.~Uszkoreit, L.~Jones, A.~N. Gomez, {\L}.~Kaiser, and I.~Polosukhin, ``Attention is all you need,'' {\em Advances in Neural Information Processing Systems}, vol.~30, December 2017.
 
-\bibitem{liu2023lost}
-N.~F. Liu, K.~Lin, J.~Hewitt, A.~Paranjape, M.~Bevilacqua, F.~Petroni, and P.~Liang, ``Lost in the middle: How language models use long contexts,'' {\em arXiv preprint arXiv:2307.03172}, November 2023.
-
-\bibitem{heakl2024arzen}
-A.~Heakl, Y.~Zaghloul, M.~Ali, R.~Hossam, and W.~Gomaa, ``Arzen-llm: Code-switched egyptian arabic-english translation and speech recognition using llms,'' {\em Procedia Computer Science}, vol.~232, June 2024.
+\bibitem{furnon2023samba}
+N.~Furnon, R.~Serizel, S.~Essid, and I.~Illina, ``Samba: Speech enhancement with asynchronous ad-hoc microphone arrays,'' {\em arXiv preprint arXiv:2307.16582}, July 2023.
 
 \bibitem{kovalyov2023dfsnet}
 A.~Kovalyov, K.~Patel, and I.~Panahi, ``Dfsnet: A steerable neural beamformer invariant to microphone array configuration for real-time, low-latency speech enhancement,'' {\em arXiv preprint arXiv:2302.13407}, February 2023.
 
-\bibitem{waghmare2025real}
-G.~G. Waghmare, S.~S. Yande, R.~D. Tekawade, and C.~Aher, ``Real-time sign language to speech translation using convolutional neural networks and gesture recognition,'' {\em International Journal of Innovative Science and Research Technology}, vol.~10, pp.~2605--2609, April 2025.
+\bibitem{xi2024speech}
+J.~Xi, Z.~Xu, W.~Zhang, L.~Zhao, and Y.~Xie, ``Speech enhancement algorithm based on microphone array and lightweight crn for hearing aid,'' {\em Electronics}, vol.~13, p.~4394, November 2024.
 
-\bibitem{furnon2023samba}
-N.~Furnon, R.~Serizel, S.~Essid, and I.~Illina, ``Samba: Speech enhancement with asynchronous ad-hoc microphone arrays,'' {\em arXiv preprint arXiv:2307.16582}, July 2023.
+\bibitem{heakl2024arzen}
+A.~Heakl, Y.~Zaghloul, M.~Ali, R.~Hossam, and W.~Gomaa, ``Arzen-llm: Code-switched egyptian arabic-english translation and speech recognition using llms,'' {\em Procedia Computer Science}, vol.~232, June 2024.
+
+\bibitem{wang2024open}
+Y.~Wang, A.~Alhmoud, and M.~Alqurishi, ``Open universal arabic asr leaderboard,'' {\em arXiv preprint arXiv:2412.13788}, December 2024.
 
 \bibitem{dalvi2017qcri}
 F.~Dalvi, Y.~Zhang, S.~Khurana, N.~Durrani, H.~Sajjad, A.~Abdelali, H.~Mubarak, A.~Ali, and S.~Vogel, ``Qcri live speech translation system,'' {\em Proceedings of the 15th Conference of the European Chapter of the Association for Computational Linguistics: System Demonstrations}, pp.~25--28, April 2017.
@@ -72,16 +72,19 @@ F.~Dalvi, Y.~Zhang, S.~Khurana, N.~Durrani, H.~Sajjad, A.~Abdelali, H.~Mubarak, 
 \bibitem{strobel2023artificial}
 G.~Strobel, T.~Schoormann, L.~Banh, and F.~M{\"o}ller, ``Artificial intelligence for sign language translation -- a design science research study,'' {\em Communications of the Association for Information Systems}, vol.~53, pp.~42--64, October 2023.
 
-\bibitem{xi2024speech}
-J.~Xi, Z.~Xu, W.~Zhang, L.~Zhao, and Y.~Xie, ``Speech enhancement algorithm based on microphone array and lightweight crn for hearing aid,'' {\em Electronics}, vol.~13, p.~4394, November 2024.
+\bibitem{sivasankar2024real}
+R.~Sivasankar, D.~Dharshan, M.~Subiksha, G.~Jennifer, and R.~Rasika, ``Real-time bidirectional sign language translator through machine learning,'' {\em International Journal of Engineering Research \& Technology (IJERT)}, vol.~13, May 2024.
 
-\bibitem{waisberg2024meta}
-E.~Waisberg, J.~Ong, M.~Masalkhi, N.~Zaman, P.~Sarker, A.~G. Lee, and A.~Tavakkoli, ``Meta smart glasses—large language models and the future for assistive glasses for individuals with vision impairments,'' {\em Eye}, vol.~38, pp.~1036--1038, December 2024.
+\bibitem{liang2023sign}
+Z.~Liang, H.~Li, and J.~Chai, ``Sign language translation: A survey of approaches and techniques,'' {\em Electronics}, vol.~12, p.~2678, June 2023.
 
 \bibitem{amangeldy2023continuous}
 N.~Amangeldy, A.~Ukenova, G.~Bekmanova, B.~Razakhova, M.~Milosz, and S.~Kudubayeva, ``Continuous sign language recognition and its translation into intonation-colored speech,'' {\em Sensors}, vol.~23, p.~6383, July 2023.
 
-\bibitem{vaswani2017attention}
-A.~Vaswani, N.~Shazeer, N.~Parmar, J.~Uszkoreit, L.~Jones, A.~N. Gomez, {\L}.~Kaiser, and I.~Polosukhin, ``Attention is all you need,'' {\em Advances in Neural Information Processing Systems}, vol.~30, December 2017.
+\bibitem{waghmare2025real}
+G.~G. Waghmare, S.~S. Yande, R.~D. Tekawade, and C.~Aher, ``Real-time sign language to speech translation using convolutional neural networks and gesture recognition,'' {\em International Journal of Innovative Science and Research Technology}, vol.~10, pp.~2605--2609, April 2025.
+
+\bibitem{lugaresi2019mediapipe}
+C.~Lugaresi, J.~Tang, H.~Nash, C.~McClanahan, E.~Uboweja, M.~Hays, F.~Zhang, C.-L. Chang, M.~G. Yong, J.~Lee, W.-T. Chang, W.~Hua, M.~Georg, and M.~Grundmann, ``Mediapipe: A framework for building perception pipelines,'' {\em arXiv preprint arXiv:1906.08172}, June 2019.
 
 \end{thebibliography}

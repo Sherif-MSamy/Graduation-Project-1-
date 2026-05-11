@@ -20,7 +20,7 @@
 \contentsline {figure}{\numberline {3.4}{\ignorespaces Transcription View}}{36}{figure.3.4}%
 \contentsline {figure}{\numberline {3.5}{\ignorespaces Visual interfaces of the Mobile Companion Application for the Home page and transcription screens.}}{36}{figure.3.5}%
 \contentsline {figure}{\numberline {3.6}{\ignorespaces Schematic of the streaming ASR architecture, highlighting the chunk processing mechanism required to reduce latency below 500ms \cite {zhou2025adapting}.}}{37}{figure.3.6}%
-\contentsline {figure}{\numberline {3.7}{\ignorespaces WhisperX pipeline illustrating the VAD, Segmentation, Transcription, and Forced Alignment stages \cite {bain2023whisperx}.}}{37}{figure.3.7}%
+\contentsline {figure}{\numberline {3.7}{\ignorespaces WhisperX pipeline illustrating the VAD, Segmentation, Transcription, and Forced Alignment stages \cite {bain2023whisperx}.}}{38}{figure.3.7}%
 \contentsline {figure}{\numberline {3.8}{\ignorespaces Gantt Chart illustrating the project timeline, major phases, and key milestones from September 2025 to Final Delivery.}}{40}{figure.3.8}%
 \addvspace {10\p@ }
 \addvspace {10\p@ }

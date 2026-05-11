@@ -7,7 +7,7 @@
 | 4 | Microphones            | Reland Sun 5Pcs INMP441                                                  | 2   | [Link](https://m.media-amazon.com/images/I/A1VWf5rP53L.pdf?ref=dp_product_quick_view) |
 | 5 | Camera                 | Raspberry Pi Camera Rev 1.3                                              | 1   | [Link](https://www.google.com/url?sa=t&source=web&rct=j&opi=89978449&url=https://pip-assets.raspberrypi.com/categories/786-raspberry-pi-camera-module-3/documents/RP-008151-DS-1-camera-module-3-product-brief.pdf&ved=2ahUKEwi7xKC6oJGUAxX74AIHHfHMKWIQFnoECAwQAQ&usg=AOvVaw39i39QZX8bpEPgcbaF3HQZ) |
 | 6 | Speaker                | 4PCS 3 Watt 8 Ohm Single Cavity Mini Speaker Full-Range Portable         | 1   | [Link](https://manuals.plus/asin/B0BWYBFPW8) |
-| 7 | Portable Supply        | HL IMR18650-1200mAh 3.7v 4.44Wh 20250923                                       | 1   | N/A       |
+| 7 | Portable Supply        | HL IMR18650-1200mAh 3.7v 4.44Wh 20250923                                       | 1   | [Link](https://www.jumia.com.eg/generic-1pces-of-18650-rechargeable-lithium-ion-battery-1200mah-3.7v-high-drain-power-cell-134277779.html?utm_source=Shopping&utm_medium=Paid&utm_campaign=EG_shopping-NC_All&gad_source=1&gad_campaignid=22609995973&gclid=CjwKCAjwtvvPBhBuEiwAPMijrzUURTaDz3KJAp9CKD1Kg-bEHcjxNUTa2tUEKllkC6axazxa4av_HRoCoxQQAvD_BwE)       |
 | 8 | Charger                | 18650 Lithium Battery Charger with Protection                            | 1   | [Link](https://www.handsontec.com/dataspecs/module/18650-Lithium%20charger.pdf)       |
 
 ## Cart : [Here](https://share-a-cart.com/get/1WPHK)
