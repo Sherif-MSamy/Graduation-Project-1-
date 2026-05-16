@@ -1,0 +1,105 @@
+\chapter{Introduction}
+
+\section{Background of the Study}
+Communication is the cornerstone of human interaction, serving as the primary medium for expressing needs, emotions, and exchanging information. For the hearing-impaired community, however, this fundamental human right is often obstructed by significant barriers. According to the World Health Organization (WHO), over 5\% of the world's population requires rehabilitation to address their disabling hearing loss. In the Arab world, and specifically in Egypt, the prevalence of hearing impairment highlights a critical need for accessible assistive technologies that can operate effectively in the local linguistic and acoustic context.
+
+Historically, solutions have ranged from cochlear implants to basic hearing aids, which amplify sound but do not resolve the challenge of comprehension in complex acoustic environments or for profound deafness. The advent of Artificial Intelligence (AI), particularly in the domain of Natural Language Processing (NLP) and Automatic Speech Recognition (ASR), has opened new frontiers. ASR systems have evolved from Hidden Markov Models (HMMs) to advanced End-to-End (E2E) Deep Neural Networks (DNNs).
+
+Recent breakthroughs, notably OpenAI's Whisper model, have demonstrated state-of-the-art performance in multilingual speech recognition. Whisper leverages a weakly supervised learning approach trained on 680,000 hours of labeled audio, enabling it to generalize well across various domains \cite{radford2023robust}. This large-scale weak supervision allows the model to perform robustly in zero-shot settings on standard benchmarks (see Figure \ref{fig:whisper_zeroshot}). However, the application of such models in real-time, wearable scenarios for specific dialects—such as Egyptian Arabic—remains an active area of research. The challenge lies not only in the linguistic adaptation but also in the computational constraints of wearable hardware and the acoustic unpredictability of real-world environments.
+
+The integration of ASR into wearable devices, such as smart glasses, represents a paradigm shift in assistive technology. By converting spoken language into visual subtitles in real-time, these devices can bridge the communication gap, offering independence and social inclusion. As noted in recent systematic reviews, AI-powered smart glasses are emerging as a "critical interface for proactive health management," offering transformative potential for improving the independence and quality of life for users with sensory impairments \cite{wang2025systematic} (see Figure \ref{fig:glasses_comparison}). This project explores the convergence of advanced ASR, noise cancellation using microphone arrays, and low-latency processing to create a viable Deaf-Mute Assistance Device.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{../Figures/1nd/Paper03_page05.png}
+    \caption{Functional comparison of AI-powered smart glasses versus MR/VR/AR headsets, highlighting advantages in fashionability and portability \cite{wang2025systematic}.}
+    \label{fig:glasses_comparison}
+\end{figure}
+
+\section{Problem Statement}
+Despite the efficacy of modern ASR systems, several critical challenges hinder their practical deployment for the deaf community in Egypt. These challenges are multifaceted, spanning linguistic specificity, environmental robustness, and the stringent latency requirements of real-time interaction.
+
+\subsection{Linguistic Challenges: The Egyptian Arabic Dialect}
+Standard automatic speech recognition (ASR) models are predominantly trained on Modern 
+Standard Arabic (MSA) or English, which limits their ability to generalize to low-resource dialects. 
+Egyptian Arabic (EGY), in particular, presents significant challenges due to its distinct phonological 
+characteristics, frequent code-switching between Arabic and English, and rapidly evolving slang 
+and colloquial expressions. These linguistic variations are common in classroom settings and 
+significantly degrade transcription accuracy in real-time subtitle glasses. Prior research explicitly 
+demonstrates that “Whisper zero-shot is robust on standard benchmarks but fails to generalize to 
+unseen dialects, showing significant performance deterioration” when applied to diverse Arabic 
+dialects \cite{talafha2023nshot} Such limitations directly affect the readability and reliability of real-time subtitles, 
+potentially reducing their effectiveness for hearing-impaired students or non-native speakers.
+
+This "generalization gap" implies that a user speaking natural Egyptian Arabic would experience a high Word Error Rate (WER), rendering the device frustrating and unusable for daily vernacular communication.
+
+\subsection{Environmental Robustness: The Noise Problem}
+Real-world environments are rarely silent. Background noise, reverberation, and competing speakers drastically degrade ASR performance. A critical issue with end-to-end models like Whisper is their tendency to "hallucinate" output during periods of silence or non-speech background noise. Recent studies have investigated these "Whisper hallucinations," finding that hallucinations from non-speech audio are frequent and can lead to the generation of coherent but entirely fabricated text \cite{baranski2025investigation}. This phenomenon is particularly dangerous for an assistive device, as the user might believe a conversation is happening when it is not. Furthermore, while Whisper demonstrates superior robustness in low-SNR conditions (see Figure \ref{fig:whisper_noise_robustness}), without robust Speech Enhancement (SE), the input signal quality remains poor. While active noise cancellation (ANC) using MEMS microphone arrays has been shown to be effective for high-frequency noise and improving ASR WER \cite{liu2020active}, integrating these hardware-software solutions into a cohesive, low-power wearable form factor remains a significant engineering challenge.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{../Figures/1nd/Paper11_page08.jpg}
+    \caption{Robustness of Whisper against additive noise compared to other models. The red star line indicates Whisper's superior performance in low SNR conditions \cite{radford2023robust}.}
+    \label{fig:whisper_noise_robustness}
+\end{figure}
+
+\subsection{Temporal Latency and Contextual Constraints}
+For conversational interaction to remain natural, the delay between spoken speech and subtitle 
+display must be minimal. Offline ASR models process complete audio recordings, making them 
+unsuitable for live applications such as real-time subtitle glasses. In contrast, streaming ASR 
+systems operate on short audio chunks, which introduces challenges related to context retention 
+and transcription accuracy. Converting Whisper into a real-time transcription system therefore 
+requires overcoming significant latency constraints \cite{machacek2023turning}. Moreover, effective streaming demands 
+adapting the model to handle continuous audio input without losing long-range linguistic context. 
+Research on Unified Two-Pass (U2) decoding architectures highlights the complexity of 
+maintaining model generalization while reducing latency in streaming scenarios \cite{zhou2025adapting}.
+
+\section{Objectives of the Project}
+The primary goal of this project is to develop a holistic, wearable assistive system that empowers hearing-impaired individuals to communicate effectively in their native dialect.
+
+\subsection{Main Objective}
+To design, implement, and validate a prototype of smart glasses capable of performing real-time, accurate speech-to-text transcription for Egyptian Arabic, robust to environmental noise.
+
+\subsection{Specific Objectives}
+\begin{enumerate}
+    \item \textbf{ASR Optimization:} To fine-tune and adapt the Whisper model for the Egyptian Arabic dialect using techniques suited for low-resource settings. This objective directly addresses the finding that zero-shot models fail to generalize to unseen dialects \cite{talafha2023nshot}, aiming to minimize WER on Egyptian Arabic test sets. We will also investigate the model's in-context learning capabilities \cite{wang2024can} (see Figure \ref{fig:sicl_arch}).
+    \item \textbf{Speech Enhancement:} To implement a microphone array system (e.g., MEMS array) utilizing algorithms such as those based on temporal differences and dual-microphone localization \cite{felcyn2022enhancing}, \cite{tao2022sound}. The goal is to improve Signal-to-Noise Ratio (SNR) and mitigate the issue of non-speech hallucinations \cite{baranski2025investigation}.
+    \item \textbf{Real-Time Processing:} To develop a streaming inference pipeline that ensures a "Real-Time Factor" suitable for natural conversation. We will implement architectures like the "Unified Two-pass (U2) decoding structure" to improve streaming performance \cite{zhou2025adapting} and leverage optimization techniques for real-time transcription \cite{machacek2023turning}.
+    \item \textbf{Hardware Integration:} To integrate the software stack onto a portable computing unit (e.g., Jetson Orin or Raspberry Pi) and a head-mounted display unit, ensuring wearability and battery efficiency.
+    \item \textbf{Contextual Error Correction:} To explore the use of Large Language Models (LLMs) for post-processing ASR output. Recent research suggests that ASR error correction using LLMs can significantly improve transcription accuracy \cite{ma2025asr}.
+\end{enumerate}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{../Figures/1nd/Paper02_page02.png}
+    \caption{Schematic comparing traditional text-based In-Context Learning with Speech-based In-Context Learning (SICL), enabling dialect adaptation without weight updates \cite{wang2024can}.}
+    \label{fig:sicl_arch}
+\end{figure}
+
+\section{Scope and Limitations}
+\subsection{Scope}
+The project focuses on the \textbf{Egyptian Arabic} dialect as the primary target language. The hardware scope includes the development of a head-mounted display prototype and a processing unit. The software scope covers the full pipeline from audio acquisition, pre-processing (noise cancellation), ASR inference, to text display. We will also explore the foundational steps for bidirectional communication, although the primary focus remains on the Speech-to-Text (STT) component.
+
+\subsection{Limitations}
+\begin{itemize}
+    \item \textbf{Compute Power:} Running Large Transformer models on edge devices is constrained by memory and thermal limits. We may need to rely on model quantization or smaller model variants.
+    \item \textbf{Battery Life:} Continuous real-time processing consumes significant power, limiting the device's operational duration without a bulky power source.
+    \item \textbf{Complex Acoustic Scenes:} While the system aims to handle noise, "Cocktail Party" scenarios with multiple overlapping speakers remain a difficult challenge for current source separation algorithms.
+\end{itemize}
+
+\section{Significance of the Study}
+This project holds significant value for both the scientific community and society at large.
+\begin{itemize}
+    \item \textbf{Social Impact:} It directly improves the quality of life for the deaf community in Egypt. As noted in recent systematic reviews, AI-powered smart glasses are a promising critical interface for proactive health management and fostering independence \cite{wang2025systematic}. By providing a reliable means of communication, the device can reduce social isolation and enhance employability.
+    \item \textbf{Technical Contribution:} It contributes to the scarce body of research on Arabic Dialect ASR and real-time edge deployment of Transformer models. The project addresses the gap in generalizing ASR to unseen dialects \cite{talafha2023nshot} and tests the viability of streaming architectures \cite{zhou2025adapting} in a resource-constrained environment.
+    \item \textbf{Innovation:} The integration of modern LLM-based error correction \cite{ma2025asr} with streaming ASR on a wearable platform represents a novel approach. Furthermore, addressing the "hallucination" problem \cite{baranski2025investigation} in a practical application contributes to the robustness of safety-critical AI systems.
+\end{itemize}
+
+\section{Organization of the Report}
+The remainder of this report is organized as follows:
+\textbf{Chapter 2 (Literature Review)} provides a comprehensive analysis of existing ASR technologies, speech enhancement algorithms, and previous attempts at smart glasses, citing key works such as the Robust Speech Recognition via Large-Scale Weak Supervision \cite{radford2023robust}.
+\textbf{Chapter 3 (Methodology)} details the system architecture, data collection, and the specific algorithms used for ASR and noise cancellation.
+\textbf{Chapter 4 (Implementation)} describes the development environment, hardware setup, and software coding standards.
+\textbf{Chapter 5 (Testing and Results)} presents the experimental validation, performance metrics (WER, Latency), and user testing results.
+\textbf{Chapter 6 (Discussion)} interprets the findings, compares them with state-of-the-art solutions, and analyzes limitations.
+\textbf{Chapter 7 (Conclusion)} summarizes the achievements and outlines future research directions.

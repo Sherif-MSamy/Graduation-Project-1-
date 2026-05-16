@@ -1,0 +1,154 @@
+\chapter{Methodology and Research Design}
+
+\section{Research Approach}
+This project adopts the \textbf{Design Science Research (DSR)} methodology, a rigorous paradigm specifically tailored for the creation and evaluation of IT artifacts intended to solve identified organizational or societal problems. Given our objective to develop a novel assistive device for the deaf-mute community, DSR provides the ideal framework to bridge the gap between theoretical ASR advancements and practical, wearable utility.
+
+The DSR cycle employed herein consists of three iterative cycles:
+\begin{enumerate}
+    \item \textbf{The Relevance Cycle:} We began by defining the problem context—the communication barrier for Egyptian Arabic speakers—and defining the requirements for a solution (low latency, high accuracy, wearability). This was grounded in the literature review presented in Chapter 2 (see Figure \ref{fig:research_context}).
+    \item \textbf{The Design Cycle:} This core phase involves the iterative construction of the artifact (the smart glasses system). It encompasses the architectural design, algorithm selection (e.g., Whisper vs. Wav2Vec), and hardware prototyping. This cycle is recursive; initial prototypes are built, tested, and refined based on performance metrics.
+    \item \textbf{The Rigor Cycle:} To ensure scientific validity, we draw upon the knowledge base of ASR, DSP, and Edge Computing. We ensure that our design choices (e.g., using MEMS arrays for ANC) are grounded in established theories \cite{tao2022sound} and that our evaluation contributes back to the scientific body of knowledge regarding dialectal ASR.
+\end{enumerate}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{../Figures/1nd/Paper03_page03.png}
+    \caption{Contextualizing the smart glasses artifact within the broader ecosystem of digital health and assistive technologies \cite{wang2025systematic}.}
+    \label{fig:research_context}
+\end{figure}
+
+\section{System Design}
+The system is architected as a modular, real-time processing pipeline designed to minimize latency while maximizing transcription accuracy. It is divided into three logical layers: the \textbf{Sensing Layer}, the \textbf{Processing Layer}, and the \textbf{Interaction Layer}.
+
+\subsection{Architecture Design}
+The high-level architecture is visualized in Figure \ref{fig:system_flowchart}. The flow initiates with the \textbf{Power On} sequence, initializing the hardware peripherals (Microphone Array, Display Unit) and loading the software modules (ASR Engine, VAD).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{../Charts/1nd/plantuml_flowchart_for_the_whole_project.png}
+    \caption{Flowchart of Mode 1: Speech-to-Text functionality, illustrating the sequential control flow from initialization to real-time transcription.}
+    \label{fig:system_flowchart}
+\end{figure}
+
+The \textbf{Sensing Layer} comprises a multi-channel MEMS microphone array responsible for capturing the acoustic environment. This layer performs the initial analog-to-digital conversion (ADC) and transmits raw PCM data via the I2S interface to the processing unit.
+
+The \textbf{Processing Layer} is the computational brain, hosted on an embedded edge device (e.g., Raspberry Pi Zero 2 WH or NVIDIA Jetson Orin Nano). It executes the heavy lifting:
+\begin{itemize}
+    \item \textbf{Signal Preprocessing:} Applying Delay-and-Sum beamforming to spatially filter the audio.
+    \item \textbf{Voice Activity Detection (VAD):} Utilizing a lightweight model to discard silence and non-speech packets, preserving battery and compute cycles.
+    \item \textbf{ASR Inference:} Running the optimized Whisper model to generate text.
+\end{itemize}
+
+The \textbf{Interaction Layer} serves as the primary gateway for user feedback and system management. It is responsible for rendering real-time, high-contrast subtitles onto the smart glasses' optical unit, tailored to the user's visual requirements. This layer is augmented by a \textbf{Mobile Companion Application} built with React Native and Expo (see Figure \ref{fig:app_interaction_screens}), which facilitates device configuration and secondary monitoring. The app integrates an offline ASR engine using \textbf{whisper.rn} and quantized \textbf{ggml} models, allowing for private, on-device transcription with Voice Activity Detection (VAD) even in disconnected environments. Beyond configuration—such as granular brightness and font size adjustments via a slider interface—the application provides a comprehensive transcription log and a \textbf{Text-to-Speech (TTS)} module for multi-modal verification of captured speech.
+
+\begin{figure}[H]
+    \centering
+    \begin{minipage}{0.45\textwidth}
+        \centering
+        \includegraphics[width=0.85\textwidth]{../Figures/2nd/EchoVisionAppHome.jpeg}
+        \caption{Home Screen}
+    \end{minipage}\hfill
+    \begin{minipage}{0.45\textwidth}
+        \centering
+        \includegraphics[width=0.85\textwidth]{../Figures/2nd/EchoVisionAppTrans.jpeg}
+        \caption{Transcription View}
+    \end{minipage}
+    \caption{Visual interfaces of the Mobile Companion Application for the Home page and transcription screens.}
+    \label{fig:app_interaction_screens}
+\end{figure}
+
+\subsection{Component Design}
+\subsubsection{Software Components: Streaming ASR Engine}
+The core of the software stack is the ASR engine. Standard Whisper processes audio in 30-second 
+windows, which introduces unacceptable latency for real-time conversation. To address this, we use a 
+chunk-based streaming approach with whisper.cpp, which allows low-latency transcription. In future 
+iterations, we may explore a Unified Two-pass (U2) decoding structure to further improve accuracy 
+while maintaining low latency. 
+The streaming architecture utilizes a Hybrid CTC/Attention mechanism. The Connectionist Temporal 
+Classification (CTC) branch provides rapid, frame-synchronous predictions for immediate display, 
+while the Attention decoder (Seq2Seq) refines these predictions using global context for higher 
+accuracy. This hybrid approach enables tentative text to be shown to the user quickly, which is then 
+updated as more context becomes available \cite{zhou2025adapting}.
+Additionally, WhisperX can be integrated for precise forced alignment. Using a phoneme-based 
+model, WhisperX aligns generated text with audio timestamps, improving the accuracy of subtitle 
+display. Figure \ref{fig:streaming_arch} illustrates the streaming architecture, and Figure \ref{fig:whisperx_align} demonstrates WhisperX forced 
+alignment.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{../Figures/1nd/Paper20_page02.jpg}
+    \caption{Schematic of the streaming ASR architecture, highlighting the chunk processing mechanism required to reduce latency below 500ms \cite{zhou2025adapting}.}
+    \label{fig:streaming_arch}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{../Figures/1nd/Paper12_page01.jpg}
+    \caption{WhisperX pipeline illustrating the VAD, Segmentation, Transcription, and Forced Alignment stages \cite{bain2023whisperx}.}
+    \label{fig:whisperx_align}
+\end{figure}
+
+\section{Tools and Technologies Used}
+\subsection{Software Tools}
+\begin{itemize}
+    \item \textbf{Whisper.cpp:} High-performance inference of OpenAI's Whisper automatic speech recognition (ASR) model.
+    \item \textbf{Whisper.rn:} is a React Native binding for whisper.cpp that enables developers to run OpenAI's Whisper speech recognition models directly on mobile devices. It performs all transcription entirely offline, ensuring data privacy and eliminating the need for internet access or external API tokens. The library features a specialized real-time transcriber with integrated Voice Activity Detection (VAD) to handle live audio streams and continuous speech efficiently. it delivers high-performance, low-latency results optimized for the limited resources of smartphones and tablets.
+    \item \textbf{PyTorch / Tensorflow:} The primary deep learning framework used for model training and fine-tuning. Its dynamic computation graph facilitates rapid prototyping of Transformer architectures.
+    \item \textbf{React Native:} Used for developing the web/mobile companion application, providing a cross platform interface for device configuration (e.g., Wi-Fi setup, font settings, subtitle display).
+    \item \textbf{Librosa / NumPy / SciPy / Pandas:} Libraries for audio preprocessing, feature extraction, signal processing, and data manipulation.
+    \item \textbf{WebSockets / Socket.IO:} For real-time communication between the wearable device and the companion application.
+    \item \textbf{PlantUML:} Utilized for modeling system behavior and visualizing architectural flows.
+    \item \textbf{VS-Code:} Development IDEs for Python and C++ code.
+    \item \textbf{Git / GitHub:} Version control and collaborative development platform.
+    \item \textbf{Latex:} For documentation and report writing.
+\end{itemize}
+
+\subsection{Hardware Requirements}
+\begin{itemize}
+    \item \textbf{Processing Unit:} The \textbf{Raspberry Pi Zero 2 WH} is utilized for the current prototype due to its low power consumption and compact size. The \textbf{NVIDIA Jetson Orin Nano} is identified as the optimal platform for future iterations requiring higher TOPS.
+    \item \textbf{Microphone Array:} A custom configuration using \textbf{INMP441} MEMS microphones arranged to facilitate omnidirectional beamforming. As shown in Figure \ref{fig:mic_array}, the spatial arrangement determines the array's frequency response and aliasing characteristics \cite{tao2022sound}.
+    \item \textbf{Display Module:} An 0.96-inch OLED display or a waveguide-based optical module for projecting text.
+\end{itemize}
+
+\section{Development Process}
+The project execution follows a structured timeline, ensuring all dependencies are met. The development is categorized into five distinct phases, from initial research to final validation (see Figure \ref{fig:gantt_chart}).
+
+\begin{enumerate}
+    \item \textbf{Phase 1: Research \& System Design:} Literature review, component selection, and architectural blueprinting.
+    \item \textbf{Phase 2: Core ASR Model Development:} Dataset preparation, fine-tuning Whisper on Egyptian Arabic, and implementing the streaming wrapper.
+    \item \textbf{Phase 3: Hardware Prototyping:} Prepareing microphone array, make glasses design, and integration with the Jetson/Pi.
+    \item \textbf{Phase 4: Integration:} Combining the hardware and software stacks, optimizing the "Real-Time Factor" (RTF).
+    \item \textbf{Phase 5: Testing \& Validation:} Field testing with users, measuring WER in noisy environments, and refining the UI/UX.
+\end{enumerate}
+
+\section{Data Background of Whisper}
+The Whisper models used in this project are \textbf{pre-trained by OpenAI} on a large, diverse dataset of 
+multilingual audio. The training corpus includes approximately \textbf{680,000 hours of labeled speech} 
+sourced from the internet, covering multiple domains such as podcasts, lectures, interviews, and 
+YouTube videos \cite{radford2023robust}.
+This extensive dataset enables Whisper to generalize well across various
+Key characteristics of Whisper’s training data include:
+\begin{itemize}
+    \item \textbf{Languages Covered:} Over 97 languages, including Modern Standard Arabic (MSA), but with limited representation of regional dialects such as Egyptian Arabic.
+    \item \textbf{Audio Diversity:} The dataset contains a mix of clean and noisy recordings, including background chatter, music, and environmental noise, which improves generalization.
+    \item \textbf{Text Alignment:} All audio segments are paired with corresponding transcripts, enabling supervised training of the Transformer-based ASR architecture.
+\end{itemize}
+While Whisper exhibits strong zero-shot performance on standard benchmarks, its performance 
+\textbf{deteriorates on dialectal speech} that differs from the data distribution seen during training. This 
+limitation motivates future work for \textbf{dialect-specific adaptation or fine-tuning}, particularly for low
+resource dialects like Egyptian Arabic. 
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1.0\textwidth]{../Charts/1nd/GanttChart.png}
+    \caption{Gantt Chart illustrating the project timeline, major phases, and key milestones from September 2025 to Final Delivery.}
+    \label{fig:gantt_chart}
+\end{figure}
+
+\section{Ethical Considerations}
+Developing a device that constantly listens to its environment raises significant ethical questions.
+\begin{itemize}
+    \item \textbf{Privacy and Consent:} The device is designed with a "Privacy by Design" philosophy. Audio data is processed locally on the edge device (Jetson/Pi) and is \textbf{never} uploaded to the cloud. The RAM buffer is strictly circular and overwritten continuously; no audio is permanently stored.
+    \item \textbf{Bystander Awareness:} To address the privacy of bystanders, the device includes a hardware LED indicator that illuminates whenever the microphone array is active, signaling that transcription is in progress.
+    \item \textbf{Bias and Fairness:} ASR models can exhibit bias against specific accents or speech impediments. We actively mitigate this by ensuring our training dataset is balanced across gender, age, and regional Egyptian accents to prevent discriminatory performance.
+\end{itemize}

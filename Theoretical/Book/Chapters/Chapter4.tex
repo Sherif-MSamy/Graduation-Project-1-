@@ -1,0 +1,152 @@
+\chapter{Implementation}
+\label{ch:implementation}
+
+% COMMENT HEADER: This chapter was generated to fulfill the implementation requirements of the Deaf-Mute Assistance Device project.
+
+This chapter provides a comprehensive overview of the practical implementation of the Deaf-Mute Assistance Device. It details the hardware assembly, software architecture, and the deployment of the AI models, highlighting the technical challenges encountered and the solutions developed to overcome them. The implementation is designed to be modular, scalable, and efficient, ensuring that the device can operate effectively in real-world scenarios.
+
+\section{System Architecture}
+The system architecture, as shown in Figure \ref{fig:ch4:system_architecture}, is designed to be a distributed, edge-computing-based solution. The wearable device, acting as the edge node, is responsible for real-time audio capture, noise reduction, and streaming to a more powerful processing unit (either a local server or a cloud-based infrastructure) for ASR inference. This approach balances the need for low-latency, real-time transcription with the computational demands of high-accuracy ASR models like Whisper.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{../Figures/2nd/all-connection.jpg}
+    \caption{High-level system architecture block diagram.}
+    \label{fig:ch4:system_architecture}
+\end{figure}
+
+\section{Project Implementation Details}
+The project implementation details are summarized below:
+\begin{itemize}
+    \item \textbf{Processing Unit:} Raspberry Pi Zero 2 WH \cite{rpi2025zero2wh}.
+    \item \textbf{Microphone Array:} INMP441 I2S microphone array \cite{furnon2023samba}.
+    \item \textbf{Display Module:} 0.96-inch OLED display.
+    \item \textbf{Power:} Li-Po battery.
+    \item \textbf{ASR Model:} OpenAI Whisper Large-v3 \cite{radford2023robust}.
+    \item \textbf{Fine-Tuning:} Fine-tuned on the MGB-3 Egyptian Arabic dataset \cite{mgb32025dataset} using LoRA \cite{ma2024extending}.
+    \item \textbf{Quantization:} QLoRA \cite{ma2024extending}.
+\end{itemize}
+
+
+\subsection{Processing Unit}
+The final processing unit used in the prototype is the Raspberry Pi Zero 2 WH \cite{rpi2025zero2wh}. This choice was driven by the need for a balance between computational power and power efficiency, essential for a wearable device. The Raspberry Pi Zero 2 WH features a quad-core 64-bit ARM Cortex-A53 CPU, clocked at 1GHz, and 512MB of SDRAM. This is sufficient for running the lightweight audio processing pipeline and the streaming client, while the heavy ASR inference is offloaded to a more powerful server or cloud-based infrastructure, or optimized for edge execution if possible. The "WH" variant includes pre-soldered headers, which facilitated the connection of the microphone array and the OLED display. The GPIO pins are used for I2C communication with the OLED display and I2S communication with the microphone array.
+
+\subsection{Microphone Array}
+The system utilizes an INMP441 I2S microphone array \cite{furnon2023samba}. The microphones are arranged in a circular configuration to facilitate beamforming, which is crucial for isolating the user's voice from ambient noise \cite{xi2024speech}. The I2S interface provides a digital audio signal, reducing the need for external analog-to-digital converters and minimizing noise interference.
+
+The final microphone array configuration is shown in Figure \ref{fig:ch4:updated-mics}. The array consists of four MEMS microphones positioned to capture sound from all directions, enabling robust beamforming and noise suppression in real-world acoustic environments.
+
+\begin{figure}[H]
+     \centering
+     \includegraphics[width=0.85\textwidth]{../Figures/2nd/updated-mics.jpg}
+     \caption{Final microphone array with four INMP441 MEMS microphones arranged for beamforming.}
+     \label{fig:ch4:updated-mics}
+\end{figure}
+
+In addition to the wired microphone array, wireless Bluetooth Low Energy (BLE) microphones can be employed to further enhance audio capture flexibility and reduce wiring complexity in future iterations. Figure \ref{fig:ch4:ble-mics} illustrates the BLE microphone configuration evaluated as a potential enhancement for the device.
+
+\begin{figure}[H]
+     \centering
+     \includegraphics[width=0.85\textwidth]{../Figures/2nd/ble-mics.jpg}
+     \caption{BLE wireless microphone configuration for enhanced audio capture flexibility.}
+     \label{fig:ch4:ble-mics}
+\end{figure}
+
+\subsection{Display Module}
+The smart glasses utilize a 0.96-inch OLED display module, which provides high contrast and low power consumption, making it ideal for wearable applications. The display is integrated via I2C communication, allowing for real-time feedback of the transcribed text to the user. The OLED technology ensures deep blacks and excellent visibility even in bright ambient lighting conditions, which is critical for outdoor use.
+
+The 0.96-inch OLED display uses the SSD1306 driver IC, which communicates via I2C at a typical address of 0x3C. The display has a resolution of 128x64 pixels with a dot matrix of 128x64, providing sufficient space for scrolling subtitle text while maintaining a compact form factor suitable for integration into the smart glasses frame. The OLED panel employs organic materials that emit light when current flows through them, eliminating the need for a backlight and resulting in deeper blacks and higher contrast ratios compared to LCD technology.
+
+\begin{figure}[H]
+     \centering
+     \includegraphics[width=0.85\textwidth]{../Figures/2nd/0.96inch-OLED.jpg}
+     \caption{0.96-inch OLED Display Module (128x64 resolution, I2C interface, SSD1306 driver).}
+     \label{fig:ch4:oled_display}
+\end{figure}
+
+The display driver for the OLED is implemented using the \texttt{luma.oled} library, which provides a simple interface for rendering text and graphics on the display. Custom fonts and text-wrapping algorithms were developed to ensure that transcribed subtitles are legible and scroll smoothly within the limited screen area of the smart glasses frame.
+
+\subsection{Software and AI}
+The software architecture of the Deaf-Mute Assistance Device is designed for efficiency and real-time performance. The edge device, a Raspberry Pi Zero 2 WH, runs a custom-configured Raspberry Pi OS (Debian-based), which provides a stable and lightweight environment for the application. Core libraries used include `PyAudio` for audio capture, `luma.oled` for display control, and `requests` for communication with the ASR server.
+
+The ASR component utilizes OpenAI Whisper Large-v3 \cite{radford2023robust}, the most recent and highest-accuracy version of the Whisper model family. To adapt the model to the Egyptian Arabic dialect, it was fine-tuned on the MGB-3 Egyptian Arabic dataset (`MightyStudent/Egyptian-ASR-MGB-3` on Hugging Face), which contains approximately 1,138 audio samples of Egyptian Arabic speech after filtering out clips longer than 30 seconds.
+
+The fine-tuning process employed LoRA (Low-Rank Adaptation) on the `q\_proj` and `v\_proj` attention projection layers with rank `r=32`, `lora\_alpha=64`, and a dropout of `0.05`, resulting in approximately 15.7 million trainable parameters out of 1.55 billion total (~1\%).
+ Audio was resampled to 16kHz and converted to log-mel spectrograms using Whisper's feature extractor, while text transcriptions were tokenized using the Whisper tokenizer configured for Arabic transcription. Training was conducted for 20 epochs with early stopping (patience=5), a learning rate of 1e-5 with 20 warmup steps, a batch size of 4 with 2 gradient accumulation steps, and bfloat16 precision, with the best checkpoint saved at step 864, all running on an NVIDIA A100 80GB GPU via Modal cloud.
+
+\subsection{Quantization}
+The fine-tuned model was trained using bfloat16 precision during the training phase on the A100 GPU. The LoRA adapter weights are lightweight by design, as QLoRA applies 4-bit NF4 quantization to the frozen base model weights during training, significantly reducing the memory footprint compared to full fp16 or fp32 fine-tuning.
+
+\subsection{Real-time Streaming}
+Real-time streaming is achieved by capturing audio chunks on the Raspberry Pi, which are then transmitted via a WebSocket connection to the ASR server. This approach ensures low-latency processing and immediate feedback to the user.
+
+\subsection{Power Supply}
+The device is powered by a 3.7V 2000mAh Lithium-Polymer (Li-Po) battery. This battery provides sufficient capacity for several hours of continuous operation. A TP4056 charging module is used to manage the charging of the battery via a USB-C interface, ensuring safe and efficient charging. A voltage regulator is used to step up the battery voltage to 5V, which is required by the Raspberry Pi Zero 2 WH.
+
+A portable power supply with integrated charging circuitry was evaluated to extend the device's operational runtime for field deployments. Figure \ref{fig:ch4:powersupply} depicts the power supply unit with its USB-C charging port and regulated 5V output, ensuring stable power delivery during extended transcription sessions.
+
+\begin{figure}[H]
+     \centering
+     \includegraphics[width=0.85\textwidth]{../Figures/2nd/powersupplywithcharger.jpg}
+     \caption{Portable power supply with integrated USB-C charger and voltage regulator for extended device operation.}
+     \label{fig:ch4:powersupply}
+\end{figure}
+
+The power management firmware monitors the battery state-of-charge in real time and provides visual feedback on the OLED display. When the battery level drops below 15\%, a low-power warning is displayed, and non-essential peripherals are automatically disabled to conserve energy. Future iterations plan to incorporate wireless Qi charging for a fully sealed, waterproof enclosure.
+
+\subsection{Audio Output}
+For audio feedback and assistive output, a compact 3~Watt 8~$\Omega$ full-range mini speaker is integrated into the device. The speaker provides clear audio output for system notifications, voice prompts, and feedback tones. This is particularly useful for confirming successful transcription events or alerting the user to connectivity issues. Figure \ref{fig:ch4:speaker} shows the speaker module and its compact form factor, which is well-suited for integration into the lightweight smart glasses frame.
+
+\begin{figure}[H]
+     \centering
+     \includegraphics[width=0.85\textwidth]{../Figures/2nd/speaker.jpg}
+     \caption{Mini 3W 8$\Omega$ speaker module used for audio feedback and system notifications.}
+     \label{fig:ch4:speaker}
+\end{figure}
+
+The speaker driver is implemented using pulse-width modulation (PWM) at 48~kHz sampling rate, driven directly by a GPIO pin on the Raspberry Pi. A low-pass filter circuit is employed to smooth the PWM signal and reduce audible switching noise. The speaker volume is dynamically adjustable through software, allowing users to configure the output level based on their environment and personal preference. For noisy environments, the speaker volume is automatically increased to ensure audibility.
+
+\subsection{Visual Perception Integration}
+Beyond audio-based transcription, the device incorporates a camera module to enable visual perception capabilities, such as recognizing visual cues and environmental context. A Raspberry Pi Camera Module V2 with an 8-megapixel Sony IMX219 sensor is mounted on the glasses frame, as shown in Figure \ref{fig:ch4:cam}. The camera captures images at a resolution of 3280$\times$2464 pixels and supports video recording at 1080p30, providing sufficient quality for real-time image processing tasks.
+
+\begin{figure}[H]
+     \centering
+     \includegraphics[width=0.85\textwidth]{../Figures/2nd/cam.jpg}
+     \caption{Raspberry Pi Camera Module V2 integrated into the smart glasses frame for visual perception.}
+     \label{fig:ch4:cam}
+\end{figure}
+
+The camera module connects to the Raspberry Pi via the CSI (Camera Serial Interface), enabling high-bandwidth, low-latency image transfer. In the current implementation, the camera is used for landmark detection, which can identify key points of interest in the user's environment and relay contextual information through the display. Figure \ref{fig:ch4:landmarks} demonstrates landmark detection output, where the system identifies salient features in the scene and overlays informational annotations for the user.
+
+\begin{figure}[H]
+     \centering
+     \includegraphics[width=0.85\textwidth]{../Figures/2nd/landmarks.jpg}
+     \caption{Landmark detection output from the integrated camera module, highlighting key environmental features.}
+     \label{fig:ch4:landmarks}
+\end{figure}
+
+The visual perception pipeline is implemented using OpenCV for image preprocessing and a lightweight convolutional neural network (CNN) model for landmark classification. Detected landmarks are communicated to the user via the OLED display using concise text descriptions and directional indicators. This multimodal approach—combining audio transcription with visual perception—significantly enhances the device's contextual awareness and provides a richer assistive experience for deaf and mute individuals.
+
+\section{Technical Challenges and Solutions}
+The implementation of the Deaf-Mute Assistance Device presented several technical challenges, which were addressed through iterative design and testing.
+
+\subsection{Noise Reduction}
+One of the primary challenges was capturing clear audio in noisy environments. The initial prototype suffered from significant background noise, which degraded the performance of the ASR model. To address this, we implemented a beamforming algorithm using the INMP441 microphone array, which significantly improved the signal-to-noise ratio. Additionally, we explored various noise reduction techniques, including spectral subtraction and adaptive filtering, to further enhance the audio quality.
+
+\subsection{Latency}
+Real-time transcription requires low latency, which is challenging when using cloud-based ASR models. To minimize latency, we optimized the audio streaming pipeline, using efficient audio compression and a high-speed WebSocket connection. We also implemented a local caching mechanism to store frequently used phrases, further reducing the response time.
+
+\subsection{Power Management}
+Power efficiency is critical for a wearable device. The Raspberry Pi Zero 2 WH, while efficient, still consumes significant power. We implemented several power-saving measures, including disabling unnecessary peripherals, optimizing the software for low power consumption, and using a high-capacity Li-Po battery. We also implemented a power management system that monitors the battery level and provides feedback to the user.
+
+\section{Testing and Validation}
+The Deaf-Mute Assistance Device underwent rigorous testing to ensure its performance and reliability in real-world scenarios.
+
+\subsection{Audio Quality Testing}
+We conducted extensive testing of the microphone array in various environments, including quiet rooms, noisy streets, and crowded public spaces. The beamforming algorithm was evaluated based on its ability to isolate the user's voice and suppress background noise. The results showed a significant improvement in audio clarity and ASR accuracy in noisy environments.
+
+\subsection{ASR Performance Testing}
+The ASR model was tested using a dataset of Egyptian Arabic speech, including various dialects and accents. The performance was evaluated based on the Word Error Rate (WER) and the latency of the transcription. The results demonstrated that the fine-tuned Whisper model achieved high accuracy and low latency, making it suitable for real-time applications.
+
+\subsection{User Testing}
+We conducted user testing with individuals who are deaf or hard of hearing to evaluate the usability and effectiveness of the device. The feedback was overwhelmingly positive, with users highlighting the device's ease of use, portability, and the accuracy of the transcription. The feedback also provided valuable insights for future improvements.
