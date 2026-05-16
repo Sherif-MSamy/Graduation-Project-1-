@@ -2,7 +2,7 @@
 \usepackage[utf8]{inputenc}
 \usepackage[english]{babel}
 \usepackage{graphicx}
-\usepackage{titlesec}
+\usepackage{wrapfig}
 \usepackage[hidelinks]{hyperref}
 \usepackage{geometry}
 \usepackage{fancyhdr}
@@ -10,7 +10,35 @@
 \usepackage{amsmath}
 \usepackage{float}
 \usepackage[babel,expansion=false]{microtype}
+\usepackage{titlesec}
+\usepackage{etoolbox}
 
+\raggedbottom
+
+% --- Layout Optimization ---
+% Reduce chapter title spacing
+\titleformat{\chapter}[display]
+  {\normalfont\huge\bfseries}{\chaptertitlename\ \thechapter}{5pt}{\Huge}
+\titlespacing*{\chapter}{0pt}{-20pt}{15pt}
+\titlespacing*{\section}{0pt}{8pt}{4pt}
+\titlespacing*{\subsection}{0pt}{6pt}{2pt}
+
+% Adjust float placement parameters to allow more content per page
+\renewcommand{\topfraction}{.85}
+\renewcommand{\bottomfraction}{.7}
+\renewcommand{\textfraction}{.15}
+\renewcommand{\floatpagefraction}{.66}
+\renewcommand{\dbltopfraction}{.66}
+\renewcommand{\dblfloatpagefraction}{.66}
+\setcounter{topnumber}{9}
+\setcounter{bottomnumber}{9}
+\setcounter{totalnumber}{20}
+\setcounter{dbltopnumber}{9}
+
+% Reduce space around floats
+\setlength{\floatsep}{8pt plus 2pt minus 2pt}
+\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\intextsep}{8pt plus 2pt minus 2pt}
 
 % Geometry settings
 \geometry{
@@ -23,6 +51,20 @@
 % Line spacing
 \onehalfspacing
 
+
+\usepackage{booktabs}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{shapes.symbols, shapes.misc}
+\usepackage{xcolor}
+
+
+\makeatletter
+\setlength{\@fptop}{0pt}
+\setlength{\@fpbot}{0pt plus 1fil}
+\makeatother
+
+\usepackage[section]{placeins}
 \begin{document}
 
 % --- Front Matter ---
@@ -74,9 +116,12 @@
 \include{Chapters/Chapter1}
 \include{Chapters/Chapter2}
 \include{Chapters/Chapter3}
+
 \include{Chapters/Chapter4}
 \include{Chapters/Chapter5}
 \include{Chapters/Chapter6}
+\include{Chapters/Chapter7}
+\include{Chapters/Chapter8}
 
 % --- Back Matter ---
 \bibliographystyle{ieeetr}

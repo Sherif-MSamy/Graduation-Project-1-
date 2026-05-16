@@ -3,30 +3,36 @@
 \contentsline {table}{\numberline {2}{\ignorespaces List of Abbreviations (Part 2).}}{13}{table.0.2}%
 \addvspace {10\p@ }
 \addvspace {10\p@ }
-\contentsline {table}{\numberline {2.1}{\ignorespaces Comparison of Whisper Benchmarking and Adaptation approaches.}}{26}{table.2.1}%
-\contentsline {table}{\numberline {2.2}{\ignorespaces Approaches to ASR Error Analysis and Mitigation.}}{27}{table.2.2}%
-\contentsline {table}{\numberline {2.3}{\ignorespaces Comparison of Streaming and Long-form ASR Architectures.}}{28}{table.2.3}%
-\contentsline {table}{\numberline {2.4}{\ignorespaces Comparison of Hardware-based Signal Enhancement Techniques.}}{30}{table.2.4}%
-\contentsline {table}{\numberline {2.5}{\ignorespaces Comparison of ASR Model Features.}}{31}{table.2.5}%
+\contentsline {table}{\numberline {2.1}{\ignorespaces Comparison of Whisper Benchmarking and Adaptation approaches.}}{25}{table.2.1}%
+\contentsline {table}{\numberline {2.2}{\ignorespaces Approaches to ASR Error Analysis and Mitigation.}}{26}{table.2.2}%
+\contentsline {table}{\numberline {2.3}{\ignorespaces Comparison of Streaming and Long-form ASR Architectures.}}{27}{table.2.3}%
+\contentsline {table}{\numberline {2.4}{\ignorespaces Comparison of Hardware-based Signal Enhancement Techniques.}}{29}{table.2.4}%
+\contentsline {table}{\numberline {2.5}{\ignorespaces Comparison of ASR Model Features.}}{30}{table.2.5}%
 \addvspace {10\p@ }
 \addvspace {10\p@ }
+\contentsline {table}{\numberline {4.1}{\ignorespaces Hardware component specification detailing the model, interface, power requirements, and role of each critical part in the EchoVision system.}}{50}{table.4.1}%
+\contentsline {table}{\numberline {4.2}{\ignorespaces Latency budget allocation across the processing pipeline stages.}}{58}{table.4.2}%
+\contentsline {table}{\numberline {4.3}{\ignorespaces Summary of major design decisions, alternatives evaluated, and the final justification.}}{58}{table.4.3}%
 \addvspace {10\p@ }
-\contentsline {table}{\numberline {5.1}{\ignorespaces SNR measurements before and after speech enhancement pipeline across three test environments. Measurements are averaged over 15-second recording segments from each environment.}}{61}{table.5.1}%
-\contentsline {table}{\numberline {5.2}{\ignorespaces WER (\%) of the fine-tuned Whisper Large-v3 model as a function of input SNR band, evaluated on the supplementary in-house dataset (45 recordings, 12 speakers).}}{62}{table.5.2}%
-\contentsline {table}{\numberline {5.3}{\ignorespaces WER and CER comparison between the baseline (unfine-tuned) Whisper Large-v3 model and the LoRA-fine-tuned model on the MGB-3 Egyptian Arabic test split. Results were computed using standard Arabic text normalization with diacritic removal.}}{63}{table.5.3}%
-\contentsline {table}{\numberline {5.4}{\ignorespaces Qualitative error analysis: sample transcriptions from the MGB-3 test set showing common error patterns of the base model and their correction after fine-tuning.}}{64}{table.5.4}%
-\contentsline {table}{\numberline {5.5}{\ignorespaces End-to-end latency breakdown for the Whisper Large-v3 fine-tuned model under different audio chunk sizes, measured on RTX 3060 Mobile GPU with QLoRA INT4 quantization.}}{65}{table.5.5}%
-\contentsline {table}{\numberline {5.6}{\ignorespaces Training metrics across selected epochs during LoRA fine-tuning of Whisper Large-v3 on the MGB-3 Egyptian Arabic dataset.}}{67}{table.5.6}%
-\contentsline {table}{\numberline {5.7}{\ignorespaces Sign language recognition accuracy (\%) across 20 Arabic gesture classes, evaluated on the held-out test set of 240 samples (12 samples per class).}}{69}{table.5.7}%
-\contentsline {table}{\numberline {5.8}{\ignorespaces SLR accuracy (\%) under varying environmental conditions, measured on 20 samples per condition.}}{71}{table.5.8}%
-\contentsline {table}{\numberline {5.9}{\ignorespaces End-to-end system latency breakdown measured on the integrated prototype using a 1.5~s audio chunk size.}}{72}{table.5.9}%
-\contentsline {table}{\numberline {5.10}{\ignorespaces Real-Time Factor (RTF) of the integrated system across environments and audio chunk sizes.}}{73}{table.5.10}%
-\contentsline {table}{\numberline {5.11}{\ignorespaces Power consumption and estimated battery life under different operating modes, measured with a 3.7V 2000mAh Li-Po battery \cite {lipo2025battery}.}}{74}{table.5.11}%
-\contentsline {table}{\numberline {5.12}{\ignorespaces Mean opinion score (MOS) and transcription accuracy ratings from field testing sessions ($N = 12$ participants, 72 total sessions).}}{75}{table.5.12}%
-\contentsline {table}{\numberline {5.13}{\ignorespaces Display feedback from field testing: percentage of participants reporting each issue ($N = 12$).}}{76}{table.5.13}%
+\contentsline {table}{\numberline {5.1}{\ignorespaces GPIO pin assignment detailing the connections between the Raspberry Pi Zero 2 WH and the peripheral components.}}{61}{table.5.1}%
+\contentsline {table}{\numberline {5.2}{\ignorespaces Fine-tuning hyperparameter configuration for adapting the Whisper model.}}{63}{table.5.2}%
+\contentsline {table}{\numberline {5.3}{\ignorespaces Implementation summary of key mobile application features.}}{66}{table.5.3}%
 \addvspace {10\p@ }
-\contentsline {table}{\numberline {6.1}{\ignorespaces Summary of Future Work Directions.}}{83}{table.6.1}%
+\contentsline {table}{\numberline {6.1}{\ignorespaces Test scenarios and environmental conditions for system evaluation.}}{68}{table.6.1}%
+\contentsline {table}{\numberline {6.2}{\ignorespaces Detailed WER and CER results comparing the baseline and fine-tuned Whisper models.}}{69}{table.6.2}%
+\contentsline {table}{\numberline {6.3}{\ignorespaces Statistical breakdown of latency measurements (in milliseconds) per pipeline stage.}}{70}{table.6.3}%
+\contentsline {table}{\numberline {6.4}{\ignorespaces SNR improvement metrics showing the signal gain achieved by the noise cancellation pipeline.}}{72}{table.6.4}%
+\contentsline {table}{\numberline {6.5}{\ignorespaces Functional evaluation results for the EchoVision mobile application.}}{72}{table.6.5}%
+\contentsline {table}{\numberline {6.6}{\ignorespaces System resource utilization metrics across different pipeline operational states.}}{73}{table.6.6}%
+\contentsline {table}{\numberline {6.7}{\ignorespaces Comparison of EchoVision against related work and state-of-the-art transcription systems.}}{73}{table.6.7}%
 \addvspace {10\p@ }
-\contentsline {table}{\numberline {A.1}{\ignorespaces Consolidated Project Timeline.}}{94}{table.A.1}%
+\contentsline {table}{\numberline {7.1}{\ignorespaces Quantitative comparison of EchoVision against cloud APIs and commercial smart glasses.}}{75}{table.7.1}%
+\contentsline {table}{\numberline {7.2}{\ignorespaces Summary of system limitations, their observed impacts, and proposed mitigations.}}{77}{table.7.2}%
 \addvspace {10\p@ }
-\contentsline {table}{\numberline {B.1}{\ignorespaces Detailed Hardware Specifications of the Prototype.}}{96}{table.B.1}%
+\contentsline {table}{\numberline {8.1}{\ignorespaces Summary of project objectives, targeted metrics, and the actual achieved outcomes.}}{80}{table.8.1}%
+\contentsline {table}{\numberline {8.2}{\ignorespaces Original contributions of the project, their novelty, and related literature.}}{81}{table.8.2}%
+\contentsline {table}{\numberline {8.3}{\ignorespaces Summary of future work directions, prioritized by expected impact and required effort.}}{83}{table.8.3}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {A.1}{\ignorespaces Consolidated Project Timeline.}}{87}{table.A.1}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {B.1}{\ignorespaces Detailed Hardware Specifications of the EchoVision Prototype.}}{88}{table.B.1}%

@@ -1,148 +1,72 @@
 \relax 
 \providecommand\hyper@newdestlabel[2]{}
-\citation{mgb32025dataset}
-\@writefile{toc}{\contentsline {chapter}{\numberline {5}Results, Testing, and Evaluation}{58}{chapter.5}\protected@file@percent }
+\citation{waisberg2024meta}
+\citation{furnon2023samba}
+\@writefile{toc}{\contentsline {chapter}{\numberline {5}Implementation}{60}{chapter.5}\protected@file@percent }
 \@writefile{lof}{\addvspace {10\p@ }}
 \@writefile{lot}{\addvspace {10\p@ }}
-\newlabel{ch:results}{{5}{58}{Results, Testing, and Evaluation}{chapter.5}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {5.1}Experimental Setup}{58}{section.5.1}\protected@file@percent }
-\newlabel{sec:ch5:experimental_setup}{{5.1}{58}{Experimental Setup}{section.5.1}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {5.1.1}Datasets}{58}{subsection.5.1.1}\protected@file@percent }
-\citation{talafha2023nshot}
-\citation{rpi2025zero2wh}
-\@writefile{toc}{\contentsline {subsection}{\numberline {5.1.2}Physical Testing Environments}{59}{subsection.5.1.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {5.1.3}Hardware and Software Configuration}{59}{subsection.5.1.3}\protected@file@percent }
+\newlabel{ch:ch5}{{5}{60}{Implementation}{chapter.5}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {5.1}Implementation Overview}{60}{section.5.1}\protected@file@percent }
+\newlabel{sec:ch5:overview}{{5.1}{60}{Implementation Overview}{section.5.1}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {5.1}{\ignorespaces Gantt-style bar chart detailing the implementation phases over the project timeline. This structured approach ensured stable incremental builds.}}{60}{figure.5.1}\protected@file@percent }
+\newlabel{fig:ch5:phases}{{5.1}{60}{Gantt-style bar chart detailing the implementation phases over the project timeline. This structured approach ensured stable incremental builds}{figure.5.1}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {5.2}{\ignorespaces TikZ diagram representing the low-level audio buffer flow from hardware I2S to the Python processing queue. This demonstrates the buffering strategy used to prevent audio dropouts.}}{60}{figure.5.2}\protected@file@percent }
+\newlabel{fig:ch5:tikz1}{{5.2}{60}{TikZ diagram representing the low-level audio buffer flow from hardware I2S to the Python processing queue. This demonstrates the buffering strategy used to prevent audio dropouts}{figure.5.2}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {5.2}Hardware Assembly and Integration}{60}{section.5.2}\protected@file@percent }
+\newlabel{sec:ch5:hardware}{{5.2}{60}{Hardware Assembly and Integration}{section.5.2}{}}
 \citation{furnon2023samba}
-\citation{oled2025display}
-\citation{rpios2025os}
-\citation{radford2023robust}
-\citation{machacek2023turning}
-\citation{dettmers2024qlora}
-\citation{ma2024extending}
+\@writefile{lot}{\contentsline {table}{\numberline {5.1}{\ignorespaces GPIO pin assignment detailing the connections between the Raspberry Pi Zero 2 WH and the peripheral components.}}{61}{table.5.1}\protected@file@percent }
+\newlabel{tab:ch5:wiring}{{5.1}{61}{GPIO pin assignment detailing the connections between the Raspberry Pi Zero 2 WH and the peripheral components}{table.5.1}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {5.3}Audio Capture and Noise Cancellation Implementation}{61}{section.5.3}\protected@file@percent }
+\newlabel{sec:ch5:audio}{{5.3}{61}{Audio Capture and Noise Cancellation Implementation}{section.5.3}{}}
+\newlabel{lst:ch5:audio-capture}{{5.1}{61}{Core audio capture loop utilizing sounddevice to interface with the I2S MEMS array}{lstlisting.5.1}{}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {5.1}Core audio capture loop utilizing sounddevice to interface with the I2S MEMS array.}{61}{lstlisting.5.1}\protected@file@percent }
 \citation{xi2024speech}
-\@writefile{toc}{\contentsline {section}{\numberline {5.2}Speech Enhancement Evaluation}{60}{section.5.2}\protected@file@percent }
-\newlabel{sec:ch5:speech_enhancement}{{5.2}{60}{Speech Enhancement Evaluation}{section.5.2}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {5.2.1}Signal-to-Noise Ratio Improvement}{60}{subsection.5.2.1}\protected@file@percent }
-\newlabel{eq:ch5:snr}{{5.1}{60}{Signal-to-Noise Ratio Improvement}{equation.5.1}{}}
-\citation{xi2024speech}
-\newlabel{tab:ch5:snr_improvement}{{5.2.1}{61}{Signal-to-Noise Ratio Improvement}{equation.5.1}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {5.1}{\ignorespaces SNR measurements before and after speech enhancement pipeline across three test environments. Measurements are averaged over 15-second recording segments from each environment.}}{61}{table.5.1}\protected@file@percent }
-\newlabel{tab:ch5:snr_improvement}{{5.1}{61}{SNR measurements before and after speech enhancement pipeline across three test environments. Measurements are averaged over 15-second recording segments from each environment}{table.5.1}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {5.2.2}Beamforming Performance}{61}{subsection.5.2.2}\protected@file@percent }
-\newlabel{eq:ch5:beamforming}{{5.2}{61}{Beamforming Performance}{equation.5.2}{}}
-\citation{xi2024speech}
-\@writefile{toc}{\contentsline {subsection}{\numberline {5.2.3}Noise Suppression}{62}{subsection.5.2.3}\protected@file@percent }
-\newlabel{eq:ch5:spectral_subtraction}{{5.3}{62}{Noise Suppression}{equation.5.3}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {5.2.4}Word Error Rate as a Function of SNR}{62}{subsection.5.2.4}\protected@file@percent }
-\newlabel{tab:ch5:wer_vs_snr}{{5.2.4}{62}{Word Error Rate as a Function of SNR}{subsection.5.2.4}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {5.2}{\ignorespaces WER (\%) of the fine-tuned Whisper Large-v3 model as a function of input SNR band, evaluated on the supplementary in-house dataset (45 recordings, 12 speakers).}}{62}{table.5.2}\protected@file@percent }
-\newlabel{tab:ch5:wer_vs_snr}{{5.2}{62}{WER (\%) of the fine-tuned Whisper Large-v3 model as a function of input SNR band, evaluated on the supplementary in-house dataset (45 recordings, 12 speakers)}{table.5.2}{}}
-\citation{radford2023robust}
-\citation{talafha2023nshot}
-\@writefile{toc}{\contentsline {section}{\numberline {5.3}ASR Model Evaluation}{63}{section.5.3}\protected@file@percent }
-\newlabel{sec:ch5:asr_evaluation}{{5.3}{63}{ASR Model Evaluation}{section.5.3}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {5.3.1}Evaluation Metrics}{63}{subsection.5.3.1}\protected@file@percent }
-\newlabel{eq:ch5:wer}{{5.4}{63}{Evaluation Metrics}{equation.5.4}{}}
-\newlabel{eq:ch5:cer}{{5.5}{63}{Evaluation Metrics}{equation.5.5}{}}
-\newlabel{eq:ch5:rtf}{{5.6}{63}{Evaluation Metrics}{equation.5.6}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {5.3.2}Baseline vs.\ Fine-Tuned Model Comparison}{63}{subsection.5.3.2}\protected@file@percent }
-\newlabel{tab:ch5:wer_comparison}{{5.3.2}{63}{Baseline vs.\ Fine-Tuned Model Comparison}{subsection.5.3.2}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {5.3}{\ignorespaces WER and CER comparison between the baseline (unfine-tuned) Whisper Large-v3 model and the LoRA-fine-tuned model on the MGB-3 Egyptian Arabic test split. Results were computed using standard Arabic text normalization with diacritic removal.}}{63}{table.5.3}\protected@file@percent }
-\newlabel{tab:ch5:wer_comparison}{{5.3}{63}{WER and CER comparison between the baseline (unfine-tuned) Whisper Large-v3 model and the LoRA-fine-tuned model on the MGB-3 Egyptian Arabic test split. Results were computed using standard Arabic text normalization with diacritic removal}{table.5.3}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {5.1}{\ignorespaces Comparison of WER and CER between baseline Whisper Large-v3 and our fine-tuned model on the MGB-3 Egyptian Arabic test set.}}{64}{figure.5.1}\protected@file@percent }
-\newlabel{fig:ch5:wer_comparison}{{5.1}{64}{Comparison of WER and CER between baseline Whisper Large-v3 and our fine-tuned model on the MGB-3 Egyptian Arabic test set}{figure.5.1}{}}
-\newlabel{tab:ch5:error_analysis}{{5.3.2}{64}{Baseline vs.\ Fine-Tuned Model Comparison}{figure.5.1}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {5.4}{\ignorespaces Qualitative error analysis: sample transcriptions from the MGB-3 test set showing common error patterns of the base model and their correction after fine-tuning.}}{64}{table.5.4}\protected@file@percent }
-\newlabel{tab:ch5:error_analysis}{{5.4}{64}{Qualitative error analysis: sample transcriptions from the MGB-3 test set showing common error patterns of the base model and their correction after fine-tuning}{table.5.4}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {5.3.3}Inference Latency and Throughput}{64}{subsection.5.3.3}\protected@file@percent }
-\citation{zhou2025adapting}
-\newlabel{eq:ch5:e2e_latency}{{5.7}{65}{Inference Latency and Throughput}{equation.5.7}{}}
-\newlabel{tab:ch5:latency_breakdown}{{5.3.3}{65}{Inference Latency and Throughput}{equation.5.7}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {5.5}{\ignorespaces End-to-end latency breakdown for the Whisper Large-v3 fine-tuned model under different audio chunk sizes, measured on RTX 3060 Mobile GPU with QLoRA INT4 quantization.}}{65}{table.5.5}\protected@file@percent }
-\newlabel{tab:ch5:latency_breakdown}{{5.5}{65}{End-to-end latency breakdown for the Whisper Large-v3 fine-tuned model under different audio chunk sizes, measured on RTX 3060 Mobile GPU with QLoRA INT4 quantization}{table.5.5}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {5.2}{\ignorespaces End-to-end latency components as a function of audio chunk size, measured on RTX 3060 Mobile GPU.}}{65}{figure.5.2}\protected@file@percent }
-\newlabel{fig:ch5:latency_vs_chunk}{{5.2}{65}{End-to-end latency components as a function of audio chunk size, measured on RTX 3060 Mobile GPU}{figure.5.2}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {5.3}{\ignorespaces Comparison of Real-Time Factor (RTF) across Whisper model variants on the MGB-3 test set, with dashed line at RTF=1.0 indicating the real-time threshold.}}{66}{figure.5.3}\protected@file@percent }
-\newlabel{fig:ch5:rtf_comparison}{{5.3}{66}{Comparison of Real-Time Factor (RTF) across Whisper model variants on the MGB-3 test set, with dashed line at RTF=1.0 indicating the real-time threshold}{figure.5.3}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {5.3.4}Training Convergence and Loss Curves}{66}{subsection.5.3.4}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {5.4}{\ignorespaces Training and validation loss per epoch during LoRA fine-tuning of Whisper Large-v3 on the MGB-3 Egyptian Arabic dataset. Early stopping was triggered at epoch 14.}}{66}{figure.5.4}\protected@file@percent }
-\newlabel{fig:ch5:training_loss}{{5.4}{66}{Training and validation loss per epoch during LoRA fine-tuning of Whisper Large-v3 on the MGB-3 Egyptian Arabic dataset. Early stopping was triggered at epoch 14}{figure.5.4}{}}
-\citation{dettmers2024qlora}
-\citation{dettmers2024qlora}
-\newlabel{tab:ch5:training_metrics}{{5.3.4}{67}{Training Convergence and Loss Curves}{figure.5.4}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {5.6}{\ignorespaces Training metrics across selected epochs during LoRA fine-tuning of Whisper Large-v3 on the MGB-3 Egyptian Arabic dataset.}}{67}{table.5.6}\protected@file@percent }
-\newlabel{tab:ch5:training_metrics}{{5.6}{67}{Training metrics across selected epochs during LoRA fine-tuning of Whisper Large-v3 on the MGB-3 Egyptian Arabic dataset}{table.5.6}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {5.3.5}Model Size and Memory Footprint}{67}{subsection.5.3.5}\protected@file@percent }
-\citation{heakl2024arzen}
-\@writefile{toc}{\contentsline {section}{\numberline {5.4}Sign Language Recognition Testing}{68}{section.5.4}\protected@file@percent }
-\newlabel{sec:ch5:sign_language}{{5.4}{68}{Sign Language Recognition Testing}{section.5.4}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {5.4.1}Dataset and Model Architecture}{68}{subsection.5.4.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {5.4.2}Overall Recognition Accuracy}{69}{subsection.5.4.2}\protected@file@percent }
-\newlabel{tab:ch5:slr_accuracy_by_class}{{5.4.2}{69}{Overall Recognition Accuracy}{subsection.5.4.2}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {5.7}{\ignorespaces Sign language recognition accuracy (\%) across 20 Arabic gesture classes, evaluated on the held-out test set of 240 samples (12 samples per class).}}{69}{table.5.7}\protected@file@percent }
-\newlabel{tab:ch5:slr_accuracy_by_class}{{5.7}{69}{Sign language recognition accuracy (\%) across 20 Arabic gesture classes, evaluated on the held-out test set of 240 samples (12 samples per class)}{table.5.7}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {5.5}{\ignorespaces Confusion matrix heatmap showing per-class precision, recall, and accuracy for the 20 Arabic sign language gesture classes.}}{70}{figure.5.5}\protected@file@percent }
-\newlabel{fig:ch5:confusion_matrix}{{5.5}{70}{Confusion matrix heatmap showing per-class precision, recall, and accuracy for the 20 Arabic sign language gesture classes}{figure.5.5}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {5.6}{\ignorespaces Sign language recognition accuracy under varying environmental conditions: illumination levels, camera angles, and signer-to-camera distances.}}{70}{figure.5.6}\protected@file@percent }
-\newlabel{fig:ch5:accuracy_comparison}{{5.6}{70}{Sign language recognition accuracy under varying environmental conditions: illumination levels, camera angles, and signer-to-camera distances}{figure.5.6}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {5.4.3}Robustness to Environmental Conditions}{70}{subsection.5.4.3}\protected@file@percent }
-\citation{lugaresi2019mediapipe}
-\newlabel{tab:ch5:slr_robustness}{{5.4.3}{71}{Robustness to Environmental Conditions}{subsection.5.4.3}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {5.8}{\ignorespaces SLR accuracy (\%) under varying environmental conditions, measured on 20 samples per condition.}}{71}{table.5.8}\protected@file@percent }
-\newlabel{tab:ch5:slr_robustness}{{5.8}{71}{SLR accuracy (\%) under varying environmental conditions, measured on 20 samples per condition}{table.5.8}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {5.5}System-Level Integration and Hardware Performance}{71}{section.5.5}\protected@file@percent }
-\newlabel{sec:ch5:system_integration}{{5.5}{71}{System-Level Integration and Hardware Performance}{section.5.5}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {5.5.1}End-to-End System Latency}{71}{subsection.5.5.1}\protected@file@percent }
-\citation{waisberg2024meta}
-\newlabel{eq:ch5:e2e_system}{{5.8}{72}{End-to-End System Latency}{equation.5.8}{}}
-\newlabel{tab:ch5:e2e_system_latency}{{5.5.1}{72}{End-to-End System Latency}{equation.5.8}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {5.9}{\ignorespaces End-to-end system latency breakdown measured on the integrated prototype using a 1.5~s audio chunk size.}}{72}{table.5.9}\protected@file@percent }
-\newlabel{tab:ch5:e2e_system_latency}{{5.9}{72}{End-to-end system latency breakdown measured on the integrated prototype using a 1.5~s audio chunk size}{table.5.9}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {5.7}{\ignorespaces System latency component breakdown across different audio chunk sizes, measured on RTX 3060 Mobile GPU.}}{73}{figure.5.7}\protected@file@percent }
-\newlabel{fig:ch5:latency_components}{{5.7}{73}{System latency component breakdown across different audio chunk sizes, measured on RTX 3060 Mobile GPU}{figure.5.7}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {5.5.2}Real-Time Factor Analysis}{73}{subsection.5.5.2}\protected@file@percent }
-\newlabel{tab:ch5:rtf_by_environment}{{5.5.2}{73}{Real-Time Factor Analysis}{subsection.5.5.2}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {5.10}{\ignorespaces Real-Time Factor (RTF) of the integrated system across environments and audio chunk sizes.}}{73}{table.5.10}\protected@file@percent }
-\newlabel{tab:ch5:rtf_by_environment}{{5.10}{73}{Real-Time Factor (RTF) of the integrated system across environments and audio chunk sizes}{table.5.10}{}}
-\citation{lipo2025battery}
-\citation{lipo2025battery}
-\citation{rpi2025zero2wh}
-\@writefile{toc}{\contentsline {subsection}{\numberline {5.5.3}Battery Life and Power Consumption}{74}{subsection.5.5.3}\protected@file@percent }
-\newlabel{eq:ch5:battery_life}{{5.9}{74}{Battery Life and Power Consumption}{equation.5.9}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {5.11}{\ignorespaces Power consumption and estimated battery life under different operating modes, measured with a 3.7V 2000mAh Li-Po battery \cite  {lipo2025battery}.}}{74}{table.5.11}\protected@file@percent }
-\newlabel{tab:ch5:power_consumption}{{5.11}{74}{Power consumption and estimated battery life under different operating modes, measured with a 3.7V 2000mAh Li-Po battery \cite {lipo2025battery}}{table.5.11}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {5.5.4}Thermal Performance}{74}{subsection.5.5.4}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {5.6}User Experience and Field Testing}{75}{section.5.6}\protected@file@percent }
-\newlabel{sec:ch5:user_experience}{{5.6}{75}{User Experience and Field Testing}{section.5.6}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {5.6.1}Field Testing Methodology}{75}{subsection.5.6.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {5.6.2}Transcription Accuracy in Field Conditions}{75}{subsection.5.6.2}\protected@file@percent }
-\newlabel{tab:ch5:field_test_results}{{5.6.2}{75}{Transcription Accuracy in Field Conditions}{subsection.5.6.2}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {5.12}{\ignorespaces Mean opinion score (MOS) and transcription accuracy ratings from field testing sessions ($N = 12$ participants, 72 total sessions).}}{75}{table.5.12}\protected@file@percent }
-\newlabel{tab:ch5:field_test_results}{{5.12}{75}{Mean opinion score (MOS) and transcription accuracy ratings from field testing sessions ($N = 12$ participants, 72 total sessions)}{table.5.12}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {5.6.3}Latency Perception}{75}{subsection.5.6.3}\protected@file@percent }
 \citation{wang2024open}
-\@writefile{toc}{\contentsline {subsection}{\numberline {5.6.4}Display Readability and Comfort}{76}{subsection.5.6.4}\protected@file@percent }
-\newlabel{tab:ch5:display_feedback}{{5.6.4}{76}{Display Readability and Comfort}{subsection.5.6.4}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {5.13}{\ignorespaces Display feedback from field testing: percentage of participants reporting each issue ($N = 12$).}}{76}{table.5.13}\protected@file@percent }
-\newlabel{tab:ch5:display_feedback}{{5.13}{76}{Display feedback from field testing: percentage of participants reporting each issue ($N = 12$)}{table.5.13}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {5.6.5}EchoVision Mobile Application}{76}{subsection.5.6.5}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {5.8}{\ignorespaces EchoVision mobile application settings screen, showing configurable parameters for audio processing and display.}}{77}{figure.5.8}\protected@file@percent }
-\newlabel{fig:ch5:echovision_settings}{{5.8}{77}{EchoVision mobile application settings screen, showing configurable parameters for audio processing and display}{figure.5.8}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {5.9}{\ignorespaces EchoVision mobile application main screen, displaying real-time transcription and conversation history.}}{77}{figure.5.9}\protected@file@percent }
-\newlabel{fig:ch5:echovision_main}{{5.9}{77}{EchoVision mobile application main screen, displaying real-time transcription and conversation history}{figure.5.9}{}}
-\citation{baranski2025investigation}
-\@writefile{toc}{\contentsline {subsection}{\numberline {5.6.6}Qualitative Feedback and Limitations}{78}{subsection.5.6.6}\protected@file@percent }
-\citation{strobel2023artificial}
-\citation{sivasankar2024real}
-\citation{liang2023sign}
-\citation{kovalyov2023dfsnet}
-\citation{furnon2023samba}
-\@writefile{toc}{\contentsline {subsection}{\numberline {5.6.7}Discussion}{79}{subsection.5.6.7}\protected@file@percent }
-\newlabel{sec:ch5:discussion}{{5.6.7}{79}{Discussion}{subsection.5.6.7}{}}
+\newlabel{lst:ch5:beamformer}{{5.2}{62}{Conceptual delay-and-sum beamforming implementation to align and sum the dual-channel input}{lstlisting.5.2}{}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {5.2}Conceptual delay-and-sum beamforming implementation to align and sum the dual-channel input.}{62}{lstlisting.5.2}\protected@file@percent }
+\newlabel{lst:ch5:noise-reducer}{{5.3}{62}{Adaptive noise reduction logic employing a spectral gating technique}{lstlisting.5.3}{}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {5.3}Adaptive noise reduction logic employing a spectral gating technique.}{62}{lstlisting.5.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {5.4}Whisper ASR Implementation and Fine-tuning}{62}{section.5.4}\protected@file@percent }
+\newlabel{sec:ch5:whisper}{{5.4}{62}{Whisper ASR Implementation and Fine-tuning}{section.5.4}{}}
+\newlabel{lst:ch5:whisper-finetune}{{5.4}{62}{Fine-tuning configuration setup demonstrating the use of LoRA for efficient adaptation of the Whisper large-v3 model}{lstlisting.5.4}{}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {5.4}Fine-tuning configuration setup demonstrating the use of LoRA for efficient adaptation of the Whisper large-v3 model.}{62}{lstlisting.5.4}\protected@file@percent }
+\citation{radford2023robust}
+\newlabel{lst:ch5:whisper-inference}{{5.5}{63}{Streaming inference implementation utilizing a sliding window approach for real-time transcription}{lstlisting.5.5}{}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {5.5}Streaming inference implementation utilizing a sliding window approach for real-time transcription.}{63}{lstlisting.5.5}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {5.2}{\ignorespaces Fine-tuning hyperparameter configuration for adapting the Whisper model.}}{63}{table.5.2}\protected@file@percent }
+\newlabel{tab:ch5:finetune-config}{{5.2}{63}{Fine-tuning hyperparameter configuration for adapting the Whisper model}{table.5.2}{}}
+\citation{lugaresi2019mediapipe}
+\@writefile{lof}{\contentsline {figure}{\numberline {5.3}{\ignorespaces Line chart displaying training loss versus validation loss across the fine-tuning steps. The curves indicate successful adaptation to the Egyptian Arabic dataset without severe overfitting.}}{64}{figure.5.3}\protected@file@percent }
+\newlabel{fig:ch5:loss}{{5.3}{64}{Line chart displaying training loss versus validation loss across the fine-tuning steps. The curves indicate successful adaptation to the Egyptian Arabic dataset without severe overfitting}{figure.5.3}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {5.4}{\ignorespaces Abstract representation of processor load during the chunked inference cycle. Spikes correspond to the Whisper model's generate function execution.}}{64}{figure.5.4}\protected@file@percent }
+\newlabel{fig:ch5:tikz2}{{5.4}{64}{Abstract representation of processor load during the chunked inference cycle. Spikes correspond to the Whisper model's generate function execution}{figure.5.4}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {5.5}Raspberry Pi Deployment and BLE Server}{64}{section.5.5}\protected@file@percent }
+\newlabel{sec:ch5:deployment}{{5.5}{64}{Raspberry Pi Deployment and BLE Server}{section.5.5}{}}
+\newlabel{lst:ch5:ble-server}{{5.6}{64}{BLE GATT server characteristic write handler, demonstrating how newly generated text is pushed to connected clients}{lstlisting.5.6}{}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {5.6}BLE GATT server characteristic write handler, demonstrating how newly generated text is pushed to connected clients.}{64}{lstlisting.5.6}\protected@file@percent }
+\citation{dettmers2024qlora}
+\@writefile{lof}{\contentsline {figure}{\numberline {5.5}{\ignorespaces Grouped bar chart showing Raspberry Pi resource usage (CPU percentage, RAM in MB, and Temperature in degrees Celsius) per pipeline stage.}}{65}{figure.5.5}\protected@file@percent }
+\newlabel{fig:ch5:resources}{{5.5}{65}{Grouped bar chart showing Raspberry Pi resource usage (CPU percentage, RAM in MB, and Temperature in degrees Celsius) per pipeline stage}{figure.5.5}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {5.6}EchoVision Mobile App Implementation}{65}{section.5.6}\protected@file@percent }
+\newlabel{sec:ch5:app}{{5.6}{65}{EchoVision Mobile App Implementation}{section.5.6}{}}
+\newlabel{lst:ch5:ble-context}{{5.7}{65}{Key BLE scanning and connection logic implemented within the React Native BluetoothContext}{lstlisting.5.7}{}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {5.7}Key BLE scanning and connection logic implemented within the React Native BluetoothContext.}{65}{lstlisting.5.7}\protected@file@percent }
+\citation{ma2024extending}
+\citation{dalvi2017qcri}
+\citation{gulati2020conformer}
+\newlabel{lst:ch5:transcription-screen}{{5.8}{66}{The real-time transcript display component logic in transcription.tsx}{lstlisting.5.8}{}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {5.8}The real-time transcript display component logic in transcription.tsx.}{66}{lstlisting.5.8}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {5.3}{\ignorespaces Implementation summary of key mobile application features.}}{66}{table.5.3}\protected@file@percent }
+\newlabel{tab:ch5:app-features}{{5.3}{66}{Implementation summary of key mobile application features}{table.5.3}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {5.7}System Integration and End-to-End Testing Setup}{66}{section.5.7}\protected@file@percent }
+\newlabel{sec:ch5:integration}{{5.7}{66}{System Integration and End-to-End Testing Setup}{section.5.7}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {5.6}{\ignorespaces Component interaction diagram showing all integrated components and their interfaces. It highlights the connections: Pi to INMP441 MEMS (I2S), Pi to 0.96" OLED (I2C), and Pi to EchoVision App (BLE).}}{67}{figure.5.6}\protected@file@percent }
+\newlabel{fig:ch5:integration}{{5.6}{67}{Component interaction diagram showing all integrated components and their interfaces. It highlights the connections: Pi to INMP441 MEMS (I2S), Pi to 0.96" OLED (I2C), and Pi to EchoVision App (BLE)}{figure.5.6}{}}
 \@setckpt{Chapters/Chapter5}{
-\setcounter{page}{80}
-\setcounter{equation}{9}
-\setcounter{enumi}{6}
+\setcounter{page}{68}
+\setcounter{equation}{0}
+\setcounter{enumi}{5}
 \setcounter{enumii}{0}
 \setcounter{enumiii}{0}
 \setcounter{enumiv}{0}
@@ -150,17 +74,19 @@
 \setcounter{mpfootnote}{0}
 \setcounter{part}{0}
 \setcounter{chapter}{5}
-\setcounter{section}{6}
-\setcounter{subsection}{7}
+\setcounter{section}{7}
+\setcounter{subsection}{0}
 \setcounter{subsubsection}{0}
 \setcounter{paragraph}{0}
 \setcounter{subparagraph}{0}
-\setcounter{figure}{9}
-\setcounter{table}{13}
+\setcounter{figure}{6}
+\setcounter{table}{3}
 \setcounter{section@level}{0}
-\setcounter{Item}{35}
+\setcounter{Item}{22}
 \setcounter{Hfootnote}{0}
-\setcounter{bookmark@seq@number}{100}
+\setcounter{bookmark@seq@number}{71}
 \setcounter{parentequation}{0}
-\setcounter{float@type}{4}
+\setcounter{float@type}{8}
+\setcounter{lstnumber}{15}
+\setcounter{lstlisting}{8}
 }

@@ -7,14 +7,14 @@
 \contentsline {section}{\numberline {1.2}Problem Statement}{15}{section.1.2}%
 \contentsline {subsection}{\numberline {1.2.1}Linguistic Challenges: The Egyptian Arabic Dialect}{15}{subsection.1.2.1}%
 \contentsline {subsection}{\numberline {1.2.2}Environmental Robustness: The Noise Problem}{15}{subsection.1.2.2}%
-\contentsline {subsection}{\numberline {1.2.3}Temporal Latency and Contextual Constraints}{17}{subsection.1.2.3}%
+\contentsline {subsection}{\numberline {1.2.3}Temporal Latency and Contextual Constraints}{16}{subsection.1.2.3}%
 \contentsline {section}{\numberline {1.3}Objectives of the Project}{17}{section.1.3}%
 \contentsline {subsection}{\numberline {1.3.1}Main Objective}{17}{subsection.1.3.1}%
 \contentsline {subsection}{\numberline {1.3.2}Specific Objectives}{17}{subsection.1.3.2}%
 \contentsline {section}{\numberline {1.4}Scope and Limitations}{18}{section.1.4}%
 \contentsline {subsection}{\numberline {1.4.1}Scope}{18}{subsection.1.4.1}%
 \contentsline {subsection}{\numberline {1.4.2}Limitations}{18}{subsection.1.4.2}%
-\contentsline {section}{\numberline {1.5}Significance of the Study}{19}{section.1.5}%
+\contentsline {section}{\numberline {1.5}Significance of the Study}{18}{section.1.5}%
 \contentsline {section}{\numberline {1.6}Organization of the Report}{19}{section.1.6}%
 \contentsline {chapter}{\numberline {2}Literature Review}{20}{chapter.2}%
 \contentsline {section}{\numberline {2.1}Theoretical Background}{20}{section.2.1}%
@@ -23,92 +23,88 @@
 \contentsline {subsection}{\numberline {2.1.3}Microphone Array Beamforming and MEMS}{22}{subsection.2.1.3}%
 \contentsline {subsection}{\numberline {2.1.4}Whisper's Weak Supervision and Multitask Learning}{23}{subsection.2.1.4}%
 \contentsline {subsection}{\numberline {2.1.5}Large Language Models (LLMs) in ASR}{23}{subsection.2.1.5}%
-\contentsline {section}{\numberline {2.2}Related Work}{24}{section.2.2}%
-\contentsline {subsection}{\numberline {2.2.1}State-of-the-Art ASR Models and Benchmarking}{24}{subsection.2.2.1}%
-\contentsline {subsection}{\numberline {2.2.2}ASR Hallucinations and Error Correction}{26}{subsection.2.2.2}%
-\contentsline {subsection}{\numberline {2.2.3}Real-Time Streaming Architectures}{27}{subsection.2.2.3}%
-\contentsline {subsection}{\numberline {2.2.4}Speech Enhancement with MEMS Arrays}{29}{subsection.2.2.4}%
+\contentsline {section}{\numberline {2.2}Related Work}{23}{section.2.2}%
+\contentsline {subsection}{\numberline {2.2.1}State-of-the-Art ASR Models and Benchmarking}{23}{subsection.2.2.1}%
+\contentsline {subsection}{\numberline {2.2.2}ASR Hallucinations and Error Correction}{24}{subsection.2.2.2}%
+\contentsline {subsection}{\numberline {2.2.3}Real-Time Streaming Architectures}{25}{subsection.2.2.3}%
+\contentsline {subsection}{\numberline {2.2.4}Speech Enhancement with MEMS Arrays}{26}{subsection.2.2.4}%
 \contentsline {section}{\numberline {2.3}Technology Review}{30}{section.2.3}%
 \contentsline {subsection}{\numberline {2.3.1}ASR Models Comparison}{30}{subsection.2.3.1}%
 \contentsline {subsection}{\numberline {2.3.2}Summary of Related Work}{30}{subsection.2.3.2}%
 \contentsline {subsection}{\numberline {2.3.3}Hardware Platforms: Edge Computing Specifications}{31}{subsection.2.3.3}%
-\contentsline {subsection}{\numberline {2.3.4}Optimization Frameworks}{32}{subsection.2.3.4}%
-\contentsline {section}{\numberline {2.4}Gap Analysis}{32}{section.2.4}%
-\contentsline {section}{\numberline {2.5}Conceptual Framework}{33}{section.2.5}%
-\contentsline {chapter}{\numberline {3}Methodology and Research Design}{37}{chapter.3}%
-\contentsline {section}{\numberline {3.1}Research Approach}{37}{section.3.1}%
-\contentsline {section}{\numberline {3.2}System Design}{38}{section.3.2}%
-\contentsline {subsection}{\numberline {3.2.1}Architecture Design}{38}{subsection.3.2.1}%
-\contentsline {subsection}{\numberline {3.2.2}Component Design}{40}{subsection.3.2.2}%
-\contentsline {subsubsection}{Software Components: Streaming ASR Engine}{40}{subsubsection*.7}%
-\contentsline {section}{\numberline {3.3}Tools and Technologies Used}{42}{section.3.3}%
-\contentsline {subsection}{\numberline {3.3.1}Software Tools}{42}{subsection.3.3.1}%
-\contentsline {subsection}{\numberline {3.3.2}Hardware Requirements}{43}{subsection.3.3.2}%
-\contentsline {section}{\numberline {3.4}Development Process}{43}{section.3.4}%
-\contentsline {section}{\numberline {3.5}Data Background of Whisper}{43}{section.3.5}%
-\contentsline {section}{\numberline {3.6}Ethical Considerations}{44}{section.3.6}%
-\contentsline {chapter}{\numberline {4}Implementation}{46}{chapter.4}%
-\contentsline {section}{\numberline {4.1}System Architecture}{46}{section.4.1}%
-\contentsline {section}{\numberline {4.2}Project Implementation Details}{47}{section.4.2}%
-\contentsline {subsection}{\numberline {4.2.1}Processing Unit}{48}{subsection.4.2.1}%
-\contentsline {subsection}{\numberline {4.2.2}Microphone Array}{48}{subsection.4.2.2}%
-\contentsline {subsection}{\numberline {4.2.3}Display Module}{50}{subsection.4.2.3}%
-\contentsline {subsection}{\numberline {4.2.4}Software and AI}{52}{subsection.4.2.4}%
-\contentsline {subsection}{\numberline {4.2.5}Quantization}{52}{subsection.4.2.5}%
-\contentsline {subsection}{\numberline {4.2.6}Real-time Streaming}{52}{subsection.4.2.6}%
-\contentsline {subsection}{\numberline {4.2.7}Power Supply}{52}{subsection.4.2.7}%
-\contentsline {subsection}{\numberline {4.2.8}Audio Output}{53}{subsection.4.2.8}%
-\contentsline {subsection}{\numberline {4.2.9}Visual Perception Integration}{54}{subsection.4.2.9}%
-\contentsline {section}{\numberline {4.3}Technical Challenges and Solutions}{56}{section.4.3}%
-\contentsline {subsection}{\numberline {4.3.1}Noise Reduction}{56}{subsection.4.3.1}%
-\contentsline {subsection}{\numberline {4.3.2}Latency}{57}{subsection.4.3.2}%
-\contentsline {subsection}{\numberline {4.3.3}Power Management}{57}{subsection.4.3.3}%
-\contentsline {section}{\numberline {4.4}Testing and Validation}{57}{section.4.4}%
-\contentsline {subsection}{\numberline {4.4.1}Audio Quality Testing}{57}{subsection.4.4.1}%
-\contentsline {subsection}{\numberline {4.4.2}ASR Performance Testing}{57}{subsection.4.4.2}%
-\contentsline {subsection}{\numberline {4.4.3}User Testing}{57}{subsection.4.4.3}%
-\contentsline {chapter}{\numberline {5}Results, Testing, and Evaluation}{58}{chapter.5}%
-\contentsline {section}{\numberline {5.1}Experimental Setup}{58}{section.5.1}%
-\contentsline {subsection}{\numberline {5.1.1}Datasets}{58}{subsection.5.1.1}%
-\contentsline {subsection}{\numberline {5.1.2}Physical Testing Environments}{59}{subsection.5.1.2}%
-\contentsline {subsection}{\numberline {5.1.3}Hardware and Software Configuration}{59}{subsection.5.1.3}%
-\contentsline {section}{\numberline {5.2}Speech Enhancement Evaluation}{60}{section.5.2}%
-\contentsline {subsection}{\numberline {5.2.1}Signal-to-Noise Ratio Improvement}{60}{subsection.5.2.1}%
-\contentsline {subsection}{\numberline {5.2.2}Beamforming Performance}{61}{subsection.5.2.2}%
-\contentsline {subsection}{\numberline {5.2.3}Noise Suppression}{62}{subsection.5.2.3}%
-\contentsline {subsection}{\numberline {5.2.4}Word Error Rate as a Function of SNR}{62}{subsection.5.2.4}%
-\contentsline {section}{\numberline {5.3}ASR Model Evaluation}{63}{section.5.3}%
-\contentsline {subsection}{\numberline {5.3.1}Evaluation Metrics}{63}{subsection.5.3.1}%
-\contentsline {subsection}{\numberline {5.3.2}Baseline vs.\ Fine-Tuned Model Comparison}{63}{subsection.5.3.2}%
-\contentsline {subsection}{\numberline {5.3.3}Inference Latency and Throughput}{64}{subsection.5.3.3}%
-\contentsline {subsection}{\numberline {5.3.4}Training Convergence and Loss Curves}{66}{subsection.5.3.4}%
-\contentsline {subsection}{\numberline {5.3.5}Model Size and Memory Footprint}{67}{subsection.5.3.5}%
-\contentsline {section}{\numberline {5.4}Sign Language Recognition Testing}{68}{section.5.4}%
-\contentsline {subsection}{\numberline {5.4.1}Dataset and Model Architecture}{68}{subsection.5.4.1}%
-\contentsline {subsection}{\numberline {5.4.2}Overall Recognition Accuracy}{69}{subsection.5.4.2}%
-\contentsline {subsection}{\numberline {5.4.3}Robustness to Environmental Conditions}{70}{subsection.5.4.3}%
-\contentsline {section}{\numberline {5.5}System-Level Integration and Hardware Performance}{71}{section.5.5}%
-\contentsline {subsection}{\numberline {5.5.1}End-to-End System Latency}{71}{subsection.5.5.1}%
-\contentsline {subsection}{\numberline {5.5.2}Real-Time Factor Analysis}{73}{subsection.5.5.2}%
-\contentsline {subsection}{\numberline {5.5.3}Battery Life and Power Consumption}{74}{subsection.5.5.3}%
-\contentsline {subsection}{\numberline {5.5.4}Thermal Performance}{74}{subsection.5.5.4}%
-\contentsline {section}{\numberline {5.6}User Experience and Field Testing}{75}{section.5.6}%
-\contentsline {subsection}{\numberline {5.6.1}Field Testing Methodology}{75}{subsection.5.6.1}%
-\contentsline {subsection}{\numberline {5.6.2}Transcription Accuracy in Field Conditions}{75}{subsection.5.6.2}%
-\contentsline {subsection}{\numberline {5.6.3}Latency Perception}{75}{subsection.5.6.3}%
-\contentsline {subsection}{\numberline {5.6.4}Display Readability and Comfort}{76}{subsection.5.6.4}%
-\contentsline {subsection}{\numberline {5.6.5}EchoVision Mobile Application}{76}{subsection.5.6.5}%
-\contentsline {subsection}{\numberline {5.6.6}Qualitative Feedback and Limitations}{78}{subsection.5.6.6}%
-\contentsline {subsection}{\numberline {5.6.7}Discussion}{79}{subsection.5.6.7}%
-\contentsline {chapter}{\numberline {6}Conclusion}{80}{chapter.6}%
-\contentsline {section}{\numberline {6.1}Summary of Achievements}{80}{section.6.1}%
-\contentsline {section}{\numberline {6.2}Future Work}{82}{section.6.2}%
-\contentsline {subsection}{\numberline {6.2.1}Bidirectional Communication - Sign Language Recognition}{83}{subsection.6.2.1}%
-\contentsline {subsection}{\numberline {6.2.2}Hardware Miniaturisation}{85}{subsection.6.2.2}%
-\contentsline {subsection}{\numberline {6.2.3}LLM-Based Error Correction}{86}{subsection.6.2.3}%
-\contentsline {subsection}{\numberline {6.2.4}Additional Future Directions}{87}{subsection.6.2.4}%
-\contentsline {chapter}{References}{93}{chapter*.8}%
-\contentsline {chapter}{\numberline {A}Project Timeline and Management}{94}{appendix.A}%
-\contentsline {section}{\numberline {A.1}Gantt Chart}{94}{section.A.1}%
-\contentsline {chapter}{\numberline {B}Technical Specifications}{96}{appendix.B}%
-\contentsline {section}{\numberline {B.1}Hardware Components}{96}{section.B.1}%
+\contentsline {subsection}{\numberline {2.3.4}Optimization Frameworks}{31}{subsection.2.3.4}%
+\contentsline {section}{\numberline {2.4}Gap Analysis}{31}{section.2.4}%
+\contentsline {section}{\numberline {2.5}Conceptual Framework}{32}{section.2.5}%
+\contentsline {chapter}{\numberline {3}Methodology and Research Design}{35}{chapter.3}%
+\contentsline {section}{\numberline {3.1}Research Approach}{35}{section.3.1}%
+\contentsline {section}{\numberline {3.2}System Design}{36}{section.3.2}%
+\contentsline {subsection}{\numberline {3.2.1}Architecture Design}{36}{subsection.3.2.1}%
+\contentsline {subsection}{\numberline {3.2.2}Component Design}{37}{subsection.3.2.2}%
+\contentsline {subsubsection}{Software Components: Streaming ASR Engine}{37}{subsection.3.2.2}%
+\contentsline {section}{\numberline {3.3}Tools and Technologies Used}{39}{section.3.3}%
+\contentsline {subsection}{\numberline {3.3.1}Software Tools}{39}{subsection.3.3.1}%
+\contentsline {subsection}{\numberline {3.3.2}Hardware Requirements}{40}{subsection.3.3.2}%
+\contentsline {section}{\numberline {3.4}Development Process}{40}{section.3.4}%
+\contentsline {section}{\numberline {3.5}Data Background of Whisper}{41}{section.3.5}%
+\contentsline {section}{\numberline {3.6}Ethical Considerations}{42}{section.3.6}%
+\contentsline {chapter}{\numberline {4}System Design and Architecture}{43}{chapter.4}%
+\contentsline {section}{\numberline {4.1}System Overview and Design Philosophy}{43}{section.4.1}%
+\contentsline {section}{\numberline {4.2}Hardware Architecture}{44}{section.4.2}%
+\contentsline {subsection}{\numberline {4.2.1}Processing Unit — Raspberry Pi Zero 2 WH}{44}{subsection.4.2.1}%
+\contentsline {subsection}{\numberline {4.2.2}Microphone Array — INMP441 MEMS Microphones}{45}{subsection.4.2.2}%
+\contentsline {subsection}{\numberline {4.2.3}Display System — 0.96" OLED}{48}{subsection.4.2.3}%
+\contentsline {subsection}{\numberline {4.2.4}Camera Module}{48}{subsection.4.2.4}%
+\contentsline {subsection}{\numberline {4.2.5}Audio Output — Speaker}{49}{subsection.4.2.5}%
+\contentsline {section}{\numberline {4.3}Software Architecture}{50}{section.4.3}%
+\contentsline {subsection}{\numberline {4.3.1}Module Decomposition}{50}{subsection.4.3.1}%
+\contentsline {subsection}{\numberline {4.3.2}Noise Cancellation Module}{51}{subsection.4.3.2}%
+\contentsline {subsection}{\numberline {4.3.3}ASR Engine — Whisper}{52}{subsection.4.3.3}%
+\contentsline {subsection}{\numberline {4.3.4}Bluetooth Communication Layer}{52}{subsection.4.3.4}%
+\contentsline {subsection}{\numberline {4.3.5}EchoVision Mobile App Architecture}{53}{subsection.4.3.5}%
+\contentsline {section}{\numberline {4.4}Data Flow and Processing Pipeline}{57}{section.4.4}%
+\contentsline {section}{\numberline {4.5}Design Trade-offs and Decisions}{58}{section.4.5}%
+\contentsline {chapter}{\numberline {5}Implementation}{60}{chapter.5}%
+\contentsline {section}{\numberline {5.1}Implementation Overview}{60}{section.5.1}%
+\contentsline {section}{\numberline {5.2}Hardware Assembly and Integration}{60}{section.5.2}%
+\contentsline {section}{\numberline {5.3}Audio Capture and Noise Cancellation Implementation}{61}{section.5.3}%
+\contentsline {section}{\numberline {5.4}Whisper ASR Implementation and Fine-tuning}{62}{section.5.4}%
+\contentsline {section}{\numberline {5.5}Raspberry Pi Deployment and BLE Server}{64}{section.5.5}%
+\contentsline {section}{\numberline {5.6}EchoVision Mobile App Implementation}{65}{section.5.6}%
+\contentsline {section}{\numberline {5.7}System Integration and End-to-End Testing Setup}{66}{section.5.7}%
+\contentsline {chapter}{\numberline {6}Results and Evaluation}{68}{chapter.6}%
+\contentsline {section}{\numberline {6.1}Evaluation Methodology and Experimental Setup}{68}{section.6.1}%
+\contentsline {section}{\numberline {6.2}Speech Recognition Results}{69}{section.6.2}%
+\contentsline {subsection}{\numberline {6.2.1}Baseline vs Fine-tuned Whisper}{69}{subsection.6.2.1}%
+\contentsline {subsection}{\numberline {6.2.2}Latency Analysis}{69}{subsection.6.2.2}%
+\contentsline {subsection}{\numberline {6.2.3}Streaming vs Batch Decoding}{70}{subsection.6.2.3}%
+\contentsline {section}{\numberline {6.3}Noise Cancellation Performance}{71}{section.6.3}%
+\contentsline {section}{\numberline {6.4}EchoVision App Evaluation}{72}{section.6.4}%
+\contentsline {section}{\numberline {6.5}System-Level Performance and Hardware Evaluation}{72}{section.6.5}%
+\contentsline {section}{\numberline {6.6}Comparison with Related Work}{73}{section.6.6}%
+\contentsline {chapter}{\numberline {7}Discussion}{74}{chapter.7}%
+\contentsline {section}{\numberline {7.1}Interpretation of Results}{74}{section.7.1}%
+\contentsline {section}{\numberline {7.2}Comparison with State-of-the-Art}{75}{section.7.2}%
+\contentsline {subsection}{\numberline {7.2.1}vs Cloud-Based ASR APIs}{75}{subsection.7.2.1}%
+\contentsline {subsection}{\numberline {7.2.2}vs Commercial Smart Glasses}{75}{subsection.7.2.2}%
+\contentsline {subsection}{\numberline {7.2.3}Quantitative Summary Table}{75}{subsection.7.2.3}%
+\contentsline {subsection}{\numberline {7.2.4}Radar Chart Discussion}{75}{subsection.7.2.4}%
+\contentsline {section}{\numberline {7.3}System Limitations}{76}{section.7.3}%
+\contentsline {section}{\numberline {7.4}Ethical and Privacy Implications}{77}{section.7.4}%
+\contentsline {subsection}{\numberline {7.4.1}Privacy by Design}{77}{subsection.7.4.1}%
+\contentsline {subsection}{\numberline {7.4.2}Bystander Awareness}{77}{subsection.7.4.2}%
+\contentsline {subsection}{\numberline {7.4.3}Accessibility Ethics}{77}{subsection.7.4.3}%
+\contentsline {subsection}{\numberline {7.4.4}Misuse and Safeguards}{78}{subsection.7.4.4}%
+\contentsline {chapter}{\numberline {8}Conclusion and Future Work}{79}{chapter.8}%
+\contentsline {section}{\numberline {8.1}Summary of the Project}{79}{section.8.1}%
+\contentsline {section}{\numberline {8.2}Original Contributions}{80}{section.8.2}%
+\contentsline {section}{\numberline {8.3}Future Work}{81}{section.8.3}%
+\contentsline {subsection}{\numberline {8.3.1}Bidirectional Communication — Sign Language Recognition}{81}{subsection.8.3.1}%
+\contentsline {subsection}{\numberline {8.3.2}Hardware Miniaturisation and Advanced Optics}{82}{subsection.8.3.2}%
+\contentsline {subsection}{\numberline {8.3.3}LLM-Based Post-Processing and Error Correction}{82}{subsection.8.3.3}%
+\contentsline {subsection}{\numberline {8.3.4}Dialect Expansion, User Studies, and Deployment}{82}{subsection.8.3.4}%
+\contentsline {section}{\numberline {8.4}Concluding Remarks}{83}{section.8.4}%
+\contentsline {chapter}{References}{86}{chapter*.7}%
+\contentsline {chapter}{\numberline {A}Project Timeline and Management}{87}{appendix.A}%
+\contentsline {section}{\numberline {A.1}Consolidated Gantt Chart}{87}{section.A.1}%
+\contentsline {chapter}{\numberline {B}Technical Specifications}{88}{appendix.B}%
+\contentsline {section}{\numberline {B.1}Hardware Components (Detailed)}{88}{section.B.1}%

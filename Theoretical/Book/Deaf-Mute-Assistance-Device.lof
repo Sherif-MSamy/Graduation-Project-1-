@@ -6,44 +6,60 @@
 \addvspace {10\p@ }
 \contentsline {figure}{\numberline {2.1}{\ignorespaces The Transformer-based architecture of the Whisper model, utilizing an Encoder-Decoder structure with special tokens for multitask learning \cite {radford2023robust}.}}{21}{figure.2.1}%
 \contentsline {figure}{\numberline {2.2}{\ignorespaces Visual comparison of spectrograms showing speech enhancement in high-noise conditions. Panel (h) demonstrates the effectiveness of the proposed algorithm in removing background noise while preserving speech harmonics \cite {tao2022sound}.}}{22}{figure.2.2}%
-\contentsline {figure}{\numberline {2.3}{\ignorespaces Comparison of Whisper's WER against commercial ASR systems and human transcription on the Kincaid46 dataset \cite {radford2023robust}.}}{25}{figure.2.3}%
-\contentsline {figure}{\numberline {2.4}{\ignorespaces Analysis of Whisper ASR hallucinations induced by non-speech audio segments \cite {baranski2025investigation}.}}{27}{figure.2.4}%
-\contentsline {figure}{\numberline {2.5}{\ignorespaces A visual explanation of the "LocalAgreement" streaming policy used to adapt Whisper for real-time inference \cite {machacek2023turning}.}}{28}{figure.2.5}%
-\contentsline {figure}{\numberline {2.6}{\ignorespaces Block Diagram of a Dual-Microphone Sound Localization and Speech Enhancement System. Such systems are essential for isolating the target speaker in noisy environments \cite {tao2022sound}.}}{29}{figure.2.6}%
-\contentsline {figure}{\numberline {2.7}{\ignorespaces Power Spectral Density comparison showing significant noise reduction (up to ~20-30 dB) achieved by the adaptive filter approach \cite {liu2020active}.}}{33}{figure.2.7}%
-\contentsline {figure}{\numberline {2.8}{\ignorespaces Benchmarking results of Whisper on diverse Arabic dialects, highlighting the performance gap for Egyptian Arabic \cite {talafha2023nshot}.}}{34}{figure.2.8}%
-\contentsline {figure}{\numberline {2.9}{\ignorespaces Trade-off between Latency and Word Error Rate (WER) for streaming Whisper across different chunk sizes \cite {machacek2023turning}.}}{35}{figure.2.9}%
+\contentsline {figure}{\numberline {2.3}{\ignorespaces Comparison of Whisper's WER against commercial ASR systems and human transcription on the Kincaid46 dataset \cite {radford2023robust}.}}{24}{figure.2.3}%
+\contentsline {figure}{\numberline {2.4}{\ignorespaces Analysis of Whisper ASR hallucinations induced by non-speech audio segments \cite {baranski2025investigation}.}}{25}{figure.2.4}%
+\contentsline {figure}{\numberline {2.5}{\ignorespaces A visual explanation of the "LocalAgreement" streaming policy used to adapt Whisper for real-time inference \cite {machacek2023turning}.}}{26}{figure.2.5}%
+\contentsline {figure}{\numberline {2.6}{\ignorespaces Block Diagram of a Dual-Microphone Sound Localization and Speech Enhancement System. Such systems are essential for isolating the target speaker in noisy environments \cite {tao2022sound}.}}{28}{figure.2.6}%
+\contentsline {figure}{\numberline {2.7}{\ignorespaces Power Spectral Density comparison showing significant noise reduction (up to ~20-30 dB) achieved by the adaptive filter approach \cite {liu2020active}.}}{32}{figure.2.7}%
+\contentsline {figure}{\numberline {2.8}{\ignorespaces Benchmarking results of Whisper on diverse Arabic dialects, highlighting the performance gap for Egyptian Arabic \cite {talafha2023nshot}.}}{33}{figure.2.8}%
+\contentsline {figure}{\numberline {2.9}{\ignorespaces Trade-off between Latency and Word Error Rate (WER) for streaming Whisper across different chunk sizes \cite {machacek2023turning}.}}{34}{figure.2.9}%
 \addvspace {10\p@ }
-\contentsline {figure}{\numberline {3.1}{\ignorespaces Contextualizing the smart glasses artifact within the broader ecosystem of digital health and assistive technologies \cite {wang2025systematic}.}}{38}{figure.3.1}%
-\contentsline {figure}{\numberline {3.2}{\ignorespaces Flowchart of Mode 1: Speech-to-Text functionality, illustrating the sequential control flow from initialization to real-time transcription.}}{39}{figure.3.2}%
-\contentsline {figure}{\numberline {3.3}{\ignorespaces Home Screen}}{40}{figure.3.3}%
-\contentsline {figure}{\numberline {3.4}{\ignorespaces Transcription View}}{40}{figure.3.4}%
-\contentsline {figure}{\numberline {3.5}{\ignorespaces Visual interfaces of the Mobile Companion Application for the Home page and transcription screens.}}{40}{figure.3.5}%
-\contentsline {figure}{\numberline {3.6}{\ignorespaces Schematic of the streaming ASR architecture, highlighting the chunk processing mechanism required to reduce latency below 500ms \cite {zhou2025adapting}.}}{41}{figure.3.6}%
-\contentsline {figure}{\numberline {3.7}{\ignorespaces WhisperX pipeline illustrating the VAD, Segmentation, Transcription, and Forced Alignment stages \cite {bain2023whisperx}.}}{42}{figure.3.7}%
-\contentsline {figure}{\numberline {3.8}{\ignorespaces Gantt Chart illustrating the project timeline, major phases, and key milestones from September 2025 to Final Delivery.}}{44}{figure.3.8}%
+\contentsline {figure}{\numberline {3.1}{\ignorespaces Contextualizing the smart glasses artifact within the broader ecosystem of digital health and assistive technologies \cite {wang2025systematic}.}}{36}{figure.3.1}%
+\contentsline {figure}{\numberline {3.2}{\ignorespaces Flowchart of Mode 1: Speech-to-Text functionality, illustrating the sequential control flow from initialization to real-time transcription.}}{37}{figure.3.2}%
+\contentsline {figure}{\numberline {3.3}{\ignorespaces Home Screen}}{38}{figure.3.3}%
+\contentsline {figure}{\numberline {3.4}{\ignorespaces Transcription View}}{38}{figure.3.4}%
+\contentsline {figure}{\numberline {3.5}{\ignorespaces Visual interfaces of the Mobile Companion Application for the Home page and transcription screens.}}{38}{figure.3.5}%
+\contentsline {figure}{\numberline {3.6}{\ignorespaces Schematic of the streaming ASR architecture, highlighting the chunk processing mechanism required to reduce latency below 500ms \cite {zhou2025adapting}.}}{39}{figure.3.6}%
+\contentsline {figure}{\numberline {3.7}{\ignorespaces WhisperX pipeline illustrating the VAD, Segmentation, Transcription, and Forced Alignment stages \cite {bain2023whisperx}.}}{39}{figure.3.7}%
+\contentsline {figure}{\numberline {3.8}{\ignorespaces Gantt Chart illustrating the project timeline, major phases, and key milestones from September 2025 to Final Delivery.}}{42}{figure.3.8}%
 \addvspace {10\p@ }
-\contentsline {figure}{\numberline {4.1}{\ignorespaces High-level system architecture block diagram.}}{47}{figure.4.1}%
-\contentsline {figure}{\numberline {4.2}{\ignorespaces Final microphone array with four INMP441 MEMS microphones arranged for beamforming.}}{49}{figure.4.2}%
-\contentsline {figure}{\numberline {4.3}{\ignorespaces BLE wireless microphone configuration for enhanced audio capture flexibility.}}{50}{figure.4.3}%
-\contentsline {figure}{\numberline {4.4}{\ignorespaces 0.96-inch OLED Display Module (128x64 resolution, I2C interface, SSD1306 driver).}}{51}{figure.4.4}%
-\contentsline {figure}{\numberline {4.5}{\ignorespaces Portable power supply with integrated USB-C charger and voltage regulator for extended device operation.}}{53}{figure.4.5}%
-\contentsline {figure}{\numberline {4.6}{\ignorespaces Mini 3W 8$\Omega $ speaker module used for audio feedback and system notifications.}}{54}{figure.4.6}%
-\contentsline {figure}{\numberline {4.7}{\ignorespaces Raspberry Pi Camera Module V2 integrated into the smart glasses frame for visual perception.}}{55}{figure.4.7}%
-\contentsline {figure}{\numberline {4.8}{\ignorespaces Landmark detection output from the integrated camera module, highlighting key environmental features.}}{56}{figure.4.8}%
+\contentsline {figure}{\numberline {4.1}{\ignorespaces Actual hardware wiring diagram of the real prototype. The diagram details every visible connection between the Raspberry Pi Zero 2 WH, the INMP441 MEMS microphone array, the 0.96" OLED display, and the power supply.}}{44}{figure.4.1}%
+\contentsline {figure}{\numberline {4.2}{\ignorespaces Horizontal pipeline flowchart showing the sequence from the INMP441 MEMS Array (I2S), through Beamforming and Noise Reduction, into the Whisper ASR engine, and finally outputting subtitle text to the 0.96" OLED display.}}{44}{figure.4.2}%
+\contentsline {figure}{\numberline {4.3}{\ignorespaces The actual power supply setup of the prototype. This setup guarantees stable voltage delivery to the Raspberry Pi and its connected peripherals during extended offline transcription sessions.}}{45}{figure.4.3}%
+\contentsline {figure}{\numberline {4.4}{\ignorespaces The commercial wireless Bluetooth lapel microphone used during early prototyping. It was ultimately discarded as an active component due to wireless latency and its inability to support dual-channel beamforming.}}{46}{figure.4.4}%
+\contentsline {figure}{\numberline {4.5}{\ignorespaces The final INMP441 MEMS microphone array configuration. This wired dual-mic I2S setup is the definitive hardware choice, enabling custom beamforming directivity and superior noise rejection without the latency penalty of Bluetooth audio.}}{47}{figure.4.5}%
+\contentsline {figure}{\numberline {4.6}{\ignorespaces The active 0.96" OLED display used in the current EchoVision prototype. Its high contrast and low power requirements make it ideal for continuous subtitle rendering.}}{48}{figure.4.6}%
+\contentsline {figure}{\numberline {4.7}{\ignorespaces The actual camera module integrated into the device frame. This module is designated for future sign language recognition extensions to enable bidirectional communication.}}{49}{figure.4.7}%
+\contentsline {figure}{\numberline {4.8}{\ignorespaces The actual speaker component integrated for audio output. It enables auditory feedback and future synthesized speech capabilities.}}{50}{figure.4.8}%
+\contentsline {figure}{\numberline {4.9}{\ignorespaces Layered software architecture diagram showing the five distinct modules. Each layer demonstrates its primary technology and communication paths.}}{51}{figure.4.9}%
+\contentsline {figure}{\numberline {4.10}{\ignorespaces The EchoVision mobile application home screen. It provides quick access to connection status and recent transcriptions.}}{54}{figure.4.10}%
+\contentsline {figure}{\numberline {4.11}{\ignorespaces The EchoVision application settings screen, allowing users to configure device preferences and manage offline model data.}}{55}{figure.4.11}%
+\contentsline {figure}{\numberline {4.12}{\ignorespaces The EchoVision app transcription screen displaying the real-time text received from the Raspberry Pi over the BLE connection.}}{56}{figure.4.12}%
+\contentsline {figure}{\numberline {4.13}{\ignorespaces A sequence diagram \cite {lugaresi2019mediapipe} showing the data flow from audio capture via the INMP441 MEMS Mic (I2S), through the Pi Zero 2 WH processing stages, to the BLE transmission and app display.}}{57}{figure.4.13}%
+\contentsline {figure}{\numberline {4.14}{\ignorespaces The 2.4" LCD module evaluated during the design phase. It was ultimately rejected as an active component in favor of the OLED due to its higher power consumption and larger physical footprint.}}{59}{figure.4.14}%
 \addvspace {10\p@ }
-\contentsline {figure}{\numberline {5.1}{\ignorespaces Comparison of WER and CER between baseline Whisper Large-v3 and our fine-tuned model on the MGB-3 Egyptian Arabic test set.}}{64}{figure.5.1}%
-\contentsline {figure}{\numberline {5.2}{\ignorespaces End-to-end latency components as a function of audio chunk size, measured on RTX 3060 Mobile GPU.}}{65}{figure.5.2}%
-\contentsline {figure}{\numberline {5.3}{\ignorespaces Comparison of Real-Time Factor (RTF) across Whisper model variants on the MGB-3 test set, with dashed line at RTF=1.0 indicating the real-time threshold.}}{66}{figure.5.3}%
-\contentsline {figure}{\numberline {5.4}{\ignorespaces Training and validation loss per epoch during LoRA fine-tuning of Whisper Large-v3 on the MGB-3 Egyptian Arabic dataset. Early stopping was triggered at epoch 14.}}{66}{figure.5.4}%
-\contentsline {figure}{\numberline {5.5}{\ignorespaces Confusion matrix heatmap showing per-class precision, recall, and accuracy for the 20 Arabic sign language gesture classes.}}{70}{figure.5.5}%
-\contentsline {figure}{\numberline {5.6}{\ignorespaces Sign language recognition accuracy under varying environmental conditions: illumination levels, camera angles, and signer-to-camera distances.}}{70}{figure.5.6}%
-\contentsline {figure}{\numberline {5.7}{\ignorespaces System latency component breakdown across different audio chunk sizes, measured on RTX 3060 Mobile GPU.}}{73}{figure.5.7}%
-\contentsline {figure}{\numberline {5.8}{\ignorespaces EchoVision mobile application settings screen, showing configurable parameters for audio processing and display.}}{77}{figure.5.8}%
-\contentsline {figure}{\numberline {5.9}{\ignorespaces EchoVision mobile application main screen, displaying real-time transcription and conversation history.}}{77}{figure.5.9}%
+\contentsline {figure}{\numberline {5.1}{\ignorespaces Gantt-style bar chart detailing the implementation phases over the project timeline. This structured approach ensured stable incremental builds.}}{60}{figure.5.1}%
+\contentsline {figure}{\numberline {5.2}{\ignorespaces TikZ diagram representing the low-level audio buffer flow from hardware I2S to the Python processing queue. This demonstrates the buffering strategy used to prevent audio dropouts.}}{60}{figure.5.2}%
+\contentsline {figure}{\numberline {5.3}{\ignorespaces Line chart displaying training loss versus validation loss across the fine-tuning steps. The curves indicate successful adaptation to the Egyptian Arabic dataset without severe overfitting.}}{64}{figure.5.3}%
+\contentsline {figure}{\numberline {5.4}{\ignorespaces Abstract representation of processor load during the chunked inference cycle. Spikes correspond to the Whisper model's generate function execution.}}{64}{figure.5.4}%
+\contentsline {figure}{\numberline {5.5}{\ignorespaces Grouped bar chart showing Raspberry Pi resource usage (CPU percentage, RAM in MB, and Temperature in degrees Celsius) per pipeline stage.}}{65}{figure.5.5}%
+\contentsline {figure}{\numberline {5.6}{\ignorespaces Component interaction diagram showing all integrated components and their interfaces. It highlights the connections: Pi to INMP441 MEMS (I2S), Pi to 0.96" OLED (I2C), and Pi to EchoVision App (BLE).}}{67}{figure.5.6}%
 \addvspace {10\p@ }
-\contentsline {figure}{\numberline {6.1}{\ignorespaces Architecture of the proposed bidirectional EchoVision system, showing the existing ASR pipeline (blue) and the future sign language recognition pipeline (green) converging to a shared output display.}}{84}{figure.6.1}%
-\contentsline {figure}{\numberline {6.2}{\ignorespaces Gantt chart showing the proposed timeline for implementing future work directions over a 30-month period.}}{89}{figure.6.2}%
+\contentsline {figure}{\numberline {6.1}{\ignorespaces Setup block diagram for the controlled acoustic tests, ensuring reproducible SNR environments.}}{68}{figure.6.1}%
+\contentsline {figure}{\numberline {6.2}{\ignorespaces Grouped bar chart comparing the Word Error Rate (WER) of the baseline Whisper model against the fine-tuned version across different acoustic scenarios.}}{69}{figure.6.2}%
+\contentsline {figure}{\numberline {6.3}{\ignorespaces Horizontal bar chart showing the latency contribution of each stage in the processing pipeline, confirming the system's real-time capability.}}{70}{figure.6.3}%
+\contentsline {figure}{\numberline {6.4}{\ignorespaces Side-by-side bar chart comparing the Latency and WER trade-offs between streaming (chunked) decoding and full batch decoding.}}{71}{figure.6.4}%
+\contentsline {figure}{\numberline {6.5}{\ignorespaces Line chart displaying Input SNR versus Output SNR, demonstrating the progressive signal improvement provided by the raw mic, beamforming alone, and the full denoising pipeline.}}{71}{figure.6.5}%
+\contentsline {figure}{\numberline {6.6}{\ignorespaces Multi-line chart tracking CPU percentage, RAM percentage, and Temperature over a 10-minute continuous test session, highlighting the thermal plateau.}}{73}{figure.6.6}%
 \addvspace {10\p@ }
-\contentsline {figure}{\numberline {A.1}{\ignorespaces Updated project execution timeline spanning from concept to final documentation.}}{95}{figure.A.1}%
+\contentsline {figure}{\numberline {7.1}{\ignorespaces Conceptual diagram of the privacy vs. capability trade-off discussed in the comparative analysis.}}{74}{figure.7.1}%
+\contentsline {figure}{\numberline {7.2}{\ignorespaces Radar/spider chart mapping the multi-dimensional performance of EchoVision against Google STT, Meta Ray-Ban, and Generic Cloud APIs.}}{76}{figure.7.2}%
+\contentsline {figure}{\numberline {7.3}{\ignorespaces Visualization of the strict ethical boundaries maintained by the EchoVision system's offline architecture.}}{76}{figure.7.3}%
+\contentsline {figure}{\numberline {7.4}{\ignorespaces Horizontal bar chart comparing the aggregate privacy scores of EchoVision against cloud APIs and commercial smart glasses based on data locality and user control.}}{78}{figure.7.4}%
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {8.1}{\ignorespaces Block diagram of the proposed bidirectional system. The blue branch shows the existing ASR pipeline, while the green branch delineates the future MediaPipe-based sign language recognition pipeline.}}{81}{figure.8.1}%
+\contentsline {figure}{\numberline {8.2}{\ignorespaces Gantt-style roadmap detailing the timeline and phases for the four primary future work trajectories.}}{82}{figure.8.2}%
+\contentsline {figure}{\numberline {8.3}{\ignorespaces Sequential flow of the proposed user study phases for future validation.}}{83}{figure.8.3}%
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {A.1}{\ignorespaces Updated project execution timeline spanning from concept to final documentation.}}{87}{figure.A.1}%
 \addvspace {10\p@ }

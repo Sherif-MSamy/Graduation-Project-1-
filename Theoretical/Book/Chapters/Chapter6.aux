@@ -1,83 +1,66 @@
 \relax 
 \providecommand\hyper@newdestlabel[2]{}
-\citation{radford2023robust}
-\citation{wang2025systematic}
-\citation{liu2023lost}
-\citation{xi2024speech}
-\citation{radford2023robust}
-\citation{dettmers2024qlora}
-\citation{radford2023robust}
-\@writefile{toc}{\contentsline {chapter}{\numberline {6}Conclusion}{80}{chapter.6}\protected@file@percent }
+\citation{ma2024extending}
+\citation{waisberg2024meta}
+\citation{furnon2023samba}
+\citation{wang2024open}
+\@writefile{toc}{\contentsline {chapter}{\numberline {6}Results and Evaluation}{68}{chapter.6}\protected@file@percent }
 \@writefile{lof}{\addvspace {10\p@ }}
 \@writefile{lot}{\addvspace {10\p@ }}
-\@writefile{toc}{\contentsline {section}{\numberline {6.1}Summary of Achievements}{80}{section.6.1}\protected@file@percent }
-\citation{waisberg2024meta}
-\citation{waisberg2024meta}
-\citation{rpi2025zero2wh}
-\citation{oled2025display}
-\citation{xi2024speech}
-\citation{wang2025systematic}
+\newlabel{ch:ch6}{{6}{68}{Results and Evaluation}{chapter.6}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {6.1}Evaluation Methodology and Experimental Setup}{68}{section.6.1}\protected@file@percent }
+\newlabel{sec:ch6:methodology}{{6.1}{68}{Evaluation Methodology and Experimental Setup}{section.6.1}{}}
+\newlabel{eq:ch6:wer}{{6.1}{68}{Evaluation Methodology and Experimental Setup}{equation.6.1}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {6.1}{\ignorespaces Test scenarios and environmental conditions for system evaluation.}}{68}{table.6.1}\protected@file@percent }
+\newlabel{tab:ch6:test-conditions}{{6.1}{68}{Test scenarios and environmental conditions for system evaluation}{table.6.1}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {6.1}{\ignorespaces Setup block diagram for the controlled acoustic tests, ensuring reproducible SNR environments.}}{68}{figure.6.1}\protected@file@percent }
+\newlabel{fig:ch6:tikz1}{{6.1}{68}{Setup block diagram for the controlled acoustic tests, ensuring reproducible SNR environments}{figure.6.1}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {6.2}Speech Recognition Results}{69}{section.6.2}\protected@file@percent }
+\newlabel{sec:ch6:asr}{{6.2}{69}{Speech Recognition Results}{section.6.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.2.1}Baseline vs Fine-tuned Whisper}{69}{subsection.6.2.1}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {6.2}{\ignorespaces Grouped bar chart comparing the Word Error Rate (WER) of the baseline Whisper model against the fine-tuned version across different acoustic scenarios.}}{69}{figure.6.2}\protected@file@percent }
+\newlabel{fig:ch6:wer-comparison}{{6.2}{69}{Grouped bar chart comparing the Word Error Rate (WER) of the baseline Whisper model against the fine-tuned version across different acoustic scenarios}{figure.6.2}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {6.2}{\ignorespaces Detailed WER and CER results comparing the baseline and fine-tuned Whisper models.}}{69}{table.6.2}\protected@file@percent }
+\newlabel{tab:ch6:wer-results}{{6.2}{69}{Detailed WER and CER results comparing the baseline and fine-tuned Whisper models}{table.6.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.2.2}Latency Analysis}{69}{subsection.6.2.2}\protected@file@percent }
 \citation{radford2023robust}
-\citation{talafha2023nshot}
-\citation{furnon2023samba}
-\citation{wang2024can}
-\@writefile{toc}{\contentsline {section}{\numberline {6.2}Future Work}{82}{section.6.2}\protected@file@percent }
-\citation{liang2023sign}
-\citation{amangeldy2023continuous}
-\citation{amangeldy2023continuous}
-\@writefile{lot}{\contentsline {table}{\numberline {6.1}{\ignorespaces Summary of Future Work Directions.}}{83}{table.6.1}\protected@file@percent }
-\newlabel{tab:future_work_summary}{{6.1}{83}{Summary of Future Work Directions}{table.6.1}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {6.2.1}Bidirectional Communication - Sign Language Recognition}{83}{subsection.6.2.1}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {6.3}{\ignorespaces Horizontal bar chart showing the latency contribution of each stage in the processing pipeline, confirming the system's real-time capability.}}{70}{figure.6.3}\protected@file@percent }
+\newlabel{fig:ch6:latency-breakdown}{{6.3}{70}{Horizontal bar chart showing the latency contribution of each stage in the processing pipeline, confirming the system's real-time capability}{figure.6.3}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {6.3}{\ignorespaces Statistical breakdown of latency measurements (in milliseconds) per pipeline stage.}}{70}{table.6.3}\protected@file@percent }
+\newlabel{tab:ch6:latency}{{6.3}{70}{Statistical breakdown of latency measurements (in milliseconds) per pipeline stage}{table.6.3}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.2.3}Streaming vs Batch Decoding}{70}{subsection.6.2.3}\protected@file@percent }
+\citation{kovalyov2023dfsnet}
+\@writefile{lof}{\contentsline {figure}{\numberline {6.4}{\ignorespaces Side-by-side bar chart comparing the Latency and WER trade-offs between streaming (chunked) decoding and full batch decoding.}}{71}{figure.6.4}\protected@file@percent }
+\newlabel{fig:ch6:streaming-vs-batch}{{6.4}{71}{Side-by-side bar chart comparing the Latency and WER trade-offs between streaming (chunked) decoding and full batch decoding}{figure.6.4}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {6.3}Noise Cancellation Performance}{71}{section.6.3}\protected@file@percent }
+\newlabel{sec:ch6:noise}{{6.3}{71}{Noise Cancellation Performance}{section.6.3}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {6.5}{\ignorespaces Line chart displaying Input SNR versus Output SNR, demonstrating the progressive signal improvement provided by the raw mic, beamforming alone, and the full denoising pipeline.}}{71}{figure.6.5}\protected@file@percent }
+\newlabel{fig:ch6:noise-cancellation}{{6.5}{71}{Line chart displaying Input SNR versus Output SNR, demonstrating the progressive signal improvement provided by the raw mic, beamforming alone, and the full denoising pipeline}{figure.6.5}{}}
 \citation{lugaresi2019mediapipe}
+\@writefile{lot}{\contentsline {table}{\numberline {6.4}{\ignorespaces SNR improvement metrics showing the signal gain achieved by the noise cancellation pipeline.}}{72}{table.6.4}\protected@file@percent }
+\newlabel{tab:ch6:snr-results}{{6.4}{72}{SNR improvement metrics showing the signal gain achieved by the noise cancellation pipeline}{table.6.4}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {6.4}EchoVision App Evaluation}{72}{section.6.4}\protected@file@percent }
+\newlabel{sec:ch6:app}{{6.4}{72}{EchoVision App Evaluation}{section.6.4}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {6.5}{\ignorespaces Functional evaluation results for the EchoVision mobile application.}}{72}{table.6.5}\protected@file@percent }
+\newlabel{tab:ch6:app-eval}{{6.5}{72}{Functional evaluation results for the EchoVision mobile application}{table.6.5}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {6.5}System-Level Performance and Hardware Evaluation}{72}{section.6.5}\protected@file@percent }
+\newlabel{sec:ch6:performance}{{6.5}{72}{System-Level Performance and Hardware Evaluation}{section.6.5}{}}
+\citation{dalvi2017qcri}
+\citation{wang2024open}
+\citation{gulati2020conformer}
 \citation{liang2023sign}
-\citation{amangeldy2023continuous}
-\citation{waghmare2025real}
-\citation{amangeldy2023continuous}
-\citation{talafha2023nshot}
-\@writefile{lof}{\contentsline {figure}{\numberline {6.1}{\ignorespaces Architecture of the proposed bidirectional EchoVision system, showing the existing ASR pipeline (blue) and the future sign language recognition pipeline (green) converging to a shared output display.}}{84}{figure.6.1}\protected@file@percent }
-\newlabel{fig:bidirectional-system}{{6.1}{84}{Architecture of the proposed bidirectional EchoVision system, showing the existing ASR pipeline (blue) and the future sign language recognition pipeline (green) converging to a shared output display}{figure.6.1}{}}
-\citation{wang2025systematic}
-\citation{rpi2025zero2wh}
-\citation{waisberg2024meta}
-\citation{rpi2025zero2wh}
-\citation{rpi2025zero2wh}
-\citation{rpi2025zero2wh}
-\citation{oled2025display}
-\citation{waisberg2024meta}
-\@writefile{toc}{\contentsline {subsection}{\numberline {6.2.2}Hardware Miniaturisation}{85}{subsection.6.2.2}\protected@file@percent }
-\citation{xi2024speech}
-\citation{xi2024speech}
-\citation{lipo2025battery}
-\citation{lipo2025battery}
-\citation{lipo2025battery}
-\citation{ma2025asr}
-\citation{ma2025asr}
-\citation{ma2025asr}
-\citation{dettmers2024qlora}
-\citation{dettmers2024qlora}
-\citation{dettmers2024qlora}
-\@writefile{toc}{\contentsline {subsection}{\numberline {6.2.3}LLM-Based Error Correction}{86}{subsection.6.2.3}\protected@file@percent }
-\citation{ma2025asr}
-\citation{liu2023lost}
-\citation{baranski2025investigation}
-\citation{talafha2023nshot}
-\citation{talafha2023nshot}
-\citation{heakl2024arzen}
-\@writefile{toc}{\contentsline {subsection}{\numberline {6.2.4}Additional Future Directions}{87}{subsection.6.2.4}\protected@file@percent }
-\citation{furnon2023samba}
-\citation{xi2024speech}
-\citation{amangeldy2023continuous}
-\citation{lugaresi2019mediapipe}
-\citation{wang2025systematic}
-\citation{wang2025systematic}
-\citation{wang2025systematic}
-\citation{wang2025systematic}
-\@writefile{lof}{\contentsline {figure}{\numberline {6.2}{\ignorespaces Gantt chart showing the proposed timeline for implementing future work directions over a 30-month period.}}{89}{figure.6.2}\protected@file@percent }
-\newlabel{fig:future-roadmap}{{6.2}{89}{Gantt chart showing the proposed timeline for implementing future work directions over a 30-month period}{figure.6.2}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {6.6}{\ignorespaces Multi-line chart tracking CPU percentage, RAM percentage, and Temperature over a 10-minute continuous test session, highlighting the thermal plateau.}}{73}{figure.6.6}\protected@file@percent }
+\newlabel{fig:ch6:system-performance}{{6.6}{73}{Multi-line chart tracking CPU percentage, RAM percentage, and Temperature over a 10-minute continuous test session, highlighting the thermal plateau}{figure.6.6}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {6.6}{\ignorespaces System resource utilization metrics across different pipeline operational states.}}{73}{table.6.6}\protected@file@percent }
+\newlabel{tab:ch6:system-resources}{{6.6}{73}{System resource utilization metrics across different pipeline operational states}{table.6.6}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {6.6}Comparison with Related Work}{73}{section.6.6}\protected@file@percent }
+\newlabel{sec:ch6:related}{{6.6}{73}{Comparison with Related Work}{section.6.6}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {6.7}{\ignorespaces Comparison of EchoVision against related work and state-of-the-art transcription systems.}}{73}{table.6.7}\protected@file@percent }
+\newlabel{tab:ch6:related-work-comparison}{{6.7}{73}{Comparison of EchoVision against related work and state-of-the-art transcription systems}{table.6.7}{}}
 \@setckpt{Chapters/Chapter6}{
-\setcounter{page}{91}
-\setcounter{equation}{0}
-\setcounter{enumi}{6}
+\setcounter{page}{74}
+\setcounter{equation}{1}
+\setcounter{enumi}{5}
 \setcounter{enumii}{0}
 \setcounter{enumiii}{0}
 \setcounter{enumiv}{0}
@@ -85,17 +68,19 @@
 \setcounter{mpfootnote}{0}
 \setcounter{part}{0}
 \setcounter{chapter}{6}
-\setcounter{section}{2}
-\setcounter{subsection}{4}
+\setcounter{section}{6}
+\setcounter{subsection}{0}
 \setcounter{subsubsection}{0}
 \setcounter{paragraph}{0}
 \setcounter{subparagraph}{0}
-\setcounter{figure}{2}
-\setcounter{table}{1}
+\setcounter{figure}{6}
+\setcounter{table}{7}
 \setcounter{section@level}{0}
-\setcounter{Item}{35}
+\setcounter{Item}{22}
 \setcounter{Hfootnote}{0}
-\setcounter{bookmark@seq@number}{107}
+\setcounter{bookmark@seq@number}{81}
 \setcounter{parentequation}{0}
-\setcounter{float@type}{4}
+\setcounter{float@type}{8}
+\setcounter{lstnumber}{15}
+\setcounter{lstlisting}{0}
 }

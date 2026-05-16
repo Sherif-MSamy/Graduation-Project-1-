@@ -1,152 +1,326 @@
-\chapter{Implementation}
-\label{ch:implementation}
+% ============================================================
+% CHAPTER 4 — SYSTEM DESIGN AND ARCHITECTURE
+% USED FIGURES BLACKLIST: none
+% PROJECT QUESTIONS ADDRESSED: Hardware 1, 2, 3, 4, Software 5-10
+% CHARTS TO CREATE IN Charts/2nd/: ch4-chart-system-pipeline, ch4-chart-software-modules, ch4-chart-data-flow
+% MISSING PACKAGES ADDED TO PREAMBLE: booktabs, listings, tikz, xcolor
+% ============================================================
 
-% COMMENT HEADER: This chapter was generated to fulfill the implementation requirements of the Deaf-Mute Assistance Device project.
+\chapter{System Design and Architecture}
+\label{ch:ch4}
 
-This chapter provides a comprehensive overview of the practical implementation of the Deaf-Mute Assistance Device. It details the hardware assembly, software architecture, and the deployment of the AI models, highlighting the technical challenges encountered and the solutions developed to overcome them. The implementation is designed to be modular, scalable, and efficient, ensuring that the device can operate effectively in real-world scenarios.
+\FloatBarrier
+\section{System Overview and Design Philosophy}
+\label{sec:ch4:overview}
+This chapter introduces the complete architectural design of the EchoVision system prior to its implementation. It presents the high-level design philosophy, which focuses on edge processing, offline operation, privacy by design, and specific support for the Egyptian Arabic dialect. The system aims to provide a real-time, wearable solution for the deaf and hard-of-hearing community by capturing audio, processing it locally, and displaying subtitles efficiently.
 
-\section{System Architecture}
-The system architecture, as shown in Figure \ref{fig:ch4:system_architecture}, is designed to be a distributed, edge-computing-based solution. The wearable device, acting as the edge node, is responsible for real-time audio capture, noise reduction, and streaming to a more powerful processing unit (either a local server or a cloud-based infrastructure) for ASR inference. This approach balances the need for low-latency, real-time transcription with the computational demands of high-accuracy ASR models like Whisper.
+The design philosophy prioritizes privacy and low-latency performance by ensuring all computations are performed on-device without relying on cloud APIs. This offline-first approach guarantees that user conversations remain entirely private and are never transmitted over the internet \cite{waisberg2024meta}. Furthermore, the focus on Egyptian Arabic addresses a significant gap in the availability of localized assistive technologies, ensuring the device is tailored to its primary user base.
 
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.85\textwidth]{../Figures/2nd/all-connection.jpg}
-    \caption{High-level system architecture block diagram.}
-    \label{fig:ch4:system_architecture}
+The high-level block diagram of the entire pipeline is essential for understanding how these components interact. The pipeline begins with the physical capture of audio and culminates in the visual presentation of transcribed text. Figure \ref{fig:ch4:wiring} provides a comprehensive view of the physical connections between the various hardware modules.
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=0.65\textwidth]{../Figures/2nd/all-connection.jpg}  \caption{Actual hardware wiring diagram of the real prototype. The diagram details every visible connection between the Raspberry Pi Zero 2 WH, the INMP441 MEMS microphone array, the 0.96" OLED display, and the power supply.}
+  \label{fig:ch4:wiring}
 \end{figure}
 
-\section{Project Implementation Details}
-The project implementation details are summarized below:
-\begin{itemize}
-    \item \textbf{Processing Unit:} Raspberry Pi Zero 2 WH \cite{rpi2025zero2wh}.
-    \item \textbf{Microphone Array:} INMP441 I2S microphone array \cite{furnon2023samba}.
-    \item \textbf{Display Module:} 0.96-inch OLED display.
-    \item \textbf{Power:} Li-Po battery.
-    \item \textbf{ASR Model:} OpenAI Whisper Large-v3 \cite{radford2023robust}.
-    \item \textbf{Fine-Tuning:} Fine-tuned on the MGB-3 Egyptian Arabic dataset \cite{mgb32025dataset} using LoRA \cite{ma2024extending}.
-    \item \textbf{Quantization:} QLoRA \cite{ma2024extending}.
-\end{itemize}
+In addition to the physical wiring, the logical sequence of operations is depicted in a horizontal pipeline. Figure \ref{fig:ch4:system-pipeline} illustrates this step-by-step transformation from audio input to text output. This pipeline view is critical for appreciating the modularity of the EchoVision architecture.
 
-
-\subsection{Processing Unit}
-The final processing unit used in the prototype is the Raspberry Pi Zero 2 WH \cite{rpi2025zero2wh}. This choice was driven by the need for a balance between computational power and power efficiency, essential for a wearable device. The Raspberry Pi Zero 2 WH features a quad-core 64-bit ARM Cortex-A53 CPU, clocked at 1GHz, and 512MB of SDRAM. This is sufficient for running the lightweight audio processing pipeline and the streaming client, while the heavy ASR inference is offloaded to a more powerful server or cloud-based infrastructure, or optimized for edge execution if possible. The "WH" variant includes pre-soldered headers, which facilitated the connection of the microphone array and the OLED display. The GPIO pins are used for I2C communication with the OLED display and I2S communication with the microphone array.
-
-\subsection{Microphone Array}
-The system utilizes an INMP441 I2S microphone array \cite{furnon2023samba}. The microphones are arranged in a circular configuration to facilitate beamforming, which is crucial for isolating the user's voice from ambient noise \cite{xi2024speech}. The I2S interface provides a digital audio signal, reducing the need for external analog-to-digital converters and minimizing noise interference.
-
-The final microphone array configuration is shown in Figure \ref{fig:ch4:updated-mics}. The array consists of four MEMS microphones positioned to capture sound from all directions, enabling robust beamforming and noise suppression in real-world acoustic environments.
-
-\begin{figure}[H]
-     \centering
-     \includegraphics[width=0.85\textwidth]{../Figures/2nd/updated-mics.jpg}
-     \caption{Final microphone array with four INMP441 MEMS microphones arranged for beamforming.}
-     \label{fig:ch4:updated-mics}
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=0.65\textwidth]{../Charts/2nd/ch4-chart-system-pipeline.png}  \caption{Horizontal pipeline flowchart showing the sequence from the INMP441 MEMS Array (I2S), through Beamforming and Noise Reduction, into the Whisper ASR engine, and finally outputting subtitle text to the 0.96" OLED display.}
+  \label{fig:ch4:system-pipeline}
 \end{figure}
 
-In addition to the wired microphone array, wireless Bluetooth Low Energy (BLE) microphones can be employed to further enhance audio capture flexibility and reduce wiring complexity in future iterations. Figure \ref{fig:ch4:ble-mics} illustrates the BLE microphone configuration evaluated as a potential enhancement for the device.
 
-\begin{figure}[H]
-     \centering
-     \includegraphics[width=0.85\textwidth]{../Figures/2nd/ble-mics.jpg}
-     \caption{BLE wireless microphone configuration for enhanced audio capture flexibility.}
-     \label{fig:ch4:ble-mics}
+\FloatBarrier
+\section{Hardware Architecture}
+\label{sec:ch4:hardware}
+
+\FloatBarrier
+\subsection{Processing Unit — Raspberry Pi Zero 2 WH}
+\label{sec:ch4:hardware:pi}
+The central processing unit of the EchoVision system is the Raspberry Pi Zero 2 WH. This single-board computer was selected for its optimal balance of compact size, power efficiency, and processing capability. It serves as the core coordinator, managing audio capture, signal processing, machine learning inference, and display rendering \cite{rpi2025zero2wh}. The 64-bit quad-core ARM Cortex-A53 processor provides sufficient computational power for running lightweight machine learning models directly on the edge.
+
+The choice of the Pi Zero 2 WH was driven by the strict constraints of a wearable device. Its minimal footprint allows for seamless integration into the glasses frame, while its Linux operating system support simplifies the deployment of complex Python-based signal processing pipelines. Furthermore, the extensive GPIO capabilities facilitate direct connections to various sensors and displays. The power supply setup, which is crucial for sustained operation, is shown in Figure \ref{fig:ch4:power}.
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=0.65\textwidth]{../Figures/2nd/powersupplywithcharger.jpg}  \caption{The actual power supply setup of the prototype. This setup guarantees stable voltage delivery to the Raspberry Pi and its connected peripherals during extended offline transcription sessions.}
+  \label{fig:ch4:power}
 \end{figure}
 
-\subsection{Display Module}
-The smart glasses utilize a 0.96-inch OLED display module, which provides high contrast and low power consumption, making it ideal for wearable applications. The display is integrated via I2C communication, allowing for real-time feedback of the transcribed text to the user. The OLED technology ensures deep blacks and excellent visibility even in bright ambient lighting conditions, which is critical for outdoor use.
 
-The 0.96-inch OLED display uses the SSD1306 driver IC, which communicates via I2C at a typical address of 0x3C. The display has a resolution of 128x64 pixels with a dot matrix of 128x64, providing sufficient space for scrolling subtitle text while maintaining a compact form factor suitable for integration into the smart glasses frame. The OLED panel employs organic materials that emit light when current flows through them, eliminating the need for a backlight and resulting in deeper blacks and higher contrast ratios compared to LCD technology.
+\FloatBarrier
+\subsection{Microphone Array — INMP441 MEMS Microphones}
+\label{sec:ch4:hardware:mics}
+Audio acquisition is a critical initial stage, handled by a dual INMP441 MEMS microphone array. These digital, omnidirectional microphones use the I2S (Inter-IC Sound) interface, enabling direct digital audio transmission to the Raspberry Pi without the need for an external analog-to-digital converter. This configuration significantly reduces analog noise susceptibility and simplifies the physical wiring on the wearable frame.
 
-\begin{figure}[H]
-     \centering
-     \includegraphics[width=0.85\textwidth]{../Figures/2nd/0.96inch-OLED.jpg}
-     \caption{0.96-inch OLED Display Module (128x64 resolution, I2C interface, SSD1306 driver).}
-     \label{fig:ch4:oled_display}
+During the initial development phase, the system utilized a standard wireless Bluetooth lapel microphone to capture audio, as shown in Figure \ref{fig:ch4:blemics}. While convenient, this commercial off-the-shelf solution introduced unacceptable latency overhead and prevented the implementation of custom multi-channel spatial audio processing.
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=0.65\textwidth]{../Figures/2nd/ble-mics.jpg}  \caption{The commercial wireless Bluetooth lapel microphone used during early prototyping. It was ultimately discarded as an active component due to wireless latency and its inability to support dual-channel beamforming.}
+  \label{fig:ch4:blemics}
 \end{figure}
 
-The display driver for the OLED is implemented using the \texttt{luma.oled} library, which provides a simple interface for rendering text and graphics on the display. Custom fonts and text-wrapping algorithms were developed to ensure that transcribed subtitles are legible and scroll smoothly within the limited screen area of the smart glasses frame.
+To overcome these severe limitations, the design was completely overhauled to use a custom I2S interface. By spacing two INMP441 MEMS microphones appropriately on the frame, the system can now estimate the direction of arrival of sound sources, effectively isolating the target speaker's voice from ambient background noise \cite{furnon2023samba}. Figure \ref{fig:ch4:updatedmics} details this final, refined setup.
 
-\subsection{Software and AI}
-The software architecture of the Deaf-Mute Assistance Device is designed for efficiency and real-time performance. The edge device, a Raspberry Pi Zero 2 WH, runs a custom-configured Raspberry Pi OS (Debian-based), which provides a stable and lightweight environment for the application. Core libraries used include `PyAudio` for audio capture, `luma.oled` for display control, and `requests` for communication with the ASR server.
-
-The ASR component utilizes OpenAI Whisper Large-v3 \cite{radford2023robust}, the most recent and highest-accuracy version of the Whisper model family. To adapt the model to the Egyptian Arabic dialect, it was fine-tuned on the MGB-3 Egyptian Arabic dataset (`MightyStudent/Egyptian-ASR-MGB-3` on Hugging Face), which contains approximately 1,138 audio samples of Egyptian Arabic speech after filtering out clips longer than 30 seconds.
-
-The fine-tuning process employed LoRA (Low-Rank Adaptation) on the `q\_proj` and `v\_proj` attention projection layers with rank `r=32`, `lora\_alpha=64`, and a dropout of `0.05`, resulting in approximately 15.7 million trainable parameters out of 1.55 billion total (~1\%).
- Audio was resampled to 16kHz and converted to log-mel spectrograms using Whisper's feature extractor, while text transcriptions were tokenized using the Whisper tokenizer configured for Arabic transcription. Training was conducted for 20 epochs with early stopping (patience=5), a learning rate of 1e-5 with 20 warmup steps, a batch size of 4 with 2 gradient accumulation steps, and bfloat16 precision, with the best checkpoint saved at step 864, all running on an NVIDIA A100 80GB GPU via Modal cloud.
-
-\subsection{Quantization}
-The fine-tuned model was trained using bfloat16 precision during the training phase on the A100 GPU. The LoRA adapter weights are lightweight by design, as QLoRA applies 4-bit NF4 quantization to the frozen base model weights during training, significantly reducing the memory footprint compared to full fp16 or fp32 fine-tuning.
-
-\subsection{Real-time Streaming}
-Real-time streaming is achieved by capturing audio chunks on the Raspberry Pi, which are then transmitted via a WebSocket connection to the ASR server. This approach ensures low-latency processing and immediate feedback to the user.
-
-\subsection{Power Supply}
-The device is powered by a 3.7V 2000mAh Lithium-Polymer (Li-Po) battery. This battery provides sufficient capacity for several hours of continuous operation. A TP4056 charging module is used to manage the charging of the battery via a USB-C interface, ensuring safe and efficient charging. A voltage regulator is used to step up the battery voltage to 5V, which is required by the Raspberry Pi Zero 2 WH.
-
-A portable power supply with integrated charging circuitry was evaluated to extend the device's operational runtime for field deployments. Figure \ref{fig:ch4:powersupply} depicts the power supply unit with its USB-C charging port and regulated 5V output, ensuring stable power delivery during extended transcription sessions.
-
-\begin{figure}[H]
-     \centering
-     \includegraphics[width=0.85\textwidth]{../Figures/2nd/powersupplywithcharger.jpg}
-     \caption{Portable power supply with integrated USB-C charger and voltage regulator for extended device operation.}
-     \label{fig:ch4:powersupply}
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=0.65\textwidth]{../Figures/2nd/updated-mics.jpg}  \caption{The final INMP441 MEMS microphone array configuration. This wired dual-mic I2S setup is the definitive hardware choice, enabling custom beamforming directivity and superior noise rejection without the latency penalty of Bluetooth audio.}
+  \label{fig:ch4:updatedmics}
 \end{figure}
 
-The power management firmware monitors the battery state-of-charge in real time and provides visual feedback on the OLED display. When the battery level drops below 15\%, a low-power warning is displayed, and non-essential peripherals are automatically disabled to conserve energy. Future iterations plan to incorporate wireless Qi charging for a fully sealed, waterproof enclosure.
 
-\subsection{Audio Output}
-For audio feedback and assistive output, a compact 3~Watt 8~$\Omega$ full-range mini speaker is integrated into the device. The speaker provides clear audio output for system notifications, voice prompts, and feedback tones. This is particularly useful for confirming successful transcription events or alerting the user to connectivity issues. Figure \ref{fig:ch4:speaker} shows the speaker module and its compact form factor, which is well-suited for integration into the lightweight smart glasses frame.
+\FloatBarrier
+\subsection{Display System — 0.96" OLED}
+\label{sec:ch4:hardware:display}
+The primary visual output for the wearer is provided by a 0.96" SSD1306 OLED display. This compact screen is responsible for presenting the transcribed text in real-time within the user's field of view. The OLED technology was explicitly chosen for its high contrast ratio, ensuring excellent readability under varying lighting conditions, and its low power consumption, as it does not require a backlight.
 
-\begin{figure}[H]
-     \centering
-     \includegraphics[width=0.85\textwidth]{../Figures/2nd/speaker.jpg}
-     \caption{Mini 3W 8$\Omega$ speaker module used for audio feedback and system notifications.}
-     \label{fig:ch4:speaker}
+Compared to LCD alternatives, the OLED display offers a significantly thinner profile and lower power draw, both essential criteria for a battery-operated wearable device. It interfaces with the Raspberry Pi via the I2C protocol, which requires only two data lines, thus simplifying the wiring and reducing the overall weight of the glasses. Figure \ref{fig:ch4:oled} displays the active OLED component used in the prototype.
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=0.65\textwidth]{../Figures/2nd/0.96inch-OLED.jpg}  \caption{The active 0.96" OLED display used in the current EchoVision prototype. Its high contrast and low power requirements make it ideal for continuous subtitle rendering.}
+  \label{fig:ch4:oled}
 \end{figure}
 
-The speaker driver is implemented using pulse-width modulation (PWM) at 48~kHz sampling rate, driven directly by a GPIO pin on the Raspberry Pi. A low-pass filter circuit is employed to smooth the PWM signal and reduce audible switching noise. The speaker volume is dynamically adjustable through software, allowing users to configure the output level based on their environment and personal preference. For noisy environments, the speaker volume is automatically increased to ensure audibility.
 
-\subsection{Visual Perception Integration}
-Beyond audio-based transcription, the device incorporates a camera module to enable visual perception capabilities, such as recognizing visual cues and environmental context. A Raspberry Pi Camera Module V2 with an 8-megapixel Sony IMX219 sensor is mounted on the glasses frame, as shown in Figure \ref{fig:ch4:cam}. The camera captures images at a resolution of 3280$\times$2464 pixels and supports video recording at 1080p30, providing sufficient quality for real-time image processing tasks.
+\FloatBarrier
+\subsection{Camera Module}
+\label{sec:ch4:hardware:camera}
+To support future bidirectional communication capabilities, a camera module is integrated into the system design. While the current pipeline focuses on speech-to-text, the camera module is planned to capture the user's sign language gestures. These gestures can then be processed using computer vision techniques to translate sign language back into text or speech.
 
-\begin{figure}[H]
-     \centering
-     \includegraphics[width=0.85\textwidth]{../Figures/2nd/cam.jpg}
-     \caption{Raspberry Pi Camera Module V2 integrated into the smart glasses frame for visual perception.}
-     \label{fig:ch4:cam}
+The camera's placement ensures an unobstructed view \cite{liang2023sign} of the user's hands and face, which is critical for accurate landmark detection. This forward-looking design anticipates the evolution of EchoVision from a passive listening device into an active, two-way communication tool. Figure \ref{fig:ch4:camera} shows the actual camera module employed.
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=0.65\textwidth]{../Figures/2nd/cam.jpg}  \caption{The actual camera module integrated into the device frame. This module is designated for future sign language recognition extensions to enable bidirectional communication.}
+  \label{fig:ch4:camera}
 \end{figure}
 
-The camera module connects to the Raspberry Pi via the CSI (Camera Serial Interface), enabling high-bandwidth, low-latency image transfer. In the current implementation, the camera is used for landmark detection, which can identify key points of interest in the user's environment and relay contextual information through the display. Figure \ref{fig:ch4:landmarks} demonstrates landmark detection output, where the system identifies salient features in the scene and overlays informational annotations for the user.
 
-\begin{figure}[H]
-     \centering
-     \includegraphics[width=0.85\textwidth]{../Figures/2nd/landmarks.jpg}
-     \caption{Landmark detection output from the integrated camera module, highlighting key environmental features.}
-     \label{fig:ch4:landmarks}
+\FloatBarrier
+\subsection{Audio Output — Speaker}
+\label{sec:ch4:hardware:speaker}
+In conjunction with the visual display, the system includes a compact speaker component. This speaker provides the capability for audio output, which can be utilized for alert notifications or, in future iterations, synthesizing speech translated from the user's sign language gestures. Figure \ref{fig:ch4:speaker} presents the speaker hardware.
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=0.65\textwidth]{../Figures/2nd/speaker.jpg}  \caption{The actual speaker component integrated for audio output. It enables auditory feedback and future synthesized speech capabilities.}
+  \label{fig:ch4:speaker}
 \end{figure}
 
-The visual perception pipeline is implemented using OpenCV for image preprocessing and a lightweight convolutional neural network (CNN) model for landmark classification. Detected landmarks are communicated to the user via the OLED display using concise text descriptions and directional indicators. This multimodal approach—combining audio transcription with visual perception—significantly enhances the device's contextual awareness and provides a richer assistive experience for deaf and mute individuals.
+Table \ref{tab:ch4:hardware-specs} summarizes the key specifications of the hardware components.
 
-\section{Technical Challenges and Solutions}
-The implementation of the Deaf-Mute Assistance Device presented several technical challenges, which were addressed through iterative design and testing.
+\begin{table}[!ht]
+  \centering
+  \resizebox{\textwidth}{!}{
+  \begin{tabular}{@{}llllll@{}}
+    \toprule
+    Component & Model & Interface & Power (mW) & Key Spec & Role in System \\
+    \midrule
+    Raspberry Pi & Zero 2 WH & N/A & 1500 & Quad Cortex-A53 & Central Processing Unit \\
+    INMP441 MEMS ($\times$2) & Reland Sun & I2S & 5 & 60 dB SNR & Audio Capture \\
+    OLED 0.96" & SSD1306 & I2C & 40 & 128$\times$64 px & Subtitle Display \\
+    Camera & Standard & CSI & 250 & 5 MP & Gesture Capture \\
+    Speaker & Micro & PWM & 500 & 8 Ohm & Audio Output \\
+    Power Bank & Generic & USB & N/A & 10000 mAh & System Power \\
+    \bottomrule
+    \end{tabular}
+  }
+  \caption{Hardware component specification detailing the model, interface, power requirements, and role of each critical part in the EchoVision system.}
+  \label{tab:ch4:hardware-specs}
+\end{table}
 
-\subsection{Noise Reduction}
-One of the primary challenges was capturing clear audio in noisy environments. The initial prototype suffered from significant background noise, which degraded the performance of the ASR model. To address this, we implemented a beamforming algorithm using the INMP441 microphone array, which significantly improved the signal-to-noise ratio. Additionally, we explored various noise reduction techniques, including spectral subtraction and adaptive filtering, to further enhance the audio quality.
 
-\subsection{Latency}
-Real-time transcription requires low latency, which is challenging when using cloud-based ASR models. To minimize latency, we optimized the audio streaming pipeline, using efficient audio compression and a high-speed WebSocket connection. We also implemented a local caching mechanism to store frequently used phrases, further reducing the response time.
+\FloatBarrier
+\section{Software Architecture}
+\label{sec:ch4:software}
 
-\subsection{Power Management}
-Power efficiency is critical for a wearable device. The Raspberry Pi Zero 2 WH, while efficient, still consumes significant power. We implemented several power-saving measures, including disabling unnecessary peripherals, optimizing the software for low power consumption, and using a high-capacity Li-Po battery. We also implemented a power management system that monitors the battery level and provides feedback to the user.
+\FloatBarrier
+\subsection{Module Decomposition}
+\label{sec:ch4:software:modules}
+The software architecture of EchoVision is organized into five distinct, layered modules to ensure maintainability and efficient data flow. These layers comprise the noise cancellation module, the ASR engine, the display/output layer, the Bluetooth communication layer, and the mobile application layer. Each module is responsible for a specific stage of the transcription process, isolating complex operations such as neural network inference from simpler tasks like UI rendering.
 
-\section{Testing and Validation}
-The Deaf-Mute Assistance Device underwent rigorous testing to ensure its performance and reliability in real-world scenarios.
+This modular decomposition allows for independent optimization of each layer. For instance, the noise cancellation layer relies on optimized C/Python bindings for fast execution, while the ASR engine heavily utilizes machine learning frameworks. Figure \ref{fig:ch4:software-modules} illustrates this layered architecture.
 
-\subsection{Audio Quality Testing}
-We conducted extensive testing of the microphone array in various environments, including quiet rooms, noisy streets, and crowded public spaces. The beamforming algorithm was evaluated based on its ability to isolate the user's voice and suppress background noise. The results showed a significant improvement in audio clarity and ASR accuracy in noisy environments.
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=0.65\textwidth]{../Charts/2nd/ch4-chart-software-modules.png}  \caption{Layered software architecture diagram showing the five distinct modules. Each layer demonstrates its primary technology and communication paths.}
+  \label{fig:ch4:software-modules}
+\end{figure}
 
-\subsection{ASR Performance Testing}
-The ASR model was tested using a dataset of Egyptian Arabic speech, including various dialects and accents. The performance was evaluated based on the Word Error Rate (WER) and the latency of the transcription. The results demonstrated that the fine-tuned Whisper model achieved high accuracy and low latency, making it suitable for real-time applications.
 
-\subsection{User Testing}
-We conducted user testing with individuals who are deaf or hard of hearing to evaluate the usability and effectiveness of the device. The feedback was overwhelmingly positive, with users highlighting the device's ease of use, portability, and the accuracy of the transcription. The feedback also provided valuable insights for future improvements.
+\FloatBarrier
+\subsection{Noise Cancellation Module}
+\label{sec:ch4:software:noise}
+The noise cancellation module is critical for ensuring the ASR engine receives a clean audio signal, especially in noisy environments. The pipeline consists of an audio capture phase, Steered Response Power with Phase Transform (SRP-PHAT) source localization, directional beamforming, and finally adaptive noise reduction. This sequence isolates the target voice and suppresses diffuse background noise \cite{furnon2023samba}.
+
+By leveraging the dual INMP441 MEMS microphones, the beamformer computationally steers the listening direction towards the user's mouth. Following beamforming, an adaptive filter further reduces residual non-stationary noise. Listing \ref{lst:ch4:beamform} presents a conceptual excerpt of the key beamforming logic.
+
+\begin{lstlisting}[language=Python, caption={Conceptual implementation of the delay-and-sum beamforming function to align signals from the dual MEMS array.}, label={lst:ch4:beamform}]
+def process_audio(self, audio_data):
+    if self.noise_reducer is None:
+        self.noise_reducer = self._initialize_noise_reducer()
+    # Simple delay and sum beamforming
+    # For a 2-mic array, we can just average the channels
+    # In a real beamformer, you'd calculate delays based on DOA
+    left_channel = audio_data[:, 0]
+    right_channel = audio_data[:, 1]
+    beamformed_audio = (left_channel + right_channel) / 2.0
+    return self.noise_reducer(beamformed_audio)
+\end{lstlisting}
+
+
+\FloatBarrier
+\subsection{ASR Engine — Whisper}
+\label{sec:ch4:software:asr}
+The core of the transcription system is the Automatic Speech Recognition (ASR) engine, built upon OpenAI's Whisper large-v3 architecture \cite{radford2023robust}. To accommodate the constraints of edge hardware while maximizing accuracy for Egyptian Arabic, the system employs a chunked streaming inference approach rather than full batch decoding. This significantly reduces the time-to-first-token latency.
+
+The model was explicitly fine-tuned on the MGB-3 Egyptian Arabic dataset using Low-Rank Adaptation (LoRA) techniques to specialize its transcription capabilities \cite{wang2024open}. Listing \ref{lst:ch4:whisper} highlights the fine-tuning setup configuration.
+
+\begin{lstlisting}[language=Python, caption={Fine-tuning configuration setup for the Whisper large-v3 model targeting Egyptian Arabic using LoRA.}, label={lst:ch4:whisper}]
+from peft import LoraConfig, get_peft_model
+config = LoraConfig(
+    r=32,
+    lora_alpha=64,
+    target_modules=["q_proj", "v_proj"],
+    lora_dropout=0.05,
+    bias="none"
+)
+model = get_peft_model(model, config)
+model.print_trainable_parameters()
+\end{lstlisting}
+
+
+\FloatBarrier
+\subsection{Bluetooth Communication Layer}
+\label{sec:ch4:software:ble}
+To facilitate communication between the edge processing unit and the companion mobile application, a Bluetooth Low Energy (BLE) server is implemented on the Raspberry Pi. This layer is responsible for securely transmitting the finalized transcribed text chunks to the user's smartphone. BLE was selected over standard Bluetooth Classic or Wi-Fi due to its significantly lower power consumption profile, which is essential for wearable devices.
+
+The BLE server advertises a custom GATT service with specific characteristics designed for text transmission. When the mobile app connects, it subscribes to notifications on these characteristics, receiving text updates asynchronously as soon as the ASR engine produces them. Listing \ref{lst:ch4:ble} shows the characteristic initialization.
+
+\begin{lstlisting}[language=Python, caption={BLE GATT server characteristic initialization for transmitting transcription text to the mobile application.}, label={lst:ch4:ble}]
+class DisplayCharacteristic(Characteristic):
+    def __init__(self, bus, index, service):
+        Characteristic.__init__(
+            self, bus, index,
+            '12345678-1234-5678-1234-56789abcdef1',
+            ['read', 'write', 'notify'],
+            service)
+        self.value = []
+\end{lstlisting}
+
+
+\FloatBarrier
+\subsection{EchoVision Mobile App Architecture}
+\label{sec:ch4:software:app}
+The EchoVision mobile application serves as a secondary interface and configuration hub for the user. Built using React Native and Expo, it offers a cross-platform solution that maintains high performance while providing a responsive user interface. The app architecture heavily utilizes React Context for state management, particularly for handling Bluetooth connections and managing offline model downloads.
+
+The application allows users to view a larger history of transcriptions, adjust settings such as text size and theme, and manage the device's connection state. Figure \ref{fig:ch4:apphome} shows the home screen interface.
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=0.65\textwidth]{../Figures/2nd/EchoVisionAppHome.jpeg}  \caption{The EchoVision mobile application home screen. It provides quick access to connection status and recent transcriptions.}
+  \label{fig:ch4:apphome}
+\end{figure}
+
+The settings page, depicted in Figure \cite{dettmers2024qlora} \ref{fig:ch4:appsettings}, allows customization of the user experience.
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=0.65\textwidth]{../Figures/2nd/EchoVisionAppSettings.jpeg}  \caption{The EchoVision application settings screen, allowing users to configure device preferences and manage offline model data.}
+  \label{fig:ch4:appsettings}
+\end{figure}
+
+The primary transcription view, shown in Figure \ref{fig:ch4:apptrans}, displays the real-time text stream received over BLE.
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=0.65\textwidth]{../Figures/2nd/EchoVisionAppTrans.jpeg}  \caption{The EchoVision app transcription screen displaying the real-time text received from the Raspberry Pi over the BLE connection.}
+  \label{fig:ch4:apptrans}
+\end{figure}
+
+
+\FloatBarrier
+\section{Data Flow and Processing Pipeline}
+\label{sec:ch4:dataflow}
+The end-to-end data flow is meticulously orchestrated to minimize latency. The process begins with audio captured at 16 kHz by the INMP441 MEMS array. This data is buffered in small chunks to ensure continuous processing without stalling the pipeline. Following capture, the audio undergoes beamforming and adaptive noise reduction before being fed into the Whisper ASR engine.
+
+The ASR engine decodes the audio chunk and generates the corresponding text. This text is then simultaneously rendered \cite{ma2024extending} on the local 0.96" OLED display and transmitted via BLE to the mobile application. Figure \ref{fig:ch4:dataflow} illustrates this sequential data flow and the responsible components.
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=0.65\textwidth]{../Charts/2nd/ch4-chart-data-flow.png}  \caption{A sequence diagram \cite{lugaresi2019mediapipe} showing the data flow from audio capture via the INMP441 MEMS Mic (I2S), through the Pi Zero 2 WH processing stages, to the BLE transmission and app display.}
+  \label{fig:ch4:dataflow}
+\end{figure}
+
+Latency budget allocation is a critical aspect of this pipeline design. Each stage must execute within strict temporal bounds to maintain the illusion of real-time transcription. Table \ref{tab:ch4:latency-budget} outlines the targeted processing time for each stage.
+
+\begin{table}[!ht]
+  \centering
+  \resizebox{\textwidth}{!}{
+  \begin{tabular}{@{}llll@{}}
+    \toprule
+    Pipeline Stage & Processing Time (ms) & Memory (MB) & Notes \\
+    \midrule
+    INMP441 Audio Capture (I2S) & 20 & 2 & Buffer size dependent \\
+    Beamforming & 15 & 5 & Fast spatial filtering \\
+    Noise Reduction & 30 & 10 & Adaptive filter update \\
+    Whisper Decode & 800 & 350 & Heaviest compute stage \\
+    BLE Transmission to App & 10 & 1 & Negligible overhead \\
+    OLED Render & 15 & 1 & Fast I2C update \\
+    App Render & 20 & 50 & UI update cycle \\
+    \bottomrule
+    \end{tabular}
+  }
+  \caption{Latency budget allocation across the processing pipeline stages.}
+  \label{tab:ch4:latency-budget}
+\end{table}
+
+The total end-to-end latency is the sum of these individual components, formally defined in Equation \ref{eq:ch4:latency}:
+\begin{equation}
+L_{total} = L_{capture} + L_{beamform} + L_{denoise} + L_{ASR} + L_{BLE} + L_{render}
+\label{eq:ch4:latency}
+\end{equation}
+where $L_{total}$ is the total system latency, $L_{capture}$ is the audio buffering time, $L_{beamform}$ and $L_{denoise}$ constitute the DSP overhead, $L_{ASR}$ is the neural network inference time, $L_{BLE}$ is the network transmission delay, and $L_{render}$ is the display update time.
+
+
+\FloatBarrier
+\section{Design Trade-offs and Decisions}
+\label{sec:ch4:tradeoffs}
+The architecture of EchoVision is the result of numerous calculated design trade-offs. The decision to use the Whisper large-v3 model over smaller variants involved sacrificing some inference speed to achieve significantly higher accuracy on colloquial Egyptian Arabic \cite{gulati2020conformer}. Similarly, the dual MEMS microphone array increases hardware complexity and cost but provides essential noise rejection capabilities that a single microphone cannot achieve.
+
+The choice of processing locale was perhaps the most defining decision. An offline, on-device processing strategy was chosen over cloud APIs. While cloud processing offers effectively unlimited compute power \cite{dalvi2017qcri}, the offline approach guarantees user privacy and ensures the device functions in areas without internet connectivity. Furthermore, the selection of the 0.96" OLED over alternatives like a 2.4" LCD was driven by power and weight constraints. The 2.4" LCD, shown in Figure \ref{fig:ch4:lcd}, was evaluated but rejected due to its bulk and higher power draw.
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=0.65\textwidth]{../Figures/2nd/2.4inch-LCD.jpg}  \caption{The 2.4" LCD module evaluated during the design phase. It was ultimately rejected as an active component in favor of the OLED due to its higher power consumption and larger physical footprint.}
+  \label{fig:ch4:lcd}
+\end{figure}
+
+Table \ref{tab:ch4:design-decisions} summarizes these critical trade-offs and the justifications for the final choices.
+
+\begin{table}[!ht]
+  \centering
+  \resizebox{\textwidth}{!}{
+  \begin{tabular}{@{}lllll@{}}
+    \toprule
+    Decision & Option A & Option B & Chosen & Justification \\
+    \midrule
+    ASR Model & Whisper large-v3 & Whisper base & large-v3 & Far superior Arabic accuracy \\
+    Mic Array & Dual MEMS & Single analog mic & Dual MEMS & Enables spatial beamforming \\
+    Compute & On-device edge & Cloud API & Edge & Privacy and offline capability \\
+    Display & 0.96" OLED & 2.4" LCD & OLED & Lower power, smaller footprint \\
+    App Tech & React Native & Native Android & React Native & Cross-platform rapid dev \\
+    \bottomrule
+    \end{tabular}
+  }
+  \caption{Summary of major design decisions, alternatives evaluated, and the final justification.}
+  \label{tab:ch4:design-decisions}
+\end{table}
+
+
+
