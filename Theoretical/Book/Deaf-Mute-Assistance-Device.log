@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026/Arch Linux) (preloaded format=pdflatex 2026.5.11)  11 MAY 2026 11:13
+This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026/Arch Linux) (preloaded format=pdflatex 2026.5.11)  16 MAY 2026 13:17
 entering extended mode
  restricted \write18 enabled.
  file:line:error style messages enabled.
@@ -322,7 +322,44 @@ LaTeX Info: Redefining \microtypesetup on input line 3065.
 ) (/usr/share/texmf-dist/tex/latex/l3backend/l3backend-pdftex.def
 File: l3backend-pdftex.def 2025-10-09 L3 backend support: PDF output (pdfTeX)
 \l__color_backend_stack_int=\count316
-) (./Deaf-Mute-Assistance-Device.aux)
+) (./Deaf-Mute-Assistance-Device.aux
+
+LaTeX Warning: Label `tab:ch5:snr_improvement' multiply defined.
+
+
+LaTeX Warning: Label `tab:ch5:wer_vs_snr' multiply defined.
+
+
+LaTeX Warning: Label `tab:ch5:wer_comparison' multiply defined.
+
+
+LaTeX Warning: Label `tab:ch5:error_analysis' multiply defined.
+
+
+LaTeX Warning: Label `tab:ch5:latency_breakdown' multiply defined.
+
+
+LaTeX Warning: Label `tab:ch5:training_metrics' multiply defined.
+
+
+LaTeX Warning: Label `tab:ch5:slr_accuracy_by_class' multiply defined.
+
+
+LaTeX Warning: Label `tab:ch5:slr_robustness' multiply defined.
+
+
+LaTeX Warning: Label `tab:ch5:e2e_system_latency' multiply defined.
+
+
+LaTeX Warning: Label `tab:ch5:rtf_by_environment' multiply defined.
+
+
+LaTeX Warning: Label `tab:ch5:field_test_results' multiply defined.
+
+
+LaTeX Warning: Label `tab:ch5:display_feedback' multiply defined.
+
+)
 \openout1 = `Deaf-Mute-Assistance-Device.aux'.
 
 LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 26.
@@ -414,10 +451,7 @@ LaTeX Info: Redefining \microtypesetup on input line 26.
 Package microtype Info: Generating PDF output.
 Package microtype Info: Character protrusion enabled (level 2).
 Package microtype Info: Using default protrusion set `alltext'.
-Package microtype Info: Automatic font expansion enabled (level 2),
-(microtype)             stretch: 20, shrink: 20, step: 1, non-selected.
-Package microtype Info: Using default expansion set `alltext-nott'.
-Package microtype Info: Patching command `\showhyphens'.
+Package microtype Info: No font expansion.
 Package microtype Info: No adjustment of tracking.
 Package microtype Info: No adjustment of interword spacing.
 Package microtype Info: No adjustment of character kerning.
@@ -425,12 +459,12 @@ Package microtype Info: Redefining babel's language switching commands.
 (/usr/share/texmf-dist/tex/latex/microtype/mt-cmr.cfg
 File: mt-cmr.cfg 2013/05/19 v2.2 microtype config. file: Computer Modern Roman (RS)
 )
-<../Logo/logo_FENG.png, id=213, 853.1875pt x 853.1875pt>
+<../Logo/logo_FENG.png, id=454, 853.1875pt x 853.1875pt>
 File: ../Logo/logo_FENG.png Graphic file (type png)
 <use ../Logo/logo_FENG.png>
 Package pdftex.def Info: ../Logo/logo_FENG.png  used on input line 33.
 (pdftex.def)             Requested size: 85.34978pt x 85.35826pt.
-<../Logo/logo_CCEP.jpeg, id=214, 542.025pt x 376.2858pt>
+<../Logo/logo_CCEP.jpeg, id=455, 542.025pt x 376.2858pt>
 File: ../Logo/logo_CCEP.jpeg Graphic file (type jpg)
 <use ../Logo/logo_CCEP.jpeg>
 Package pdftex.def Info: ../Logo/logo_CCEP.jpeg  used on input line 35.
@@ -448,23 +482,28 @@ l.75 \chapter
 
 ] (./Deaf-Mute-Assistance-Device.toc [3
 
-])
+] [4] [5])
 \tf@toc=\write4
 \openout4 = `Deaf-Mute-Assistance-Device.toc'.
 
- [4] (./Deaf-Mute-Assistance-Device.lof [5
+ [6] (./Deaf-Mute-Assistance-Device.lof [7
 
-])
+]
+Overfull \hbox (2.91014pt too wide) in paragraph at lines 23--23
+ [][] [][]\OT1/cmr/m/n/12 WhisperX pipeline il-lus-trat-ing the VAD, Seg-men-ta-tion, Tran-scrip-tion, and Forced 
+ []
+
+[8])
 \tf@lof=\write5
 \openout5 = `Deaf-Mute-Assistance-Device.lof'.
 
- [6] (./Deaf-Mute-Assistance-Device.lot)
+ [9] (./Deaf-Mute-Assistance-Device.lot [10
+
+])
 \tf@lot=\write6
 \openout6 = `Deaf-Mute-Assistance-Device.lot'.
 
- [7
-
-] [8
+ [11] [12
 
 
 pdfTeX warning (ext4): destination with the same identifier (name{table.0.1}) has been already used, duplicate ignored
@@ -473,295 +512,320 @@ pdfTeX warning (ext4): destination with the same identifier (name{table.0.1}) ha
 l.131 \newpage
               ]
 Underfull \hbox (badness 10000) in paragraph at lines 183--183
-[]\OT1/cmr/m/n/12 (+20) Micro-Electro-Mechanical Sys-
+[]\OT1/cmr/m/n/12 Micro-Electro-Mechanical Sys-
  []
 
-[9
+[13
 pdfTeX warning (ext4): destination with the same identifier (name{table.0.2}) has been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
 l.189 \chapter
               {Introduction}]
 Chapter 1.
-[10
+[14
 
 ]
-<../Figures/1nd/Paper03_page05.png, id=426, 888.31876pt x 182.6825pt>
+<../Figures/1nd/Paper03_page05.png, id=854, 888.31876pt x 182.6825pt>
 File: ../Figures/1nd/Paper03_page05.png Graphic file (type png)
 <use ../Figures/1nd/Paper03_page05.png>
 Package pdftex.def Info: ../Figures/1nd/Paper03_page05.png  used on input line 202.
 (pdftex.def)             Requested size: 435.32419pt x 89.52356pt.
- [11
+ [15
 pdfTeX warning (ext4): destination with the same identifier (name{figure.1.1}) has been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
 l.226 
        <../Figures/1nd/Paper03_page05.png (PNG copy)>]
-<../Figures/1nd/Paper11_page08.jpg, id=437, 342.27875pt x 447.6725pt>
+<../Figures/1nd/Paper11_page08.jpg, id=865, 342.27875pt x 447.6725pt>
 File: ../Figures/1nd/Paper11_page08.jpg Graphic file (type jpg)
 <use ../Figures/1nd/Paper11_page08.jpg>
 Package pdftex.def Info: ../Figures/1nd/Paper11_page08.jpg  used on input line 229.
 (pdftex.def)             Requested size: 386.95894pt x 506.15092pt.
- [12
+ [16
 pdfTeX warning (ext4): destination with the same identifier (name{figure.1.2}) has been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
 l.244 
-       <../Figures/1nd/Paper11_page08.jpg>] [13]
-<../Figures/1nd/Paper02_page02.png, id=466, 803.0pt x 297.11pt>
+       <../Figures/1nd/Paper11_page08.jpg>] [17]
+<../Figures/1nd/Paper02_page02.png, id=892, 803.0pt x 297.11pt>
 File: ../Figures/1nd/Paper02_page02.png Graphic file (type png)
 <use ../Figures/1nd/Paper02_page02.png>
 Package pdftex.def Info: ../Figures/1nd/Paper02_page02.png  used on input line 262.
 (pdftex.def)             Requested size: 386.95894pt x 143.17786pt.
- [14
+ [18
 pdfTeX warning (ext4): destination with the same identifier (name{figure.1.3}) has been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
 l.281     \item \textbf
-                       {Social Impact:} It directly improves the quality of ... <../Figures/1nd/Paper02_page02.png (PNG copy)>] [15]
+                       {Social Impact:} It directly improves the quality of ... <../Figures/1nd/Paper02_page02.png (PNG copy)>] [19]
 Chapter 2.
-[16
+[20
 
 ]
-<../Figures/1nd/Paper11_page04.jpg, id=497, 599.99156pt x 530.73282pt>
+<../Figures/1nd/Paper11_page04.jpg, id=923, 599.99156pt x 530.73282pt>
 File: ../Figures/1nd/Paper11_page04.jpg Graphic file (type jpg)
 <use ../Figures/1nd/Paper11_page04.jpg>
 Package pdftex.def Info: ../Figures/1nd/Paper11_page04.jpg  used on input line 326.
 (pdftex.def)             Requested size: 386.95894pt x 342.29979pt.
- [17
+ [21
 pdfTeX warning (ext4): destination with the same identifier (name{figure.2.1}) has been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
 l.335 M
        ore adaptive methods involve \textbf{Adaptive Filtering}, utilizing a... <../Figures/1nd/Paper11_page04.jpg>]
-<../Figures/1nd/Paper13_page15.png, id=506, 1307.63531pt x 993.7125pt>
+<../Figures/1nd/Paper13_page15.png, id=933, 1307.63531pt x 993.7125pt>
 File: ../Figures/1nd/Paper13_page15.png Graphic file (type png)
 <use ../Figures/1nd/Paper13_page15.png>
 Package pdftex.def Info: ../Figures/1nd/Paper13_page15.png  used on input line 340.
 (pdftex.def)             Requested size: 386.95894pt x 294.05241pt.
- [18
+ [22
 pdfTeX warning (ext4): destination with the same identifier (name{figure.2.2}) has been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
 l.352 
-       <../Figures/1nd/Paper13_page15.png>] [19]
-<../Figures/1nd/Paper11_page10.jpg, id=524, 600.74437pt x 602.25pt>
+       <../Figures/1nd/Paper13_page15.png>] [23]
+<../Figures/1nd/Paper11_page10.jpg, id=950, 600.74437pt x 602.25pt>
 File: ../Figures/1nd/Paper11_page10.jpg Graphic file (type jpg)
 <use ../Figures/1nd/Paper11_page10.jpg>
 Package pdftex.def Info: ../Figures/1nd/Paper11_page10.jpg  used on input line 381.
 (pdftex.def)             Requested size: 386.95894pt x 387.93825pt.
- [20]
+ [24]
 Underfull \hbox (badness 10000) in paragraph at lines 392--392
-\OT1/cmr/bx/n/12 (+20) Recog-ni-tion
+[]\OT1/cmr/bx/n/12 Robust
  []
 
 
 Underfull \hbox (badness 10000) in paragraph at lines 392--392
-\OT1/cmr/bx/n/12 (+20) via Large-
+\OT1/cmr/bx/n/12 ni-tion via
  []
 
 
 Underfull \hbox (badness 10000) in paragraph at lines 392--392
-\OT1/cmr/bx/n/12 (+20) Scale Weak
+\OT1/cmr/bx/n/12 Large-Scale
+ []
+
+
+Underfull \hbox (badness 1859) in paragraph at lines 392--392
+[]\OT1/cmr/m/n/12 Large-scale weak su-
  []
 
 
 Underfull \hbox (badness 10000) in paragraph at lines 392--392
-\OT1/cmr/m/n/12 (+20) of mul-ti-task data.
+\OT1/cmr/m/n/12 of mul-ti-task data.
  []
 
 
 Underfull \hbox (badness 10000) in paragraph at lines 392--393
-[]\OT1/cmr/m/n/12 (+20) State-of-the-art
+[]\OT1/cmr/m/n/12 State-of-the-art
  []
 
 
 Underfull \hbox (badness 10000) in paragraph at lines 392--393
-\OT1/cmr/m/n/12 (+20) ro-bust-ness; weak
+\OT1/cmr/m/n/12 per-vi-sion gen-er-al-izes
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 392--393
+\OT1/cmr/m/n/12 bet-ter than small-
  []
 
 
 Underfull \hbox (badness 10000) in paragraph at lines 394--394
-\OT1/cmr/bx/n/12 (+20) mark-ing of
+\OT1/cmr/bx/n/12 mark-ing of
  []
 
 
 Underfull \hbox (badness 10000) in paragraph at lines 394--394
-\OT1/cmr/bx/n/12 (+20) Whis-per on
+\OT1/cmr/bx/n/12 Whis-per on
  []
 
 
 Underfull \hbox (badness 10000) in paragraph at lines 394--394
-\OT1/cmr/bx/n/12 (+20) Di-verse Ara-
+\OT1/cmr/bx/n/12 Di-verse Ara-
  []
 
 
 Underfull \hbox (badness 10000) in paragraph at lines 394--394
-\OT1/cmr/bx/n/12 (+20) bic Speech
+\OT1/cmr/bx/n/12 bic Speech
  []
 
 
 Underfull \hbox (badness 10000) in paragraph at lines 394--394
-\OT1/cmr/bx/n/12 (+20) Recog-ni-tion
+\OT1/cmr/bx/n/12 Recog-ni-tion
  []
 
 
 Underfull \hbox (badness 10000) in paragraph at lines 394--394
-[]\OT1/cmr/m/n/12 (+20) Zero-shot & fine-
+[]\OT1/cmr/m/n/12 Zero-shot & fine-
  []
 
 
 Underfull \hbox (badness 10000) in paragraph at lines 394--394
-\OT1/cmr/m/n/12 (+20) tuning on MGB-2,
- []
-
-
-Underfull \hbox (badness 7888) in paragraph at lines 396--396
-[]\OT1/cmr/bx/n/12 (+20) CAN WHIS-
+\OT1/cmr/m/n/12 tuning on MGB-2,
  []
 
 
 Underfull \hbox (badness 10000) in paragraph at lines 396--396
-\OT1/cmr/bx/n/12 (+20) PER PER-
+[]\OT1/cmr/bx/n/12 CAN WHIS-
  []
 
 
 Underfull \hbox (badness 10000) in paragraph at lines 396--396
-\OT1/cmr/bx/n/12 (+20) FORM
+\OT1/cmr/bx/n/12 PER PER-
  []
 
 
 Underfull \hbox (badness 10000) in paragraph at lines 396--396
-\OT1/cmr/bx/n/12 (+20) SPEECH-
+\OT1/cmr/bx/n/12 FORM
  []
 
 
 Underfull \hbox (badness 10000) in paragraph at lines 396--396
-\OT1/cmr/bx/n/12 (+20) BASED IN-
+\OT1/cmr/bx/n/12 SPEECH-
  []
 
 
 Underfull \hbox (badness 10000) in paragraph at lines 396--396
-\OT1/cmr/bx/n/12 (+20) CONTEXT
+\OT1/cmr/bx/n/12 BASED IN-
  []
 
 
 Underfull \hbox (badness 10000) in paragraph at lines 396--396
-\OT1/cmr/bx/n/12 (+20) LEARN-ING
+\OT1/cmr/bx/n/12 CONTEXT
  []
 
 
 Underfull \hbox (badness 10000) in paragraph at lines 396--396
-[]\OT1/cmr/m/n/12 (+20) Speech-based In-
+\OT1/cmr/bx/n/12 LEARN-ING
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 396--396
+[]\OT1/cmr/m/n/12 Speech-based In-
  []
 
 
 Underfull \hbox (badness 10000) in paragraph at lines 396--397
-[]\OT1/cmr/m/n/12 (+20) Significant WER
+[]\OT1/cmr/m/n/12 Significant WER
+ []
+
+
+Underfull \hbox (badness 1668) in paragraph at lines 396--397
+\OT1/cmr/m/n/12 re-duc-tion for di-alect
  []
 
 
 Underfull \hbox (badness 10000) in paragraph at lines 396--397
-\OT1/cmr/m/n/12 (+20) adap-ta-tion with-out
+\OT1/cmr/m/n/12 adap-ta-tion with-out
  []
 
-[21
+[25
 pdfTeX warning (ext4): destination with the same identifier (name{figure.2.3}) has been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
 l.402 
        <../Figures/1nd/Paper11_page10.jpg>]
-<../Figures/1nd/Paper09_page04.jpg, id=541, 678.535pt x 339.2675pt>
+<../Figures/1nd/Paper09_page04.jpg, id=968, 678.535pt x 339.2675pt>
 File: ../Figures/1nd/Paper09_page04.jpg Graphic file (type jpg)
 <use ../Figures/1nd/Paper09_page04.jpg>
 Package pdftex.def Info: ../Figures/1nd/Paper09_page04.jpg  used on input line 409.
 (pdftex.def)             Requested size: 386.95894pt x 193.47766pt.
- [22
+ [26
 pdfTeX warning (ext4): destination with the same identifier (name{table.2.1}) has been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
 l.413 
       ]
 Underfull \hbox (badness 10000) in paragraph at lines 420--420
-[]\OT1/cmr/bx/n/12 (+20) Investigation
+[]\OT1/cmr/bx/n/12 Investigation
  []
 
 
 Underfull \hbox (badness 10000) in paragraph at lines 420--420
-\OT1/cmr/bx/n/12 (+20) of Whis-per
+\OT1/cmr/bx/n/12 of Whis-per
  []
 
 
 Underfull \hbox (badness 10000) in paragraph at lines 420--420
-\OT1/cmr/bx/n/12 (+20) ASR Hal-
+\OT1/cmr/bx/n/12 ASR Hal-
  []
 
 
 Underfull \hbox (badness 10000) in paragraph at lines 420--420
-\OT1/cmr/bx/n/12 (+20) lu-ci-na-tions
+\OT1/cmr/bx/n/12 lu-ci-na-tions
  []
 
 
 Underfull \hbox (badness 10000) in paragraph at lines 420--420
-\OT1/cmr/bx/n/12 (+20) In-duced by
+\OT1/cmr/bx/n/12 In-duced by
  []
 
 
 Underfull \hbox (badness 10000) in paragraph at lines 420--420
-\OT1/cmr/bx/n/12 (+20) Non-Speech
+\OT1/cmr/bx/n/12 Non-Speech
  []
 
 
-Underfull \hbox (badness 1596) in paragraph at lines 420--420
-[]\OT1/cmr/m/n/12 (+20) Analyzed out-put on
+Underfull \hbox (badness 7888) in paragraph at lines 420--420
+[]\OT1/cmr/m/n/12 Hallucination Anal-y-
+ []
+
+
+Underfull \hbox (badness 2707) in paragraph at lines 420--420
+[]\OT1/cmr/m/n/12 Analyzed out-put on
  []
 
 
 Underfull \hbox (badness 10000) in paragraph at lines 420--420
-\OT1/cmr/m/n/12 (+20) non-speech au-dio;
+\OT1/cmr/m/n/12 non-speech au-dio;
  []
 
 
 Underfull \hbox (badness 10000) in paragraph at lines 420--420
-\OT1/cmr/m/n/12 (+20) "Bag of Hal-lu-ci-na-
+\OT1/cmr/m/n/12 "Bag of Hal-lu-ci-na-
  []
 
 
-Underfull \hbox (badness 1253) in paragraph at lines 420--421
-[]\OT1/cmr/m/n/12 (+20) Post-processing fil-ter
+Underfull \hbox (badness 3861) in paragraph at lines 420--421
+[]\OT1/cmr/m/n/12 Post-processing fil-ter
  []
 
 
-Underfull \hbox (badness 3679) in paragraph at lines 420--421
-\OT1/cmr/m/n/12 (+20) based on rep-e-ti-tion
+Underfull \hbox (badness 5446) in paragraph at lines 420--421
+\OT1/cmr/m/n/12 based on rep-e-ti-tion
  []
 
 
 Underfull \hbox (badness 10000) in paragraph at lines 422--422
-[]\OT1/cmr/bx/n/12 (+20) ASR Er-ror
+[]\OT1/cmr/bx/n/12 ASR Er-ror
  []
 
 
 Underfull \hbox (badness 10000) in paragraph at lines 422--422
-\OT1/cmr/bx/n/12 (+20) Cor-rec-tion
+\OT1/cmr/bx/n/12 Cor-rec-tion
  []
 
 
 Underfull \hbox (badness 10000) in paragraph at lines 422--422
-\OT1/cmr/bx/n/12 (+20) us-ing Large
+\OT1/cmr/bx/n/12 us-ing Large
  []
 
 
 Underfull \hbox (badness 10000) in paragraph at lines 422--422
-\OT1/cmr/bx/n/12 (+20) Lan-guage
+\OT1/cmr/bx/n/12 Lan-guage
  []
 
 
 Underfull \hbox (badness 10000) in paragraph at lines 422--423
-[]\OT1/cmr/m/n/12 (+20) LLMs cor-rect pho-
+[]\OT1/cmr/m/n/12 LLMs cor-rect pho-
  []
 
-[23
+
+Underfull \hbox (badness 1655) in paragraph at lines 422--423
+\OT1/cmr/m/n/12 netic/semantic er-rors
+ []
+
+[27
 pdfTeX warning (ext4): destination with the same identifier (name{figure.2.4}) has been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
@@ -772,112 +836,122 @@ pdfTeX warning (ext4): destination with the same identifier (name{table.2.2}) ha
                                                   \__shipout_drop_firstpage_...
 l.443 
        <../Figures/1nd/Paper09_page04.jpg>]
-<../Figures/1nd/Paper22_page02.jpg, id=556, 831.105pt x 438.63875pt>
+<../Figures/1nd/Paper22_page02.jpg, id=983, 831.105pt x 438.63875pt>
 File: ../Figures/1nd/Paper22_page02.jpg Graphic file (type jpg)
 <use ../Figures/1nd/Paper22_page02.jpg>
 Package pdftex.def Info: ../Figures/1nd/Paper22_page02.jpg  used on input line 446.
 (pdftex.def)             Requested size: 386.95894pt x 204.22594pt.
 
 Underfull \hbox (badness 10000) in paragraph at lines 458--458
-\OT1/cmr/bx/n/12 (+20) per into
+\OT1/cmr/bx/n/12 per into
  []
 
 
 Underfull \hbox (badness 10000) in paragraph at lines 458--458
-\OT1/cmr/bx/n/12 (+20) Real-Time
+\OT1/cmr/bx/n/12 Real-Time
  []
 
 
 Underfull \hbox (badness 10000) in paragraph at lines 458--458
-\OT1/cmr/bx/n/12 (+20) Tran-scrip-tion
+\OT1/cmr/bx/n/12 Tran-scrip-tion
  []
 
 
 Underfull \hbox (badness 10000) in paragraph at lines 458--458
-[]\OT1/cmr/m/n/12 (+20) Streaming La-
+[]\OT1/cmr/m/n/12 Streaming La-
  []
 
 
 Underfull \hbox (badness 10000) in paragraph at lines 458--458
-[]\OT1/cmr/m/n/12 (+20) "Whisper-Streaming"
+[]\OT1/cmr/m/n/12 "Whisper-Streaming"
  []
 
 
 Underfull \hbox (badness 10000) in paragraph at lines 458--458
-\OT1/cmr/m/n/12 (+20) with Lo-calA-gree-ment
+\OT1/cmr/m/n/12 with Lo-calA-gree-ment
  []
 
 
 Underfull \hbox (badness 10000) in paragraph at lines 460--460
-[]\OT1/cmr/bx/n/12 (+20) Adapting
+[]\OT1/cmr/bx/n/12 Adapting
  []
 
 
 Underfull \hbox (badness 10000) in paragraph at lines 460--460
-\OT1/cmr/bx/n/12 (+20) Whis-per for
+\OT1/cmr/bx/n/12 Whis-per for
  []
 
 
 Underfull \hbox (badness 10000) in paragraph at lines 460--460
-\OT1/cmr/bx/n/12 (+20) Stream-ing
+\OT1/cmr/bx/n/12 Stream-ing
  []
 
 
 Underfull \hbox (badness 10000) in paragraph at lines 460--460
-\OT1/cmr/bx/n/12 (+20) ni-tion via
+\OT1/cmr/bx/n/12 ni-tion via
  []
 
 
-Underfull \hbox (badness 1062) in paragraph at lines 460--460
-\OT1/cmr/bx/n/12 (+20) Two-Pass De-
- []
-
-
-Underfull \hbox (badness 6380) in paragraph at lines 460--460
-[]\OT1/cmr/m/n/12 (+20) Native Stream-
+Underfull \hbox (badness 2409) in paragraph at lines 460--460
+\OT1/cmr/bx/n/12 Two-Pass De-
  []
 
 
 Underfull \hbox (badness 10000) in paragraph at lines 460--460
-\OT1/cmr/m/n/12 (+20) CTC/Attention with
+[]\OT1/cmr/m/n/12 Native Stream-
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 460--460
+\OT1/cmr/m/n/12 CTC/Attention with
  []
 
 
 Underfull \hbox (badness 10000) in paragraph at lines 462--462
-[]\OT1/cmr/bx/n/12 (+20) WhisperX
+[]\OT1/cmr/bx/n/12 WhisperX
  []
 
 
 Underfull \hbox (badness 10000) in paragraph at lines 462--462
-\OT1/cmr/bx/n/12 (+20) Time-
+\OT1/cmr/bx/n/12 Time-
  []
 
 
 Underfull \hbox (badness 10000) in paragraph at lines 462--462
-\OT1/cmr/bx/n/12 (+20) Accurate
- []
-
-
-Underfull \hbox (badness 5316) in paragraph at lines 462--462
-\OT1/cmr/bx/n/12 (+20) Speech Tran-
+\OT1/cmr/bx/n/12 Accurate
  []
 
 
 Underfull \hbox (badness 10000) in paragraph at lines 462--462
-\OT1/cmr/bx/n/12 (+20) scrip-tion of
+\OT1/cmr/bx/n/12 Speech Tran-
  []
 
 
 Underfull \hbox (badness 10000) in paragraph at lines 462--462
-\OT1/cmr/bx/n/12 (+20) Long-Form
+\OT1/cmr/bx/n/12 scrip-tion of
  []
 
 
 Underfull \hbox (badness 10000) in paragraph at lines 462--462
-[]\OT1/cmr/m/n/12 (+20) "WhisperX": VAD
+\OT1/cmr/bx/n/12 Long-Form
  []
 
-[24
+
+Underfull \hbox (badness 10000) in paragraph at lines 462--462
+[]\OT1/cmr/m/n/12 Long-form
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 462--462
+\OT1/cmr/m/n/12 men-ta-tion + Forced
+ []
+
+
+Underfull \hbox (badness 1286) in paragraph at lines 462--463
+[]\OT1/cmr/m/n/12 SOTA times-tamp ac-cu-
+ []
+
+[28
 pdfTeX warning (ext4): destination with the same identifier (name{figure.2.5}) has been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
@@ -888,205 +962,230 @@ pdfTeX warning (ext4): destination with the same identifier (name{table.2.3}) ha
                                                   \__shipout_drop_firstpage_...
 l.478 
        <../Figures/1nd/Paper22_page02.jpg>]
-<../Figures/1nd/Paper13_page07.png, id=569, 666.99188pt x 650.43pt>
+<../Figures/1nd/Paper13_page07.png, id=995, 666.99188pt x 650.43pt>
 File: ../Figures/1nd/Paper13_page07.png Graphic file (type png)
 <use ../Figures/1nd/Paper13_page07.png>
 Package pdftex.def Info: ../Figures/1nd/Paper13_page07.png  used on input line 481.
 (pdftex.def)             Requested size: 338.5863pt x 330.1865pt.
 
 Underfull \hbox (badness 10000) in paragraph at lines 490--490
-[]\OT1/cmr/bx/n/12 (+20) Hardware
+[]\OT1/cmr/bx/n/12 Hardware
  []
 
 
 Underfull \hbox (badness 10000) in paragraph at lines 492--492
-[]\OT1/cmr/bx/n/12 (+20) Enhancing
- []
-
-
-Underfull \hbox (badness 1721) in paragraph at lines 492--492
-\OT1/cmr/bx/n/12 (+20) Based on an
+[]\OT1/cmr/bx/n/12 Enhancing
  []
 
 
 Underfull \hbox (badness 10000) in paragraph at lines 492--492
-\OT1/cmr/bx/n/12 (+20) phone Ar-ray
+\OT1/cmr/bx/n/12 Speech Sig-
  []
 
 
-Underfull \hbox (badness 1845) in paragraph at lines 492--492
-\OT1/cmr/bx/n/12 (+20) the In-com-ing
+Underfull \hbox (badness 10000) in paragraph at lines 492--492
+\OT1/cmr/bx/n/12 nals Based
  []
 
 
-Underfull \hbox (badness 7064) in paragraph at lines 494--494
-[]\OT1/cmr/bx/n/12 (+20) Active Noise
+Underfull \hbox (badness 10000) in paragraph at lines 492--492
+\OT1/cmr/bx/n/12 Mi-cro-phone
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 492--492
+\OT1/cmr/bx/n/12 Ar-ray and
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 492--492
+\OT1/cmr/bx/n/12 fer-ences in
+ []
+
+
+Underfull \hbox (badness 3579) in paragraph at lines 492--492
+\OT1/cmr/bx/n/12 the In-com-ing
  []
 
 
 Underfull \hbox (badness 10000) in paragraph at lines 494--494
-\OT1/cmr/bx/n/12 (+20) Can-cel-la-tion
+[]\OT1/cmr/bx/n/12 Active Noise
  []
 
 
 Underfull \hbox (badness 10000) in paragraph at lines 494--494
-\OT1/cmr/bx/n/12 (+20) with MEMS
+\OT1/cmr/bx/n/12 Can-cel-la-tion
  []
 
 
 Underfull \hbox (badness 10000) in paragraph at lines 494--494
-\OT1/cmr/bx/n/12 (+20) Res-o-nant
+\OT1/cmr/bx/n/12 with MEMS
  []
 
 
 Underfull \hbox (badness 10000) in paragraph at lines 494--494
-\OT1/cmr/bx/n/12 (+20) Mi-cro-phone
+\OT1/cmr/bx/n/12 Res-o-nant
  []
 
 
-Underfull \hbox (badness 6110) in paragraph at lines 496--496
-[]\OT1/cmr/bx/n/12 (+20) Sound Lo-cal-
+Underfull \hbox (badness 10000) in paragraph at lines 494--494
+\OT1/cmr/bx/n/12 Mi-cro-phone
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 496--496
-\OT1/cmr/bx/n/12 (+20) iza-tion and
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 496--496
-\OT1/cmr/bx/n/12 (+20) Speech En-
+Underfull \hbox (badness 10000) in paragraph at lines 494--494
+[]\OT1/cmr/m/n/12 MEMS Res-o-
  []
 
 
 Underfull \hbox (badness 10000) in paragraph at lines 496--496
-\OT1/cmr/bx/n/12 (+20) hance-ment
+[]\OT1/cmr/bx/n/12 Sound Lo-cal-
  []
 
 
 Underfull \hbox (badness 10000) in paragraph at lines 496--496
-\OT1/cmr/bx/n/12 (+20) Al-go-rithm
+\OT1/cmr/bx/n/12 iza-tion and
  []
 
 
 Underfull \hbox (badness 10000) in paragraph at lines 496--496
-\OT1/cmr/bx/n/12 (+20) Microphone
+\OT1/cmr/bx/n/12 Speech En-
  []
 
-[25
+
+Underfull \hbox (badness 10000) in paragraph at lines 496--496
+\OT1/cmr/bx/n/12 on Dual-
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 496--496
+\OT1/cmr/bx/n/12 Microphone
+ []
+
+[29
 pdfTeX warning (ext4): destination with the same identifier (name{figure.2.6}) has been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
 l.502 
-       <../Figures/1nd/Paper13_page07.png>] [26
+       <../Figures/1nd/Paper13_page07.png>] [30
 pdfTeX warning (ext4): destination with the same identifier (name{table.2.4}) has been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
 l.513     \item \cite
                      {machacek2023turning} and \cite{zhou2025adapting} offer...]
 Underfull \hbox (badness 10000) in paragraph at lines 526--526
-[]\OT1/cmr/bx/n/12 (+20) Accuracy
+[]\OT1/cmr/bx/n/12 Accuracy
  []
 
 
 Underfull \hbox (badness 10000) in paragraph at lines 526--526
-[]\OT1/cmr/m/n/12 (+20) High (State-of-
+[]\OT1/cmr/m/n/12 High (State-of-
  []
 
 
-Underfull \hbox (badness 1048) in paragraph at lines 528--529
-[]\OT1/cmr/m/n/12 (+20) Low (Lo-cal de-
+Underfull \hbox (badness 10000) in paragraph at lines 528--528
+[]\OT1/cmr/m/n/12 Moderate
  []
 
 
-Underfull \hbox (badness 4429) in paragraph at lines 530--530
-[]\OT1/cmr/bx/n/12 (+20) Offline Ca-pa-
+Underfull \hbox (badness 10000) in paragraph at lines 528--528
+\OT1/cmr/m/n/12 (Batch in-fer-
+ []
+
+
+Underfull \hbox (badness 1648) in paragraph at lines 528--529
+[]\OT1/cmr/m/n/12 Low (Lo-cal de-
+ []
+
+
+Underfull \hbox (badness 7362) in paragraph at lines 530--530
+[]\OT1/cmr/bx/n/12 Offline Ca-pa-
  []
 
 
 Underfull \hbox (badness 10000) in paragraph at lines 532--532
-[]\OT1/cmr/m/n/12 (+20) Free (Open
+[]\OT1/cmr/m/n/12 Free (Open
  []
 
 
 Underfull \hbox (badness 10000) in paragraph at lines 534--535
-[]\OT1/cmr/m/n/12 (+20) Low (Needs
+[]\OT1/cmr/m/n/12 Low (Needs
  []
 
-[27
+[31
 pdfTeX warning (ext4): destination with the same identifier (name{table.2.5}) has been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
 l.552 
-      ] [28]
-<../Figures/1nd/Paper17_page23.png, id=614, 725.71124pt x 545.03625pt>
+      ] [32]
+<../Figures/1nd/Paper17_page23.png, id=1041, 725.71124pt x 545.03625pt>
 File: ../Figures/1nd/Paper17_page23.png Graphic file (type png)
 <use ../Figures/1nd/Paper17_page23.png>
 Package pdftex.def Info: ../Figures/1nd/Paper17_page23.png  used on input line 574.
 (pdftex.def)             Requested size: 386.95894pt x 290.62263pt.
-<../Figures/1nd/Paper21_page04.jpg, id=620, 831.105pt x 448.67625pt>
+<../Figures/1nd/Paper21_page04.jpg, id=1047, 831.105pt x 448.67625pt>
 File: ../Figures/1nd/Paper21_page04.jpg Graphic file (type jpg)
 <use ../Figures/1nd/Paper21_page04.jpg>
 Package pdftex.def Info: ../Figures/1nd/Paper21_page04.jpg  used on input line 583.
 (pdftex.def)             Requested size: 386.95894pt x 208.8993pt.
- [29
+ [33
 pdfTeX warning (ext4): destination with the same identifier (name{figure.2.7}) has been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
 l.587 
        <../Figures/1nd/Paper17_page23.png>]
-<../Figures/1nd/Paper22_page06.jpg, id=630, 626.34pt x 1059.96pt>
+<../Figures/1nd/Paper22_page06.jpg, id=1057, 626.34pt x 1059.96pt>
 File: ../Figures/1nd/Paper22_page06.jpg Graphic file (type jpg)
 <use ../Figures/1nd/Paper22_page06.jpg>
 Package pdftex.def Info: ../Figures/1nd/Paper22_page06.jpg  used on input line 590.
 (pdftex.def)             Requested size: 386.95894pt x 654.87175pt.
- [30
+ [34
 pdfTeX warning (ext4): destination with the same identifier (name{figure.2.8}) has been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
 l.594     \item \textbf
-                       {Post-Processing:} An LLM-based error correction modu... <../Figures/1nd/Paper21_page04.jpg>] [31
+                       {Post-Processing:} An LLM-based error correction modu... <../Figures/1nd/Paper21_page04.jpg>] [35
 pdfTeX warning (ext4): destination with the same identifier (name{figure.2.9}) has been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
 l.595     \item \textbf
-                       {Visualization:} The final text is transmitted to the... <../Figures/1nd/Paper22_page06.jpg>] [32]
+                       {Visualization:} The final text is transmitted to the... <../Figures/1nd/Paper22_page06.jpg>] [36]
 Chapter 3.
-<../Figures/1nd/Paper03_page03.png, id=652, 479.7925pt x 308.15125pt>
+<../Figures/1nd/Paper03_page03.png, id=1079, 479.7925pt x 308.15125pt>
 File: ../Figures/1nd/Paper03_page03.png Graphic file (type png)
 <use ../Figures/1nd/Paper03_page03.png>
 Package pdftex.def Info: ../Figures/1nd/Paper03_page03.png  used on input line 614.
 (pdftex.def)             Requested size: 386.95894pt x 248.52907pt.
-[33
+[37
 
 ]
-<../Charts/1nd/plantuml_flowchart_for_the_whole_project.png, id=663, 692.5875pt x 644.4075pt>
+<../Charts/1nd/plantuml_flowchart_for_the_whole_project.png, id=1090, 692.5875pt x 644.4075pt>
 File: ../Charts/1nd/plantuml_flowchart_for_the_whole_project.png Graphic file (type png)
 <use ../Charts/1nd/plantuml_flowchart_for_the_whole_project.png>
 Package pdftex.def Info: ../Charts/1nd/plantuml_flowchart_for_the_whole_project.png  used on input line 627.
 (pdftex.def)             Requested size: 435.32419pt x 405.04475pt.
- [34
+ [38
 pdfTeX warning (ext4): destination with the same identifier (name{figure.3.1}) has been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
 l.631 
-       <../Figures/1nd/Paper03_page03.png (PNG copy)>] [35
+       <../Figures/1nd/Paper03_page03.png (PNG copy)>] [39
 pdfTeX warning (ext4): destination with the same identifier (name{figure.3.2}) has been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
 l.642 
        <../Charts/1nd/plantuml_flowchart_for_the_whole_project.png>]
-<../Figures/2nd/EchoVisionAppHome.jpeg, id=674, 719.68875pt x 1535.7375pt>
+<../Figures/2nd/EchoVisionAppHome.jpeg, id=1101, 719.68875pt x 1535.7375pt>
 File: ../Figures/2nd/EchoVisionAppHome.jpeg Graphic file (type jpg)
 <use ../Figures/2nd/EchoVisionAppHome.jpeg>
 Package pdftex.def Info: ../Figures/2nd/EchoVisionAppHome.jpeg  used on input line 647.
 (pdftex.def)             Requested size: 185.0141pt x 394.80655pt.
-<../Figures/2nd/EchoVisionAppTrans.jpeg, id=675, 1445.4pt x 3068.46375pt>
+<../Figures/2nd/EchoVisionAppTrans.jpeg, id=1102, 1445.4pt x 3068.46375pt>
 File: ../Figures/2nd/EchoVisionAppTrans.jpeg Graphic file (type jpg)
 <use ../Figures/2nd/EchoVisionAppTrans.jpeg>
 Package pdftex.def Info: ../Figures/2nd/EchoVisionAppTrans.jpeg  used on input line 652.
 (pdftex.def)             Requested size: 185.0141pt x 392.73393pt.
- [36
+ [40
 pdfTeX warning (ext4): destination with the same identifier (name{figure.3.3}) has been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
@@ -1102,88 +1201,460 @@ pdfTeX warning (ext4): destination with the same identifier (name{figure.3.5}) h
                                                   \__shipout_drop_firstpage_...
 l.675 
        <../Figures/2nd/EchoVisionAppHome.jpeg> <../Figures/2nd/EchoVisionAppTrans.jpeg>]
-<../Figures/1nd/Paper20_page02.jpg, id=686, 780.9175pt x 619.31375pt>
+<../Figures/1nd/Paper20_page02.jpg, id=1111, 780.9175pt x 619.31375pt>
 File: ../Figures/1nd/Paper20_page02.jpg Graphic file (type jpg)
 <use ../Figures/1nd/Paper20_page02.jpg>
 Package pdftex.def Info: ../Figures/1nd/Paper20_page02.jpg  used on input line 678.
 (pdftex.def)             Requested size: 386.95894pt x 306.87782pt.
-<../Figures/1nd/Paper12_page01.jpg, id=689, 623.32875pt x 203.25937pt>
+<../Figures/1nd/Paper12_page01.jpg, id=1114, 623.32875pt x 203.25937pt>
 File: ../Figures/1nd/Paper12_page01.jpg Graphic file (type jpg)
 <use ../Figures/1nd/Paper12_page01.jpg>
 Package pdftex.def Info: ../Figures/1nd/Paper12_page01.jpg  used on input line 685.
 (pdftex.def)             Requested size: 386.95894pt x 126.18387pt.
- [37
+ [41
 pdfTeX warning (ext4): destination with the same identifier (name{figure.3.6}) has been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
 l.689 
-       <../Figures/1nd/Paper20_page02.jpg>] [38
+       <../Figures/1nd/Paper20_page02.jpg>] [42
 pdfTeX warning (ext4): destination with the same identifier (name{figure.3.7}) has been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
 l.703 \end{itemize}
-                    <../Figures/1nd/Paper12_page01.jpg>] [39]
-<../Charts/1nd/GanttChart.png, id=713, 867.24pt x 578.16pt>
+                    <../Figures/1nd/Paper12_page01.jpg>] [43]
+<../Charts/1nd/GanttChart.png, id=1140, 867.24pt x 578.16pt>
 File: ../Charts/1nd/GanttChart.png Graphic file (type png)
 <use ../Charts/1nd/GanttChart.png>
 Package pdftex.def Info: ../Charts/1nd/GanttChart.png  used on input line 742.
 (pdftex.def)             Requested size: 483.69684pt x 322.47055pt.
- [40
+ [44
 pdfTeX warning (ext4): destination with the same identifier (name{figure.3.8}) has been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
 l.751     \item \textbf
-                       {Bystander Awareness:} To address the privacy of byst... <../Charts/1nd/GanttChart.png>] (./Deaf-Mute-Assistance-Device.bbl [41] [42
+                       {Bystander Awareness:} To address the privacy of byst... <../Charts/1nd/GanttChart.png>] [45]
+Chapter 4.
+<../Figures/2nd/all-connection.jpg, id=1151, 2063.71pt x 1828.8325pt>
+File: ../Figures/2nd/all-connection.jpg Graphic file (type jpg)
+<use ../Figures/2nd/all-connection.jpg>
+Package pdftex.def Info: ../Figures/2nd/all-connection.jpg  used on input line 768.
+(pdftex.def)             Requested size: 411.14526pt x 364.33684pt.
+[46
 
-] [43]) [44]
+] [47
+pdfTeX warning (ext4): destination with the same identifier (name{figure.4.1}) has been already used, duplicate ignored
+<argument> ...shipout:D \box_use:N \l_shipout_box 
+                                                  \__shipout_drop_firstpage_...
+l.788 
+       <../Figures/2nd/all-connection.jpg>]
+<../Figures/2nd/updated-mics.jpg, id=1174, 1039.885pt x 2053.6725pt>
+File: ../Figures/2nd/updated-mics.jpg Graphic file (type jpg)
+<use ../Figures/2nd/updated-mics.jpg>
+Package pdftex.def Info: ../Figures/2nd/updated-mics.jpg  used on input line 796.
+(pdftex.def)             Requested size: 411.14526pt x 811.9595pt.
+ [48]
+Overfull \vbox (129.04591pt too high) has occurred while \output is active []
+
+ [49
+pdfTeX warning (ext4): destination with the same identifier (name{figure.4.2}) has been already used, duplicate ignored
+<argument> ...shipout:D \box_use:N \l_shipout_box 
+                                                  \__shipout_drop_firstpage_...
+l.800 
+       <../Figures/2nd/updated-mics.jpg>]
+<../Figures/2nd/ble-mics.jpg, id=1186, 1579.9025pt x 1974.37625pt>
+File: ../Figures/2nd/ble-mics.jpg Graphic file (type jpg)
+<use ../Figures/2nd/ble-mics.jpg>
+Package pdftex.def Info: ../Figures/2nd/ble-mics.jpg  used on input line 805.
+(pdftex.def)             Requested size: 411.14526pt x 513.80774pt.
+ [50
+pdfTeX warning (ext4): destination with the same identifier (name{figure.4.3}) has been already used, duplicate ignored
+<argument> ...shipout:D \box_use:N \l_shipout_box 
+                                                  \__shipout_drop_firstpage_...
+l.812 
+       <../Figures/2nd/ble-mics.jpg>]
+<../Figures/2nd/0.96inch-OLED.jpg, id=1191, 1556.81625pt x 1636.1125pt>
+File: ../Figures/2nd/0.96inch-OLED.jpg Graphic file (type jpg)
+<use ../Figures/2nd/0.96inch-OLED.jpg>
+Package pdftex.def Info: ../Figures/2nd/0.96inch-OLED.jpg  used on input line 817.
+(pdftex.def)             Requested size: 411.14526pt x 432.09482pt.
+ [51
+pdfTeX warning (ext4): destination with the same identifier (name{figure.4.4}) has been already used, duplicate ignored
+<argument> ...shipout:D \box_use:N \l_shipout_box 
+                                                  \__shipout_drop_firstpage_...
+l.826 
+       <../Figures/2nd/0.96inch-OLED.jpg>] [52]
+<../Figures/2nd/powersupplywithcharger.jpg, id=1203, 2466.21375pt x 2223.30624pt>
+File: ../Figures/2nd/powersupplywithcharger.jpg Graphic file (type jpg)
+<use ../Figures/2nd/powersupplywithcharger.jpg>
+Package pdftex.def Info: ../Figures/2nd/powersupplywithcharger.jpg  used on input line 845.
+(pdftex.def)             Requested size: 411.14526pt x 370.62929pt.
+ [53
+pdfTeX warning (ext4): destination with the same identifier (name{figure.4.5}) has been already used, duplicate ignored
+<argument> ...shipout:D \box_use:N \l_shipout_box 
+                                                  \__shipout_drop_firstpage_...
+l.854 
+       <../Figures/2nd/powersupplywithcharger.jpg>]
+<../Figures/2nd/speaker.jpg, id=1209, 2533.465pt x 1883.035pt>
+File: ../Figures/2nd/speaker.jpg Graphic file (type jpg)
+<use ../Figures/2nd/speaker.jpg>
+Package pdftex.def Info: ../Figures/2nd/speaker.jpg  used on input line 857.
+(pdftex.def)             Requested size: 411.14526pt x 305.57294pt.
+<../Figures/2nd/cam.jpg, id=1211, 1007.765pt x 1399.2275pt>
+File: ../Figures/2nd/cam.jpg Graphic file (type jpg)
+<use ../Figures/2nd/cam.jpg>
+Package pdftex.def Info: ../Figures/2nd/cam.jpg  used on input line 869.
+(pdftex.def)             Requested size: 411.14526pt x 570.84738pt.
+ [54
+pdfTeX warning (ext4): destination with the same identifier (name{figure.4.6}) has been already used, duplicate ignored
+<argument> ...shipout:D \box_use:N \l_shipout_box 
+                                                  \__shipout_drop_firstpage_...
+l.873 
+       <../Figures/2nd/speaker.jpg>]
+<../Figures/2nd/landmarks.jpg, id=1218, 642.4pt x 339.2675pt>
+File: ../Figures/2nd/landmarks.jpg Graphic file (type jpg)
+<use ../Figures/2nd/landmarks.jpg>
+Package pdftex.def Info: ../Figures/2nd/landmarks.jpg  used on input line 878.
+(pdftex.def)             Requested size: 411.14526pt x 217.14081pt.
+ [55
+pdfTeX warning (ext4): destination with the same identifier (name{figure.4.7}) has been already used, duplicate ignored
+<argument> ...shipout:D \box_use:N \l_shipout_box 
+                                                  \__shipout_drop_firstpage_...
+l.881 \end{figure}
+                   <../Figures/2nd/cam.jpg>] [56
+pdfTeX warning (ext4): destination with the same identifier (name{figure.4.8}) has been already used, duplicate ignored
+<argument> ...shipout:D \box_use:N \l_shipout_box 
+                                                  \__shipout_drop_firstpage_...
+l.893 
+       <../Figures/2nd/landmarks.jpg>] [57]
+Chapter 5.
+[58
+
+] [59] [60] [61
+pdfTeX warning (ext4): destination with the same identifier (name{table.5.1}) has been already used, duplicate ignored
+<argument> ...shipout:D \box_use:N \l_shipout_box 
+                                                  \__shipout_drop_firstpage_...
+l.1016 \subsection{Noise Suppression}
+                                     ] [62
+pdfTeX warning (ext4): destination with the same identifier (name{table.5.2}) has been already used, duplicate ignored
+<argument> ...shipout:D \box_use:N \l_shipout_box 
+                                                  \__shipout_drop_firstpage_...
+l.1063 \begin{equation}
+                       ]
+<../Charts/2nd/ch5-chart-wer-comparison.png, id=1280, 774.9753pt x 426.1521pt>
+File: ../Charts/2nd/ch5-chart-wer-comparison.png Graphic file (type png)
+<use ../Charts/2nd/ch5-chart-wer-comparison.png>
+Package pdftex.def Info: ../Charts/2nd/ch5-chart-wer-comparison.png  used on input line 1108.
+(pdftex.def)             Requested size: 411.14526pt x 226.08061pt.
+ [63
+pdfTeX warning (ext4): destination with the same identifier (name{table.5.3}) has been already used, duplicate ignored
+<argument> ...shipout:D \box_use:N \l_shipout_box 
+                                                  \__shipout_drop_firstpage_...
+l.1113 
+       ] [64
+pdfTeX warning (ext4): destination with the same identifier (name{figure.5.1}) has been already used, duplicate ignored
+<argument> ...shipout:D \box_use:N \l_shipout_box 
+                                                  \__shipout_drop_firstpage_...
+l.1144 \end{equation}
+                     
+pdfTeX warning (ext4): destination with the same identifier (name{table.5.4}) has been already used, duplicate ignored
+<argument> ...shipout:D \box_use:N \l_shipout_box 
+                                                  \__shipout_drop_firstpage_...
+l.1144 \end{equation}
+                      <../Charts/2nd/ch5-chart-wer-comparison.png>]
+<../Charts/2nd/ch5-chart-latency-benchmark.png, id=1295, 709.2096pt x 426.1521pt>
+File: ../Charts/2nd/ch5-chart-latency-benchmark.png Graphic file (type png)
+<use ../Charts/2nd/ch5-chart-latency-benchmark.png>
+Package pdftex.def Info: ../Charts/2nd/ch5-chart-latency-benchmark.png  used on input line 1173.
+(pdftex.def)             Requested size: 362.77263pt x 217.98494pt.
+File: ../Charts/2nd/ch5-chart-latency-benchmark.png Graphic file (type png)
+<use ../Charts/2nd/ch5-chart-latency-benchmark.png>
+Package pdftex.def Info: ../Charts/2nd/ch5-chart-latency-benchmark.png  used on input line 1181.
+(pdftex.def)             Requested size: 411.14526pt x 247.05133pt.
+ [65
+pdfTeX warning (ext4): destination with the same identifier (name{table.5.5}) has been already used, duplicate ignored
+<argument> ...shipout:D \box_use:N \l_shipout_box 
+                                                  \__shipout_drop_firstpage_...
+l.1186 
+       
+pdfTeX warning (ext4): destination with the same identifier (name{figure.5.2}) has been already used, duplicate ignored
+<argument> ...shipout:D \box_use:N \l_shipout_box 
+                                                  \__shipout_drop_firstpage_...
+l.1186 
+        <../Charts/2nd/ch5-chart-latency-benchmark.png>]
+<../Charts/2nd/ch5-chart-training-loss.png, id=1303, 643.6848pt x 353.8821pt>
+File: ../Charts/2nd/ch5-chart-training-loss.png Graphic file (type png)
+<use ../Charts/2nd/ch5-chart-training-loss.png>
+Package pdftex.def Info: ../Charts/2nd/ch5-chart-training-loss.png  used on input line 1193.
+(pdftex.def)             Requested size: 411.14526pt x 226.04637pt.
+ [66
+pdfTeX warning (ext4): destination with the same identifier (name{figure.5.3}) has been already used, duplicate ignored
+<argument> ...shipout:D \box_use:N \l_shipout_box 
+                                                  \__shipout_drop_firstpage_...
+l.1224 
+       
+pdfTeX warning (ext4): destination with the same identifier (name{figure.5.4}) has been already used, duplicate ignored
+<argument> ...shipout:D \box_use:N \l_shipout_box 
+                                                  \__shipout_drop_firstpage_...
+l.1224 
+        <../Charts/2nd/ch5-chart-training-loss.png>] [67
+pdfTeX warning (ext4): destination with the same identifier (name{table.5.6}) has been already used, duplicate ignored
+<argument> ...shipout:D \box_use:N \l_shipout_box 
+                                                  \__shipout_drop_firstpage_...
+l.1238 
+       ] [68]
+
+LaTeX Warning: Reference `tab:ch5:confusion_matrix' on page 69 undefined on input line 1285.
+
+<../Charts/2nd/ch5-chart-confusion-matrix.png, id=1323, 1144.275pt x 425.6703pt>
+File: ../Charts/2nd/ch5-chart-confusion-matrix.png Graphic file (type png)
+<use ../Charts/2nd/ch5-chart-confusion-matrix.png>
+Package pdftex.def Info: ../Charts/2nd/ch5-chart-confusion-matrix.png  used on input line 1289.
+(pdftex.def)             Requested size: 411.14526pt x 152.9489pt.
+[69
+pdfTeX warning (ext4): destination with the same identifier (name{table.5.7}) has been already used, duplicate ignored
+<argument> ...shipout:D \box_use:N \l_shipout_box 
+                                                  \__shipout_drop_firstpage_...
+l.1294 
+       ]
+<../Charts/2nd/ch5-chart-accuracy-comparison.png, id=1328, 1005.0348pt x 427.1157pt>
+File: ../Charts/2nd/ch5-chart-accuracy-comparison.png Graphic file (type png)
+<use ../Charts/2nd/ch5-chart-accuracy-comparison.png>
+Package pdftex.def Info: ../Charts/2nd/ch5-chart-accuracy-comparison.png  used on input line 1297.
+(pdftex.def)             Requested size: 411.14526pt x 174.72101pt.
+ [70
+pdfTeX warning (ext4): destination with the same identifier (name{figure.5.5}) has been already used, duplicate ignored
+<argument> ...shipout:D \box_use:N \l_shipout_box 
+                                                  \__shipout_drop_firstpage_...
+l.1333 
+       
+pdfTeX warning (ext4): destination with the same identifier (name{figure.5.6}) has been already used, duplicate ignored
+<argument> ...shipout:D \box_use:N \l_shipout_box 
+                                                  \__shipout_drop_firstpage_...
+l.1333 
+        <../Charts/2nd/ch5-chart-confusion-matrix.png> <../Charts/2nd/ch5-chart-accuracy-comparison.png>]
+Overfull \hbox (6.07092pt too wide) in paragraph at lines 1341--1341
+|[]\OT1/cmr/bx/n/17.28 System-Level In-te-gra-tion and Hard-ware Per-for-mance| 
+ []
+
+[71
+pdfTeX warning (ext4): destination with the same identifier (name{table.5.8}) has been already used, duplicate ignored
+<argument> ...shipout:D \box_use:N \l_shipout_box 
+                                                  \__shipout_drop_firstpage_...
+l.1351 \end{equation}
+                     ]
+File: ../Charts/2nd/ch5-chart-latency-benchmark.png Graphic file (type png)
+<use ../Charts/2nd/ch5-chart-latency-benchmark.png>
+Package pdftex.def Info: ../Charts/2nd/ch5-chart-latency-benchmark.png  used on input line 1383.
+(pdftex.def)             Requested size: 411.14526pt x 247.05133pt.
+ [72
+pdfTeX warning (ext4): destination with the same identifier (name{table.5.9}) has been already used, duplicate ignored
+<argument> ...shipout:D \box_use:N \l_shipout_box 
+                                                  \__shipout_drop_firstpage_...
+l.1388 
+       ] [73
+pdfTeX warning (ext4): destination with the same identifier (name{figure.5.7}) has been already used, duplicate ignored
+<argument> ...shipout:D \box_use:N \l_shipout_box 
+                                                  \__shipout_drop_firstpage_...
+l.1417 
+       
+pdfTeX warning (ext4): destination with the same identifier (name{table.5.10}) has been already used, duplicate ignored
+<argument> ...shipout:D \box_use:N \l_shipout_box 
+                                                  \__shipout_drop_firstpage_...
+l.1417 
+       ] [74
+pdfTeX warning (ext4): destination with the same identifier (name{table.5.11}) has been already used, duplicate ignored
+<argument> ...shipout:D \box_use:N \l_shipout_box 
+                                                  \__shipout_drop_firstpage_...
+l.1459 
+       ] [75
+pdfTeX warning (ext4): destination with the same identifier (name{table.5.12}) has been already used, duplicate ignored
+<argument> ...shipout:D \box_use:N \l_shipout_box 
+                                                  \__shipout_drop_firstpage_...
+l.1490 
+       ] [76
+pdfTeX warning (ext4): destination with the same identifier (name{table.5.13}) has been already used, duplicate ignored
+<argument> ...shipout:D \box_use:N \l_shipout_box 
+                                                  \__shipout_drop_firstpage_...
+l.1527     \item \textbf
+                        {Accessibility controls:} Supports adjustable font s...]
+<../Figures/2nd/EchoVisionAppSettings.jpeg, id=1380, 695.59875pt x 1460.45625pt>
+File: ../Figures/2nd/EchoVisionAppSettings.jpeg Graphic file (type jpg)
+<use ../Figures/2nd/EchoVisionAppSettings.jpeg>
+Package pdftex.def Info: ../Figures/2nd/EchoVisionAppSettings.jpeg  used on input line 1534.
+(pdftex.def)             Requested size: 232.17241pt x 487.45639pt.
+File: ../Figures/2nd/EchoVisionAppHome.jpeg Graphic file (type jpg)
+<use ../Figures/2nd/EchoVisionAppHome.jpeg>
+Package pdftex.def Info: ../Figures/2nd/EchoVisionAppHome.jpeg  used on input line 1541.
+(pdftex.def)             Requested size: 232.17241pt x 495.42973pt.
+ [77
+pdfTeX warning (ext4): destination with the same identifier (name{figure.5.8}) has been already used, duplicate ignored
+<argument> ...shipout:D \box_use:N \l_shipout_box 
+                                                  \__shipout_drop_firstpage_...
+l.1549 
+       
+pdfTeX warning (ext4): destination with the same identifier (name{figure.5.9}) has been already used, duplicate ignored
+<argument> ...shipout:D \box_use:N \l_shipout_box 
+                                                  \__shipout_drop_firstpage_...
+l.1549 
+        <../Figures/2nd/EchoVisionAppSettings.jpeg>] [78] [79]
+Chapter 6.
+[80
+
+] [81]
+Underfull \hbox (badness 10000) in paragraph at lines 1626--1626
+[]\OT1/cmr/m/n/12 Bidirectional
+ []
+
+
+Underfull \hbox (badness 4353) in paragraph at lines 1628--1628
+[]\OT1/cmr/m/n/12 Reduce form fac-tor and
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 1628--1628
+\OT1/cmr/m/n/12 im-prove power ef-fi-ciency
+ []
+
+
+Underfull \hbox (badness 4518) in paragraph at lines 1630--1630
+[]\OT1/cmr/m/n/12 LLM-Based Er-
+ []
+
+
+Underfull \hbox (badness 1540) in paragraph at lines 1630--1630
+[]\OT1/cmr/m/n/12 Implement large lan-guage
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 1632--1632
+[]\OT1/cmr/m/n/12 Dialect Ex-pan-
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 1632--1632
+[]\OT1/cmr/m/n/12 Incorporate ad-di-tional
+ []
+
+
+Underfull \hbox (badness 5331) in paragraph at lines 1632--1632
+\OT1/cmr/m/n/12 Egyp-tian Ara-bic di-alects
+ []
+
+
+Underfull \hbox (badness 2512) in paragraph at lines 1634--1634
+\OT1/cmr/m/n/12 scrip-tion through speaker
+ []
+
+
+Underfull \hbox (badness 2671) in paragraph at lines 1636--1636
+\OT1/cmr/m/n/12 tion for ad-di-tional in-put
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 1638--1638
+[]\OT1/cmr/m/n/12 Optional cloud backup
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 1638--1638
+\OT1/cmr/m/n/12 and syn-chro-niza-tion for
+ []
+
+[82] [83
+pdfTeX warning (ext4): destination with the same identifier (name{table.6.1}) has been already used, duplicate ignored
+<argument> ...shipout:D \box_use:N \l_shipout_box 
+                                                  \__shipout_drop_firstpage_...
+l.1651 T
+        he architecture for bidirectional communication would involve severa...]
+<../Charts/2nd/ch6-chart-bidirectional-diagram.png, id=1456, 798.5835pt x 512.6352pt>
+File: ../Charts/2nd/ch6-chart-bidirectional-diagram.png Graphic file (type png)
+<use ../Charts/2nd/ch6-chart-bidirectional-diagram.png>
+Package pdftex.def Info: ../Charts/2nd/ch6-chart-bidirectional-diagram.png  used on input line 1655.
+(pdftex.def)             Requested size: 411.14526pt x 263.92793pt.
+ [84
+pdfTeX warning (ext4): destination with the same identifier (name{figure.6.1}) has been already used, duplicate ignored
+<argument> ...shipout:D \box_use:N \l_shipout_box 
+                                                  \__shipout_drop_firstpage_...
+l.1663 
+        <../Charts/2nd/ch6-chart-bidirectional-diagram.png>] [85] [86] [87] [88]
+<../Charts/2nd/ch6-chart-future-roadmap.png, id=1517, 843.3909pt x 344.0052pt>
+File: ../Charts/2nd/ch6-chart-future-roadmap.png Graphic file (type png)
+<use ../Charts/2nd/ch6-chart-future-roadmap.png>
+Package pdftex.def Info: ../Charts/2nd/ch6-chart-future-roadmap.png  used on input line 1714.
+(pdftex.def)             Requested size: 411.14526pt x 167.6979pt.
+ [89
+pdfTeX warning (ext4): destination with the same identifier (name{figure.6.2}) has been already used, duplicate ignored
+<argument> ...shipout:D \box_use:N \l_shipout_box 
+                                                  \__shipout_drop_firstpage_...
+l.1724 
+        <../Charts/2nd/ch6-chart-future-roadmap.png>] (./Deaf-Mute-Assistance-Device.bbl [90] [91
+
+] [92]) [93]
 Appendix A.
 
-Underfull \hbox (badness 10000) in paragraph at lines 778--778
-[]\OT1/cmr/bx/n/12 (+20) Design &
+Underfull \hbox (badness 10000) in paragraph at lines 1748--1748
+[]\OT1/cmr/bx/n/12 Design &
  []
 
 
-Overfull \hbox (3.39983pt too wide) in paragraph at lines 782--782
-[]\OT1/cmr/bx/n/12 (-20) Documentation| 
+Overfull \hbox (5.21118pt too wide) in paragraph at lines 1756--1756
+[]\OT1/cmr/bx/n/12 Documentation| 
  []
 
-[45
+<../Charts/2nd/updated_gantt_chart.png, id=1545, 1004.0712pt x 425.6703pt>
+File: ../Charts/2nd/updated_gantt_chart.png Graphic file (type png)
+<use ../Charts/2nd/updated_gantt_chart.png>
+Package pdftex.def Info: ../Charts/2nd/updated_gantt_chart.png  used on input line 1765.
+(pdftex.def)             Requested size: 483.69684pt x 205.05986pt.
+[94
 
 
 pdfTeX warning (ext4): destination with the same identifier (name{table.A.1}) has been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
-l.789 \chapter
-              {Technical Specifications}]
+l.1769 
+       ] [95
+pdfTeX warning (ext4): destination with the same identifier (name{figure.A.1}) has been already used, duplicate ignored
+<argument> ...shipout:D \box_use:N \l_shipout_box 
+                                                  \__shipout_drop_firstpage_...
+l.1770 \chapter
+               {Technical Specifications} <../Charts/2nd/updated_gantt_chart.png>]
 Appendix B.
-[46
+[96
 
 
 pdfTeX warning (ext4): destination with the same identifier (name{table.B.1}) has been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
-l.819 \end{document}
-                    ] (./Deaf-Mute-Assistance-Device.aux)
+l.1801 \end{document}
+                     ] (./Deaf-Mute-Assistance-Device.aux)
  ***********
 LaTeX2e <2025-11-01>
 L3 programming layer <2026-01-19>
  ***********
+
+
+LaTeX Warning: There were undefined references.
+
+
+LaTeX Warning: There were multiply-defined labels.
+
 Package rerunfilecheck Info: File `Deaf-Mute-Assistance-Device.out' has not changed.
-(rerunfilecheck)             Checksum: D61B7AE98A4D6CBB1DD76C8AF0744CA7;9580.
+(rerunfilecheck)             Checksum: 622B0FC31A3D716734021257BDBCA22C;20918.
  ) 
 Here is how much of TeX's memory you used:
- 14021 strings out of 469515
- 223641 string characters out of 5470807
- 700505 words of memory out of 5000000
- 42147 multiletter control sequences out of 15000+600000
- 639866 words of font info for 160 fonts, out of 8000000 for 9000
+ 14249 strings out of 469515
+ 231827 string characters out of 5470807
+ 713595 words of memory out of 5000000
+ 42400 multiletter control sequences out of 15000+600000
+ 634108 words of font info for 62 fonts, out of 8000000 for 9000
  14 hyphenation exceptions out of 8191
- 75i,11n,79p,1568b,628s stack positions out of 10000i,1000n,20000p,200000b,200000s
- </home/sherif/.texlive/texmf-var/fonts/pk/ljfour/jknappen/ec/tcrm1200.600pk></usr/share/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx12.pfb></usr/share/texmf-dist/fonts/type1/public/amsfonts/cm/cmex10.pfb></usr/share/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi12.pfb></usr/share/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi8.pfb></usr/share/texmf-dist/fonts/type1/public/amsfonts/cm/cmr12.pfb></usr/share/texmf-dist/fonts/type1/public/amsfonts/cm/cmr6.pfb></usr/share/texmf-dist/fonts/type1/public/amsfonts/cm/cmr8.pfb></usr/share/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy10.pfb></usr/share/texmf-dist/fonts/type1/public/amsfonts/cm/cmti12.pfb>
-Output written on Deaf-Mute-Assistance-Device.pdf (47 pages, 3831976 bytes).
+ 75i,14n,79p,1568b,648s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ </home/sherif/.texlive/texmf-var/fonts/pk/ljfour/jknappen/ec/tcrm1200.600pk></usr/share/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx12.pfb></usr/share/texmf-dist/fonts/type1/public/amsfonts/cm/cmex10.pfb></usr/share/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi12.pfb></usr/share/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi8.pfb></usr/share/texmf-dist/fonts/type1/public/amsfonts/cm/cmr12.pfb></usr/share/texmf-dist/fonts/type1/public/amsfonts/cm/cmr6.pfb></usr/share/texmf-dist/fonts/type1/public/amsfonts/cm/cmr8.pfb></usr/share/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy10.pfb></usr/share/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy8.pfb></usr/share/texmf-dist/fonts/type1/public/amsfonts/cm/cmti12.pfb></usr/share/texmf-dist/fonts/type1/public/amsfonts/cm/cmtt12.pfb>
+Output written on Deaf-Mute-Assistance-Device.pdf (97 pages, 25691493 bytes).
 PDF statistics:
- 849 PDF objects out of 1000 (max. 8388607)
- 732 compressed objects within 8 object streams
- 183 named destinations out of 1000 (max. 500000)
- 25098 words of extra memory for PDF output out of 29859 (max. 10000000)
+ 1692 PDF objects out of 1728 (max. 8388607)
+ 1487 compressed objects within 15 object streams
+ 355 named destinations out of 1000 (max. 500000)
+ 7743 words of extra memory for PDF output out of 10000 (max. 10000000)
 

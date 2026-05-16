@@ -1,26 +1,49 @@
 \babel@toc {english}{}\relax 
 \addvspace {10\p@ }
-\contentsline {figure}{\numberline {1.1}{\ignorespaces Functional comparison of AI-powered smart glasses versus MR/VR/AR headsets, highlighting advantages in fashionability and portability \cite {wang2025systematic}.}}{11}{figure.1.1}%
-\contentsline {figure}{\numberline {1.2}{\ignorespaces Robustness of Whisper against additive noise compared to other models. The red star line indicates Whisper's superior performance in low SNR conditions \cite {radford2023robust}.}}{12}{figure.1.2}%
-\contentsline {figure}{\numberline {1.3}{\ignorespaces Schematic comparing traditional text-based In-Context Learning with Speech-based In-Context Learning (SICL), enabling dialect adaptation without weight updates \cite {wang2024can}.}}{14}{figure.1.3}%
+\contentsline {figure}{\numberline {1.1}{\ignorespaces Functional comparison of AI-powered smart glasses versus MR/VR/AR headsets, highlighting advantages in fashionability and portability \cite {wang2025systematic}.}}{15}{figure.1.1}%
+\contentsline {figure}{\numberline {1.2}{\ignorespaces Robustness of Whisper against additive noise compared to other models. The red star line indicates Whisper's superior performance in low SNR conditions \cite {radford2023robust}.}}{16}{figure.1.2}%
+\contentsline {figure}{\numberline {1.3}{\ignorespaces Schematic comparing traditional text-based In-Context Learning with Speech-based In-Context Learning (SICL), enabling dialect adaptation without weight updates \cite {wang2024can}.}}{18}{figure.1.3}%
 \addvspace {10\p@ }
-\contentsline {figure}{\numberline {2.1}{\ignorespaces The Transformer-based architecture of the Whisper model, utilizing an Encoder-Decoder structure with special tokens for multitask learning \cite {radford2023robust}.}}{17}{figure.2.1}%
-\contentsline {figure}{\numberline {2.2}{\ignorespaces Visual comparison of spectrograms showing speech enhancement in high-noise conditions. Panel (h) demonstrates the effectiveness of the proposed algorithm in removing background noise while preserving speech harmonics \cite {tao2022sound}.}}{18}{figure.2.2}%
-\contentsline {figure}{\numberline {2.3}{\ignorespaces Comparison of Whisper's WER against commercial ASR systems and human transcription on the Kincaid46 dataset \cite {radford2023robust}.}}{21}{figure.2.3}%
-\contentsline {figure}{\numberline {2.4}{\ignorespaces Analysis of Whisper ASR hallucinations induced by non-speech audio segments \cite {baranski2025investigation}.}}{23}{figure.2.4}%
-\contentsline {figure}{\numberline {2.5}{\ignorespaces A visual explanation of the "LocalAgreement" streaming policy used to adapt Whisper for real-time inference \cite {machacek2023turning}.}}{24}{figure.2.5}%
-\contentsline {figure}{\numberline {2.6}{\ignorespaces Block Diagram of a Dual-Microphone Sound Localization and Speech Enhancement System. Such systems are essential for isolating the target speaker in noisy environments \cite {tao2022sound}.}}{25}{figure.2.6}%
-\contentsline {figure}{\numberline {2.7}{\ignorespaces Power Spectral Density comparison showing significant noise reduction (up to ~20-30 dB) achieved by the adaptive filter approach \cite {liu2020active}.}}{29}{figure.2.7}%
-\contentsline {figure}{\numberline {2.8}{\ignorespaces Benchmarking results of Whisper on diverse Arabic dialects, highlighting the performance gap for Egyptian Arabic \cite {talafha2023nshot}.}}{30}{figure.2.8}%
-\contentsline {figure}{\numberline {2.9}{\ignorespaces Trade-off between Latency and Word Error Rate (WER) for streaming Whisper across different chunk sizes \cite {machacek2023turning}.}}{31}{figure.2.9}%
+\contentsline {figure}{\numberline {2.1}{\ignorespaces The Transformer-based architecture of the Whisper model, utilizing an Encoder-Decoder structure with special tokens for multitask learning \cite {radford2023robust}.}}{21}{figure.2.1}%
+\contentsline {figure}{\numberline {2.2}{\ignorespaces Visual comparison of spectrograms showing speech enhancement in high-noise conditions. Panel (h) demonstrates the effectiveness of the proposed algorithm in removing background noise while preserving speech harmonics \cite {tao2022sound}.}}{22}{figure.2.2}%
+\contentsline {figure}{\numberline {2.3}{\ignorespaces Comparison of Whisper's WER against commercial ASR systems and human transcription on the Kincaid46 dataset \cite {radford2023robust}.}}{25}{figure.2.3}%
+\contentsline {figure}{\numberline {2.4}{\ignorespaces Analysis of Whisper ASR hallucinations induced by non-speech audio segments \cite {baranski2025investigation}.}}{27}{figure.2.4}%
+\contentsline {figure}{\numberline {2.5}{\ignorespaces A visual explanation of the "LocalAgreement" streaming policy used to adapt Whisper for real-time inference \cite {machacek2023turning}.}}{28}{figure.2.5}%
+\contentsline {figure}{\numberline {2.6}{\ignorespaces Block Diagram of a Dual-Microphone Sound Localization and Speech Enhancement System. Such systems are essential for isolating the target speaker in noisy environments \cite {tao2022sound}.}}{29}{figure.2.6}%
+\contentsline {figure}{\numberline {2.7}{\ignorespaces Power Spectral Density comparison showing significant noise reduction (up to ~20-30 dB) achieved by the adaptive filter approach \cite {liu2020active}.}}{33}{figure.2.7}%
+\contentsline {figure}{\numberline {2.8}{\ignorespaces Benchmarking results of Whisper on diverse Arabic dialects, highlighting the performance gap for Egyptian Arabic \cite {talafha2023nshot}.}}{34}{figure.2.8}%
+\contentsline {figure}{\numberline {2.9}{\ignorespaces Trade-off between Latency and Word Error Rate (WER) for streaming Whisper across different chunk sizes \cite {machacek2023turning}.}}{35}{figure.2.9}%
 \addvspace {10\p@ }
-\contentsline {figure}{\numberline {3.1}{\ignorespaces Contextualizing the smart glasses artifact within the broader ecosystem of digital health and assistive technologies \cite {wang2025systematic}.}}{34}{figure.3.1}%
-\contentsline {figure}{\numberline {3.2}{\ignorespaces Flowchart of Mode 1: Speech-to-Text functionality, illustrating the sequential control flow from initialization to real-time transcription.}}{35}{figure.3.2}%
-\contentsline {figure}{\numberline {3.3}{\ignorespaces Home Screen}}{36}{figure.3.3}%
-\contentsline {figure}{\numberline {3.4}{\ignorespaces Transcription View}}{36}{figure.3.4}%
-\contentsline {figure}{\numberline {3.5}{\ignorespaces Visual interfaces of the Mobile Companion Application for the Home page and transcription screens.}}{36}{figure.3.5}%
-\contentsline {figure}{\numberline {3.6}{\ignorespaces Schematic of the streaming ASR architecture, highlighting the chunk processing mechanism required to reduce latency below 500ms \cite {zhou2025adapting}.}}{37}{figure.3.6}%
-\contentsline {figure}{\numberline {3.7}{\ignorespaces WhisperX pipeline illustrating the VAD, Segmentation, Transcription, and Forced Alignment stages \cite {bain2023whisperx}.}}{38}{figure.3.7}%
-\contentsline {figure}{\numberline {3.8}{\ignorespaces Gantt Chart illustrating the project timeline, major phases, and key milestones from September 2025 to Final Delivery.}}{40}{figure.3.8}%
+\contentsline {figure}{\numberline {3.1}{\ignorespaces Contextualizing the smart glasses artifact within the broader ecosystem of digital health and assistive technologies \cite {wang2025systematic}.}}{38}{figure.3.1}%
+\contentsline {figure}{\numberline {3.2}{\ignorespaces Flowchart of Mode 1: Speech-to-Text functionality, illustrating the sequential control flow from initialization to real-time transcription.}}{39}{figure.3.2}%
+\contentsline {figure}{\numberline {3.3}{\ignorespaces Home Screen}}{40}{figure.3.3}%
+\contentsline {figure}{\numberline {3.4}{\ignorespaces Transcription View}}{40}{figure.3.4}%
+\contentsline {figure}{\numberline {3.5}{\ignorespaces Visual interfaces of the Mobile Companion Application for the Home page and transcription screens.}}{40}{figure.3.5}%
+\contentsline {figure}{\numberline {3.6}{\ignorespaces Schematic of the streaming ASR architecture, highlighting the chunk processing mechanism required to reduce latency below 500ms \cite {zhou2025adapting}.}}{41}{figure.3.6}%
+\contentsline {figure}{\numberline {3.7}{\ignorespaces WhisperX pipeline illustrating the VAD, Segmentation, Transcription, and Forced Alignment stages \cite {bain2023whisperx}.}}{42}{figure.3.7}%
+\contentsline {figure}{\numberline {3.8}{\ignorespaces Gantt Chart illustrating the project timeline, major phases, and key milestones from September 2025 to Final Delivery.}}{44}{figure.3.8}%
 \addvspace {10\p@ }
+\contentsline {figure}{\numberline {4.1}{\ignorespaces High-level system architecture block diagram.}}{47}{figure.4.1}%
+\contentsline {figure}{\numberline {4.2}{\ignorespaces Final microphone array with four INMP441 MEMS microphones arranged for beamforming.}}{49}{figure.4.2}%
+\contentsline {figure}{\numberline {4.3}{\ignorespaces BLE wireless microphone configuration for enhanced audio capture flexibility.}}{50}{figure.4.3}%
+\contentsline {figure}{\numberline {4.4}{\ignorespaces 0.96-inch OLED Display Module (128x64 resolution, I2C interface, SSD1306 driver).}}{51}{figure.4.4}%
+\contentsline {figure}{\numberline {4.5}{\ignorespaces Portable power supply with integrated USB-C charger and voltage regulator for extended device operation.}}{53}{figure.4.5}%
+\contentsline {figure}{\numberline {4.6}{\ignorespaces Mini 3W 8$\Omega $ speaker module used for audio feedback and system notifications.}}{54}{figure.4.6}%
+\contentsline {figure}{\numberline {4.7}{\ignorespaces Raspberry Pi Camera Module V2 integrated into the smart glasses frame for visual perception.}}{55}{figure.4.7}%
+\contentsline {figure}{\numberline {4.8}{\ignorespaces Landmark detection output from the integrated camera module, highlighting key environmental features.}}{56}{figure.4.8}%
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {5.1}{\ignorespaces Comparison of WER and CER between baseline Whisper Large-v3 and our fine-tuned model on the MGB-3 Egyptian Arabic test set.}}{64}{figure.5.1}%
+\contentsline {figure}{\numberline {5.2}{\ignorespaces End-to-end latency components as a function of audio chunk size, measured on RTX 3060 Mobile GPU.}}{65}{figure.5.2}%
+\contentsline {figure}{\numberline {5.3}{\ignorespaces Comparison of Real-Time Factor (RTF) across Whisper model variants on the MGB-3 test set, with dashed line at RTF=1.0 indicating the real-time threshold.}}{66}{figure.5.3}%
+\contentsline {figure}{\numberline {5.4}{\ignorespaces Training and validation loss per epoch during LoRA fine-tuning of Whisper Large-v3 on the MGB-3 Egyptian Arabic dataset. Early stopping was triggered at epoch 14.}}{66}{figure.5.4}%
+\contentsline {figure}{\numberline {5.5}{\ignorespaces Confusion matrix heatmap showing per-class precision, recall, and accuracy for the 20 Arabic sign language gesture classes.}}{70}{figure.5.5}%
+\contentsline {figure}{\numberline {5.6}{\ignorespaces Sign language recognition accuracy under varying environmental conditions: illumination levels, camera angles, and signer-to-camera distances.}}{70}{figure.5.6}%
+\contentsline {figure}{\numberline {5.7}{\ignorespaces System latency component breakdown across different audio chunk sizes, measured on RTX 3060 Mobile GPU.}}{73}{figure.5.7}%
+\contentsline {figure}{\numberline {5.8}{\ignorespaces EchoVision mobile application settings screen, showing configurable parameters for audio processing and display.}}{77}{figure.5.8}%
+\contentsline {figure}{\numberline {5.9}{\ignorespaces EchoVision mobile application main screen, displaying real-time transcription and conversation history.}}{77}{figure.5.9}%
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {6.1}{\ignorespaces Architecture of the proposed bidirectional EchoVision system, showing the existing ASR pipeline (blue) and the future sign language recognition pipeline (green) converging to a shared output display.}}{84}{figure.6.1}%
+\contentsline {figure}{\numberline {6.2}{\ignorespaces Gantt chart showing the proposed timeline for implementing future work directions over a 30-month period.}}{89}{figure.6.2}%
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {A.1}{\ignorespaces Updated project execution timeline spanning from concept to final documentation.}}{95}{figure.A.1}%
 \addvspace {10\p@ }

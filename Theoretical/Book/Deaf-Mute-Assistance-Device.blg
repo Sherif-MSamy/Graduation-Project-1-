@@ -3,44 +3,44 @@ Capacity: max_strings=200000, hash_size=200000, hash_prime=170003
 The top-level auxiliary file: Deaf-Mute-Assistance-Device.aux
 The style file: ieeetr.bst
 Database file #1: references.bib
-You've used 29 entries,
+You've used 35 entries,
             1876 wiz_defined-function locations,
-            636 strings with 9664 characters,
-and the built_in function-call counts, 7907 in all, are:
-= -- 687
-> -- 493
+            650 strings with 9989 characters,
+and the built_in function-call counts, 8606 in all, are:
+= -- 746
+> -- 512
 < -- 0
-+ -- 174
-- -- 145
-* -- 649
-:= -- 1218
-add.period$ -- 29
-call.type$ -- 29
-change.case$ -- 29
++ -- 184
+- -- 149
+* -- 676
+:= -- 1296
+add.period$ -- 35
+call.type$ -- 35
+change.case$ -- 35
 chr.to.int$ -- 0
-cite$ -- 29
-duplicate$ -- 386
-empty$ -- 640
-format.name$ -- 145
-if$ -- 1834
+cite$ -- 35
+duplicate$ -- 418
+empty$ -- 753
+format.name$ -- 149
+if$ -- 2026
 int.to.chr$ -- 0
-int.to.str$ -- 29
-missing$ -- 29
-newline$ -- 90
-num.names$ -- 29
-pop$ -- 83
+int.to.str$ -- 35
+missing$ -- 30
+newline$ -- 108
+num.names$ -- 30
+pop$ -- 128
 preamble$ -- 1
 purify$ -- 0
 quote$ -- 0
-skip$ -- 261
+skip$ -- 279
 stack$ -- 0
 substring$ -- 378
-swap$ -- 161
+swap$ -- 162
 text.length$ -- 0
 text.prefix$ -- 0
 top$ -- 0
 type$ -- 0
 warning$ -- 0
-while$ -- 62
-width$ -- 31
-write$ -- 266
+while$ -- 63
+width$ -- 37
+write$ -- 306

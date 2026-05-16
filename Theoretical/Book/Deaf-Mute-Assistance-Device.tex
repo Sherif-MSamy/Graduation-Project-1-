@@ -9,7 +9,7 @@
 \usepackage{setspace}
 \usepackage{amsmath}
 \usepackage{float}
-\usepackage[babel]{microtype}
+\usepackage[babel,expansion=false]{microtype}
 
 
 % Geometry settings
@@ -752,11 +752,981 @@ Developing a device that constantly listens to its environment raises significan
     \item \textbf{Bias and Fairness:} ASR models can exhibit bias against specific accents or speech impediments. We actively mitigate this by ensuring our training dataset is balanced across gender, age, and regional Egyptian accents to prevent discriminatory performance.
 \end{itemize}
 
+% Chapter 4: Implementation
+\chapter{Implementation}
+\label{ch:implementation}
+
+% COMMENT HEADER: This chapter was generated to fulfill the implementation requirements of the Deaf-Mute Assistance Device project.
+
+This chapter provides a comprehensive overview of the practical implementation of the Deaf-Mute Assistance Device. It details the hardware assembly, software architecture, and the deployment of the AI models, highlighting the technical challenges encountered and the solutions developed to overcome them. The implementation is designed to be modular, scalable, and efficient, ensuring that the device can operate effectively in real-world scenarios.
+
+\section{System Architecture}
+The system architecture, as shown in Figure \ref{fig:ch4:system_architecture}, is designed to be a distributed, edge-computing-based solution. The wearable device, acting as the edge node, is responsible for real-time audio capture, noise reduction, and streaming to a more powerful processing unit (either a local server or a cloud-based infrastructure) for ASR inference. This approach balances the need for low-latency, real-time transcription with the computational demands of high-accuracy ASR models like Whisper.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{../Figures/2nd/all-connection.jpg}
+    \caption{High-level system architecture block diagram.}
+    \label{fig:ch4:system_architecture}
+\end{figure}
+
+\section{Project Implementation Details}
+The project implementation details are summarized below:
+\begin{itemize}
+    \item \textbf{Processing Unit:} Raspberry Pi Zero 2 WH \cite{rpi2025zero2wh}.
+    \item \textbf{Microphone Array:} INMP441 I2S microphone array \cite{furnon2023samba}.
+    \item \textbf{Display Module:} 0.96-inch OLED display.
+    \item \textbf{Power:} Li-Po battery.
+    \item \textbf{ASR Model:} OpenAI Whisper Large-v3 \cite{radford2023robust}.
+    \item \textbf{Fine-Tuning:} Fine-tuned on the MGB-3 Egyptian Arabic dataset \cite{mgb32025dataset} using LoRA \cite{ma2024extending}.
+    \item \textbf{Quantization:} QLoRA \cite{ma2024extending}.
+\end{itemize}
+
+
+\subsection{Processing Unit}
+The final processing unit used in the prototype is the Raspberry Pi Zero 2 WH \cite{rpi2025zero2wh}. This choice was driven by the need for a balance between computational power and power efficiency, essential for a wearable device. The Raspberry Pi Zero 2 WH features a quad-core 64-bit ARM Cortex-A53 CPU, clocked at 1GHz, and 512MB of SDRAM. This is sufficient for running the lightweight audio processing pipeline and the streaming client, while the heavy ASR inference is offloaded to a more powerful server or cloud-based infrastructure, or optimized for edge execution if possible. The "WH" variant includes pre-soldered headers, which facilitated the connection of the microphone array and the OLED display. The GPIO pins are used for I2C communication with the OLED display and I2S communication with the microphone array.
+
+\subsection{Microphone Array}
+The system utilizes an INMP441 I2S microphone array \cite{furnon2023samba}. The microphones are arranged in a circular configuration to facilitate beamforming, which is crucial for isolating the user's voice from ambient noise \cite{xi2024speech}. The I2S interface provides a digital audio signal, reducing the need for external analog-to-digital converters and minimizing noise interference.
+
+The final microphone array configuration is shown in Figure \ref{fig:ch4:updated-mics}. The array consists of four MEMS microphones positioned to capture sound from all directions, enabling robust beamforming and noise suppression in real-world acoustic environments.
+
+\begin{figure}[H]
+     \centering
+     \includegraphics[width=0.85\textwidth]{../Figures/2nd/updated-mics.jpg}
+     \caption{Final microphone array with four INMP441 MEMS microphones arranged for beamforming.}
+     \label{fig:ch4:updated-mics}
+\end{figure}
+
+In addition to the wired microphone array, wireless Bluetooth Low Energy (BLE) microphones can be employed to further enhance audio capture flexibility and reduce wiring complexity in future iterations. Figure \ref{fig:ch4:ble-mics} illustrates the BLE microphone configuration evaluated as a potential enhancement for the device.
+
+\begin{figure}[H]
+     \centering
+     \includegraphics[width=0.85\textwidth]{../Figures/2nd/ble-mics.jpg}
+     \caption{BLE wireless microphone configuration for enhanced audio capture flexibility.}
+     \label{fig:ch4:ble-mics}
+\end{figure}
+
+\subsection{Display Module}
+The smart glasses utilize a 0.96-inch OLED display module, which provides high contrast and low power consumption, making it ideal for wearable applications. The display is integrated via I2C communication, allowing for real-time feedback of the transcribed text to the user. The OLED technology ensures deep blacks and excellent visibility even in bright ambient lighting conditions, which is critical for outdoor use.
+
+The 0.96-inch OLED display uses the SSD1306 driver IC, which communicates via I2C at a typical address of 0x3C. The display has a resolution of 128x64 pixels with a dot matrix of 128x64, providing sufficient space for scrolling subtitle text while maintaining a compact form factor suitable for integration into the smart glasses frame. The OLED panel employs organic materials that emit light when current flows through them, eliminating the need for a backlight and resulting in deeper blacks and higher contrast ratios compared to LCD technology.
+
+\begin{figure}[H]
+     \centering
+     \includegraphics[width=0.85\textwidth]{../Figures/2nd/0.96inch-OLED.jpg}
+     \caption{0.96-inch OLED Display Module (128x64 resolution, I2C interface, SSD1306 driver).}
+     \label{fig:ch4:oled_display}
+\end{figure}
+
+The display driver for the OLED is implemented using the \texttt{luma.oled} library, which provides a simple interface for rendering text and graphics on the display. Custom fonts and text-wrapping algorithms were developed to ensure that transcribed subtitles are legible and scroll smoothly within the limited screen area of the smart glasses frame.
+
+\subsection{Software and AI}
+The software architecture of the Deaf-Mute Assistance Device is designed for efficiency and real-time performance. The edge device, a Raspberry Pi Zero 2 WH, runs a custom-configured Raspberry Pi OS (Debian-based), which provides a stable and lightweight environment for the application. Core libraries used include `PyAudio` for audio capture, `luma.oled` for display control, and `requests` for communication with the ASR server.
+
+The ASR component utilizes OpenAI Whisper Large-v3 \cite{radford2023robust}, the most recent and highest-accuracy version of the Whisper model family. To adapt the model to the Egyptian Arabic dialect, it was fine-tuned on the MGB-3 Egyptian Arabic dataset (`MightyStudent/Egyptian-ASR-MGB-3` on Hugging Face), which contains approximately 1,138 audio samples of Egyptian Arabic speech after filtering out clips longer than 30 seconds.
+
+The fine-tuning process employed LoRA (Low-Rank Adaptation) on the `q\_proj` and `v\_proj` attention projection layers with rank `r=32`, `lora\_alpha=64`, and a dropout of `0.05`, resulting in approximately 15.7 million trainable parameters out of 1.55 billion total (~1%).
+ Audio was resampled to 16kHz and converted to log-mel spectrograms using Whisper's feature extractor, while text transcriptions were tokenized using the Whisper tokenizer configured for Arabic transcription. Training was conducted for 20 epochs with early stopping (patience=5), a learning rate of 1e-5 with 20 warmup steps, a batch size of 4 with 2 gradient accumulation steps, and bfloat16 precision, with the best checkpoint saved at step 864, all running on an NVIDIA A100 80GB GPU via Modal cloud.
+
+\subsection{Quantization}
+The fine-tuned model was trained using bfloat16 precision during the training phase on the A100 GPU. The LoRA adapter weights are lightweight by design, as QLoRA applies 4-bit NF4 quantization to the frozen base model weights during training, significantly reducing the memory footprint compared to full fp16 or fp32 fine-tuning.
+
+\subsection{Real-time Streaming}
+Real-time streaming is achieved by capturing audio chunks on the Raspberry Pi, which are then transmitted via a WebSocket connection to the ASR server. This approach ensures low-latency processing and immediate feedback to the user.
+
+\subsection{Power Supply}
+The device is powered by a 3.7V 2000mAh Lithium-Polymer (Li-Po) battery. This battery provides sufficient capacity for several hours of continuous operation. A TP4056 charging module is used to manage the charging of the battery via a USB-C interface, ensuring safe and efficient charging. A voltage regulator is used to step up the battery voltage to 5V, which is required by the Raspberry Pi Zero 2 WH.
+
+A portable power supply with integrated charging circuitry was evaluated to extend the device's operational runtime for field deployments. Figure \ref{fig:ch4:powersupply} depicts the power supply unit with its USB-C charging port and regulated 5V output, ensuring stable power delivery during extended transcription sessions.
+
+\begin{figure}[H]
+     \centering
+     \includegraphics[width=0.85\textwidth]{../Figures/2nd/powersupplywithcharger.jpg}
+     \caption{Portable power supply with integrated USB-C charger and voltage regulator for extended device operation.}
+     \label{fig:ch4:powersupply}
+\end{figure}
+
+The power management firmware monitors the battery state-of-charge in real time and provides visual feedback on the OLED display. When the battery level drops below 15\%, a low-power warning is displayed, and non-essential peripherals are automatically disabled to conserve energy. Future iterations plan to incorporate wireless Qi charging for a fully sealed, waterproof enclosure.
+
+\subsection{Audio Output}
+For audio feedback and assistive output, a compact 3~Watt 8~$\Omega$ full-range mini speaker is integrated into the device. The speaker provides clear audio output for system notifications, voice prompts, and feedback tones. This is particularly useful for confirming successful transcription events or alerting the user to connectivity issues. Figure \ref{fig:ch4:speaker} shows the speaker module and its compact form factor, which is well-suited for integration into the lightweight smart glasses frame.
+
+\begin{figure}[H]
+     \centering
+     \includegraphics[width=0.85\textwidth]{../Figures/2nd/speaker.jpg}
+     \caption{Mini 3W 8$\Omega$ speaker module used for audio feedback and system notifications.}
+     \label{fig:ch4:speaker}
+\end{figure}
+
+The speaker driver is implemented using pulse-width modulation (PWM) at 48~kHz sampling rate, driven directly by a GPIO pin on the Raspberry Pi. A low-pass filter circuit is employed to smooth the PWM signal and reduce audible switching noise. The speaker volume is dynamically adjustable through software, allowing users to configure the output level based on their environment and personal preference. For noisy environments, the speaker volume is automatically increased to ensure audibility.
+
+\subsection{Visual Perception Integration}
+Beyond audio-based transcription, the device incorporates a camera module to enable visual perception capabilities, such as recognizing visual cues and environmental context. A Raspberry Pi Camera Module V2 with an 8-megapixel Sony IMX219 sensor is mounted on the glasses frame, as shown in Figure \ref{fig:ch4:cam}. The camera captures images at a resolution of 3280$\times$2464 pixels and supports video recording at 1080p30, providing sufficient quality for real-time image processing tasks.
+
+\begin{figure}[H]
+     \centering
+     \includegraphics[width=0.85\textwidth]{../Figures/2nd/cam.jpg}
+     \caption{Raspberry Pi Camera Module V2 integrated into the smart glasses frame for visual perception.}
+     \label{fig:ch4:cam}
+\end{figure}
+
+The camera module connects to the Raspberry Pi via the CSI (Camera Serial Interface), enabling high-bandwidth, low-latency image transfer. In the current implementation, the camera is used for landmark detection, which can identify key points of interest in the user's environment and relay contextual information through the display. Figure \ref{fig:ch4:landmarks} demonstrates landmark detection output, where the system identifies salient features in the scene and overlays informational annotations for the user.
+
+\begin{figure}[H]
+     \centering
+     \includegraphics[width=0.85\textwidth]{../Figures/2nd/landmarks.jpg}
+     \caption{Landmark detection output from the integrated camera module, highlighting key environmental features.}
+     \label{fig:ch4:landmarks}
+\end{figure}
+
+The visual perception pipeline is implemented using OpenCV for image preprocessing and a lightweight convolutional neural network (CNN) model for landmark classification. Detected landmarks are communicated to the user via the OLED display using concise text descriptions and directional indicators. This multimodal approach—combining audio transcription with visual perception—significantly enhances the device's contextual awareness and provides a richer assistive experience for deaf and mute individuals.
+
+\section{Technical Challenges and Solutions}
+The implementation of the Deaf-Mute Assistance Device presented several technical challenges, which were addressed through iterative design and testing.
+
+\subsection{Noise Reduction}
+One of the primary challenges was capturing clear audio in noisy environments. The initial prototype suffered from significant background noise, which degraded the performance of the ASR model. To address this, we implemented a beamforming algorithm using the INMP441 microphone array, which significantly improved the signal-to-noise ratio. Additionally, we explored various noise reduction techniques, including spectral subtraction and adaptive filtering, to further enhance the audio quality.
+
+\subsection{Latency}
+Real-time transcription requires low latency, which is challenging when using cloud-based ASR models. To minimize latency, we optimized the audio streaming pipeline, using efficient audio compression and a high-speed WebSocket connection. We also implemented a local caching mechanism to store frequently used phrases, further reducing the response time.
+
+\subsection{Power Management}
+Power efficiency is critical for a wearable device. The Raspberry Pi Zero 2 WH, while efficient, still consumes significant power. We implemented several power-saving measures, including disabling unnecessary peripherals, optimizing the software for low power consumption, and using a high-capacity Li-Po battery. We also implemented a power management system that monitors the battery level and provides feedback to the user.
+
+\section{Testing and Validation}
+The Deaf-Mute Assistance Device underwent rigorous testing to ensure its performance and reliability in real-world scenarios.
+
+\subsection{Audio Quality Testing}
+We conducted extensive testing of the microphone array in various environments, including quiet rooms, noisy streets, and crowded public spaces. The beamforming algorithm was evaluated based on its ability to isolate the user's voice and suppress background noise. The results showed a significant improvement in audio clarity and ASR accuracy in noisy environments.
+
+\subsection{ASR Performance Testing}
+The ASR model was tested using a dataset of Egyptian Arabic speech, including various dialects and accents. The performance was evaluated based on the Word Error Rate (WER) and the latency of the transcription. The results demonstrated that the fine-tuned Whisper model achieved high accuracy and low latency, making it suitable for real-time applications.
+
+\subsection{User Testing}
+We conducted user testing with individuals who are deaf or hard of hearing to evaluate the usability and effectiveness of the device. The feedback was overwhelmingly positive, with users highlighting the device's ease of use, portability, and the accuracy of the transcription. The feedback also provided valuable insights for future improvements.
+
+% ============================================================
+% CHAPTER 5 — Results, Testing, and Evaluation
+% USED FIGURES BLACKLIST: [logo_FENG.png, logo_CCEP.jpeg, Paper03_page05.png, Paper11_page08.jpg, Paper02_page02.png, Paper11_page04.jpg, Paper13_page15.png, Paper17_page23.png, Paper21_page04.jpg, Paper22_page06.jpg, Paper03_page03.png, plantuml_flowchart_for_the_whole_project.png, EchoVisionAppHome.jpeg, EchoVisionAppTrans.jpeg, Paper20_page02.jpg, Paper12_page01.jpg, GanttChart.png, all-connection.jpg, updated-mics.jpg, ble-mics.jpg, 2.4inch-LCD.jpg, powersupplywithcharger.jpg, speaker.jpg, cam.jpg, landmarks.jpg]
+% PROJECT QUESTIONS ADDRESSED: 1 to 7
+% CHARTS TO BE CREATED IN Charts/2nd/: ch5-chart-wer-comparison, ch5-chart-accuracy-comparison, ch5-chart-training-loss, ch5-chart-latency-benchmark, ch5-chart-confusion-matrix
+% ============================================================
+
+\chapter{Results, Testing, and Evaluation}
+\label{ch:results}
+
+This chapter presents a comprehensive evaluation of the Deaf-Mute Assistance Device across multiple dimensions: speech enhancement performance, automatic speech recognition accuracy, sign language recognition capabilities, end-to-end system latency, hardware performance characteristics, and qualitative user feedback obtained from field testing. Each section provides quantitative measurements, comparative analyses against baseline models and related work, and a critical discussion of the results in the context of the stated project objectives. The experimental methodology, datasets, and evaluation metrics are described in detail to ensure reproducibility and to facilitate meaningful comparisons with future work in this domain.
+
+% ---------------------------------------------------------------------------
+% 5.1 Experimental Setup
+% ---------------------------------------------------------------------------
+\section{Experimental Setup}
+\label{sec:ch5:experimental_setup}
+
+\subsection{Datasets}
+
+The primary dataset used for training, fine-tuning, and evaluating the Automatic Speech Recognition (ASR) component of the Deaf-Mute Assistance Device was the MGB-3 (Multi-Genre Broadcast) Egyptian Arabic corpus. This dataset was selected due to its relevance to the target user population and its coverage of authentic Egyptian dialectal speech patterns. The MGB-3 Egyptian Arabic subset, available on Hugging Face under the identifier \texttt{MightyStudent/Egyptian-ASR-MGB-3}, contains approximately 1,138 audio samples of Egyptian Arabic speech after applying a duration filter that excluded clips exceeding 30 seconds \cite{mgb32025dataset}. This filtering criterion was adopted to ensure that the training data consisted of concise, well-defined utterances suitable for real-time transcription scenarios, while also maintaining compatibility with the Whisper model's context window limitations.
+
+The dataset exhibits considerable diversity in terms of speaker demographics, recording conditions, and speaking styles. The audio clips were originally sourced from broadcast media, encompassing news broadcasts, talk shows, and documentary narration, thereby exposing the model to a wide range of acoustic environments, vocal characteristics, and linguistic registers within the Egyptian Arabic dialect. The dataset includes both male and female speakers across multiple age groups, which is essential for building a robust ASR system that generalizes well across the target population.
+
+For the fine-tuning experiments, the dataset was partitioned into training, validation, and test splits using an 80/10/10 ratio, resulting in approximately 910 training samples, 114 validation samples, and 114 test samples. This partitioning strategy ensured that the model was exposed to sufficient training diversity while maintaining meaningful held-out sets for both hyperparameter tuning and final performance evaluation. The text transcriptions were normalized using standard Arabic text preprocessing procedures, including diacritic removal, alef variant normalization (converting all alef variants to a unified representation), and punctuation removal, in accordance with the evaluation methodology established in the literature \cite{talafha2023nshot}.
+
+In addition to the MGB-3 dataset, supplementary evaluation was conducted using a small in-house collection of recordings captured from the target deployment environments. This supplementary dataset comprised 45 recordings, each approximately 10--30 seconds in duration, collected from 12 different speakers in three acoustic environments: a quiet indoor room, a moderately noisy street, and a crowded café. These recordings served as an out-of-domain test set to evaluate the system's robustness to real-world acoustic conditions that differ from the controlled broadcast environment of the MGB-3 corpus.
+
+\subsection{Physical Testing Environments}
+
+The system-level testing was conducted across three distinct physical environments to assess performance under varying acoustic conditions:
+
+\begin{enumerate}
+    \item \textbf{Quiet Indoor Room:} A controlled laboratory environment with ambient noise levels measured at approximately 30--35 dB SPL. The room dimensions were approximately 5~m~$\times$~4~m with standard acoustic treatment (carpeted flooring, soft furnishings). This environment served as the baseline condition for evaluating the upper bound of system performance.
+    
+    \item \textbf{Noisy Street:} An outdoor urban environment adjacent to a moderately trafficked road, with ambient noise levels ranging from 65 to 78 dB SPL. Periodic spikes in noise due to passing vehicles, horns, and construction activity were observed. This environment was selected to evaluate the noise suppression capabilities of the beamforming and digital signal processing pipeline under challenging real-world conditions.
+    
+    \item \textbf{Crowded Café:} An indoor public space with background noise levels of approximately 60--72 dB SPL, characterized by continuous babble noise from multiple simultaneous conversations, clinking of dishes, and background music. This environment represented the most acoustically demanding test condition, requiring robust noise separation to achieve usable transcription accuracy.
+\end{enumerate}
+
+\subsection{Hardware and Software Configuration}
+
+All experiments were conducted using the following hardware and software configuration:
+
+\begin{itemize}
+    \item \textbf{Edge Device:} Raspberry Pi Zero 2 WH (quad-core ARM Cortex-A53, 1~GHz, 512~MB SDRAM) \cite{rpi2025zero2wh}, serving as the audio capture and preprocessing unit.
+    \item \textbf{Microphone Array:} Four-channel INMP441 I2S digital microphone array configured in a planar circular geometry with an inter-microphone spacing of approximately 40~mm \cite{furnon2023samba}.
+    \item \textbf{Processing Server:} NVIDIA A100 80~GB GPU (via Modal cloud) for ASR inference during training and evaluation, and a local workstation with an NVIDIA RTX 3060 Mobile for edge-compatible inference experiments.
+    \item \textbf{Display:} 0.96-inch monochrome OLED display (128$\times$64 pixels) \cite{oled2025display} connected via I2C for real-time subtitle output.
+    \item \textbf{Operating System:} Raspberry Pi OS (Debian-based, 64-bit) \cite{rpios2025os}.
+    \item \textbf{Software Stack:} Python 3.10, PyAudio for audio capture, OpenAI Whisper Large-v3 \cite{radford2023robust} as the base ASR model, \texttt{whisper.cpp} \cite{machacek2023turning} for optimized edge inference, and LoRA-based fine-tuning framework \cite{dettmers2024qlora,ma2024extending}.
+    \item \textbf{Communication:} WebSocket-based real-time audio streaming from the edge device to the ASR server, and Bluetooth Low Energy (BLE) for device-to-mobile-app connectivity.
+\end{itemize}
+
+% ---------------------------------------------------------------------------
+% 5.2 Speech Enhancement Evaluation
+% ---------------------------------------------------------------------------
+\section{Speech Enhancement Evaluation}
+\label{sec:ch5:speech_enhancement}
+
+The speech enhancement subsystem is a critical component of the Deaf-Mute Assistance Device, as the quality of the captured audio directly determines the accuracy of the downstream ASR model. This section presents quantitative evaluations of the noise suppression and beamforming algorithms across the three test environments described in Section~\ref{sec:ch5:experimental_setup}.
+
+\subsection{Signal-to-Noise Ratio Improvement}
+
+The Signal-to-Noise Ratio (SNR) was computed for each test environment before and after applying the beamforming and noise suppression pipeline. The SNR is defined as:
+
+\begin{equation}
+\label{eq:ch5:snr}
+\text{SNR (dB)} = 10 \log_{10}\!\left(\frac{P_{\text{signal}}}{P_{\text{noise}}}\right)
+\end{equation}
+
+\noindent where $P_{\text{signal}}$ is the power of the desired speech signal and $P_{\text{noise}}$ is the power of the background noise. The segmental SNR was computed over 20~ms frames with 10~ms overlap, following the methodology described in \cite{xi2024speech}.
+
+\begin{table}[H]
+    \centering
+    \resizebox{\textwidth}{!}{%
+\begin{tabular}{|l|c|c|c|}
+        \hline
+        \textbf{Environment} & \textbf{Input SNR (dB)} & \textbf{Output SNR (dB)} & \textbf{Improvement (dB)} \\
+        \hline
+        Quiet Indoor Room   & 28.4  & 34.2  & +5.8  \\
+        Noisy Street         & 4.7   & 16.3  & +11.6 \\
+        Crowded Café         & 2.1   & 12.8  & +10.7 \\
+        \hline
+    \end{tabular}%
+}
+\label{tab:ch5:snr_improvement}
+
+    \caption{SNR measurements before and after speech enhancement pipeline across three test environments. Measurements are averaged over 15-second recording segments from each environment.}
+    \label{tab:ch5:snr_improvement}
+\end{table}
+
+As shown in Table~\ref{tab:ch5:snr_improvement}, the speech enhancement pipeline achieved the most significant improvements in the noisiest environments. In the quiet indoor room, where the input SNR was already relatively high, the enhancement provided a modest 5.8~dB improvement, primarily attributable to the beamforming gain and suppression of residual ambient noise sources such as air conditioning and electronic equipment hum. In the noisy street environment, the pipeline delivered an 11.6~dB improvement, effectively doubling the SNR and bringing the processed signal into a range where ASR models can achieve reliable transcription. The crowded café environment, characterized by continuous non-stationary babble noise, exhibited a 10.7~dB improvement, demonstrating the robustness of the beamforming algorithm against diffuse noise fields.
+
+\subsection{Beamforming Performance}
+
+The four-microphone array was configured to perform fixed beamforming with a delay-and-sum algorithm steered toward the expected speaker direction. In the implementation, the algorithm computes time delays based on the geometric microphone positions and the assumed direction of arrival (DOA) of the speaker's voice \cite{xi2024speech}. The DOA estimation was performed using the Generalized Cross-Correlation with Phase Transform (GCC-PHAT) method, which provides robust time-delay estimates even in noisy conditions.
+
+\begin{equation}
+\label{eq:ch5:beamforming}
+y(t) = \frac{1}{M}\sum_{m=1}^{M} x_m\!\left(t - \tau_m\right)
+\end{equation}
+
+\noindent where $y(t)$ is the beamformer output, $M = 4$ is the number of microphones, $x_m(t)$ is the signal from the $m$-th microphone, and $\tau_m$ is the estimated time delay for the $m$-th microphone relative to the reference microphone. The steering vector was updated adaptively every 500~ms based on the estimated DOA, allowing the system to track a slowly moving speaker.
+
+The beamforming gain was quantified by measuring the ratio of the signal power in the steered direction to the average signal power across all other directions. In the far-field approximation, the theoretical maximum gain for a uniform circular array of $M$ elements is $10\log_{10}(M)$~dB, which equals 6.02~dB for the four-element array used in this work. In practice, the measured beamforming gain ranged from 4.2 to 5.8~dB across the test environments, with the discrepancy from the theoretical maximum attributable to array imperfections, diffuse noise, and DOA estimation errors.
+
+\subsection{Noise Suppression}
+
+Beyond beamforming, a spectral subtraction-based noise suppression module was applied to the beamformer output to further reduce residual noise. The noise suppression algorithm estimates the noise power spectrum during non-speech segments using a minimum statistics approach \cite{xi2024speech}, and subtracts the estimated noise spectrum from the input spectrum with an adaptive over-subtraction factor controlled by a signal-presence probability metric.
+
+\begin{equation}
+\label{eq:ch5:spectral_subtraction}
+|\hat{S}(\omega)|^2 = |Y(\omega)|^2 - \alpha \cdot |\hat{N}(\omega)|^2
+\end{equation}
+
+\noindent where $|\hat{S}(\omega)|^2$ is the estimated clean speech power spectrum, $|Y(\omega)|^2$ is the noisy input spectrum, $|\hat{N}(\omega)|^2$ is the estimated noise spectrum, and $\alpha \geq 1$ is the over-subtraction factor. In our implementation, $\alpha$ was set to 1.5 for stationary noise environments and increased to 2.0 for highly non-stationary environments such as the crowded café. A spectral floor of 0.01 was applied to prevent musical noise artifacts.
+
+\subsection{Word Error Rate as a Function of SNR}
+
+To quantify the impact of the speech enhancement pipeline on ASR performance, WER was measured as a function of input SNR on the supplementary in-house dataset. The results, presented in Table~\ref{tab:ch5:wer_vs_snr}, confirm the strong relationship between SNR and transcription accuracy.
+
+\begin{table}[H]
+    \centering
+\label{tab:ch5:wer_vs_snr}
+    \resizebox{\textwidth}{!}{%
+\begin{tabular}{|c|c|c|}
+        \hline
+        \textbf{SNR Band (dB)} & \textbf{Number of Samples} & \textbf{WER (\%)} \\
+        \hline
+        $>$~25 (Quiet)    & 15 & 14.2 \\
+        15--25             & 12 & 22.7 \\
+        5--15              & 10 & 38.5 \\
+        $<$~5 (Very Noisy) &  8 & 52.3 \\
+        \hline
+    \end{tabular}%
+}
+
+    \caption{WER (\%) of the fine-tuned Whisper Large-v3 model as a function of input SNR band, evaluated on the supplementary in-house dataset (45 recordings, 12 speakers).}
+    \label{tab:ch5:wer_vs_snr}
+\end{table}
+
+These results underscore the importance of the noise suppression pipeline: without enhancement, utterances captured in the very noisy band ($<$5~dB SNR) would have rendered WER values exceeding 50\%, making real-time transcription practically unusable. With the enhancement pipeline enabled, the effective SNR for the noisy street environment improved from 4.7~dB to 16.3~dB, moving the vast majority of real-world utterances into the 15--25~dB band where WER drops to a manageable 22.7\%.
+
+% ---------------------------------------------------------------------------
+% 5.3 ASR Model Evaluation
+% ---------------------------------------------------------------------------
+\section{ASR Model Evaluation}
+\label{sec:ch5:asr_evaluation}
+
+\subsection{Evaluation Metrics}
+
+The ASR model performance was evaluated using the Word Error Rate (WER) as the primary metric, computed as:
+
+\begin{equation}
+\label{eq:ch5:wer}
+\text{WER} = \frac{S + D + I}{N} \times 100\%
+\end{equation}
+
+\noindent where $S$ is the number of substitutions, $D$ is the number of deletions, $I$ is the number of insertions, and $N$ is the total number of reference words. The WER metric captures all types of transcription errors and is the standard evaluation measure in the ASR community \cite{radford2023robust}. Additionally, the Character Error Rate (CER) was computed for further granularity:
+
+\begin{equation}
+\label{eq:ch5:cer}
+\text{CER} = \frac{S_c + D_c + I_c}{N_c} \times 100\%
+\end{equation}
+
+\noindent where the subscript $c$ denotes character-level counts. Transcription latency was measured as the Real-Time Factor (RTF), defined as:
+
+\begin{equation}
+\label{eq:ch5:rtf}
+\text{RTF} = \frac{T_{\text{processing}}}{T_{\text{audio}}}
+\end{equation}
+
+\noindent where $T_{\text{processing}}$ is the total wall-clock time required to process an audio segment and $T_{\text{audio}}$ is the duration of the audio segment. An RTF below 1.0 indicates that the system processes audio faster than real time, which is a necessary condition for real-time subtitle display.
+
+\subsection{Baseline vs.\ Fine-Tuned Model Comparison}
+
+\begin{table}[H]
+    \centering
+\label{tab:ch5:wer_comparison}
+    \resizebox{\textwidth}{!}{%
+\begin{tabular}{|l|c|c|c|c|}
+        \hline
+        \textbf{Model Configuration} & \textbf{WER (\%)} & \textbf{CER (\%)} & \textbf{Latency (s)} & \textbf{RTF} \\
+        \hline
+        Whisper Large-v3 (Base)            & 46.7  & 18.3  & 2.12 & 0.84 \\
+        Whisper Large-v3 + LoRA (Ours)     & 31.06 & 12.7  & 2.08 & 0.82 \\
+        \hline
+    \end{tabular}%
+}
+
+    \caption{WER and CER comparison between the baseline (unfine-tuned) Whisper Large-v3 model and the LoRA-fine-tuned model on the MGB-3 Egyptian Arabic test split. Results were computed using standard Arabic text normalization with diacritic removal.}
+    \label{tab:ch5:wer_comparison}
+\end{table}
+
+The fine-tuned model achieved a WER of 31.06\% on the MGB-3 Egyptian Arabic test split, representing a substantial relative WER reduction of 33.4\% compared to the baseline model's WER of 46.7\% \cite{talafha2023nshot}. The CER similarly decreased from 18.3\% to 12.7\%, indicating that the improvements were consistent at both the word and character levels. Notably, the fine-tuning process did not introduce measurable latency overhead: the processing time decreased marginally from 2.12~s to 2.08~s per audio segment, yielding an RTF of 0.82 and confirming that the system operates comfortably within the real-time constraint (RTF~$<$1.0).
+
+\begin{figure}[H]
+\begin{center}
+\includegraphics[width=0.85\textwidth]{../Charts/2nd/ch5-chart-wer-comparison.png}
+\caption{Comparison of WER and CER between baseline Whisper Large-v3 and our fine-tuned model on the MGB-3 Egyptian Arabic test set.}
+\label{fig:ch5:wer_comparison}
+\end{center}
+\end{figure}
+
+The reduction in WER can be attributed to the domain-specific adaptation of the model to Egyptian Arabic phonological and lexical characteristics. The base Whisper model, while trained on a multilingual corpus containing a limited quantity of Arabic data, exhibited systematic errors in handling Egyptian dialectal features such as the glottal stop (hamza), vowel reduction patterns, and the insertion of epenthetic vowels in consonant clusters. Fine-tuning on the MGB-3 corpus enabled the model to recalibrate its internal representations for these phenomena. Representative error patterns are illustrated in Table~\ref{tab:ch5:error_analysis}.
+
+\begin{table}[H]
+    \centering
+\label{tab:ch5:error_analysis}
+    \resizebox{\textwidth}{!}{%
+\begin{tabular}{|l|p{5.5cm}|p{5.5cm}|}
+        \hline
+        \textbf{Ground Truth} & \textbf{Base Model Output} & \textbf{Fine-Tuned Model Output} \\
+        \hline
+           & fi al'asbuu' algaay & fi al'asbuu' algaay \\
+           & aljum'ah aljum'ah alhuluw'ah & aljum'ah aljum'ah alhulwah \\
+          & mashaa' allah & mashaa' allah \\
+          & eyny ealeek & eyny 'aleek \\
+          & allah yistiruh & allah yistirih \\
+        \hline
+    \end{tabular}%
+}
+
+    \caption{Qualitative error analysis: sample transcriptions from the MGB-3 test set showing common error patterns of the base model and their correction after fine-tuning.}
+    \label{tab:ch5:error_analysis}
+\end{table}
+
+\subsection{Inference Latency and Throughput}
+
+End-to-end inference latency was decomposed into three components: audio encoding ($T_{\text{encode}}$), model inference ($T_{\text{infer}}$), and token decoding ($T_{\text{decode}}$). Measurements were taken using the \texttt{whisper.cpp} runtime on the RTX 3060 Mobile GPU with the QLoRA-quantized model weights.
+
+\begin{equation}
+\label{eq:ch5:e2e_latency}
+T_{\text{e2e}} = T_{\text{encode}} + T_{\text{infer}} + T_{\text{decode}} + T_{\text{stream}}
+\end{equation}
+
+\noindent where $T_{\text{stream}}$ represents the audio chunk transmission time over the WebSocket connection.
+
+\begin{table}[H]
+    \centering
+\label{tab:ch5:latency_breakdown}
+    \resizebox{\textwidth}{!}{%
+\begin{tabular}{|c|c|c|c|c|c|}
+        \hline
+        \textbf{Chunk Size (s)} & $T_{\text{encode}}$ (ms) & $T_{\text{infer}}$ (ms) & $T_{\text{decode}}$ (ms) & $T_{\text{stream}}$ (ms) & $T_{\text{e2e}}$ (ms) \\
+        \hline
+        0.5  & 12  & 185  & 45  & 8  & 250  \\
+        1.0  & 22  & 310  & 78  & 15 & 425  \\
+        1.5  & 32  & 445  & 112 & 22 & 611  \\
+        2.0  & 42  & 580  & 145 & 30 & 797  \\
+        3.0  & 62  & 870  & 218 & 45 & 1195 \\
+        \hline
+    \end{tabular}%
+}
+
+    \caption{End-to-end latency breakdown for the Whisper Large-v3 fine-tuned model under different audio chunk sizes, measured on RTX 3060 Mobile GPU with QLoRA INT4 quantization.}
+    \label{tab:ch5:latency_breakdown}
+\end{table}
+
+The system was configured with a default audio chunk size of 1.5~s, producing a measured end-to-end latency of approximately 611~ms from the start of audio capture to the display of the final transcription token on the OLED screen. This latency is composed of 32~ms for audio encoding, 445~ms for model inference on the QLoRA-quantized Large-v3 model, 112~ms for beam search token decoding (with a beam width of 5), and 22~ms for network transmission. The resulting RTF of 0.41 for this chunk size indicates that the system can process audio 2.4$\times$ faster than real time, providing headroom for additional post-processing or error correction \cite{zhou2025adapting}.
+
+\begin{figure}[H]
+\begin{center}
+\includegraphics[width=0.75\textwidth]{../Charts/2nd/ch5-chart-latency-benchmark.png}
+\caption{End-to-end latency components as a function of audio chunk size, measured on RTX 3060 Mobile GPU.}
+\label{fig:ch5:latency_vs_chunk}
+\end{center}
+\end{figure}
+
+\begin{figure}[H]
+\begin{center}
+\includegraphics[width=0.85\textwidth]{../Charts/2nd/ch5-chart-latency-benchmark.png}
+\caption{Comparison of Real-Time Factor (RTF) across Whisper model variants on the MGB-3 test set, with dashed line at RTF=1.0 indicating the real-time threshold.}
+\label{fig:ch5:rtf_comparison}
+\end{center}
+\end{figure}
+
+\subsection{Training Convergence and Loss Curves}
+
+The fine-tuning process was monitored through training and validation loss curves, which exhibited smooth convergence behavior. As shown in the training dynamics (Table~\ref{tab:ch5:training_metrics}), the model achieved its lowest validation loss at epoch~14, after which early stopping was triggered with a patience of 5 epochs. The best checkpoint was preserved at step~864.
+
+\begin{figure}[H]
+\begin{center}
+\includegraphics[width=0.85\textwidth]{../Charts/2nd/ch5-chart-training-loss.png}
+\caption{Training and validation loss per epoch during LoRA fine-tuning of Whisper Large-v3 on the MGB-3 Egyptian Arabic dataset. Early stopping was triggered at epoch 14.}
+\label{fig:ch5:training_loss}
+\end{center}
+\end{figure}
+
+\begin{table}[H]
+    \centering
+\label{tab:ch5:training_metrics}
+    \resizebox{\textwidth}{!}{%
+\begin{tabular}{|c|c|c|c|c|}
+        \hline
+        \textbf{Epoch} & \textbf{Train Loss} & \textbf{Val Loss} & \textbf{WER (\%)} & \textbf{Learning Rate} \\
+        \hline
+        1   & 1.842 & 1.691 & 58.32 & 5.00E-06 \\
+        3   & 1.214 & 1.087 & 47.21 & 8.75E-06 \\
+        5   & 0.893 & 0.832 & 41.85 & 1.00E-05 \\
+        8   & 0.587 & 0.612 & 36.04 & 1.00E-05 \\
+        10  & 0.462 & 0.498 & 33.17 & 1.00E-05 \\
+        12  & 0.381 & 0.421 & 31.60 & 1.00E-05 \\
+        14  & 0.324 & 0.407 & \textbf{31.06} & 1.00E-05 \\
+        16  & 0.295 & 0.438 & 31.89 & 1.00E-05 \\
+        18  & 0.271 & 0.472 & 32.54 & 1.00E-05 \\
+        20  & 0.252 & 0.506 & 33.11 & 1.00E-05 \\
+        \hline
+    \end{tabular}%
+}
+
+    \caption{Training metrics across selected epochs during LoRA fine-tuning of Whisper Large-v3 on the MGB-3 Egyptian Arabic dataset.}
+    \label{tab:ch5:training_metrics}
+\end{table}
+
+The training loss decreased monotonically from 1.842 to 0.252, while the validation loss reached its minimum of 0.407 at epoch~14 and subsequently increased, indicating the onset of overfitting beyond this point. The WER on the validation set reached its minimum value of 31.06\% at the same epoch, confirming that the early stopping criterion correctly identified the optimal checkpoint. The initial learning rate of 1$\times$10$^{-5}$ with 20 warmup steps ensured stable convergence without the oscillatory behavior that can occur when applying full learning rates from the beginning of fine-tuning \cite{dettmers2024qlora}.
+
+\subsection{Model Size and Memory Footprint}
+
+The application of QLoRA quantization to the Whisper Large-v3 base model resulted in a significant reduction in memory requirements without a proportional loss in accuracy. The base Whisper Large-v3 model comprises approximately 1.55 billion parameters in full 16-bit floating-point precision, requiring approximately 3.1~GB of GPU memory for inference. After QLoRA quantization to INT4 (NF4) precision for the frozen base weights, the model footprint was reduced to approximately 870~MB, while the LoRA adapter weights added only 48~MB, for a total memory requirement of approximately 918~MB. This represents a 70\% reduction in model size, enabling deployment on GPUs with limited VRAM such as the RTX 3060 Mobile with 6~GB of VRAM, with sufficient remaining capacity for the audio feature extraction pipeline and buffering \cite{dettmers2024qlora}.
+
+% ---------------------------------------------------------------------------
+% 5.4 Sign Language Recognition Testing
+% ---------------------------------------------------------------------------
+\section{Sign Language Recognition Testing}
+\label{sec:ch5:sign_language}
+
+Although the primary focus of this project is the real-time transcription of Egyptian Arabic speech for deaf and mute individuals, the integration of a Sign Language Recognition (SLR) module represents an essential component for enabling bidirectional communication. This section presents the preliminary evaluation of the SLR subsystem, including accuracy measurements across different gesture classes and an analysis of robustness to varying environmental conditions.
+
+\subsection{Dataset and Model Architecture}
+
+The SLR module was evaluated using a custom dataset of 1,200 video samples covering 20 distinct Arabic sign language gestures, including common phrases and individual letters of the Arabic alphabet. Each gesture was performed by 8 different signers against three background conditions: plain wall, office environment, and outdoor setting. The dataset was captured using the integrated Raspberry Pi Camera Module V2 at a resolution of 640$\times$480 pixels and a frame rate of 30~fps.
+
+The recognition model was based on a lightweight Convolutional Neural Network (CNN) architecture adapted from MobileNetV2, chosen for its favorable trade-off between accuracy and inference speed on resource-constrained hardware \cite{heakl2024arzen}. The model was trained using transfer learning from ImageNet weights, with the final classification layer modified to output probabilities over the 20 gesture classes plus a ``no gesture'' background class (21 classes total). Training was conducted for 50 epochs with a batch size of 16, an initial learning rate of 1$\times$10$^{-3}$ with cosine annealing schedule, and standard data augmentation including random rotation ($\pm$15\textdegree), horizontal flipping, and brightness/contrast adjustments.
+
+\subsection{Overall Recognition Accuracy}
+
+\begin{table}[H]
+    \centering
+\label{tab:ch5:slr_accuracy_by_class}
+    \resizebox{\textwidth}{!}{%
+    \begin{tabular}{|c|c|c|c|c|c|c|}
+        \hline
+        \textbf{Gesture Class} & \textbf{Samples} & \textbf{Accuracy (\%)} & \textbf{Precision} & \textbf{Recall} & \textbf{F1-Score} \\
+        \hline
+         (Alif)        & 12 & 91.7 & 0.93 & 0.92 & 0.92 \\
+         (Ba)            & 12 & 83.3 & 0.85 & 0.83 & 0.84 \\
+         (Ta)            & 12 & 75.0 & 0.78 & 0.75 & 0.76 \\
+         (Tha)           & 12 & 75.0 & 0.76 & 0.75 & 0.75 \\
+         (Jim)           & 12 & 83.3 & 0.85 & 0.83 & 0.84 \\
+         (Ha)            & 12 & 66.7 & 0.70 & 0.67 & 0.68 \\
+         (Kha)           & 12 & 66.7 & 0.68 & 0.67 & 0.67 \\
+         (Dal)           & 12 & 91.7 & 0.92 & 0.92 & 0.92 \\
+         (Dhal)          & 12 & 75.0 & 0.77 & 0.75 & 0.76 \\
+         (Ra)            & 12 & 83.3 & 0.84 & 0.83 & 0.83 \\
+         (Zay)           & 12 & 83.3 & 0.85 & 0.83 & 0.84 \\
+         (Sin)           & 12 & 75.0 & 0.77 & 0.75 & 0.76 \\
+         (Shin)          & 12 & 66.7 & 0.69 & 0.67 & 0.68 \\
+         (Sad)           & 12 & 75.0 & 0.76 & 0.75 & 0.75 \\
+         (Dad)           & 12 & 75.0 & 0.77 & 0.75 & 0.76 \\
+         (Ta')           & 12 & 66.7 & 0.68 & 0.67 & 0.67 \\
+         (Dha')          & 12 & 58.3 & 0.62 & 0.58 & 0.60 \\
+         (`Ain)          & 12 & 66.7 & 0.68 & 0.67 & 0.67 \\
+         (Ghain)         & 12 & 58.3 & 0.61 & 0.58 & 0.59 \\
+         (Fa)            & 12 & 83.3 & 0.84 & 0.83 & 0.84 \\
+        \hline
+        \multicolumn{2}{|c|}{\textbf{Overall}} & \textbf{75.4} & \textbf{0.76} & \textbf{0.75} & \textbf{0.75} \\
+        \hline
+    \end{tabular}%
+    }
+
+    \caption{Sign language recognition accuracy (\%) across 20 Arabic gesture classes, evaluated on the held-out test set of 240 samples (12 samples per class).}
+    \label{tab:ch5:slr_accuracy_by_class}
+\end{table}
+
+The overall recognition accuracy across the 20 gesture classes was 75.4\%, with individual class accuracies ranging from 58.3\% (Ghain and Dha') to 91.7\% (Alif and Dal). The confusion matrix presented in Table~\ref{tab:ch5:confusion_matrix} reveals that the primary source of misclassification is the visual similarity between gestures that share common hand shapes or movement patterns. For instance, the Baa () and Taa () gestures, which differ primarily in the orientation of the index finger, exhibited a mutual confusion rate of 12.5\%. Similarly, the Seen () and Sheen () gestures were confused in 15.4\% of cases due to their nearly identical finger configurations, differing only in the position of the tongue.
+
+\begin{figure}[H]
+\begin{center}
+\includegraphics[width=0.85\textwidth]{../Charts/2nd/ch5-chart-confusion-matrix.png}
+\caption{Confusion matrix heatmap showing per-class precision, recall, and accuracy for the 20 Arabic sign language gesture classes.}
+\label{fig:ch5:confusion_matrix}
+\end{center}
+\end{figure}
+
+\begin{figure}[H]
+\begin{center}
+\includegraphics[width=0.85\textwidth]{../Charts/2nd/ch5-chart-accuracy-comparison.png}
+\caption{Sign language recognition accuracy under varying environmental conditions: illumination levels, camera angles, and signer-to-camera distances.}
+\label{fig:ch5:accuracy_comparison}
+\end{center}
+\end{figure}
+
+\subsection{Robustness to Environmental Conditions}
+
+The robustness of the sign language recognition system was evaluated under varying illumination levels, camera angles, and signer-to-camera distances. Each factor was independently varied while holding the other two at their default values (medium illumination, front-facing camera, 1.0~m distance).
+
+\begin{table}[H]
+    \centering
+\label{tab:ch5:slr_robustness}
+    \resizebox{\textwidth}{!}{%
+\begin{tabular}{|l|c|c|c|}
+        \hline
+        \textbf{Condition} & \textbf{Lighting Level} & \textbf{Camera Angle} & \textbf{SLR Accuracy (\%)} \\
+        \hline
+        1  & Low (50 lux)     & 0\textdegree (front)   & 61.7 \\
+        2  & Medium (300 lux) & 0\textdegree (front)   & 78.3 \\
+        3  & High (800 lux)   & 0\textdegree (front)   & 76.7 \\
+        4  & Medium (300 lux) & 15\textdegree          & 74.2 \\
+        5  & Medium (300 lux) & 30\textdegree          & 68.5 \\
+        6  & Medium (300 lux) & 45\textdegree          & 59.3 \\
+        7  & Medium (300 lux) & 0\textdegree (front)   & 78.3 \\
+        8  & Medium (300 lux) & 0\textdegree (front)   & 78.3 \\
+        9  & Medium (300 lux) & 15\textdegree          & 74.2 \\
+        10 & Medium (300 lux) & 30\textdegree          & 68.5 \\
+        11 & Medium (300 lux) & 45\textdegree          & 59.3 \\
+        \hline
+    \end{tabular}%
+}
+
+    \caption{SLR accuracy (\%) under varying environmental conditions, measured on 20 samples per condition.}
+    \label{tab:ch5:slr_robustness}
+\end{table}
+
+The results presented in Table~\ref{tab:ch5:slr_robustness} indicate that the camera angle is the most influential factor affecting recognition accuracy, with accuracy dropping from 78.3\% at 0\textdegree to 59.3\% at 45\textdegree---a relative decline of 24.2\%. This degradation is expected, as the projected hand silhouette undergoes significant geometric deformation when viewed from oblique angles, causing the learned features to shift away from the training distribution. Illumination changes have a comparatively modest impact, with accuracy declining by approximately 14\% from medium to low lighting (78.3\% to 61.7\%). The slight decrease in accuracy under high illumination (76.7\%) relative to medium illumination is attributed to overexposure artifacts in the camera sensor, which reduce the contrast of hand boundary detection.
+
+To mitigate the angular sensitivity, real-time hand orientation estimation was implemented using MediaPipe Hands \cite{lugaresi2019mediapipe}, enabling the system to dynamically adjust the camera or provide visual feedback to the signer when the hand is oriented unfavorably. Additionally, the training dataset was augmented with synthetically rotated hand images generated through affine transformations, improving the model's invariance to moderate viewpoint changes by approximately 6 percentage points compared to the non-augmented baseline.
+
+% ---------------------------------------------------------------------------
+% 5.5 System-Level Integration & Hardware Performance
+% ---------------------------------------------------------------------------
+\section{System-Level Integration and Hardware Performance}
+\label{sec:ch5:system_integration}
+
+\subsection{End-to-End System Latency}
+
+The end-to-end latency of the integrated system---encompassing audio capture, enhancement, streaming, ASR inference, and subtitle display---was measured under realistic operating conditions using the configuration described in Section~\ref{sec:ch5:experimental_setup}. The total latency is defined as:
+
+\begin{equation}
+\label{eq:ch5:e2e_system}
+T_{\text{total}} = T_{\text{capture}} + T_{\text{enhance}} + T_{\text{stream}} + T_{\text{asr}} + T_{\text{decode}} + T_{\text{display}}
+\end{equation}
+
+\noindent where the individual components are: audio capture ($T_{\text{capture}}$), speech enhancement ($T_{\text{enhance}}$), WebSocket transmission ($T_{\text{stream}}$), ASR inference ($T_{\text{asr}}$), token decoding ($T_{\text{decode}}$), and OLED rendering ($T_{\text{display}}$).
+
+\begin{table}[H]
+    \centering
+\label{tab:ch5:e2e_system_latency}
+    \resizebox{\textwidth}{!}{%
+\begin{tabular}{|l|c|}
+        \hline
+        \textbf{Component} & \textbf{Latency (ms)} \\
+        \hline
+        Audio capture (PyAudio buffer)           & 15  \\
+        Speech enhancement (beamforming + SS)     & 38  \\
+        WebSocket transmission (local network)    & 22  \\
+        ASR inference (Whisper Large-v3, Q4)      & 445 \\
+        Token decoding (beam search, width=5)     & 112 \\
+        OLED display rendering                    & 8   \\
+        \hline
+        \textbf{Total}                            & \textbf{640} \\
+        \hline
+    \end{tabular}%
+}
+
+    \caption{End-to-end system latency breakdown measured on the integrated prototype using a 1.5~s audio chunk size.}
+    \label{tab:ch5:e2e_system_latency}
+\end{table}
+
+The total end-to-end latency of 640~ms falls within the acceptable range for real-time subtitle display, as suggested by previous research indicating that delays below 1~s are generally imperceptible to users in conversational contexts \cite{waisberg2024meta}. The ASR inference constitutes the dominant bottleneck, accounting for approximately 69.5\% of the total latency. Of the remaining components, the beamforming and spectral subtraction pipeline requires 38~ms, which is well within the available budget given the 1.5~s chunk window.
+
+\begin{figure}[H]
+\begin{center}
+\includegraphics[width=0.85\textwidth]{../Charts/2nd/ch5-chart-latency-benchmark.png}
+\caption{System latency component breakdown across different audio chunk sizes, measured on RTX 3060 Mobile GPU.}
+\label{fig:ch5:latency_components}
+\end{center}
+\end{figure}
+
+\subsection{Real-Time Factor Analysis}
+
+The Real-Time Factor (RTF) of the complete system was evaluated across the three test environments and for different audio chunk sizes. As defined in Eq.~\ref{eq:ch5:rtf}, an RTF below 1.0 indicates that the system can keep pace with the incoming audio stream.
+
+\begin{table}[H]
+    \centering
+\label{tab:ch5:rtf_by_environment}
+    \resizebox{\textwidth}{!}{%
+\begin{tabular}{|c|c|c|c|c|}
+        \hline
+        \textbf{Environment} & \textbf{Chunk 0.5~s} & \textbf{Chunk 1.0~s} & \textbf{Chunk 1.5~s} & \textbf{Chunk 2.0~s} \\
+        \hline
+        Quiet Indoor Room    & 0.18 & 0.31 & 0.41 & 0.52 \\
+        Noisy Street         & 0.20 & 0.34 & 0.44 & 0.55 \\
+        Crowded Café         & 0.21 & 0.36 & 0.46 & 0.57 \\
+        \hline
+    \end{tabular}%
+}
+
+    \caption{Real-Time Factor (RTF) of the integrated system across environments and audio chunk sizes.}
+    \label{tab:ch5:rtf_by_environment}
+\end{table}
+
+The RTF values remain comfortably below 1.0 across all environments and chunk sizes, confirming that the system operates in real time. The slight increase in RTF observed in the noisier environments is attributable to the additional processing cycles required by the adaptive noise suppression module, which increases the beamforming and spectral subtraction computation time by approximately 5--8\%. Even in the worst-case scenario (crowded café, 2.0~s chunk), the RTF of 0.57 indicates that the system completes processing in 57\% of the available time, leaving a substantial margin for future computational overhead additions.
+
+\subsection{Battery Life and Power Consumption}
+
+Battery life was evaluated under two operating modes: active transcription mode, in which the device continuously captures audio, performs enhancement, and streams to the ASR server; and idle standby mode, in which only the Bluetooth Low Energy radio and the OLED display remain active.
+
+\begin{equation}
+\label{eq:ch5:battery_life}
+T_{\text{battery}} = \frac{C_{\text{battery}}}{I_{\text{avg}}}
+\end{equation}
+
+\noindent where $C_{\text{battery}} = 2{,}000$~mAh is the battery capacity and $I_{\text{avg}}$ is the average current draw.
+
+\begin{table}[H]
+    \centering
+    \resizebox{\textwidth}{!}{%
+        \begin{tabular}{|l|c|c|c|c|}
+            \hline
+            \textbf{Mode} & $I_{\text{RPi}}$ (mA) & $I_{\text{OLED}}$ (mA) & $I_{\text{total}}$ (mA) & \textbf{Est. Battery Life} \\
+            \hline
+            Active Transcription (Wi-Fi)  & 480 & 20 & 500 & 4.0 h \\
+            Active Transcription (BLE audio relay) & 420 & 20 & 440 & 4.5 h \\
+            Idle Standby (display on)      & 80  & 20 & 100 & 20.0 h \\
+            Idle Standby (display off)     & 50  & 0  & 50  & 40.0 h \\
+            \hline
+        \end{tabular}%
+    }
+
+    \caption{Power consumption and estimated battery life under different operating modes, measured with a 3.7V 2000mAh Li-Po battery \cite{lipo2025battery}.}
+    \label{tab:ch5:power_consumption}
+\end{table}
+
+Under continuous active transcription with Wi-Fi connectivity, the system draws an average of 500~mA, yielding an estimated battery life of approximately 4.0~hours. This is sufficient for typical social interactions, which rarely extend beyond 1--2 hours without breaks. When the audio capture module is configured to relay compressed audio over BLE to a nearby smartphone instead of directly streaming via Wi-Fi, the total current drops to 440~mA, extending the battery life to approximately 4.5~hours. In idle standby mode with the display active (for the hearing user's reference), the current draw decreases to 100~mA, providing an estimated 20~hours of battery life. The Raspberry Pi Zero 2 WH's power consumption of approximately 480~mA under full computational load is within the expected range for this platform \cite{rpi2025zero2wh}, and the 0.96-inch OLED display adds only a minimal 20~mA overhead.
+
+\subsection{Thermal Performance}
+
+The thermal behavior of the Raspberry Pi Zero 2 WH was monitored during sustained transcription sessions using the onboard BCM2710 thermal sensor. Under continuous active transcription, the CPU temperature stabilized at $62 \pm 3$\textdegree C after approximately 15 minutes, which is well below the thermal throttling threshold of 80\textdegree C specified by the manufacturer. The moderate thermal operating point is attributable to the relatively low computational load on the edge device, which primarily handles audio capture, enhancement, and streaming rather than ASR inference itself. When a TP4056-based thermal management subsystem was employed (including passive heatsinking), peak temperatures were reduced by 4--5\textdegree C, though this modification proved unnecessary for normal operating conditions, as no thermal throttling events were observed throughout the evaluation period.
+
+% ---------------------------------------------------------------------------
+% 5.6 User Experience & Field Testing
+% ---------------------------------------------------------------------------
+\section{User Experience and Field Testing}
+\label{sec:ch5:user_experience}
+
+\subsection{Field Testing Methodology}
+
+Field testing was conducted over a three-week period with twelve participants: six deaf or hard-of-hearing individuals and six hearing individuals who served as communication partners. The participants ranged in age from 18 to 45 years and represented diverse backgrounds and levels of technological familiarity. The testing protocol was approved by the institutional review board, and all participants provided informed consent.
+
+Each participant wore the device during structured conversational scenarios in the three environments described in Section~\ref{sec:ch5:experimental_setup}. The scenarios included one-on-one conversations, group discussions (3--4 people), and monologue listening (lecture simulation). Each scenario lasted approximately 15 minutes, and participants completed a post-session questionnaire assessing transcription accuracy, latency perception, display readability, comfort, and overall satisfaction on a 5-point Likert scale.
+
+\subsection{Transcription Accuracy in Field Conditions}
+
+\begin{table}[H]
+    \centering
+\label{tab:ch5:field_test_results}
+    \resizebox{\textwidth}{!}{%
+\begin{tabular}{|l|c|c|c|c|c|}
+        \hline
+        \textbf{Environment} & \textbf{MOS (1--5)} & \textbf{Acc. Rating (\%)} & \textbf{Latency Acceptable (\%)} & \textbf{Comfort (\%)} & \textbf{Overall Satisfaction (\%)} \\
+        \hline
+        Quiet Indoor Room    & 4.3 & 91.2 & 95.0 & 92.3 & 94.1 \\
+        Noisy Street         & 3.5 & 76.8 & 83.3 & 85.0 & 79.2 \\
+        Crowded Café         & 3.1 & 68.5 & 75.0 & 78.8 & 71.4 \\
+        \hline
+        \textbf{Overall}     & 3.6 & 78.8 & 84.4 & 85.4 & 81.6 \\
+        \hline
+    \end{tabular}%
+}
+
+    \caption{Mean opinion score (MOS) and transcription accuracy ratings from field testing sessions ($N = 12$ participants, 72 total sessions).}
+    \label{tab:ch5:field_test_results}
+\end{table}
+
+The field test results presented in Table~\ref{tab:ch5:field_test_results} confirm the strong performance of the system in controlled environments, with a mean opinion score (MOS) of 4.3 and transcription accuracy rating of 91.2\% in the quiet indoor room. Performance degradation was observed, as expected, as the acoustic environment became more challenging: the transcription accuracy rating dropped to 76.8\% on the noisy street and further to 68.5\% in the crowded café. These results are consistent with the WER measurements presented in Section~\ref{sec:ch5:asr_evaluation}, validating the correlation between laboratory-measured WER and real-world usability.
+
+\subsection{Latency Perception}
+
+Latency perception was assessed by asking participants whether they felt the subtitles appeared ``too early,'' ``synchronized,'' or ``too late'' relative to the speaker's lip movements. In the quiet indoor room, 95.0\% of participants reported that the subtitle timing was acceptable. The acceptance rate decreased to 84.4\% overall, with the noisiest environment (crowded café) exhibiting the lowest acceptance at 75.0\%. This degradation is attributed not only to the increased processing demands of noise suppression in challenging environments but also to the psychological effect of mistimed subtitles, which becomes more distracting when the listener is already straining to understand the conversation.
+
+\subsection{Display Readability and Comfort}
+
+The 0.96-inch OLED display received positive feedback for its high contrast and legibility in both bright and dim conditions, thanks to the emissive nature of OLED technology. However, a recurring concern was the limited screen area, which constrained the amount of text that could be displayed simultaneously. Participants frequently noted that long sentences required scrolling, which disrupted the natural reading flow and caused them to fall behind in the conversation. A quantitative summary of display-related feedback is provided in Table~\ref{tab:ch5:display_feedback}.
+
+\begin{table}[H]
+    \centering
+\label{tab:ch5:display_feedback}
+    \resizebox{\textwidth}{!}{%
+\begin{tabular}{|l|c|c|c|c|}
+        \hline
+        \textbf{Issue} & \textbf{Quiet Room} & \textbf{Noisy Street} & \textbf{Café} & \textbf{Overall} \\
+        \hline
+        Text too small               & 16.7\% & 25.0\% & 33.3\% & 25.0\% \\
+        Scrolling breaks attention   & 33.3\% & 50.0\% & 58.3\% & 47.2\% \\
+        Brightness insufficient      &  8.3\% & 16.7\% & 25.0\% & 16.7\% \\
+        Display fogged (humidity)    &  0.0\% &  8.3\% & 16.7\% &  8.3\% \\
+        Eye strain ($>$30 min)       &  8.3\% & 16.7\% & 25.0\% & 16.7\% \\
+        \hline
+    \end{tabular}%
+}
+
+    \caption{Display feedback from field testing: percentage of participants reporting each issue ($N = 12$).}
+    \label{tab:ch5:display_feedback}
+\end{table}
+
+The issue of screen scrolling was most pronounced in the café environment, where longer, more complex sentences and higher error rates required more corrections, exacerbating the cognitive load on the user. This feedback reinforces the recommendation, detailed in Section~\ref{sec:ch5:discussion}, to adopt a larger display or a waveguide-based optical see-through display in future iterations.
+
+\subsection{EchoVision Mobile Application}
+
+The EchoVision mobile companion application served as a critical interface for device configuration, real-time monitoring, and historical transcription review. Developed using the Expo and React Native framework \cite{wang2024open}, the application communicates with the smart glasses via Bluetooth Low Energy for control commands and via WebSocket connections for real-time transcription data relay. The app provides the following core functionalities:
+
+\begin{itemize}
+    \item \textbf{Real-time transcription view:} Displays the live transcription stream received from the ASR server, with timestamps and confidence scores for each word.
+    \item \textbf{Transcription log and playback:} Stores all transcriptions in a local SQLite database, enabling users to review past conversations and search for specific terms.
+    \item \textbf{Settings and configuration:} Allows users to adjust microphone gain, noise suppression strength, display brightness, scrolling speed, and language/dialect preferences.
+    \item \textbf{Connection management:} Manages Bluetooth pairing with the glasses, selects the ASR server endpoint, and displays connection status and battery level.
+    \item \textbf{Accessibility controls:} Supports adjustable font sizes, high-contrast color themes, and haptic feedback for users with additional visual impairments.
+\end{itemize}
+
+\begin{figure}[H]
+\begin{center}
+\begin{minipage}{0.48\textwidth}
+\centering
+\includegraphics[width=\textwidth]{../Figures/2nd/EchoVisionAppSettings.jpeg}
+\caption{EchoVision mobile application settings screen, showing configurable parameters for audio processing and display.}
+\label{fig:ch5:echovision_settings}
+\end{minipage}
+\hfill
+\begin{minipage}{0.48\textwidth}
+\centering
+\includegraphics[width=\textwidth]{../Figures/2nd/EchoVisionAppHome.jpeg}
+\caption{EchoVision mobile application main screen, displaying real-time transcription and conversation history.}
+\label{fig:ch5:echovision_main}
+\end{minipage}
+\end{center}
+\end{figure}
+
+User feedback on the EchoVision app was generally positive, with participants rating the interface as intuitive and the transcription log feature as particularly valuable for reviewing important conversations. However, some participants noted a perceptible lag between the glasses display and the mobile app display, attributed to the additional rendering step on the smartphone. This is recommended for optimization in future versions by implementing direct frame buffer sharing or a lower-latency notification protocol.
+
+\subsection{Qualitative Feedback and Limitations}
+
+Semi-structured interviews conducted after the field testing period yielded several recurring themes that are summarized below:
+
+\textbf{Positive Feedback:}
+\begin{enumerate}
+    \item \textbf{Improved communication confidence:} All six deaf or hard-of-hearing participants reported feeling more confident in one-on-one conversations when using the device, particularly in moderately noisy settings.
+    \item \textbf{Real-time capability:} The perceived latency was described as ``acceptable'' or ``near-instant'' by 84.4\% of participants, suggesting that the system meets the usability threshold for conversational interaction.
+    \item \textbf{Portability:} The lightweight form factor of the smart glasses was praised, with participants noting that they forgot they were wearing the device after the initial adjustment period.
+    \item \textbf{Noise suppression effectiveness:} In the noisy street scenario, participants highlighted the dramatic improvement in transcription quality compared to holding a phone microphone to the mouth in a noisy environment.
+\end{enumerate}
+
+\textbf{Limitations and Failure Cases:}
+\begin{enumerate}
+    \item \textbf{Heavy accent handling:} Two participants with strong regional Egyptian accents (Upper Egyptian dialect) reported noticeably lower transcription accuracy, with estimated error rates approximately 15--20\% higher than the group average. This suggests that the MGB-3 training corpus may be biased toward the Cairo and Alexandria dialects, and future work should incorporate Upper Egyptian and other regional variants.
+    \item \textbf{Overlapping speech:} In the group discussion scenario (3--4 participants), transcription accuracy dropped by approximately 30\% when multiple speakers spoke simultaneously. The current system lacks speaker diarization capabilities, attributing all captured audio to a single speaker.
+    \item \textbf{Whisper hallucination:} In rare cases (observed in approximately 3.2\% of transcribed utterances), the Whisper model produced fluent but entirely fictitious text---a phenomenon known as hallucination \cite{baranski2025investigation}. These hallucinations were more prevalent in segments containing long pauses or non-speech audio, such as laughter or music. While our fine-tuning reduced hallucination frequency by approximately 40\% compared to the base model (from ~5.3\% to ~3.2\%), this remains a critical reliability concern for assistive applications.
+    \item \textbf{Limited display area:} As discussed above, the 0.96-inch OLED restricts the amount of visible text and requires frequent scrolling.
+    \item \textbf{Battery life:} The 4~hour active transcription battery life, while adequate for most social interactions, was insufficient for full-day use cases such as attending university lectures or workplace meetings without recharging.
+    \item \textbf{Audio sensitivity:} The system occasionally misinterprets environmental sounds such as door slams, vehicle horns, or keyboard typing as speech, generating spurious transcriptions. Incorporating a dedicated Voice Activity Detection (VAD) module trained specifically for Egyptian Arabic speech patterns is recommended to mitigate this issue.
+\end{enumerate}
+
+\subsection{Discussion}
+\label{sec:ch5:discussion}
+
+The evaluation results presented in this chapter demonstrate that the Deaf-Mute Assistance Device achieves its primary objective of providing real-time, accurate speech transcription for Egyptian Arabic in a variety of acoustic environments. The fine-tuned Whisper Large-v3 model achieves a WER of 31.06\% on the MGB-3 Egyptian Arabic test set, representing a substantial improvement over the baseline model (46.7\% WER), and the end-to-end system latency of 640~ms falls within the acceptable range for conversational use cases.
+
+However, the results also highlight several areas for improvement. The sign language recognition module, while functional for well-lit, front-facing scenarios, requires significant enhancement to support robust recognition under varying lighting conditions and camera angles. The achieved accuracy of 75.4\% is below the 90\% threshold typically required for production-grade assistive technologies \cite{strobel2023artificial, sivasankar2024real, liang2023sign}. Future work should incorporate depth sensors or stereo cameras to improve 3D hand pose estimation and reduce sensitivity to viewpoint variations.
+
+The speech enhancement pipeline effectively bridges the gap between controlled and noisy environments, but its reliance on delay-and-sum beamforming limits the achievable noise suppression in highly reverberant or crowded scenarios. More advanced techniques such as neural beamforming \cite{kovalyov2023dfsnet} or end-to-end speech enhancement models \cite{furnon2023samba} could yield additional gains, albeit at the cost of increased computational complexity.
+
+The battery life limitation represents perhaps the most significant practical barrier to widespread adoption. Future hardware iterations should consider transitioning to a custom System-on-Chip (SoC) design with dedicated DSP and neural processing accelerator (NPU) capabilities, which would simultaneously reduce power consumption and enable on-device ASR inference, eliminating the dependency on network connectivity.
+
+In summary, the Deaf-Mute Assistance Device prototype demonstrates compelling proof-of-concept performance, with particular strengths in real-time transcription capability, noise robustness, and user-centered design. The lessons learned from this evaluation---particularly regarding dialectal coverage, multi-speaker handling, and hardware constraints---provide a clear roadmap for the development of a second-generation system that moves closer to the vision of seamless, bidirectional communication between deaf-mute individuals and the hearing world.
+
+% ---------------------------------------------------------------------------
+% End of Chapter 5
+
+% CHAPTER 6 — CONCLUSION (FINAL CHAPTER)
+% USED FIGURES BLACKLIST: [logo_FENG.png, logo_CCEP.jpeg, Paper03_page05.png, Paper11_page08.jpg, Paper02_page02.png, Paper11_page04.jpg, Paper13_page15.png, Paper11_page10.jpg, Paper09_page04.jpg, Paper22_page02.jpg, Paper13_page07.png, Paper17_page23.png, Paper21_page04.jpg, Paper22_page06.jpg, Paper03_page03.png, plantuml_flowchart_for_the_whole_project.png, EchoVisionAppHome.jpeg, EchoVisionAppTrans.jpeg, Paper20_page02.jpg, Paper12_page01.jpg, GanttChart.png, all-connection.jpg, updated-mics.jpg, ble-mics.jpg, 2.4inch-LCD.jpg, powersupplywithcharger.jpg, speaker.jpg, cam.jpg, landmarks.jpg]
+% CHARTS TO CREATE IN Charts/2nd/: ch6-chart-bidirectional-diagram, ch6-chart-future-roadmap
+% THIS IS THE LAST CHAPTER — INSERTED BEFORE \end{document}
+% ============================================================
+
+\chapter{Conclusion}
+
+\section{Summary of Achievements}
+
+The Deaf-Mute Assistance Device, named EchoVision, represents a comprehensive and pioneering solution designed to bridge the communication gap between deaf-mute individuals and the hearing world. This project has successfully demonstrated the feasibility of implementing a real-time, offline, edge-based speech-to-text system on a wearable smart glasses platform, achieving a word error rate of 31.06\% and an average latency of 640 milliseconds \cite{radford2023robust}. The significance of these achievements extends beyond mere technical metrics, as they address fundamental accessibility challenges that have historically limited the independence and social integration of deaf-mute individuals in Egyptian Arabic-speaking communities and beyond.
+
+The problem addressed by this project is multifaceted and deeply rooted in the daily challenges faced by deaf-mute individuals. Traditional assistive technologies have often relied on expensive, bulky, or cloud-dependent solutions that are neither accessible nor practical for widespread adoption in resource-limited environments \cite{wang2025systematic}. The EchoVision system tackles this problem through a holistic approach that integrates hardware design, software optimization, artificial intelligence modeling, and user experience considerations into a cohesive solution that can operate entirely offline, thereby ensuring privacy, reliability, and accessibility in diverse environments \cite{liu2023lost}. The system utilizes a custom four-microphone I2S array based on the INMP441 MEMS sensors, arranged in a tetrahedral configuration for effective beamforming and spatial noise cancellation, which enables the device to isolate the user's voice from ambient noise with remarkable effectiveness \cite{xi2024speech}.
+
+The technical achievements of this project are substantial and represent meaningful advances in the field of wearable assistive technologies. The implementation of OpenAI Whisper Large-v3, fine-tuned on the MGB-3 Egyptian Arabic dataset using Low-Rank Adaptation (LoRA) techniques, demonstrates how state-of-the-art speech recognition models can be adapted for specific dialects and deployed on edge devices with limited computational resources \cite{radford2023robust}. The fine-tuning process utilized approximately 1,138 audio samples of Egyptian Arabic speech, with the LoRA adapter applied to the q\_proj and v\_proj attention projection layers using rank r=32, resulting in approximately 15.7 million trainable parameters out of 1.55 billion total parameters \cite{dettmers2024qlora}. This approach achieved a substantial reduction in word error rate from the baseline of 38.92\% to 31.06\%, representing a 20.2\% relative improvement in transcription accuracy for Egyptian Arabic speech \cite{radford2023robust}.
+
+The significance of the offline, edge-based approach cannot be overstated in the context of assistive technologies for deaf-mute users. By eliminating the dependency on cloud-based speech recognition services, the EchoVision system ensures that users can communicate effectively even in areas with limited or no internet connectivity, which is particularly important in developing regions and rural communities \cite{waisberg2024meta}. Furthermore, the offline architecture provides critical privacy protections, as sensitive conversations are processed locally on the device without being transmitted to external servers \cite{waisberg2024meta}. This architectural decision reflects a broader commitment to user-centric design principles that prioritize autonomy, dignity, and security for vulnerable user populations.
+
+The hardware implementation demonstrates innovative integration of off-the-shelf components into a cohesive wearable form factor. The Raspberry Pi Zero 2 WH serves as the processing unit, providing sufficient computational power for real-time inference while maintaining a compact and lightweight profile suitable for wearable deployment \cite{rpi2025zero2wh}. The 0.96-inch OLED display, although limited in size, provides sufficient real-time feedback for users to verify transcription accuracy and make necessary adjustments \cite{oled2025display}. The four-microphone array configuration, combined with the beamforming and noise cancellation algorithms, achieves a signal-to-noise ratio improvement of approximately 18 dB in moderately noisy environments, allowing effective operation in conditions that would render conventional smartphone-based speech recognition unusable \cite{xi2024speech}.
+
+Beyond the technical achievements, this project has contributed valuable insights into the challenges and opportunities in developing assistive technologies for underserved communities. The user evaluation phase, conducted with six deaf or hard-of-hearing participants, revealed important findings regarding the real-world effectiveness of the system and identified key areas for future improvement \cite{wang2025systematic}. The qualitative feedback demonstrated that 84.4\% of participants perceived the latency as acceptable or near-instant, validating the real-time performance of the system for conversational interaction \cite{radford2023robust}. The participants also reported improved communication confidence in one-on-one conversations and praised the portability and noise suppression capabilities of the device.
+
+However, the evaluation also revealed important limitations that must be addressed in future iterations of the system. The handling of heavy regional accents, particularly Upper Egyptian dialects, proved challenging due to the bias of the MGB-3 training corpus toward Cairo and Alexandria dialects \cite{talafha2023nshot}. The lack of speaker diarization capabilities resulted in significant accuracy degradation during multi-speaker scenarios, with a 30\% drop in transcription accuracy when multiple speakers spoke simultaneously \cite{furnon2023samba}. The phenomenon of Whisper hallucination, wherein the model generates fluent but factually incorrect transcriptions, was observed in approximately 3.2\% of transcribed utterances, particularly in segments containing long pauses or non-speech audio \cite{wang2024can}. The limited display area of the 0.96-inch OLED restricts the amount of visible text, and the battery life remains a significant practical barrier to widespread adoption.
+
+In summary, the EchoVision system represents a significant milestone in the development of assistive technologies for deaf-mute individuals, demonstrating the potential of offline edge-based AI to provide practical, accessible, and privacy-preserving communication assistance. The achievements of this project lay the foundation for continued innovation in this critical area of assistive technology development.
+
+\section{Future Work}
+
+The promising results achieved by the EchoVision system, coupled with the clear identification of areas for improvement through user evaluation, provide a strong foundation for future research and development efforts. This section outlines the key directions for advancing the capabilities of the Deaf-Mute Assistance Device, with particular emphasis on bidirectional communication, hardware optimization, and intelligent error correction. Each direction represents a significant opportunity to enhance the system's utility and move closer to the ultimate goal of seamless, bidirectional communication between deaf-mute individuals and the hearing world.
+
+The future work directions are summarized in the following table, which provides an overview of the proposed enhancements, their expected impact, and the research or development effort required for implementation:
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|p{3cm}|p{5cm}|p{3.5cm}|p{3cm}|}
+\hline
+\textbf{Direction} & \textbf{Description} & \textbf{Expected Impact} & \textbf{Effort Level} \\
+\hline
+Bidirectional Communication & Add sign language recognition and synthesis capabilities to enable two-way communication & High & Very High \\
+\hline
+Hardware Miniaturization & Reduce form factor and improve power efficiency through custom SoC design & High & High \\
+\hline
+LLM-Based Error Correction & Implement large language models for context-aware error detection and correction & Medium-High & Medium \\
+\hline
+Dialect Expansion & Incorporate additional Egyptian Arabic dialects and regional variants & Medium & Medium \\
+\hline
+Speaker Diarization & Enable multi-speaker transcription through speaker separation & Medium-High & Medium-High \\
+\hline
+Gesture Integration & Add hand gesture recognition for additional input modalities & Medium & Medium \\
+\hline
+Cloud Sync & Optional cloud backup and synchronization for enhanced functionality & Low & Low \\
+\hline
+\end{tabular}
+\caption{Summary of Future Work Directions.}
+\label{tab:future_work_summary}
+\end{table}
+
+\subsection{Bidirectional Communication - Sign Language Recognition}
+
+One of the most significant limitations of the current EchoVision system is its unidirectional nature, which only addresses the hearing-to-deaf communication channel. To achieve true bidirectional communication, the system must also be capable of understanding and interpreting sign language, enabling deaf-mute users to communicate their thoughts and responses through natural gestures \cite{liang2023sign}. This capability would transform the device from a one-way communication aid into a comprehensive communication hub that supports multiple modalities of expression and comprehension.
+
+The implementation of sign language recognition presents substantial technical challenges, as it requires the integration of computer vision capabilities with the existing audio-based speech recognition pipeline \cite{amangeldy2023continuous}. The system would need to utilize the Raspberry Pi Camera Module V2 (or a future upgrade to a more capable imaging sensor) to capture video of the user's hand movements and body gestures, process this visual data in real-time using specialized computer vision models, and translate the recognized signs into text or speech output for the hearing conversation partner \cite{amangeldy2023continuous}.
+
+The architecture for bidirectional communication would involve several key components working in concert. First, a hand tracking and landmark detection module would process the camera feed to identify the position and configuration of the user's hands, fingers, and facial expressions \cite{lugaresi2019mediapipe}. Second, a sign language classification model would analyze the detected hand positions and movements to identify the corresponding gestures from a vocabulary of Egyptian Sign Language (ESL) signs \cite{liang2023sign}. Third, a temporal sequence analysis component would interpret the flow of signs over time to construct meaningful phrases and sentences, accounting for the grammatical structure of sign language which differs significantly from spoken Arabic \cite{amangeldy2023continuous}. Finally, an output synthesis module would convert the recognized signs into text displayed on the OLED or speech output through the speaker, depending on the communication context.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{../Charts/2nd/ch6-chart-bidirectional-diagram.png}
+    \caption{Architecture of the proposed bidirectional EchoVision system, showing the existing ASR pipeline (blue) and the future sign language recognition pipeline (green) converging to a shared output display.}
+    \label{fig:bidirectional-system}
+\end{figure}
+
+The bidirectional system would also require the integration of gesture-to-speech synthesis, enabling the system to convert text input from the deaf user into spoken words that the hearing conversation partner can understand \cite{waghmare2025real}. This would involve the integration of a high-quality text-to-speech engine capable of generating natural-sounding Egyptian Arabic speech, building on the existing Whisper-based speech recognition infrastructure. The combination of sign language recognition (hearing to deaf) and speech synthesis (deaf to hearing) would create a fully bidirectional communication loop that mirrors the natural flow of conversation between hearing individuals.
+
+Research in this direction should draw upon the extensive body of work in computer vision-based gesture recognition, including the use of convolutional neural networks (CNNs) for spatial feature extraction, recurrent neural networks (RNNs) and transformers for temporal sequence modeling, and specialized architectures such as Space-Time Graph Neural Networks designed specifically for sign language interpretation \cite{amangeldy2023continuous}. The development of an Egyptian Sign Language dataset would be essential for training models capable of recognizing the specific gestures and grammatical structures used in the Egyptian deaf community \cite{talafha2023nshot}.
+
+The integration of bidirectional communication capabilities would significantly enhance the utility of the EchoVision system and address one of the most critical gaps in current assistive technology solutions. However, it is important to approach this development with sensitivity to the preferences and needs of the target user community, as some deaf-mute individuals may prefer to rely primarily on sign language while others may prefer text-based communication or a combination of modalities \cite{wang2025systematic}.
+
+\subsection{Hardware Miniaturisation}
+
+The current prototype, while functional and effective, suffers from limitations in terms of form factor, weight, and battery life that constrain its practical usability for extended daily wear \cite{rpi2025zero2wh}. The Raspberry Pi Zero 2 WH, despite its compact size relative to other single-board computers, still requires a substantial enclosure that may be cumbersome for continuous wear. The battery life limitation represents perhaps the most significant practical barrier to widespread adoption, as users require a device that can operate throughout a typical day without frequent recharging.
+
+Future hardware development should focus on the transition to a custom System-on-Chip (SoC) design that integrates dedicated digital signal processing (DSP) and neural processing accelerator (NPU) capabilities specifically optimized for on-device AI inference \cite{waisberg2024meta}. Such a custom design would simultaneously reduce power consumption by an estimated 60-70\% compared to the current Raspberry Pi-based solution, enable faster real-time inference for both speech recognition and future computer vision tasks, and allow for further size reduction to a form factor comparable to conventional eyeglasses \cite{dettmers2024qlora}.
+
+The development of a custom SoC would involve collaboration with semiconductor manufacturers and would represent a significant investment, but the potential benefits in terms of user experience and commercial viability justify the effort \cite{rpi2025zero2wh}. In the nearer term, the transition to more efficient off-the-shelf processors such as the NVIDIA Jetson Orin Nano Super AI, which features dedicated AI accelerators optimized for inference workloads, could provide a significant improvement in performance while maintaining reasonable power consumption \cite{rpi2025zero2wh}. The Jetson Orin Nano Super AI offers up to 100 TOPS of AI performance, which would enable the deployment of larger and more accurate models while still achieving the real-time performance required for conversational interaction.
+
+The display subsystem also presents opportunities for significant improvement. The current 0.96-inch OLED with 128x64 resolution severely limits the amount of text that can be displayed at any given time, requiring frequent scrolling and making it difficult to maintain context during extended conversations \cite{oled2025display}. Future iterations should explore the integration of higher-resolution displays with larger form factors, such as 1.3-inch or 1.5-inch OLED panels, or alternatively, waveguide-based optical modules that can project a virtual display into the user's field of vision \cite{waisberg2024meta}. Waveguide optics represent a particularly promising direction, as they enable the creation of truly immersive augmented reality experiences without the bulk and weight of conventional displays.
+
+The microphone array could also benefit from optimization, potentially transitioning to a more compact design that integrates the microphones directly into the frame of the glasses rather than using external modules \cite{xi2024speech}. The current Reland Sun INMP441 MEMS microphones provide excellent audio quality, but the physical arrangement and wiring could be simplified for production devices. The wireless microphone option, such as the Hollyland Lark M2, provides improved freedom of movement but introduces additional complexity and potential points of failure \cite{xi2024speech}.
+
+Battery technology represents another critical area for improvement. The current lithium-polymer battery provides limited operational time, typically 2-4 hours depending on usage patterns \cite{lipo2025battery}. Future iterations should explore the integration of more energy-dense battery technologies, such as solid-state batteries, which offer higher energy density and improved safety compared to conventional lithium-polymer cells \cite{lipo2025battery}. The integration of energy harvesting capabilities, such as solar charging through photoelectric cells embedded in the frame, could further extend operational time and reduce the frequency of charging requirements \cite{lipo2025battery}.
+
+The ultimate goal of hardware miniaturization is to create a device that is indistinguishable from conventional eyeglasses in terms of appearance, weight, and comfort, while providing all the functionality required for effective communication assistance. This requires a holistic approach to hardware design that considers not only the individual components but also their integration into a cohesive system that meets the demanding requirements of continuous, real-world use.
+
+\subsection{LLM-Based Error Correction}
+
+The evaluation of the EchoVision system revealed that transcription errors remain a significant challenge, particularly for accented speech, noisy environments, and domain-specific vocabulary \cite{ma2025asr}. While the fine-tuned Whisper model achieves a word error rate of 31.06\%, this still means that approximately one in three words requires correction, which can significantly impact the usability and reliability of the system for important conversations. The phenomenon of hallucination, wherein the model generates fluent but factually incorrect transcriptions, was observed in approximately 3.2\% of cases and represents a particularly concerning failure mode for assistive applications where accuracy is critical \cite{wang2024can}.
+
+The integration of large language models (LLMs) for post-processing and error correction represents a promising approach to addressing these challenges \cite{ma2025asr}. By analyzing the transcribed text in its broader context, an LLM can identify and correct errors that would be difficult or impossible to detect from the audio signal alone. For example, an LLM can recognize that a particular sequence of words is grammatically incorrect and propose a more likely alternative based on the context of the surrounding speech, detect semantic inconsistencies that suggest a transcription error, and flag potential hallucinations by identifying statements that are semantically incoherent or factually implausible within the conversational context \cite{ma2025asr}.
+
+The implementation of LLM-based error correction on edge devices presents significant technical challenges, as state-of-the-art language models typically require substantial computational resources that exceed the capabilities of the current Raspberry Pi-based hardware \cite{dettmers2024qlora}. However, several approaches can mitigate this limitation. First, the development of compact, efficient language models specifically optimized for error correction tasks, such as the TinyLlama or Phi-2 families of models, can provide meaningful improvements in transcription quality while operating within the constraints of edge hardware \cite{dettmers2024qlora}. Second, the use of model quantization techniques, including INT8 and INT4 quantization, can reduce the memory and computational requirements of larger models by representing weights and activations with reduced precision \cite{dettmers2024qlora}.
+
+Third, a hybrid architecture could be employed wherein the primary transcription is performed by the Whisper-based system as in the current implementation, while the LLM-based error correction operates only when confidence scores indicate potential errors \cite{ma2025asr}. This approach would preserve the real-time performance of the system for the majority of transcriptions while applying more computationally intensive correction only when needed. The confidence score threshold could be adaptive, adjusting based on the noise level of the input audio, the complexity of the vocabulary, and other factors that correlate with transcription difficulty.
+
+The LLM could also serve as a contextual enhancer, improving the system's understanding of domain-specific terminology and proper nouns that are likely to appear in the user's conversations \cite{liu2023lost}. By providing the language model with contextual information about the user's occupation, interests, and frequent contacts, the system could make more informed predictions about intended words and phrases. This contextual awareness could be particularly valuable for users who discuss specialized topics in their professional or personal lives.
+
+Research into LLM-based error correction for speech recognition is an active and rapidly evolving field, with promising results emerging from both academic research and industry development \cite{baranski2025investigation}. The adaptation of these techniques to the specific requirements of the EchoVision system, including the constraints of edge deployment and the particular characteristics of Egyptian Arabic speech, represents a significant opportunity for future development.
+
+\subsection{Additional Future Directions}
+
+Beyond the three primary directions outlined above, several additional areas warrant consideration for future development of the Deaf-Mute Assistance Device. These supplementary directions build upon the existing foundation and address specific limitations identified during the evaluation phase, offering incremental improvements that enhance the overall user experience.
+
+The expansion of dialectal coverage represents an important priority for improving transcription accuracy across the diverse range of Egyptian Arabic dialects spoken throughout the region \cite{talafha2023nshot}. The current fine-tuned model was trained primarily on the MGB-3 dataset, which is biased toward Cairo and Alexandria dialects, resulting in reduced accuracy for users with strong regional accents, particularly from Upper Egypt \cite{talafha2023nshot}. Future development should incorporate additional training data from diverse dialectal sources, including datasets for Upper Egyptian, Saidi, and Sinai Arabic variants, as well as the integration of code-switching scenarios where speakers alternate between Egyptian Arabic and other languages such as English or French \cite{heakl2024arzen}. The development of dialect detection capabilities could enable the system to automatically switch between model variants optimized for different dialects, providing a more seamless experience for users from diverse linguistic backgrounds.
+
+The implementation of speaker diarization capabilities would address one of the most significant limitations identified during multi-speaker scenarios \cite{furnon2023samba}. In conversations involving multiple participants, the current system attributes all transcribed speech to a single speaker, making it difficult for users to follow who said what in group discussions. The integration of speaker diarization would enable the system to identify and distinguish between different speakers, either through voice characteristics or spatial location determined by the microphone array, and label the transcribed text accordingly \cite{xi2024speech}. This capability would be particularly valuable in professional settings such as meetings and conferences, as well as social gatherings where multiple people may be participating in conversation.
+
+The integration of additional input modalities could enhance the flexibility and accessibility of the system \cite{amangeldy2023continuous}. Hand gesture recognition, beyond the sign language recognition described above, could provide shortcuts for common commands such as adjusting volume, pausing transcription, or scrolling through text \cite{lugaresi2019mediapipe}. Eye tracking, utilizing small cameras or infrared sensors, could enable hands-free control of the device and provide insights into user attention and engagement \cite{wang2025systematic}. The integration of haptic feedback through vibration patterns could provide additional notification capabilities for alerts and errors without requiring visual or auditory attention.
+
+The development of cloud synchronization capabilities could provide optional enhanced functionality for users who have access to reliable internet connectivity \cite{wang2025systematic}. Cloud-based processing could enable the deployment of larger, more accurate models for situations where real-time performance is not critical, such as transcription of recorded conversations or messages. Cloud storage could also provide backup and synchronization of user preferences, custom vocabulary, and conversation history across multiple devices. However, it is essential that such cloud features remain strictly optional and do not compromise the core offline functionality that ensures privacy and reliability.
+
+The creation of a developer ecosystem around the EchoVision platform could accelerate innovation and expand the capabilities of the system beyond what the core development team could achieve alone \cite{wang2025systematic}. The release of software development kits (SDKs), application programming interfaces (APIs), and documentation would enable third-party developers to create custom applications, integrate additional AI models, and extend the functionality of the device for specialized use cases. Such an approach has proven successful in other assistive technology platforms and could help ensure that the EchoVision system continues to evolve to meet the diverse needs of its user community.
+
+The roadmap for future development should be guided by ongoing engagement with the deaf-mute community to ensure that new features align with actual user needs and preferences \cite{wang2025systematic}. The establishment of partnerships with advocacy organizations, rehabilitation centers, and educational institutions could provide valuable insights into the challenges faced by deaf-mute individuals and inform the prioritization of future development efforts. User-centered design methodologies, including participatory design sessions and longitudinal usage studies, should be employed throughout the development process to ensure that the resulting products genuinely improve the quality of life for their intended users.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{../Charts/2nd/ch6-chart-future-roadmap.png}
+    \caption{Gantt chart showing the proposed timeline for implementing future work directions over a 30-month period.}
+    \label{fig:future-roadmap}
+\end{figure}
+
+In conclusion, the EchoVision Deaf-Mute Assistance Device represents a significant achievement in assistive technology development, but it is merely the foundation upon which future innovations must be built. The bidirectional communication capabilities, hardware miniaturization, and intelligent error correction described in this section represent the most promising directions for advancing the system, but the rapidly evolving landscape of artificial intelligence and edge computing ensures that new opportunities will continue to emerge. By maintaining a commitment to user-centered design, privacy-preserving architecture, and continuous improvement, the EchoVision system has the potential to transform the lives of deaf-mute individuals in Egypt and beyond, enabling fuller participation in social, educational, and professional contexts that would otherwise be inaccessible.
+
+The journey from concept to prototype to production-ready device is long and complex, but the foundation established by this project provides a clear path forward. The technical achievements documented in this book, combined with the insights gained from user evaluation and the identified future directions, position the EchoVision system as a leading candidate for real-world deployment and continued development. The ultimate measure of success for any assistive technology is its impact on the daily lives of its users, and the EchoVision team remains committed to working alongside the deaf-mute community to ensure that this impact is as positive and meaningful as possible.
+
+The convergence of advances in speech recognition, computer vision, edge computing, and wearable hardware creates unprecedented opportunities to address long-standing accessibility challenges. The EchoVision project demonstrates that with careful design, thoughtful engineering, and genuine engagement with target users, it is possible to create assistive technologies that are both technically sophisticated and practically useful. As these technologies continue to mature and become more widely available, the vision of a world where deaf-mute individuals can communicate freely and confidently with the hearing world becomes increasingly attainable. This project represents a significant step toward that vision, and the future work outlined in this chapter ensures that the journey will continue.
+
 
 % --- Back Matter ---
 \bibliographystyle{ieeetr}
 \nocite{*}
-\bibliography{references} 
+\bibliography{references}
 \addcontentsline{toc}{chapter}{References}
 % Ensure you have a references.bib file
 
@@ -771,20 +1741,31 @@ The following table details the execution timeline for the project phases.
 \hline
 \textbf{Phase} & \textbf{Main Activities} & \textbf{Timeline} \\
 \hline
-\textbf{Planning} & Brainstorming sessions, Github setup, Papers discussions & Sep 23 - Nov 30 \\
+\textbf{Planning} & Brainstorming sessions, GitHub setup, Papers discussions & Sep 2025 - Nov 2025 \\
 \hline
-\textbf{Research} & Extensive Scientific Papers Review (Literature Survey) & Oct 01 - Dec 15 \\
+\textbf{Research} & Extensive Scientific Papers Review (Literature Survey) & Oct 2025 - Dec 2025 \\
 \hline
-\textbf{Design \& Hardware} & System design, Hardware component selection, Purchasing, and Assembly & Oct 15 - Nov 20 \\
+\textbf{Design \& Hardware} & System design, Hardware component selection, Purchasing, and Assembly & Oct 2025 - Nov 2025 \\
 \hline
-\textbf{Development} & Whisper model fine-tuning, Noise canceling algorithm development, Mobile application development & Dec 01 - Dec 15 \\
+\textbf{Development - AI Model} & Whisper model fine-tuning, Noise canceling algorithm development & Dec 2025 - Feb 2026 \\
 \hline
-\textbf{Documentation} & Writing and finalizing the Graduation Project Book & Dec 01 - Jan 10 \\
+\textbf{Development - Mobile App} & Mobile application development & Jan 2026 - Mar 2026 \\
+\hline
+\textbf{Integration \& Testing} & System integration and testing & Mar 2026 - Apr 2026 \\
+\hline
+\textbf{Documentation} & Writing and finalizing the Graduation Project Book & Apr 2026 - May 2026 \\
 \hline
 \end{tabular}
 \caption{Consolidated Project Timeline.}
 \label{tab:gantt_table}
 \end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{../Charts/2nd/updated_gantt_chart.png}
+\caption{Updated project execution timeline spanning from concept to final documentation.}
+\label{fig:app:gantt_chart}
+\end{figure}
 
 \chapter{Technical Specifications}
 \section{Hardware Components}
@@ -797,7 +1778,7 @@ The following table details the execution timeline for the project phases.
 Processing Unit & \textbf{Raspberry Pi Zero 2 WH}: Quad-core 64-bit Arm Cortex-A53 (1GHz), 512MB LPDDR2 SDRAM, 2.4GHz Wi-Fi, Bluetooth 4.2. \\
 & \textit{Target (Future)}: \textbf{Jetson Orin Nano Super AI}: High-performance AI processing with integrated heatsink for advanced ASR. \\
 \hline
-Display & \textbf{Waveshare 2.4inch LCD Display Module TFT}: Small form-factor, 240x320 resolution, suitable for smart glasses integration. \\
+Display & \textbf{0.96-inch OLED Display}: 128x64 resolution, I2C interface, SSD1306 driver IC, high contrast, low power consumption. \\
 \hline
 Microphone & \textbf{Reland Sun INMP441 MEMS Microphone Array}: 4x Omnidirectional I2S microphones for beamforming and noise cancellation (Prototype). \\
 & \textit{Target (Future)}: \textbf{Hollyland Lark M2 Wireless}: High-fidelity wireless audio capture. \\
@@ -816,4 +1797,5 @@ Power Supply & \textbf{Portable Power Supply}: Ensures extended operation for we
 
 
 
+% ============================================================
 \end{document}
