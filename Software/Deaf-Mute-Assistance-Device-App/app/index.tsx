@@ -1,13 +1,11 @@
-import React, { useState, useEffect } from "react";
-import { StyleSheet, View, Text, Pressable, ActivityIndicator, ScrollView, Switch, TextInput } from "react-native";
-import { useRouter } from "expo-router";
-import { LinearGradient } from 'expo-linear-gradient';
-import { BlurView } from 'expo-blur';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { 
-  SettingsIcon, 
+import { useRouter } from "expo-router";
+import React, { useEffect, useState } from "react";
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from "react-native";
+import {
   QuestionMarkIcon,
-  ServerIcon
+  ServerIcon,
+  SettingsIcon
 } from "../components/Icons";
 import { useBluetooth } from "../context/BluetoothContext";
 import { useDownload } from "../context/DownloadContext";
@@ -157,7 +155,7 @@ export default function Index() {
     <View style={styles.container}>
       {/* --- Header --- */}
       <View style={styles.header}>
-        <Text style={styles.headerTitle}>Deaf-Mute Assistance Device</Text>
+        <Text style={styles.headerTitle}>EchoVision</Text>
         <View style={styles.headerRight}>
           <Pressable 
             onPress={() => router.push('/user_guide' as any)} 
@@ -205,13 +203,13 @@ export default function Index() {
             {!connectedDevice && devices.length > 0 && (
               <View style={styles.deviceList}>
                 <Text style={styles.subLabel}>Available Devices</Text>
-                {devices.map((device) => (
+                {devices.map((device: any) => (
                   <Pressable 
                     key={device.id} 
                     style={styles.deviceItem}
                     onPress={() => connectToDevice(device)}
                   >
-                    <Text style={device.id === connectedDevice?.id ? styles.activeModelText : styles.deviceName}>
+                    <Text style={device.id === (connectedDevice as any)?.id ? styles.activeModelText : styles.deviceName}>
                       {device.name || 'Unknown Device'}
                     </Text>
                     <View style={styles.connectChevron} />

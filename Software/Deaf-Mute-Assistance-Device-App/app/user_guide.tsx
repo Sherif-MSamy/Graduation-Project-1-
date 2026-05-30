@@ -9,7 +9,7 @@ export default function UserGuide() {
   const sections = [
     {
       title: "Introduction",
-      content: "Deaf-Mute Assistance Device is a high-performance transcription system that bridges human speech with hardware displays. It supports both on-device local processing and high-speed cloud transcription."
+      content: "EchoVision is a high-performance transcription system that bridges human speech with hardware displays. It supports both on-device local processing and high-speed cloud transcription."
     },
     {
       title: "Transcription Engines",
@@ -55,7 +55,7 @@ export default function UserGuide() {
           >
             <Text style={styles.primaryButtonText}>Return to Dashboard</Text>
           </Pressable>
-          <Text style={styles.versionText}>Deaf-Mute Assistance Device v0.4.2</Text>
+          <Text style={styles.versionText}>EchoVision v0.4.2</Text>
         </View>
       </ScrollView>
     </View>

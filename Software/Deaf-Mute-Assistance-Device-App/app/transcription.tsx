@@ -45,11 +45,14 @@ console.warn = (...args) => {
   originalWarn(...args);
 };
 
+// Live BT-audio level meter (equalizer) configuration.
+const METER_BARS = 16;
+
 // --- MAIN COMPONENT ---
 
 export default function Transcription() {
   const router = useRouter();
-  const { connectedDevice, sendData } = useBluetooth();
+  const { connectedDevice, sendData, audioDevice, onAudioData } = useBluetooth();
   const [modelReady, setModelReady] = useState(false);
   const [modelPath, setModelPath] = useState<string | null>(null);
   const [selectedLanguage, setSelectedLanguage] = useState('en');
@@ -73,6 +76,20 @@ export default function Transcription() {
   const lastFinalizedTextRef = useRef("");
   const sessionPrefixRef = useRef("");
 
+  // Bluetooth-audio routing: when the glasses are streaming PCM over RFCOMM
+  // we use that instead of the phone microphone. The local path buffers
+  // ~LOCAL_CHUNK_SEC of audio per call to whisper.rn's transcribe().
+  const btUnsubRef = useRef<(() => void) | null>(null);
+  const btFlushTimerRef = useRef<number | null>(null);
+  const btBufferRef = useRef<Float32Array>(new Float32Array(0));
+  const btTranscribingRef = useRef(false);
+  const LOCAL_CHUNK_SEC = 2;
+  const BT_SAMPLE_RATE = 16000;
+
+  // Live audio-level meter state (driven by the incoming BT PCM stream).
+  const btMeterLevelRef = useRef(0);
+  const [meterBars, setMeterBars] = useState<number[]>(() => new Array(METER_BARS).fill(0));
+
   useEffect(() => {
     setupApp();
     return () => {
@@ -94,6 +111,39 @@ export default function Transcription() {
     scrollViewRef.current?.scrollToEnd({ animated: true });
   }, [messages, currentText]);
 
+  // ── Live BT audio equalizer ────────────────────────────────────────────────
+  // Active whenever the glasses are connected — independent of recording — so
+  // it visually confirms the audio stream is arriving and how loud it is.
+  // Each incoming PCM chunk updates a peak level; a timer shifts that level
+  // into a scrolling bar history and decays it so the bars fall when quiet.
+  useEffect(() => {
+    if (!audioDevice) {
+      setMeterBars(new Array(METER_BARS).fill(0));
+      return;
+    }
+    btMeterLevelRef.current = 0;
+    const unsub = onAudioData((pcm) => {
+      let sumSq = 0;
+      for (let i = 0; i < pcm.length; i++) { const v = pcm[i]; sumSq += v * v; }
+      const rms = pcm.length ? Math.sqrt(sumSq / pcm.length) : 0;
+      const norm = rms / 32768;                          // 0..1
+      const lvl = Math.min(1, Math.sqrt(norm) * 3.2);    // perceptual-ish scaling
+      if (lvl > btMeterLevelRef.current) btMeterLevelRef.current = lvl;  // fast attack
+    });
+    const timer = setInterval(() => {
+      setMeterBars((prev) => {
+        const next = prev.slice(1);
+        next.push(btMeterLevelRef.current);
+        btMeterLevelRef.current *= 0.6;                  // decay toward 0 when quiet
+        return next;
+      });
+    }, 70) as unknown as number;
+    return () => {
+      unsub();
+      clearInterval(timer);
+    };
+  }, [audioDevice, onAudioData]);
+
   const speakText = (text: string) => {
     Speech.stop(); 
     Speech.speak(text, { language: selectedLanguage === 'ar' ? 'ar-SA' : 'en-US', pitch: 1.0, rate: 0.9 });
@@ -112,6 +162,13 @@ export default function Transcription() {
 
   const stopRecordingSession = async () => {
     try {
+      if (btUnsubRef.current) { btUnsubRef.current(); btUnsubRef.current = null; }
+      if (btFlushTimerRef.current) {
+        clearInterval(btFlushTimerRef.current);
+        btFlushTimerRef.current = null;
+      }
+      btBufferRef.current = new Float32Array(0);
+      btTranscribingRef.current = false;
       if (wsRef.current) {
         wsRef.current.close();
         wsRef.current = null;
@@ -127,6 +184,103 @@ export default function Transcription() {
         stopLegacyRef.current = null;
       }
     } catch (e) { }
+  };
+
+  // 44-byte WAV header + interleaved PCM16 for whisper.rn's transcribe().
+  const encodeWavPcm16 = (samples: Float32Array, sampleRate: number): Buffer => {
+    const dataSize = samples.length * 2;
+    const buf = Buffer.alloc(44 + dataSize);
+    buf.write('RIFF', 0);
+    buf.writeUInt32LE(36 + dataSize, 4);
+    buf.write('WAVE', 8);
+    buf.write('fmt ', 12);
+    buf.writeUInt32LE(16, 16);
+    buf.writeUInt16LE(1, 20);            // PCM
+    buf.writeUInt16LE(1, 22);            // mono
+    buf.writeUInt32LE(sampleRate, 24);
+    buf.writeUInt32LE(sampleRate * 2, 28);
+    buf.writeUInt16LE(2, 32);
+    buf.writeUInt16LE(16, 34);
+    buf.write('data', 36);
+    buf.writeUInt32LE(dataSize, 40);
+    for (let i = 0; i < samples.length; i++) {
+      const s = Math.max(-1, Math.min(1, samples[i]));
+      buf.writeInt16LE(s < 0 ? Math.round(s * 0x8000) : Math.round(s * 0x7fff), 44 + i * 2);
+    }
+    return buf;
+  };
+
+  // Save a buffered chunk, transcribe it via whisper.rn, hand result to the
+  // normal handleNewTranscription path. Inflight guard avoids overlapping jobs.
+  //
+  // The BT mic audio is far-field and quiet (~ -40 dBFS), so we auto-gain each
+  // chunk up to a healthy level before Whisper sees it.  Near-silent chunks are
+  // skipped so the noise floor isn't amplified into hallucinated words.
+  const transcribeBtChunk = async (chunk: Float32Array) => {
+    console.log(`[BT-WHISPER] enter: samples=${chunk.length} hasCtx=${!!whisperContextRef.current} busy=${btTranscribingRef.current}`);
+    if (!whisperContextRef.current) { console.log('[BT-WHISPER] abort: no whisper context'); return; }
+    if (btTranscribingRef.current) { console.log('[BT-WHISPER] abort: previous job still running'); return; }
+    btTranscribingRef.current = true;
+
+    let sumSq = 0, peak = 0;
+    for (let i = 0; i < chunk.length; i++) {
+      const v = chunk[i];
+      sumSq += v * v;
+      const a = v < 0 ? -v : v;
+      if (a > peak) peak = a;
+    }
+    const rms = Math.sqrt(sumSq / Math.max(1, chunk.length));
+
+    let path: string | null = null;
+    try {
+      // Skip chunks that are essentially silence (only a noise floor).
+      if (peak < 0.005) {
+        console.log(`[BT-WHISPER] skip near-silent chunk (peak=${peak.toFixed(4)} rms=${rms.toFixed(4)})`);
+        return;
+      }
+
+      // Auto-gain: bring the loudest sample up to ~0.6, capped at 20x so a
+      // quiet noise floor can never be blown up to full scale.
+      const gain = Math.min(20, 0.6 / peak);
+      const boosted = new Float32Array(chunk.length);
+      for (let i = 0; i < chunk.length; i++) {
+        let s = chunk[i] * gain;
+        if (s > 1) s = 1; else if (s < -1) s = -1;
+        boosted[i] = s;
+      }
+
+      console.log(
+        `[BT-WHISPER] transcribing ${chunk.length} samples ` +
+        `(${(chunk.length / BT_SAMPLE_RATE).toFixed(1)}s) rms=${rms.toFixed(4)} ` +
+        `peak=${peak.toFixed(4)} gain=${gain.toFixed(1)}x`
+      );
+
+      const FS = FileSystem;
+      const dir = FS.cacheDirectory ?? FS.documentDirectory;
+      if (!dir) { console.log('[BT-WHISPER] abort: no cache/document directory'); return; }
+      path = `${dir}bt-chunk-${Date.now()}.wav`;
+      const wav = encodeWavPcm16(boosted, BT_SAMPLE_RATE);
+      await FS.writeAsStringAsync(path, wav.toString('base64'), {
+        encoding: FS.EncodingType.Base64,
+      });
+      // whisper.rn (Android) wants a plain filesystem path, not a file:// URI.
+      const fsPath = path.replace(/^file:\/\//, '');
+      const job: any = (whisperContextRef.current as any).transcribe(fsPath, {
+        language: selectedLanguage,
+        beamSize: 1,
+      });
+      const result = await (job?.promise ?? job);
+      const text = (result?.result ?? '').toString().trim();
+      console.log(`[BT-WHISPER] result="${text}"`);
+      if (text) handleNewTranscription(text);
+    } catch (e) {
+      console.warn('[BT-WHISPER] transcribe error:', e);
+    } finally {
+      btTranscribingRef.current = false;
+      if (path) {
+        try { await FileSystem.deleteAsync(path, { idempotent: true }); } catch {}
+      }
+    }
   };
 
   const requestMicrophonePermission = async () => {
@@ -253,8 +407,15 @@ export default function Transcription() {
         setCurrentText(""); lastSentTextRef.current = ""; sessionPrefixRef.current = "";
       }
     } else {
-      const hasPermission = await requestMicrophonePermission();
-      if (!hasPermission) return;
+      const useBtAudio = !!audioDevice;
+      console.log(
+        `[REC] start: isRemote=${isRemote} useBtAudio=${useBtAudio} ` +
+        `hasWhisper=${!!whisperContextRef.current} hasRealtime=${!!RealtimeTranscriber} modelPath=${!!modelPath}`
+      );
+      if (!useBtAudio) {
+        const hasPermission = await requestMicrophonePermission();
+        if (!hasPermission) return;
+      }
       setIsRecording(true);
       setCurrentText(""); lastSentTextRef.current = ""; sessionPrefixRef.current = "";
       try {
@@ -281,19 +442,28 @@ export default function Transcription() {
             console.log("WebSocket Connected");
             ws.send(JSON.stringify({ type: "set_language", language: selectedLanguage }));
             ws.send(JSON.stringify({ type: "reset" }));
-            
+
             try {
-              LiveAudioStream.init({ sampleRate: 16000, channels: 1, bitsPerSample: 16, audioSource: 6, bufferSize: 4096, wavFile: "" });
-              LiveAudioStream.on('data', (d) => {
-                if (ws && ws.readyState === WebSocket.OPEN) {
-                  const b = Buffer.from(d, 'base64');
-                  ws.send(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength));
-                }
-              });
-              LiveAudioStream.start();
+              if (useBtAudio) {
+                // Pipe PCM16 received over Bluetooth straight to the server.
+                btUnsubRef.current = onAudioData((pcm) => {
+                  if (ws && ws.readyState === WebSocket.OPEN) {
+                    ws.send(pcm.buffer.slice(pcm.byteOffset, pcm.byteOffset + pcm.byteLength));
+                  }
+                });
+              } else {
+                LiveAudioStream.init({ sampleRate: 16000, channels: 1, bitsPerSample: 16, audioSource: 6, bufferSize: 4096, wavFile: "" });
+                LiveAudioStream.on('data', (d) => {
+                  if (ws && ws.readyState === WebSocket.OPEN) {
+                    const b = Buffer.from(d, 'base64');
+                    ws.send(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength));
+                  }
+                });
+                LiveAudioStream.start();
+              }
             } catch (audioError: any) {
               console.error("Audio initialization error:", audioError);
-              Alert.alert("Audio Error", "Failed to start microphone streaming.");
+              Alert.alert("Audio Error", "Failed to start audio streaming.");
             }
           };
           
@@ -327,6 +497,30 @@ export default function Transcription() {
             console.log("WebSocket Closed:", e.code, e.reason);
             setIsRecording(false);
           };
+        } else if (useBtAudio && whisperContextRef.current) {
+           // Local Whisper fed from the Bluetooth audio stream: accumulate
+           // PCM samples and flush LOCAL_CHUNK_SEC at a time to transcribe().
+           btBufferRef.current = new Float32Array(0);
+           btUnsubRef.current = onAudioData((pcm) => {
+             const fl = new Float32Array(pcm.length);
+             for (let i = 0; i < pcm.length; i++) fl[i] = pcm[i] / 32768.0;
+             const merged = new Float32Array(btBufferRef.current.length + fl.length);
+             merged.set(btBufferRef.current, 0);
+             merged.set(fl, btBufferRef.current.length);
+             btBufferRef.current = merged;
+           });
+           btFlushTimerRef.current = setInterval(() => {
+             const minSamples = BT_SAMPLE_RATE * LOCAL_CHUNK_SEC;
+             const have = btBufferRef.current.length;
+             // --- DIAGNOSTIC: buffer fill state each flush tick ---
+             console.log(`[BT-FLUSH] buffer=${have}/${minSamples} transcribing=${btTranscribingRef.current}`);
+             if (have < minSamples) return;
+             if (btTranscribingRef.current) return;
+             const chunk = btBufferRef.current;
+             btBufferRef.current = new Float32Array(0);
+             console.log(`[BT-WHISPER] buffer full (${chunk.length} samples) → invoking transcribe`);
+             void transcribeBtChunk(chunk);
+           }, 500) as unknown as number;
         } else if (RealtimeTranscriber) {
            const realtime = new RealtimeTranscriber({
              filePath: modelPath!, language: selectedLanguage, maxLen: 1, beamSize: 1, realtimeAudioSec: 60,
@@ -376,8 +570,38 @@ export default function Transcription() {
               <Text style={[styles.statusBadgeText, { color: '#34C759' }]}>CONNECTED</Text>
             </View>
           )}
+          {audioDevice && (
+            <View style={[styles.statusBadge, { backgroundColor: '#FFF4E0' }]}>
+              <View style={[styles.statusDot, { backgroundColor: '#FF9500' }]} />
+              <Text style={[styles.statusBadgeText, { color: '#FF9500' }]}>BT MIC</Text>
+            </View>
+          )}
         </View>
       </View>
+
+      {audioDevice && (
+        <View style={styles.meterContainer}>
+          <Text style={styles.meterLabel}>BT AUDIO</Text>
+          <View style={styles.meterBars}>
+            {meterBars.map((v, i) => {
+              const active = v > 0.04;
+              return (
+                <View
+                  key={i}
+                  style={[
+                    styles.meterBar,
+                    {
+                      height: 4 + Math.round(v * 26),
+                      backgroundColor: active ? '#FF9500' : '#E5E5E5',
+                      opacity: active ? 0.45 + 0.55 * Math.min(1, v) : 1,
+                    },
+                  ]}
+                />
+              );
+            })}
+          </View>
+        </View>
+      )}
 
       <View style={styles.contentFrame}>
         {!modelReady && (
@@ -456,6 +680,10 @@ const styles = StyleSheet.create({
   statusBadge: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 10, paddingVertical: 6, borderRadius: 20, gap: 6 },
   statusDot: { width: 6, height: 6, borderRadius: 3 },
   statusBadgeText: { fontSize: 11, fontWeight: '800', textTransform: 'uppercase' },
+  meterContainer: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 24, marginBottom: 16, gap: 12 },
+  meterLabel: { fontSize: 10, fontWeight: '800', color: '#FF9500', letterSpacing: 0.5, width: 56 },
+  meterBars: { flex: 1, flexDirection: 'row', alignItems: 'flex-end', height: 32, gap: 3 },
+  meterBar: { flex: 1, borderRadius: 2, minHeight: 4 },
   contentFrame: { flex: 1, width: "100%", backgroundColor: '#FFFFFF', borderTopLeftRadius: 32, borderTopRightRadius: 32, borderWidth: 1, borderColor: '#E5E5E5', overflow: 'hidden' },
   loaderContainer: { padding: 20, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 12, borderBottomWidth: 1, borderBottomColor: '#F2F2F7' },
   statusText: { color: "#8E8E93", fontSize: 14, fontWeight: '600' },

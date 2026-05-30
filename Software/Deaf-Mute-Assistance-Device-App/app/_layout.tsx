@@ -53,9 +53,9 @@ export default function Layout() {
           style={styles.splashOverlay}
         >
           <View style={styles.content}>
-            <Text style={styles.brand}>DEAF-MUTE ASSISTANCE DEVICE</Text>
+            <Text style={styles.brand}>ECHOVISION</Text>
             <View style={styles.divider} />
-            <Text style={styles.credit}>Created by Deaf-Mute Assistance Device Team</Text>
+            <Text style={styles.credit}>Created by EchoVision Team</Text>
             <Text style={styles.supervisor}>
               Supervised by Prof. Sabah Saad
             </Text>

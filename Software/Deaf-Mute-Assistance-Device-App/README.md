@@ -1,6 +1,6 @@
-# Deaf-Mute Assistance Device 🎙️
+# EchoVision 🎙️
 
-Deaf-Mute Assistance Device is a powerful, privacy-focused React Native application that brings **local, on-device audio transcription** to your mobile device using OpenAI's Whisper model. It also supports **Cloud Processing** via WebSockets for extended capabilities.
+EchoVision is a powerful, privacy-focused React Native application that brings **local, on-device audio transcription** to your mobile device using OpenAI's Whisper model. It also supports **Cloud Processing** via WebSockets for extended capabilities.
 
 Built with **Expo** and **whisper.rn**, this app performs inference directly on your phone or bridges it to a server. Your audio, your choice.
 
@@ -56,7 +56,7 @@ Built with **Expo** and **whisper.rn**, this app performs inference directly on 
 - **Networking:** WebSockets for remote cloud transcription.
 
 ### Linux Receiver (If using BLE)
-- Deaf-Mute Assistance Device can connect to a Python-based BLE receiver (e.g., using `bless`, `Tkinter`, `blessed` for Terminal or GUI on smart glasses).
+- EchoVision can connect to a Python-based BLE receiver (e.g., using `bless`, `Tkinter`, `blessed` for Terminal or GUI on smart glasses).
 
 ## 🚀 Getting Started
 
@@ -70,8 +70,8 @@ Built with **Expo** and **whisper.rn**, this app performs inference directly on 
 
 1.  **Clone the repository:**
     ```bash
-    git clone https://github.com/your-username/deaf-mute assistance device.git
-    cd deaf-mute assistance device
+    git clone https://github.com/your-username/echovision.git
+    cd echovision
     ```
 
 2.  **Install dependencies:**
