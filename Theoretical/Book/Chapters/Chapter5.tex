@@ -1,18 +1,212 @@
 % ============================================================
-% CHAPTER 5 — IMPLEMENTATION
-% USED FIGURES BLACKLIST: all-connection.jpg, powersupplywithcharger.jpg, ble-mics.jpg, updated-mics.jpg, 0.96inch-OLED.jpg, cam.jpg, speaker.jpg, EchoVisionAppHome.jpeg, EchoVisionAppSettings.jpeg, EchoVisionAppTrans.jpeg, 2.4inch-LCD.jpg
-% PROJECT QUESTIONS ADDRESSED: Implementation details, wiring, hyperparams
-% CHARTS TO CREATE IN Charts/2nd/: ch5-chart-implementation-phases, ch5-chart-training-loss, ch5-chart-resource-usage, ch5-chart-integration-test
+% CHAPTER 5 — SPEECH TO TEXT
+% USED FIGURES BLACKLIST: all-connection.jpg, powersupplywithcharger.jpg, ble-mics.jpg, updated-mics.jpg, 0.96inch-OLED.jpg, cam.jpg, speaker.jpg, Glasses-Design1.jpg, Glasses-Design2.jpg, hardware-schematic.png
+% PROJECT QUESTIONS ADDRESSED: Software 5-10, Implementation details, hyperparams
+% CHARTS TO CREATE IN Charts/2nd/: ch4-chart-system-pipeline, ch4-chart-software-modules, ch4-chart-data-flow, ch5-chart-implementation-phases, ch5-chart-training-loss, ch5-chart-resource-usage, ch5-chart-integration-test
 % MISSING PACKAGES ADDED TO PREAMBLE: none
 % ============================================================
 
-\chapter{Implementation}
+\chapter{Speech to Text}
 \label{ch:ch5}
+
+\FloatBarrier
+\section{Software Architecture and Module Decomposition}
+\label{sec:ch5:software}
+This section presents the software design, module structure, and processing pipelines of the Deaf-Mute Assistance Device system. The software architecture is organized into five distinct, layered modules to ensure maintainability and efficient data flow. These layers comprise the noise cancellation module, the ASR engine, the display/output layer, the Bluetooth communication layer, and the mobile application layer.
+
+In addition to the high-level modular decomposition, the logical sequence of operations is depicted in a horizontal pipeline. Figure \ref{fig:ch5:system-pipeline} illustrates this step-by-step transformation from audio input to text output. This pipeline view is critical for appreciating the modularity of the Deaf-Mute Assistance Device architecture.
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=0.65\textwidth]{../Charts/2nd/ch4-chart-system-pipeline.png}  \caption{Horizontal pipeline flowchart showing the sequence from the INMP441 MEMS Array (I2S), through Beamforming and Noise Reduction, into the Whisper ASR engine, and finally outputting subtitle text to the 0.96" OLED display.}
+  \label{fig:ch5:system-pipeline}
+\end{figure}
+
+Each module in the architecture is responsible for a specific stage of the transcription process, isolating complex operations such as neural network inference from simpler tasks like UI rendering. This modular decomposition allows for independent optimization of each layer. For instance, the noise cancellation layer relies on optimized C/Python bindings for fast execution, while the ASR engine heavily utilizes machine learning frameworks. Figure \ref{fig:ch5:software-modules} illustrates this layered architecture.
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=0.65\textwidth]{../Charts/2nd/ch4-chart-software-modules.png}  \caption{Layered software architecture diagram showing the five distinct modules. Each layer demonstrates its primary technology and communication paths.}
+  \label{fig:ch5:software-modules}
+\end{figure}
+
+
+\FloatBarrier
+\subsection{Noise Cancellation Module}
+\label{sec:ch5:software:noise}
+The noise cancellation module is critical for ensuring the ASR engine receives a clean audio signal, especially in noisy environments. The pipeline consists of an audio capture phase, Steered Response Power with Phase Transform (SRP-PHAT) source localization, directional beamforming, and finally adaptive noise reduction. This sequence isolates the target voice and suppresses diffuse background noise \cite{furnon2023samba}.
+
+By leveraging the dual INMP441 MEMS microphones, the beamformer computationally steers the listening direction towards the user's mouth. Following beamforming, an adaptive filter further reduces residual non-stationary noise. Listing \ref{lst:ch5:beamform} presents a conceptual excerpt of the key beamforming logic.
+
+\begin{lstlisting}[language=Python, caption={Conceptual implementation of the delay-and-sum beamforming function to align signals from the dual MEMS array.}, label={lst:ch5:beamform}]
+def process_audio(self, audio_data):
+    if self.noise_reducer is None:
+        self.noise_reducer = self._initialize_noise_reducer()
+    # Simple delay and sum beamforming
+    # For a 2-mic array, we can just average the channels
+    # In a real beamformer, you'd calculate delays based on DOA
+    left_channel = audio_data[:, 0]
+    right_channel = audio_data[:, 1]
+    beamformed_audio = (left_channel + right_channel) / 2.0
+    return self.noise_reducer(beamformed_audio)
+\end{lstlisting}
+
+
+\FloatBarrier
+\subsection{ASR Engine — Whisper}
+\label{sec:ch5:software:asr}
+The core of the transcription system is the Automatic Speech Recognition (ASR) engine, built upon OpenAI's Whisper large-v3 architecture \cite{radford2023robust}. To accommodate the constraints of edge hardware while maximizing accuracy for Egyptian Arabic, the system employs a chunked streaming inference approach rather than full batch decoding. This significantly reduces the time-to-first-token latency.
+
+The model was explicitly fine-tuned on the MGB-3 Egyptian Arabic dataset using Low-Rank Adaptation (LoRA) techniques to specialize its transcription capabilities \cite{wang2024open}. Listing \ref{lst:ch5:whisper} highlights the fine-tuning setup configuration.
+
+\begin{lstlisting}[language=Python, caption={Fine-tuning configuration setup for the Whisper large-v3 model targeting Egyptian Arabic using LoRA.}, label={lst:ch5:whisper}]
+from peft import LoraConfig, get_peft_model
+config = LoraConfig(
+    r=32,
+    lora_alpha=64,
+    target_modules=["q_proj", "v_proj"],
+    lora_dropout=0.05,
+    bias="none"
+)
+model = get_peft_model(model, config)
+model.print_trainable_parameters()
+\end{lstlisting}
+
+
+\FloatBarrier
+\subsection{Bluetooth Communication Layer}
+\label{sec:ch5:software:ble}
+To facilitate communication between the edge processing unit and the companion mobile application, a Bluetooth Low Energy (BLE) server is implemented on the Raspberry Pi. This layer is responsible for securely transmitting the finalized transcribed text chunks to the user's smartphone. BLE was selected over standard Bluetooth Classic or Wi-Fi due to its significantly lower power consumption profile, which is essential for wearable devices.
+
+The BLE server advertises a custom GATT service with specific characteristics designed for text transmission. When the mobile app connects, it subscribes to notifications on these characteristics, receiving text updates asynchronously as soon as the ASR engine produces them. Listing \ref{lst:ch5:ble} shows the characteristic initialization.
+
+\begin{lstlisting}[language=Python, caption={BLE GATT server characteristic initialization for transmitting transcription text to the mobile application.}, label={lst:ch5:ble}]
+class DisplayCharacteristic(Characteristic):
+    def __init__(self, bus, index, service):
+        Characteristic.__init__(
+            self, bus, index,
+            '12345678-1234-5678-1234-56789abcdef1',
+            ['read', 'write', 'notify'],
+            service)
+        self.value = []
+\end{lstlisting}
+
+
+\FloatBarrier
+\subsection{Deaf-Mute Assistance Device Mobile App Architecture}
+\label{sec:ch5:software:app}
+The Deaf-Mute Assistance Device mobile application serves as a secondary interface and configuration hub for the user. Built using React Native and Expo, it offers a cross-platform solution that maintains high performance while providing a responsive user interface. The app architecture heavily utilizes React Context for state management, particularly for handling Bluetooth connections and managing offline model downloads.
+
+The application allows users to view a larger history of transcriptions, adjust settings such as text size and theme, and manage the device's connection state. Figure \ref{fig:ch5:apphome} shows the home screen interface, Figure \ref{fig:ch5:appsettings} depicts the settings configuration screen for customizing the user experience \cite{dettmers2024qlora}, and Figure \ref{fig:ch5:apptrans} presents the real-time transcription streaming interface.
+
+\begin{figure}[!ht]
+  \centering
+  \begin{minipage}[t]{0.31\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{../Figures/2nd/DeafMuteAppHome.jpeg}
+    \caption{Deaf-Mute Assistance Device mobile app home screen.}
+    \label{fig:ch5:apphome}
+  \end{minipage}
+  \hfill
+  \begin{minipage}[t]{0.31\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{../Figures/2nd/DeafMuteAppSettings.jpeg}
+    \caption{Deaf-Mute Assistance Device app settings screen.}
+    \label{fig:ch5:appsettings}
+  \end{minipage}
+  \hfill
+  \begin{minipage}[t]{0.31\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{../Figures/2nd/DeafMuteAppTrans.jpeg}
+    \caption{Deaf-Mute Assistance Device app transcription screen.}
+    \label{fig:ch5:apptrans}
+  \end{minipage}
+\end{figure}
+
+
+\FloatBarrier
+\section{Data Flow and Processing Pipeline}
+\label{sec:ch5:dataflow}
+The end-to-end data flow is meticulously orchestrated to minimize latency. The process begins with audio captured at 16 kHz by the INMP441 MEMS array. This data is buffered in small chunks to ensure continuous processing without stalling the pipeline. Following capture, the audio undergoes beamforming and adaptive noise reduction before being fed into the Whisper ASR engine.
+
+The ASR engine decodes the audio chunk and generates the corresponding text. This text is then simultaneously rendered \cite{ma2024extending} on the local 0.96" OLED display and transmitted via BLE to the mobile application. Figure \ref{fig:ch5:dataflow} illustrates this sequential data flow and the responsible components.
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=0.65\textwidth]{../Charts/2nd/ch4-chart-data-flow.png}  \caption{A sequence diagram \cite{lugaresi2019mediapipe} showing the data flow from audio capture via the INMP441 MEMS Mic (I2S), through the Pi Zero 2 WH processing stages, to the BLE transmission and app display.}
+  \label{fig:ch5:dataflow}
+\end{figure}
+
+Latency budget allocation is a critical aspect of this pipeline design. Each stage must execute within strict temporal bounds to maintain the illusion of real-time transcription. Table \ref{tab:ch5:latency-budget} outlines the targeted processing time for each stage.
+
+\begin{table}[!ht]
+  \centering
+  \resizebox{\textwidth}{!}{
+  \begin{tabular}{@{}llll@{}}
+    \toprule
+    Pipeline Stage & Processing Time (ms) & Memory (MB) & Notes \\
+    \midrule
+    INMP441 Audio Capture (I2S) & 20 & 2 & Buffer size dependent \\
+    Beamforming & 15 & 5 & Fast spatial filtering \\
+    Noise Reduction & 30 & 10 & Adaptive filter update \\
+    Whisper Decode & 800 & 350 & Heaviest compute stage \\
+    BLE Transmission to App & 10 & 1 & Negligible overhead \\
+    OLED Render & 15 & 1 & Fast I2C update \\
+    App Render & 20 & 50 & UI update cycle \\
+    \bottomrule
+    \end{tabular}
+  }
+  \caption{Latency budget allocation across the processing pipeline stages.}
+  \label{tab:ch5:latency-budget}
+\end{table}
+
+The total end-to-end latency is the sum of these individual components, formally defined in Equation \ref{eq:ch5:latency}:
+\begin{equation}
+L_{total} = L_{capture} + L_{beamform} + L_{denoise} + L_{ASR} + L_{BLE} + L_{render}
+\label{eq:ch5:latency}
+\end{equation}
+where $L_{total}$ is the total system latency, $L_{capture}$ is the audio buffering time, $L_{beamform}$ and $L_{denoise}$ constitute the DSP overhead, $L_{ASR}$ is the neural network inference time, $L_{BLE}$ is the network transmission delay, and $L_{render}$ is the display update time.
+
+
+\FloatBarrier
+\section{Design Trade-offs and Decisions}
+\label{sec:ch5:tradeoffs}
+The architecture of Deaf-Mute Assistance Device is the result of numerous calculated design trade-offs. The decision to use the Whisper large-v3 model over smaller variants involved sacrificing some inference speed to achieve significantly higher accuracy on colloquial Egyptian Arabic \cite{gulati2020conformer}. Similarly, the dual MEMS microphone array increases hardware complexity and cost but provides essential noise rejection capabilities that a single microphone cannot achieve.
+
+The choice of processing locale was perhaps the most defining decision. An offline, on-device processing strategy was chosen over cloud APIs. While cloud processing offers effectively unlimited compute power \cite{dalvi2017qcri}, the offline approach guarantees user privacy and ensures the device functions in areas without internet connectivity. Furthermore, the selection of the 0.96" OLED over alternatives like a 2.4" LCD was driven by power and weight constraints. The 2.4" LCD, shown in Figure \ref{fig:ch5:lcd}, was evaluated but rejected due to its bulk and higher power draw.
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=0.65\textwidth]{../Figures/2nd/2.4inch-LCD.jpg}  \caption{The 2.4" LCD module evaluated during the design phase. It was ultimately rejected as an active component in favor of the OLED due to its higher power consumption and larger physical footprint.}
+  \label{fig:ch5:lcd}
+\end{figure}
+
+Table \ref{tab:ch5:design-decisions} summarizes these critical trade-offs and the justifications for the final choices.
+
+\begin{table}[!ht]
+  \centering
+  \resizebox{\textwidth}{!}{
+  \begin{tabular}{@{}lllll@{}}
+    \toprule
+    Decision & Option A & Option B & Chosen & Justification \\
+    \midrule
+    ASR Model & Whisper large-v3 & Whisper base & large-v3 & Far superior Arabic accuracy \\
+    Mic Array & Dual MEMS & Single analog mic & Dual MEMS & Enables spatial beamforming \\
+    Compute & On-device edge & Cloud API & Edge & Privacy and offline capability \\
+    Display & 0.96" OLED & 2.4" LCD & OLED & Lower power, smaller footprint \\
+    App Tech & React Native & Native Android & React Native & Cross-platform rapid dev \\
+    \bottomrule
+    \end{tabular}
+  }
+  \caption{Summary of major design decisions, alternatives evaluated, and the final justification.}
+  \label{tab:ch5:design-decisions}
+\end{table}
+
 
 \FloatBarrier
 \section{Implementation Overview}
 \label{sec:ch5:overview}
-This chapter thoroughly documents the practical implementation of the EchoVision system, detailing the progression from theoretical design to a fully functional prototype. The implementation strategy followed a rigorous iterative development process. Rather than attempting a "big bang" integration, the project was divided into discrete, manageable modules that were developed, tested, and refined independently before being integrated into the final pipeline.
+This section thoroughly documents the practical implementation of the Deaf-Mute Assistance Device system, detailing the progression from theoretical design to a fully functional prototype. The implementation strategy followed a rigorous iterative development process. Rather than attempting a "big bang" integration, the project was divided into discrete, manageable modules that were developed, tested, and refined independently before being integrated into the final pipeline.
 
 The module-by-module approach allowed the team to isolate hardware issues from software bugs. For instance, the audio acquisition hardware was verified using raw ALSA captures before any digital signal processing was applied. Similarly, the Whisper ASR model was fine-tuned and tested in a controlled cloud environment before being quantized and deployed to the Raspberry Pi Zero 2 WH \cite{waisberg2024meta}. The implementation phases are visually summarized in the Gantt chart in Figure \ref{fig:ch5:phases}.
 
@@ -21,8 +215,6 @@ The module-by-module approach allowed the team to isolate hardware issues from s
   \includegraphics[width=0.65\textwidth]{../Charts/2nd/ch5-chart-implementation-phases.png}  \caption{Gantt-style bar chart detailing the implementation phases over the project timeline. This structured approach ensured stable incremental builds.}
   \label{fig:ch5:phases}
 \end{figure}
-
-
 
 \begin{figure}[!ht]
   \centering
@@ -36,33 +228,6 @@ The module-by-module approach allowed the team to isolate hardware issues from s
   \caption{TikZ diagram representing the low-level audio buffer flow from hardware I2S to the Python processing queue. This demonstrates the buffering strategy used to prevent audio dropouts.}
   \label{fig:ch5:tikz1}
 \end{figure}
-
-
-\FloatBarrier
-\section{Hardware Assembly and Integration}
-\label{sec:ch5:hardware}
-The physical assembly of the device required precise wiring to ensure signal integrity, particularly for the digital audio streams. The dual INMP441 MEMS microphones were connected directly to the Raspberry Pi's GPIO pins utilizing the I2S (Inter-IC Sound) protocol. It is crucial to note that these microphones are hardwired via I2S and do not utilize Bluetooth for audio transmission, preventing compression artifacts and latency typical of wireless audio \cite{furnon2023samba}.
-
-The 0.96" OLED display was integrated using the I2C interface, requiring only two data lines (SDA and SCL) along with power and ground. This minimized the wiring harness bulk on the wearable frame. Power management was handled by a portable power bank connected via the Pi's micro-USB port, ensuring a stable 5V supply even during peak inference loads. Table \ref{tab:ch5:wiring} details the exact GPIO pin assignments used in the final prototype.
-
-\begin{table}[!ht]
-  \centering
-  \resizebox{\textwidth}{!}{
-  \begin{tabular}{@{}llll@{}}
-    \toprule
-    Component & Pi GPIO Pin & Protocol & Notes \\
-    \midrule
-    INMP441 MEMS Left mic & BCLK:18, WS:19, DIN:20 & I2S & Configured for L channel \\
-    INMP441 MEMS Right mic & BCLK:18, WS:19, DIN:20 & I2S & Configured for R channel \\
-    OLED 0.96" (SSD1306) & SDA:2, SCL:3 & I2C & Address 0x3C \\
-    Camera module & CSI Port & MIPI CSI-2 & Ribbon cable connection \\
-    Speaker & GPIO 12 & PWM & Driven via simple transistor \\
-    \bottomrule
-    \end{tabular}
-  }
-  \caption{GPIO pin assignment detailing the connections between the Raspberry Pi Zero 2 WH and the peripheral components.}
-  \label{tab:ch5:wiring}
-\end{table}
 
 
 \FloatBarrier
@@ -112,7 +277,7 @@ def reduce_noise(audio_chunk, noise_profile):
 \FloatBarrier
 \section{Whisper ASR Implementation and Fine-tuning}
 \label{sec:ch5:whisper}
-The Whisper large-v3 model implementation is the computational heart of EchoVision. To achieve high accuracy on Egyptian Arabic, the model underwent extensive fine-tuning using the MGB-3 dataset \cite{wang2024open}. The training was executed using the Hugging Face \texttt{transformers} library combined with Parameter-Efficient Fine-Tuning (PEFT) via LoRA. Listing \ref{lst:ch5:whisper-finetune} outlines the key training arguments.
+The Whisper large-v3 model implementation is the computational heart of Deaf-Mute Assistance Device. To achieve high accuracy on Egyptian Arabic, the model underwent extensive fine-tuning using the MGB-3 dataset \cite{wang2024open}. The training was executed using the Hugging Face \texttt{transformers} library combined with Parameter-Efficient Fine-Tuning (PEFT) via LoRA. Listing \ref{lst:ch5:whisper-finetune} outlines the key training arguments.
 
 \begin{lstlisting}[language=Python, caption={Fine-tuning configuration setup demonstrating the use of LoRA for efficient adaptation of the Whisper large-v3 model.}, label={lst:ch5:whisper-finetune}]
 from transformers import Seq2SeqTrainingArguments, Seq2SeqTrainer
@@ -180,8 +345,6 @@ The specific hyperparameters used during this fine-tuning phase are summarized i
   \label{tab:ch5:finetune-config}
 \end{table}
 
-
-
 \begin{figure}[!ht]
   \centering
   \begin{tikzpicture}
@@ -221,7 +384,7 @@ Given the constrained memory and thermal envelope of the Pi Zero 2 WH, continuou
 
 
 \FloatBarrier
-\section{EchoVision Mobile App Implementation}
+\section{Deaf-Mute Assistance Device Mobile App Implementation}
 \label{sec:ch5:app}
 The mobile application, developed in React Native, provides the primary interface for users who prefer to view transcripts on a larger screen or review conversation history. The app architecture relies on a robust context provider for managing the BLE connection \cite{dettmers2024qlora}. Listing \ref{lst:ch5:ble-context} shows the BLE scanning and connection logic.
 
@@ -232,7 +395,7 @@ const scanAndConnect = () => {
       console.warn(error);
       return;
     }
-    if (device.name === 'EchoVision_Glasses') {
+    if (device.name === 'Deaf_Mute_Assistance_Device_Glasses') {
       manager.stopDeviceScan();
       device.connect()
         .then(device => device.discoverAllServicesAndCharacteristics())
@@ -291,9 +454,6 @@ The final phase of implementation involved integrating \cite{ma2024extending} th
 
 \begin{figure}[!ht]
   \centering
-  \includegraphics[width=0.65\textwidth]{../Charts/2nd/ch5-chart-integration-test.png}  \caption{Component interaction diagram showing all integrated components and their interfaces. It highlights the connections: Pi to INMP441 MEMS (I2S), Pi to 0.96" OLED (I2C), and Pi to EchoVision App (BLE).}
+  \includegraphics[width=0.65\textwidth]{../Charts/2nd/ch5-chart-integration-test.png}  \caption{Component interaction diagram showing all integrated components and their interfaces. It highlights the connections: Pi to INMP441 MEMS (I2S), Pi to 0.96" OLED (I2C), and Pi to Deaf-Mute Assistance Device App (BLE).}
   \label{fig:ch5:integration}
 \end{figure}
-
-
-

@@ -2,15 +2,12 @@
 main.py — Smart Glasses RPi Zero 2W Audio Pipeline
 ====================================================
 
-What this does:
-  1. Starts a stream server (WiFi TCP or Bluetooth RFCOMM — set BT_MODE in config.py)
-  2. Records 2 s of silence to calibrate the noise floor
-  3. Continuously captures stereo audio from 2x INMP441 microphones
-  4. Processes audio: DOA estimation → beamforming → Wiener filter
-  5. Streams clean mono 16 kHz PCM16 audio to the phone
-
-The phone simply connects to the stream URL / BT service and receives
-clean audio.  STT (Whisper large-v3) runs entirely on the phone side.
+Captures stereo audio from 2× INMP441 microphones, runs:
+  DOA estimation (SRP-PHAT) → delay-and-sum beamforming → noise
+  reduction (Wiener filter, or the MMSE-LSA enhancer when
+  USE_IMPROVED_NOISE_REDUCER is enabled in config.py)
+and streams the processed 16 kHz mono PCM16 audio to the EchoVision
+phone app over Bluetooth Classic RFCOMM.
 
 Start manually:
   python3 main.py
@@ -25,25 +22,25 @@ Stop:
 import logging
 import signal
 import sys
+import time
 import numpy as np
 
 from config import (
     SAMPLE_RATE, CHUNK_FRAMES, DOA_WINDOW_SEC, DOA_SMOOTHING,
     LOG_LEVEL, CALIB_SEC, BEAMFORMER_CONFIDENCE_THRESHOLD,
-    BT_MODE,
+    USE_IMPROVED_NOISE_REDUCER,
 )
-from audio_capture  import DualMicCapture
-from srp_phat       import SRPPHATProcessor
-from beamformer     import DelayAndSumBeamformer
-from noise_reducer  import WienerFilter
-
-# ── Choose transport based on BT_MODE flag in config.py ──────────────────────
-if BT_MODE:
-    from bluetooth_streamer import BluetoothStreamServer as StreamServer
-    TRANSPORT_LABEL = "Bluetooth RFCOMM (assistive device)"
+from audio_capture      import DualMicCapture
+from srp_phat           import SRPPHATProcessor
+from beamformer         import DelayAndSumBeamformer
+# Pick the noise reducer at import time. Both modules expose WienerFilter
+# with an identical calibrate()/process() API, so the rest of the pipeline
+# is unaffected.  Flip USE_IMPROVED_NOISE_REDUCER in config.py to switch.
+if USE_IMPROVED_NOISE_REDUCER:
+    from noise_reducer_improved import WienerFilter   # MMSE-LSA speech enhancer
 else:
-    from audio_streamer import AudioStreamServer as StreamServer
-    TRANSPORT_LABEL = "WiFi TCP"
+    from noise_reducer          import WienerFilter   # original Wiener filter
+from bluetooth_streamer import BluetoothStreamServer
 
 logging.basicConfig(
     level    = getattr(logging, LOG_LEVEL, logging.INFO),
@@ -51,6 +48,8 @@ logging.basicConfig(
     handlers = [logging.StreamHandler(sys.stdout)],
 )
 log = logging.getLogger("main")
+log.info("Noise reducer: %s",
+         "MMSE-LSA (improved)" if USE_IMPROVED_NOISE_REDUCER else "Wiener (original)")
 
 
 def _mix(bf, use_bf, is_mono, l, r):
@@ -67,7 +66,7 @@ class SmartGlassesPipeline:
         self.doa      = SRPPHATProcessor()
         self.bf       = DelayAndSumBeamformer()
         self.nr       = WienerFilter()
-        self.server   = StreamServer()          # WiFi or BT depending on config
+        self.server   = BluetoothStreamServer()
         self._running = False
 
         self._doa_l: list[np.ndarray] = []
@@ -141,10 +140,10 @@ class SmartGlassesPipeline:
         print("  ╔══════════════════════════════════════════════════╗")
         print("  ║       Smart Glasses — Audio Stream Server        ║")
         print("  ╠══════════════════════════════════════════════════╣")
-        print(f"  ║  Transport : {TRANSPORT_LABEL:<35} ║")
+        print(f"  ║  Transport : Bluetooth RFCOMM                    ║")
         print(f"  ║  {stream_info:<48} ║")
         print("  ║                                                  ║")
-        print("  ║  Connect phone to receive clean processed audio  ║")
+        print("  ║  Pair the EchoVision phone app to receive audio  ║")
         print("  ║  (16 kHz mono PCM16)                             ║")
         print("  ╚══════════════════════════════════════════════════╝")
         print()
@@ -152,27 +151,52 @@ class SmartGlassesPipeline:
         self.capture.start()
 
         is_mono  = False
-        use_bf   = self._calibrate()
-        self._use_bf = use_bf
+        self._use_bf = self._calibrate()
 
         print()
         print("  ► Streaming — waiting for phone to connect ...")
-        if BT_MODE:
-            print("  ► Phone: python3 phone_receiver.py --bt --addr <RPi BT addr>")
         print("  ► Press Ctrl+C to stop")
         print()
 
         self._running = True
 
+        # --- DIAGNOSTIC: per-stage timing, logged once per second ---
+        t_acc = {"read": 0.0, "doa": 0.0, "mix": 0.0, "nr": 0.0, "push": 0.0, "n": 0}
+        t_log = time.monotonic()
+
         try:
             while self._running:
+                _a = time.monotonic()
                 left, right = self.capture.read_chunk()
+                _b = time.monotonic()
                 self._update_doa(left, right)
+                _c = time.monotonic()
                 mono    = _mix(self.bf, self._use_bf, is_mono, left, right)
+                _d = time.monotonic()
                 cleaned = self.nr.process(mono)
-                if len(cleaned) == 0:
-                    continue
-                self.server.push(cleaned)
+                _e = time.monotonic()
+
+                t_acc["read"] += _b - _a
+                t_acc["doa"]  += _c - _b
+                t_acc["mix"]  += _d - _c
+                t_acc["nr"]   += _e - _d
+                t_acc["n"]    += 1
+
+                if len(cleaned) != 0:
+                    self.server.push(cleaned)
+                    t_acc["push"] += time.monotonic() - _e
+
+                now = time.monotonic()
+                if now - t_log >= 1.0:
+                    n = max(1, t_acc["n"])
+                    log.info("[TIMING] iters=%d/s  read=%.1f  doa=%.1f  mix=%.1f  "
+                             "nr=%.1f  push=%.1f  ms/iter",
+                             t_acc["n"],
+                             1000 * t_acc["read"] / n, 1000 * t_acc["doa"] / n,
+                             1000 * t_acc["mix"]  / n, 1000 * t_acc["nr"]  / n,
+                             1000 * t_acc["push"] / n)
+                    t_acc = {"read": 0.0, "doa": 0.0, "mix": 0.0, "nr": 0.0, "push": 0.0, "n": 0}
+                    t_log = now
 
         except KeyboardInterrupt:
             print()

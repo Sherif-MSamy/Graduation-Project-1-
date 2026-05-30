@@ -1,18 +1,19 @@
 % ============================================================
-% CHAPTER 4 — SYSTEM DESIGN AND ARCHITECTURE
-% USED FIGURES BLACKLIST: none
-% PROJECT QUESTIONS ADDRESSED: Hardware 1, 2, 3, 4, Software 5-10
-% CHARTS TO CREATE IN Charts/2nd/: ch4-chart-system-pipeline, ch4-chart-software-modules, ch4-chart-data-flow
+% CHAPTER 4 — HARDWARE ARCHITECTURE
+% USED FIGURES BLACKLIST: DeafMuteAppHome.jpeg, DeafMuteAppSettings.jpeg, DeafMuteAppTrans.jpeg, 2.4inch-LCD.jpg
+% PROJECT QUESTIONS ADDRESSED: Hardware 1, 2, 3, 4
+% CHARTS TO CREATE IN Charts/2nd/: none
 % MISSING PACKAGES ADDED TO PREAMBLE: booktabs, listings, tikz, xcolor
 % ============================================================
 
-\chapter{System Design and Architecture}
+\chapter{Hardware Architecture}
 \label{ch:ch4}
 
 \FloatBarrier
 \section{System Overview and Design Philosophy}
 \label{sec:ch4:overview}
-This chapter introduces the complete architectural design of the EchoVision system prior to its implementation. It presents the high-level design philosophy, which focuses on edge processing, offline operation, privacy by design, and specific support for the Egyptian Arabic dialect. The system aims to provide a real-time, wearable solution for the deaf and hard-of-hearing community by capturing audio, processing it locally, and displaying subtitles efficiently.
+
+This chapter introduces the complete architectural design of the Deaf-Mute Assistance Device hardware system. It presents the high-level design philosophy, which focuses on edge processing, offline operation, privacy by design, and specific support for the Egyptian Arabic dialect. The system aims to provide a real-time, wearable solution for the deaf and hard-of-hearing community by capturing audio, processing it locally, and displaying subtitles efficiently.
 
 The design philosophy prioritizes privacy and low-latency performance by ensuring all computations are performed on-device without relying on cloud APIs. This offline-first approach guarantees that user conversations remain entirely private and are never transmitted over the internet \cite{waisberg2024meta}. Furthermore, the focus on Egyptian Arabic addresses a significant gap in the availability of localized assistive technologies, ensuring the device is tailored to its primary user base.
 
@@ -20,27 +21,15 @@ The high-level block diagram of the entire pipeline is essential for understandi
 
 \begin{figure}[!ht]
   \centering
-  \includegraphics[width=0.65\textwidth]{../Figures/2nd/all-connection.jpg}  \caption{Actual hardware wiring diagram of the real prototype. The diagram details every visible connection between the Raspberry Pi Zero 2 WH, the INMP441 MEMS microphone array, the 0.96" OLED display, and the power supply.}
+  \includegraphics[width=0.48\textwidth]{../Figures/2nd/all-connection.jpg}
+  \caption{Actual hardware wiring diagram of the real prototype. The diagram details every visible connection between the Raspberry Pi Zero 2 WH, the INMP441 MEMS microphone array, the 0.96" OLED display, and the power supply.}
   \label{fig:ch4:wiring}
 \end{figure}
 
-In addition to the physical wiring, the logical sequence of operations is depicted in a horizontal pipeline. Figure \ref{fig:ch4:system-pipeline} illustrates this step-by-step transformation from audio input to text output. This pipeline view is critical for appreciating the modularity of the EchoVision architecture.
-
-\begin{figure}[!ht]
-  \centering
-  \includegraphics[width=0.65\textwidth]{../Charts/2nd/ch4-chart-system-pipeline.png}  \caption{Horizontal pipeline flowchart showing the sequence from the INMP441 MEMS Array (I2S), through Beamforming and Noise Reduction, into the Whisper ASR engine, and finally outputting subtitle text to the 0.96" OLED display.}
-  \label{fig:ch4:system-pipeline}
-\end{figure}
-
-
 \FloatBarrier
-\section{Hardware Architecture}
-\label{sec:ch4:hardware}
-
-\FloatBarrier
-\subsection{Processing Unit — Raspberry Pi Zero 2 WH}
+\section{Processing Unit — Raspberry Pi Zero 2 WH}
 \label{sec:ch4:hardware:pi}
-The central processing unit of the EchoVision system is the Raspberry Pi Zero 2 WH. This single-board computer was selected for its optimal balance of compact size, power efficiency, and processing capability. It serves as the core coordinator, managing audio capture, signal processing, machine learning inference, and display rendering \cite{rpi2025zero2wh}. The 64-bit quad-core ARM Cortex-A53 processor provides sufficient computational power for running lightweight machine learning models directly on the edge.
+The central processing unit of the Deaf-Mute Assistance Device system is the Raspberry Pi Zero 2 WH. This single-board computer was selected for its optimal balance of compact size, power efficiency, and processing capability. It serves as the core coordinator, managing audio capture, signal processing, machine learning inference, and display rendering \cite{rpi2025zero2wh}. The 64-bit quad-core ARM Cortex-A53 processor provides sufficient computational power for running lightweight machine learning models directly on the edge.
 
 The choice of the Pi Zero 2 WH was driven by the strict constraints of a wearable device. Its minimal footprint allows for seamless integration into the glasses frame, while its Linux operating system support simplifies the deployment of complex Python-based signal processing pipelines. Furthermore, the extensive GPIO capabilities facilitate direct connections to various sensors and displays. The power supply setup, which is crucial for sustained operation, is shown in Figure \ref{fig:ch4:power}.
 
@@ -52,7 +41,7 @@ The choice of the Pi Zero 2 WH was driven by the strict constraints of a wearabl
 
 
 \FloatBarrier
-\subsection{Microphone Array — INMP441 MEMS Microphones}
+\section{Microphone Array — INMP441 MEMS Microphones}
 \label{sec:ch4:hardware:mics}
 Audio acquisition is a critical initial stage, handled by a dual INMP441 MEMS microphone array. These digital, omnidirectional microphones use the I2S (Inter-IC Sound) interface, enabling direct digital audio transmission to the Raspberry Pi without the need for an external analog-to-digital converter. This configuration significantly reduces analog noise susceptibility and simplifies the physical wiring on the wearable frame.
 
@@ -74,7 +63,7 @@ To overcome these severe limitations, the design was completely overhauled to us
 
 
 \FloatBarrier
-\subsection{Display System — 0.96" OLED}
+\section{Display System — 0.96" OLED}
 \label{sec:ch4:hardware:display}
 The primary visual output for the wearer is provided by a 0.96" SSD1306 OLED display. This compact screen is responsible for presenting the transcribed text in real-time within the user's field of view. The OLED technology was explicitly chosen for its high contrast ratio, ensuring excellent readability under varying lighting conditions, and its low power consumption, as it does not require a backlight.
 
@@ -82,17 +71,17 @@ Compared to LCD alternatives, the OLED display offers a significantly thinner pr
 
 \begin{figure}[!ht]
   \centering
-  \includegraphics[width=0.65\textwidth]{../Figures/2nd/0.96inch-OLED.jpg}  \caption{The active 0.96" OLED display used in the current EchoVision prototype. Its high contrast and low power requirements make it ideal for continuous subtitle rendering.}
+  \includegraphics[width=0.65\textwidth]{../Figures/2nd/0.96inch-OLED.jpg}  \caption{The active 0.96" OLED display used in the current Deaf-Mute Assistance Device prototype. Its high contrast and low power requirements make it ideal for continuous subtitle rendering.}
   \label{fig:ch4:oled}
 \end{figure}
 
 
 \FloatBarrier
-\subsection{Camera Module}
+\section{Camera Module}
 \label{sec:ch4:hardware:camera}
 To support future bidirectional communication capabilities, a camera module is integrated into the system design. While the current pipeline focuses on speech-to-text, the camera module is planned to capture the user's sign language gestures. These gestures can then be processed using computer vision techniques to translate sign language back into text or speech.
 
-The camera's placement ensures an unobstructed view \cite{liang2023sign} of the user's hands and face, which is critical for accurate landmark detection. This forward-looking design anticipates the evolution of EchoVision from a passive listening device into an active, two-way communication tool. Figure \ref{fig:ch4:camera} shows the actual camera module employed.
+The camera's placement ensures an unobstructed view \cite{liang2023sign} of the user's hands and face, which is critical for accurate landmark detection. This forward-looking design anticipates the evolution of Deaf-Mute Assistance Device from a passive listening device into an active, two-way communication tool. Figure \ref{fig:ch4:camera} shows the actual camera module employed.
 
 \begin{figure}[!ht]
   \centering
@@ -102,7 +91,7 @@ The camera's placement ensures an unobstructed view \cite{liang2023sign} of the 
 
 
 \FloatBarrier
-\subsection{Audio Output — Speaker}
+\section{Audio Output — Speaker}
 \label{sec:ch4:hardware:speaker}
 In conjunction with the visual display, the system includes a compact speaker component. This speaker provides the capability for audio output, which can be utilized for alert notifications or, in future iterations, synthesizing speech translated from the user's sign language gestures. Figure \ref{fig:ch4:speaker} presents the speaker hardware.
 
@@ -112,6 +101,10 @@ In conjunction with the visual display, the system includes a compact speaker co
   \label{fig:ch4:speaker}
 \end{figure}
 
+
+\FloatBarrier
+\section{Hardware Component Specifications}
+\label{sec:ch4:hardware:specs}
 Table \ref{tab:ch4:hardware-specs} summarizes the key specifications of the hardware components.
 
 \begin{table}[!ht]
@@ -130,197 +123,63 @@ Table \ref{tab:ch4:hardware-specs} summarizes the key specifications of the hard
     \bottomrule
     \end{tabular}
   }
-  \caption{Hardware component specification detailing the model, interface, power requirements, and role of each critical part in the EchoVision system.}
+  \caption{Hardware component specification detailing the model, interface, power requirements, and role of each critical part in the Deaf-Mute Assistance Device system.}
   \label{tab:ch4:hardware-specs}
 \end{table}
 
 
 \FloatBarrier
-\section{Software Architecture}
-\label{sec:ch4:software}
+\section{Hardware Assembly and Integration}
+\label{sec:ch4:assembly}
+The physical assembly of the device required precise wiring to ensure signal integrity, particularly for the digital audio streams. The dual INMP441 MEMS microphones were connected directly to the Raspberry Pi's GPIO pins utilizing the I2S (Inter-IC Sound) protocol. It is crucial to note that these microphones are hardwired via I2S and do not utilize Bluetooth for audio transmission, preventing compression artifacts and latency typical of wireless audio \cite{furnon2023samba}.
 
-\FloatBarrier
-\subsection{Module Decomposition}
-\label{sec:ch4:software:modules}
-The software architecture of EchoVision is organized into five distinct, layered modules to ensure maintainability and efficient data flow. These layers comprise the noise cancellation module, the ASR engine, the display/output layer, the Bluetooth communication layer, and the mobile application layer. Each module is responsible for a specific stage of the transcription process, isolating complex operations such as neural network inference from simpler tasks like UI rendering.
-
-This modular decomposition allows for independent optimization of each layer. For instance, the noise cancellation layer relies on optimized C/Python bindings for fast execution, while the ASR engine heavily utilizes machine learning frameworks. Figure \ref{fig:ch4:software-modules} illustrates this layered architecture.
-
-\begin{figure}[!ht]
-  \centering
-  \includegraphics[width=0.65\textwidth]{../Charts/2nd/ch4-chart-software-modules.png}  \caption{Layered software architecture diagram showing the five distinct modules. Each layer demonstrates its primary technology and communication paths.}
-  \label{fig:ch4:software-modules}
-\end{figure}
-
-
-\FloatBarrier
-\subsection{Noise Cancellation Module}
-\label{sec:ch4:software:noise}
-The noise cancellation module is critical for ensuring the ASR engine receives a clean audio signal, especially in noisy environments. The pipeline consists of an audio capture phase, Steered Response Power with Phase Transform (SRP-PHAT) source localization, directional beamforming, and finally adaptive noise reduction. This sequence isolates the target voice and suppresses diffuse background noise \cite{furnon2023samba}.
-
-By leveraging the dual INMP441 MEMS microphones, the beamformer computationally steers the listening direction towards the user's mouth. Following beamforming, an adaptive filter further reduces residual non-stationary noise. Listing \ref{lst:ch4:beamform} presents a conceptual excerpt of the key beamforming logic.
-
-\begin{lstlisting}[language=Python, caption={Conceptual implementation of the delay-and-sum beamforming function to align signals from the dual MEMS array.}, label={lst:ch4:beamform}]
-def process_audio(self, audio_data):
-    if self.noise_reducer is None:
-        self.noise_reducer = self._initialize_noise_reducer()
-    # Simple delay and sum beamforming
-    # For a 2-mic array, we can just average the channels
-    # In a real beamformer, you'd calculate delays based on DOA
-    left_channel = audio_data[:, 0]
-    right_channel = audio_data[:, 1]
-    beamformed_audio = (left_channel + right_channel) / 2.0
-    return self.noise_reducer(beamformed_audio)
-\end{lstlisting}
-
-
-\FloatBarrier
-\subsection{ASR Engine — Whisper}
-\label{sec:ch4:software:asr}
-The core of the transcription system is the Automatic Speech Recognition (ASR) engine, built upon OpenAI's Whisper large-v3 architecture \cite{radford2023robust}. To accommodate the constraints of edge hardware while maximizing accuracy for Egyptian Arabic, the system employs a chunked streaming inference approach rather than full batch decoding. This significantly reduces the time-to-first-token latency.
-
-The model was explicitly fine-tuned on the MGB-3 Egyptian Arabic dataset using Low-Rank Adaptation (LoRA) techniques to specialize its transcription capabilities \cite{wang2024open}. Listing \ref{lst:ch4:whisper} highlights the fine-tuning setup configuration.
-
-\begin{lstlisting}[language=Python, caption={Fine-tuning configuration setup for the Whisper large-v3 model targeting Egyptian Arabic using LoRA.}, label={lst:ch4:whisper}]
-from peft import LoraConfig, get_peft_model
-config = LoraConfig(
-    r=32,
-    lora_alpha=64,
-    target_modules=["q_proj", "v_proj"],
-    lora_dropout=0.05,
-    bias="none"
-)
-model = get_peft_model(model, config)
-model.print_trainable_parameters()
-\end{lstlisting}
-
-
-\FloatBarrier
-\subsection{Bluetooth Communication Layer}
-\label{sec:ch4:software:ble}
-To facilitate communication between the edge processing unit and the companion mobile application, a Bluetooth Low Energy (BLE) server is implemented on the Raspberry Pi. This layer is responsible for securely transmitting the finalized transcribed text chunks to the user's smartphone. BLE was selected over standard Bluetooth Classic or Wi-Fi due to its significantly lower power consumption profile, which is essential for wearable devices.
-
-The BLE server advertises a custom GATT service with specific characteristics designed for text transmission. When the mobile app connects, it subscribes to notifications on these characteristics, receiving text updates asynchronously as soon as the ASR engine produces them. Listing \ref{lst:ch4:ble} shows the characteristic initialization.
-
-\begin{lstlisting}[language=Python, caption={BLE GATT server characteristic initialization for transmitting transcription text to the mobile application.}, label={lst:ch4:ble}]
-class DisplayCharacteristic(Characteristic):
-    def __init__(self, bus, index, service):
-        Characteristic.__init__(
-            self, bus, index,
-            '12345678-1234-5678-1234-56789abcdef1',
-            ['read', 'write', 'notify'],
-            service)
-        self.value = []
-\end{lstlisting}
-
-
-\FloatBarrier
-\subsection{EchoVision Mobile App Architecture}
-\label{sec:ch4:software:app}
-The EchoVision mobile application serves as a secondary interface and configuration hub for the user. Built using React Native and Expo, it offers a cross-platform solution that maintains high performance while providing a responsive user interface. The app architecture heavily utilizes React Context for state management, particularly for handling Bluetooth connections and managing offline model downloads.
-
-The application allows users to view a larger history of transcriptions, adjust settings such as text size and theme, and manage the device's connection state. Figure \ref{fig:ch4:apphome} shows the home screen interface.
-
-\begin{figure}[!ht]
-  \centering
-  \includegraphics[width=0.65\textwidth]{../Figures/2nd/EchoVisionAppHome.jpeg}  \caption{The EchoVision mobile application home screen. It provides quick access to connection status and recent transcriptions.}
-  \label{fig:ch4:apphome}
-\end{figure}
-
-The settings page, depicted in Figure \cite{dettmers2024qlora} \ref{fig:ch4:appsettings}, allows customization of the user experience.
-
-\begin{figure}[!ht]
-  \centering
-  \includegraphics[width=0.65\textwidth]{../Figures/2nd/EchoVisionAppSettings.jpeg}  \caption{The EchoVision application settings screen, allowing users to configure device preferences and manage offline model data.}
-  \label{fig:ch4:appsettings}
-\end{figure}
-
-The primary transcription view, shown in Figure \ref{fig:ch4:apptrans}, displays the real-time text stream received over BLE.
-
-\begin{figure}[!ht]
-  \centering
-  \includegraphics[width=0.65\textwidth]{../Figures/2nd/EchoVisionAppTrans.jpeg}  \caption{The EchoVision app transcription screen displaying the real-time text received from the Raspberry Pi over the BLE connection.}
-  \label{fig:ch4:apptrans}
-\end{figure}
-
-
-\FloatBarrier
-\section{Data Flow and Processing Pipeline}
-\label{sec:ch4:dataflow}
-The end-to-end data flow is meticulously orchestrated to minimize latency. The process begins with audio captured at 16 kHz by the INMP441 MEMS array. This data is buffered in small chunks to ensure continuous processing without stalling the pipeline. Following capture, the audio undergoes beamforming and adaptive noise reduction before being fed into the Whisper ASR engine.
-
-The ASR engine decodes the audio chunk and generates the corresponding text. This text is then simultaneously rendered \cite{ma2024extending} on the local 0.96" OLED display and transmitted via BLE to the mobile application. Figure \ref{fig:ch4:dataflow} illustrates this sequential data flow and the responsible components.
-
-\begin{figure}[!ht]
-  \centering
-  \includegraphics[width=0.65\textwidth]{../Charts/2nd/ch4-chart-data-flow.png}  \caption{A sequence diagram \cite{lugaresi2019mediapipe} showing the data flow from audio capture via the INMP441 MEMS Mic (I2S), through the Pi Zero 2 WH processing stages, to the BLE transmission and app display.}
-  \label{fig:ch4:dataflow}
-\end{figure}
-
-Latency budget allocation is a critical aspect of this pipeline design. Each stage must execute within strict temporal bounds to maintain the illusion of real-time transcription. Table \ref{tab:ch4:latency-budget} outlines the targeted processing time for each stage.
+The 0.96" OLED display was integrated using the I2C interface, requiring only two data lines (SDA and SCL) along with power and ground. This minimized the wiring harness bulk on the wearable frame. Power management was handled by a portable power bank connected via the Pi's micro-USB port, ensuring a stable 5V supply even during peak inference loads. Table \ref{tab:ch4:wiring} details the exact GPIO pin assignments used in the final prototype. To provide a clear electrical overview of the system, a high-fidelity visual schematic mapping all these interconnections is presented in Figure \ref{fig:ch4:schematic}.
 
 \begin{table}[!ht]
   \centering
   \resizebox{\textwidth}{!}{
   \begin{tabular}{@{}llll@{}}
     \toprule
-    Pipeline Stage & Processing Time (ms) & Memory (MB) & Notes \\
+    Component & Pi GPIO Pin & Protocol & Notes \\
     \midrule
-    INMP441 Audio Capture (I2S) & 20 & 2 & Buffer size dependent \\
-    Beamforming & 15 & 5 & Fast spatial filtering \\
-    Noise Reduction & 30 & 10 & Adaptive filter update \\
-    Whisper Decode & 800 & 350 & Heaviest compute stage \\
-    BLE Transmission to App & 10 & 1 & Negligible overhead \\
-    OLED Render & 15 & 1 & Fast I2C update \\
-    App Render & 20 & 50 & UI update cycle \\
+    INMP441 MEMS Left mic & BCLK:18, WS:19, DIN:20 & I2S & Configured for L channel \\
+    INMP441 MEMS Right mic & BCLK:18, WS:19, DIN:20 & I2S & Configured for R channel \\
+    OLED 0.96" (SSD1306) & SDA:2, SCL:3 & I2C & Address 0x3C \\
+    Camera module & CSI Port & MIPI CSI-2 & Ribbon cable connection \\
+    Speaker & GPIO 12 & PWM & Driven via simple transistor \\
     \bottomrule
     \end{tabular}
   }
-  \caption{Latency budget allocation across the processing pipeline stages.}
-  \label{tab:ch4:latency-budget}
+  \caption{GPIO pin assignment detailing the connections between the Raspberry Pi Zero 2 WH and the peripheral components.}
+  \label{tab:ch4:wiring}
 \end{table}
-
-The total end-to-end latency is the sum of these individual components, formally defined in Equation \ref{eq:ch4:latency}:
-\begin{equation}
-L_{total} = L_{capture} + L_{beamform} + L_{denoise} + L_{ASR} + L_{BLE} + L_{render}
-\label{eq:ch4:latency}
-\end{equation}
-where $L_{total}$ is the total system latency, $L_{capture}$ is the audio buffering time, $L_{beamform}$ and $L_{denoise}$ constitute the DSP overhead, $L_{ASR}$ is the neural network inference time, $L_{BLE}$ is the network transmission delay, and $L_{render}$ is the display update time.
-
-
-\FloatBarrier
-\section{Design Trade-offs and Decisions}
-\label{sec:ch4:tradeoffs}
-The architecture of EchoVision is the result of numerous calculated design trade-offs. The decision to use the Whisper large-v3 model over smaller variants involved sacrificing some inference speed to achieve significantly higher accuracy on colloquial Egyptian Arabic \cite{gulati2020conformer}. Similarly, the dual MEMS microphone array increases hardware complexity and cost but provides essential noise rejection capabilities that a single microphone cannot achieve.
-
-The choice of processing locale was perhaps the most defining decision. An offline, on-device processing strategy was chosen over cloud APIs. While cloud processing offers effectively unlimited compute power \cite{dalvi2017qcri}, the offline approach guarantees user privacy and ensures the device functions in areas without internet connectivity. Furthermore, the selection of the 0.96" OLED over alternatives like a 2.4" LCD was driven by power and weight constraints. The 2.4" LCD, shown in Figure \ref{fig:ch4:lcd}, was evaluated but rejected due to its bulk and higher power draw.
 
 \begin{figure}[!ht]
   \centering
-  \includegraphics[width=0.65\textwidth]{../Figures/2nd/2.4inch-LCD.jpg}  \caption{The 2.4" LCD module evaluated during the design phase. It was ultimately rejected as an active component in favor of the OLED due to its higher power consumption and larger physical footprint.}
-  \label{fig:ch4:lcd}
+  \includegraphics[width=0.85\textwidth]{../Figures/2nd/hardware-schematic.png}
+  \caption{High-fidelity schematic diagram of the Deaf-Mute Assistance Device hardware connections. The diagram illustrates the complete electrical connections between the Raspberry Pi Zero 2 WH, the dual INMP441 I2S MEMS microphones, the SSD1306 I2C OLED display, the PWM-driven audio speaker, and the power converter subsystem.}
+  \label{fig:ch4:schematic}
 \end{figure}
 
-Table \ref{tab:ch4:design-decisions} summarizes these critical trade-offs and the justifications for the final choices.
+\FloatBarrier
+\subsection{Glasses Frame Design Evolution}
+\label{sec:ch4:assembly:frame}
+The physical integration of the electronic modules into a wearable form factor underwent significant mechanical design iterations. The ergonomics, weight distribution, and aesthetic profile of the glasses frame are critical to ensuring user comfort and device adoption in social environments.
 
-\begin{table}[!ht]
+The initial mechanical prototype design, shown in Figure \ref{fig:ch4:glasses-design1}, utilized a standard plastic frame with external brackets. While functional for component placement testing, this first design was bulky, unbalanced, and had exposed components that were vulnerable to physical damage.
+
+\begin{figure}[!ht]
   \centering
-  \resizebox{\textwidth}{!}{
-  \begin{tabular}{@{}lllll@{}}
-    \toprule
-    Decision & Option A & Option B & Chosen & Justification \\
-    \midrule
-    ASR Model & Whisper large-v3 & Whisper base & large-v3 & Far superior Arabic accuracy \\
-    Mic Array & Dual MEMS & Single analog mic & Dual MEMS & Enables spatial beamforming \\
-    Compute & On-device edge & Cloud API & Edge & Privacy and offline capability \\
-    Display & 0.96" OLED & 2.4" LCD & OLED & Lower power, smaller footprint \\
-    App Tech & React Native & Native Android & React Native & Cross-platform rapid dev \\
-    \bottomrule
-    \end{tabular}
-  }
-  \caption{Summary of major design decisions, alternatives evaluated, and the final justification.}
-  \label{tab:ch4:design-decisions}
-\end{table}
+  \includegraphics[width=0.65\textwidth]{../Figures/2nd/Glasses-Design1.jpg}
+  \caption{Initial mechanical glasses frame prototype (Design 1). This early design featured bulky external mounts and exposed wiring, which proved impractical for daily wearable use.}
+  \label{fig:ch4:glasses-design1}
+\end{figure}
 
+To address these limitations, the mechanical architecture was completely redesigned. The final, refined frame configuration is presented in Figure \ref{fig:ch4:glasses-design2}. This optimized design integrates the Raspberry Pi, dual microphone routing channels, and the SSD1306 OLED display directly into a customized, lightweight temple arm structure. By recessing the components and embedding the wiring within structural channels, this final iteration (Design 2) delivers superior structural integrity, optimal weight balance, and a sleek, socially unobtrusive profile suitable for extended daily assistive operation.
 
-
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=0.65\textwidth]{../Figures/2nd/Glasses-Design2.jpg}
+  \caption{The final, refined wearable glasses design (Design 2). This optimized configuration features structural channels for hidden wiring and recessed component slots, maximizing durability and comfort.}
+  \label{fig:ch4:glasses-design2}
+\end{figure}

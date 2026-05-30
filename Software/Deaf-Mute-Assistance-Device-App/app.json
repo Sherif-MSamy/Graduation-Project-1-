@@ -1,11 +1,11 @@
 {
   "expo": {
-    "name": "EchoVision",
-    "slug": "EchoVision",
+    "name": "Deaf-Mute Assistance Device",
+    "slug": "Deaf-Mute Assistance Device",
     "version": "0.5.2",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "echovision",
+    "scheme": "deaf-mute assistance device",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
     "splash": {
@@ -15,7 +15,7 @@
     },
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.anonymous.EchoVision",
+      "bundleIdentifier": "com.anonymous.Deaf-Mute Assistance Device",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false
       }
@@ -32,7 +32,7 @@
       },
       "edgeToEdgeEnabled": true,
       "predictiveBackGestureEnabled": false,
-      "package": "com.anonymous.EchoVision",
+      "package": "com.anonymous.Deaf-Mute Assistance Device",
       "permissions": [
         "INTERNET",
         "RECORD_AUDIO",
@@ -61,7 +61,7 @@
             "peripheral",
             "central"
           ],
-          "bluetoothAlwaysPermission": "Allow EchoVision to use Bluetooth to send transcriptions to your Linux system."
+          "bluetoothAlwaysPermission": "Allow Deaf-Mute Assistance Device to use Bluetooth to send transcriptions to your Linux system."
         }
       ],
       [
@@ -103,5 +103,5 @@
     },
     "owner": "ahmed5emad"
   },
-  "name": "echovision"
+  "name": "deaf-mute assistance device"
 }

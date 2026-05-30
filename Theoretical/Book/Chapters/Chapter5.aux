@@ -1,71 +1,114 @@
 \relax 
 \providecommand\hyper@newdestlabel[2]{}
-\citation{waisberg2024meta}
-\citation{furnon2023samba}
-\@writefile{toc}{\contentsline {chapter}{\numberline {5}Implementation}{60}{chapter.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {chapter}{\numberline {5}Speech to Text}{52}{chapter.5}\protected@file@percent }
 \@writefile{lof}{\addvspace {10\p@ }}
 \@writefile{lot}{\addvspace {10\p@ }}
-\newlabel{ch:ch5}{{5}{60}{Implementation}{chapter.5}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {5.1}Implementation Overview}{60}{section.5.1}\protected@file@percent }
-\newlabel{sec:ch5:overview}{{5.1}{60}{Implementation Overview}{section.5.1}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {5.1}{\ignorespaces Gantt-style bar chart detailing the implementation phases over the project timeline. This structured approach ensured stable incremental builds.}}{60}{figure.5.1}\protected@file@percent }
-\newlabel{fig:ch5:phases}{{5.1}{60}{Gantt-style bar chart detailing the implementation phases over the project timeline. This structured approach ensured stable incremental builds}{figure.5.1}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {5.2}{\ignorespaces TikZ diagram representing the low-level audio buffer flow from hardware I2S to the Python processing queue. This demonstrates the buffering strategy used to prevent audio dropouts.}}{60}{figure.5.2}\protected@file@percent }
-\newlabel{fig:ch5:tikz1}{{5.2}{60}{TikZ diagram representing the low-level audio buffer flow from hardware I2S to the Python processing queue. This demonstrates the buffering strategy used to prevent audio dropouts}{figure.5.2}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {5.2}Hardware Assembly and Integration}{60}{section.5.2}\protected@file@percent }
-\newlabel{sec:ch5:hardware}{{5.2}{60}{Hardware Assembly and Integration}{section.5.2}{}}
+\newlabel{ch:ch5}{{5}{52}{Speech to Text}{chapter.5}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {5.1}Software Architecture and Module Decomposition}{52}{section.5.1}\protected@file@percent }
+\newlabel{sec:ch5:software}{{5.1}{52}{Software Architecture and Module Decomposition}{section.5.1}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {5.1}{\ignorespaces Horizontal pipeline flowchart showing the sequence from the INMP441 MEMS Array (I2S), through Beamforming and Noise Reduction, into the Whisper ASR engine, and finally outputting subtitle text to the 0.96" OLED display.}}{52}{figure.5.1}\protected@file@percent }
+\newlabel{fig:ch5:system-pipeline}{{5.1}{52}{Horizontal pipeline flowchart showing the sequence from the INMP441 MEMS Array (I2S), through Beamforming and Noise Reduction, into the Whisper ASR engine, and finally outputting subtitle text to the 0.96" OLED display}{figure.5.1}{}}
 \citation{furnon2023samba}
-\@writefile{lot}{\contentsline {table}{\numberline {5.1}{\ignorespaces GPIO pin assignment detailing the connections between the Raspberry Pi Zero 2 WH and the peripheral components.}}{61}{table.5.1}\protected@file@percent }
-\newlabel{tab:ch5:wiring}{{5.1}{61}{GPIO pin assignment detailing the connections between the Raspberry Pi Zero 2 WH and the peripheral components}{table.5.1}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {5.3}Audio Capture and Noise Cancellation Implementation}{61}{section.5.3}\protected@file@percent }
-\newlabel{sec:ch5:audio}{{5.3}{61}{Audio Capture and Noise Cancellation Implementation}{section.5.3}{}}
-\newlabel{lst:ch5:audio-capture}{{5.1}{61}{Core audio capture loop utilizing sounddevice to interface with the I2S MEMS array}{lstlisting.5.1}{}}
-\@writefile{lol}{\contentsline {lstlisting}{\numberline {5.1}Core audio capture loop utilizing sounddevice to interface with the I2S MEMS array.}{61}{lstlisting.5.1}\protected@file@percent }
-\citation{xi2024speech}
-\citation{wang2024open}
-\newlabel{lst:ch5:beamformer}{{5.2}{62}{Conceptual delay-and-sum beamforming implementation to align and sum the dual-channel input}{lstlisting.5.2}{}}
-\@writefile{lol}{\contentsline {lstlisting}{\numberline {5.2}Conceptual delay-and-sum beamforming implementation to align and sum the dual-channel input.}{62}{lstlisting.5.2}\protected@file@percent }
-\newlabel{lst:ch5:noise-reducer}{{5.3}{62}{Adaptive noise reduction logic employing a spectral gating technique}{lstlisting.5.3}{}}
-\@writefile{lol}{\contentsline {lstlisting}{\numberline {5.3}Adaptive noise reduction logic employing a spectral gating technique.}{62}{lstlisting.5.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {5.4}Whisper ASR Implementation and Fine-tuning}{62}{section.5.4}\protected@file@percent }
-\newlabel{sec:ch5:whisper}{{5.4}{62}{Whisper ASR Implementation and Fine-tuning}{section.5.4}{}}
-\newlabel{lst:ch5:whisper-finetune}{{5.4}{62}{Fine-tuning configuration setup demonstrating the use of LoRA for efficient adaptation of the Whisper large-v3 model}{lstlisting.5.4}{}}
-\@writefile{lol}{\contentsline {lstlisting}{\numberline {5.4}Fine-tuning configuration setup demonstrating the use of LoRA for efficient adaptation of the Whisper large-v3 model.}{62}{lstlisting.5.4}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {5.2}{\ignorespaces Layered software architecture diagram showing the five distinct modules. Each layer demonstrates its primary technology and communication paths.}}{53}{figure.5.2}\protected@file@percent }
+\newlabel{fig:ch5:software-modules}{{5.2}{53}{Layered software architecture diagram showing the five distinct modules. Each layer demonstrates its primary technology and communication paths}{figure.5.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.1.1}Noise Cancellation Module}{53}{subsection.5.1.1}\protected@file@percent }
+\newlabel{sec:ch5:software:noise}{{5.1.1}{53}{Noise Cancellation Module}{subsection.5.1.1}{}}
+\newlabel{lst:ch5:beamform}{{5.1}{53}{Conceptual implementation of the delay-and-sum beamforming function to align signals from the dual MEMS array}{lstlisting.5.1}{}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {5.1}Conceptual implementation of the delay-and-sum beamforming function to align signals from the dual MEMS array.}{53}{lstlisting.5.1}\protected@file@percent }
 \citation{radford2023robust}
-\newlabel{lst:ch5:whisper-inference}{{5.5}{63}{Streaming inference implementation utilizing a sliding window approach for real-time transcription}{lstlisting.5.5}{}}
-\@writefile{lol}{\contentsline {lstlisting}{\numberline {5.5}Streaming inference implementation utilizing a sliding window approach for real-time transcription.}{63}{lstlisting.5.5}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {5.2}{\ignorespaces Fine-tuning hyperparameter configuration for adapting the Whisper model.}}{63}{table.5.2}\protected@file@percent }
-\newlabel{tab:ch5:finetune-config}{{5.2}{63}{Fine-tuning hyperparameter configuration for adapting the Whisper model}{table.5.2}{}}
-\citation{lugaresi2019mediapipe}
-\@writefile{lof}{\contentsline {figure}{\numberline {5.3}{\ignorespaces Line chart displaying training loss versus validation loss across the fine-tuning steps. The curves indicate successful adaptation to the Egyptian Arabic dataset without severe overfitting.}}{64}{figure.5.3}\protected@file@percent }
-\newlabel{fig:ch5:loss}{{5.3}{64}{Line chart displaying training loss versus validation loss across the fine-tuning steps. The curves indicate successful adaptation to the Egyptian Arabic dataset without severe overfitting}{figure.5.3}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {5.4}{\ignorespaces Abstract representation of processor load during the chunked inference cycle. Spikes correspond to the Whisper model's generate function execution.}}{64}{figure.5.4}\protected@file@percent }
-\newlabel{fig:ch5:tikz2}{{5.4}{64}{Abstract representation of processor load during the chunked inference cycle. Spikes correspond to the Whisper model's generate function execution}{figure.5.4}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {5.5}Raspberry Pi Deployment and BLE Server}{64}{section.5.5}\protected@file@percent }
-\newlabel{sec:ch5:deployment}{{5.5}{64}{Raspberry Pi Deployment and BLE Server}{section.5.5}{}}
-\newlabel{lst:ch5:ble-server}{{5.6}{64}{BLE GATT server characteristic write handler, demonstrating how newly generated text is pushed to connected clients}{lstlisting.5.6}{}}
-\@writefile{lol}{\contentsline {lstlisting}{\numberline {5.6}BLE GATT server characteristic write handler, demonstrating how newly generated text is pushed to connected clients.}{64}{lstlisting.5.6}\protected@file@percent }
+\citation{wang2024open}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.1.2}ASR Engine — Whisper}{54}{subsection.5.1.2}\protected@file@percent }
+\newlabel{sec:ch5:software:asr}{{5.1.2}{54}{ASR Engine — Whisper}{subsection.5.1.2}{}}
+\newlabel{lst:ch5:whisper}{{5.2}{54}{Fine-tuning configuration setup for the Whisper large-v3 model targeting Egyptian Arabic using LoRA}{lstlisting.5.2}{}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {5.2}Fine-tuning configuration setup for the Whisper large-v3 model targeting Egyptian Arabic using LoRA.}{54}{lstlisting.5.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.1.3}Bluetooth Communication Layer}{54}{subsection.5.1.3}\protected@file@percent }
+\newlabel{sec:ch5:software:ble}{{5.1.3}{54}{Bluetooth Communication Layer}{subsection.5.1.3}{}}
+\newlabel{lst:ch5:ble}{{5.3}{54}{BLE GATT server characteristic initialization for transmitting transcription text to the mobile application}{lstlisting.5.3}{}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {5.3}BLE GATT server characteristic initialization for transmitting transcription text to the mobile application.}{54}{lstlisting.5.3}\protected@file@percent }
 \citation{dettmers2024qlora}
-\@writefile{lof}{\contentsline {figure}{\numberline {5.5}{\ignorespaces Grouped bar chart showing Raspberry Pi resource usage (CPU percentage, RAM in MB, and Temperature in degrees Celsius) per pipeline stage.}}{65}{figure.5.5}\protected@file@percent }
-\newlabel{fig:ch5:resources}{{5.5}{65}{Grouped bar chart showing Raspberry Pi resource usage (CPU percentage, RAM in MB, and Temperature in degrees Celsius) per pipeline stage}{figure.5.5}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {5.6}EchoVision Mobile App Implementation}{65}{section.5.6}\protected@file@percent }
-\newlabel{sec:ch5:app}{{5.6}{65}{EchoVision Mobile App Implementation}{section.5.6}{}}
-\newlabel{lst:ch5:ble-context}{{5.7}{65}{Key BLE scanning and connection logic implemented within the React Native BluetoothContext}{lstlisting.5.7}{}}
-\@writefile{lol}{\contentsline {lstlisting}{\numberline {5.7}Key BLE scanning and connection logic implemented within the React Native BluetoothContext.}{65}{lstlisting.5.7}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.1.4}Deaf-Mute Assistance Device Mobile App Architecture}{55}{subsection.5.1.4}\protected@file@percent }
+\newlabel{sec:ch5:software:app}{{5.1.4}{55}{Deaf-Mute Assistance Device Mobile App Architecture}{subsection.5.1.4}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {5.3}{\ignorespaces Deaf-Mute Assistance Device mobile app home screen.}}{55}{figure.5.3}\protected@file@percent }
+\newlabel{fig:ch5:apphome}{{5.3}{55}{Deaf-Mute Assistance Device mobile app home screen}{figure.5.3}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {5.4}{\ignorespaces Deaf-Mute Assistance Device app settings screen.}}{55}{figure.5.4}\protected@file@percent }
+\newlabel{fig:ch5:appsettings}{{5.4}{55}{Deaf-Mute Assistance Device app settings screen}{figure.5.4}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {5.5}{\ignorespaces Deaf-Mute Assistance Device app transcription screen.}}{55}{figure.5.5}\protected@file@percent }
+\newlabel{fig:ch5:apptrans}{{5.5}{55}{Deaf-Mute Assistance Device app transcription screen}{figure.5.5}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {5.2}Data Flow and Processing Pipeline}{55}{section.5.2}\protected@file@percent }
+\newlabel{sec:ch5:dataflow}{{5.2}{55}{Data Flow and Processing Pipeline}{section.5.2}{}}
+\citation{ma2024extending}
+\citation{lugaresi2019mediapipe}
+\citation{lugaresi2019mediapipe}
+\@writefile{lof}{\contentsline {figure}{\numberline {5.6}{\ignorespaces A sequence diagram \cite  {lugaresi2019mediapipe} showing the data flow from audio capture via the INMP441 MEMS Mic (I2S), through the Pi Zero 2 WH processing stages, to the BLE transmission and app display.}}{56}{figure.5.6}\protected@file@percent }
+\newlabel{fig:ch5:dataflow}{{5.6}{56}{A sequence diagram \cite {lugaresi2019mediapipe} showing the data flow from audio capture via the INMP441 MEMS Mic (I2S), through the Pi Zero 2 WH processing stages, to the BLE transmission and app display}{figure.5.6}{}}
+\newlabel{eq:ch5:latency}{{5.1}{56}{Data Flow and Processing Pipeline}{equation.5.1}{}}
+\citation{gulati2020conformer}
+\citation{dalvi2017qcri}
+\@writefile{lot}{\contentsline {table}{\numberline {5.1}{\ignorespaces Latency budget allocation across the processing pipeline stages.}}{57}{table.5.1}\protected@file@percent }
+\newlabel{tab:ch5:latency-budget}{{5.1}{57}{Latency budget allocation across the processing pipeline stages}{table.5.1}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {5.3}Design Trade-offs and Decisions}{57}{section.5.3}\protected@file@percent }
+\newlabel{sec:ch5:tradeoffs}{{5.3}{57}{Design Trade-offs and Decisions}{section.5.3}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {5.7}{\ignorespaces The 2.4" LCD module evaluated during the design phase. It was ultimately rejected as an active component in favor of the OLED due to its higher power consumption and larger physical footprint.}}{57}{figure.5.7}\protected@file@percent }
+\newlabel{fig:ch5:lcd}{{5.7}{57}{The 2.4" LCD module evaluated during the design phase. It was ultimately rejected as an active component in favor of the OLED due to its higher power consumption and larger physical footprint}{figure.5.7}{}}
+\citation{waisberg2024meta}
+\@writefile{lot}{\contentsline {table}{\numberline {5.2}{\ignorespaces Summary of major design decisions, alternatives evaluated, and the final justification.}}{58}{table.5.2}\protected@file@percent }
+\newlabel{tab:ch5:design-decisions}{{5.2}{58}{Summary of major design decisions, alternatives evaluated, and the final justification}{table.5.2}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {5.4}Implementation Overview}{58}{section.5.4}\protected@file@percent }
+\newlabel{sec:ch5:overview}{{5.4}{58}{Implementation Overview}{section.5.4}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {5.8}{\ignorespaces Gantt-style bar chart detailing the implementation phases over the project timeline. This structured approach ensured stable incremental builds.}}{58}{figure.5.8}\protected@file@percent }
+\newlabel{fig:ch5:phases}{{5.8}{58}{Gantt-style bar chart detailing the implementation phases over the project timeline. This structured approach ensured stable incremental builds}{figure.5.8}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {5.9}{\ignorespaces TikZ diagram representing the low-level audio buffer flow from hardware I2S to the Python processing queue. This demonstrates the buffering strategy used to prevent audio dropouts.}}{58}{figure.5.9}\protected@file@percent }
+\newlabel{fig:ch5:tikz1}{{5.9}{58}{TikZ diagram representing the low-level audio buffer flow from hardware I2S to the Python processing queue. This demonstrates the buffering strategy used to prevent audio dropouts}{figure.5.9}{}}
+\citation{furnon2023samba}
+\citation{xi2024speech}
+\@writefile{toc}{\contentsline {section}{\numberline {5.5}Audio Capture and Noise Cancellation Implementation}{59}{section.5.5}\protected@file@percent }
+\newlabel{sec:ch5:audio}{{5.5}{59}{Audio Capture and Noise Cancellation Implementation}{section.5.5}{}}
+\newlabel{lst:ch5:audio-capture}{{5.4}{59}{Core audio capture loop utilizing sounddevice to interface with the I2S MEMS array}{lstlisting.5.4}{}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {5.4}Core audio capture loop utilizing sounddevice to interface with the I2S MEMS array.}{59}{lstlisting.5.4}\protected@file@percent }
+\newlabel{lst:ch5:beamformer}{{5.5}{59}{Conceptual delay-and-sum beamforming implementation to align and sum the dual-channel input}{lstlisting.5.5}{}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {5.5}Conceptual delay-and-sum beamforming implementation to align and sum the dual-channel input.}{59}{lstlisting.5.5}\protected@file@percent }
+\newlabel{lst:ch5:noise-reducer}{{5.6}{59}{Adaptive noise reduction logic employing a spectral gating technique}{lstlisting.5.6}{}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {5.6}Adaptive noise reduction logic employing a spectral gating technique.}{59}{lstlisting.5.6}\protected@file@percent }
+\citation{wang2024open}
+\citation{radford2023robust}
+\@writefile{toc}{\contentsline {section}{\numberline {5.6}Whisper ASR Implementation and Fine-tuning}{60}{section.5.6}\protected@file@percent }
+\newlabel{sec:ch5:whisper}{{5.6}{60}{Whisper ASR Implementation and Fine-tuning}{section.5.6}{}}
+\newlabel{lst:ch5:whisper-finetune}{{5.7}{60}{Fine-tuning configuration setup demonstrating the use of LoRA for efficient adaptation of the Whisper large-v3 model}{lstlisting.5.7}{}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {5.7}Fine-tuning configuration setup demonstrating the use of LoRA for efficient adaptation of the Whisper large-v3 model.}{60}{lstlisting.5.7}\protected@file@percent }
+\newlabel{lst:ch5:whisper-inference}{{5.8}{60}{Streaming inference implementation utilizing a sliding window approach for real-time transcription}{lstlisting.5.8}{}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {5.8}Streaming inference implementation utilizing a sliding window approach for real-time transcription.}{60}{lstlisting.5.8}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {5.10}{\ignorespaces Line chart displaying training loss versus validation loss across the fine-tuning steps. The curves indicate successful adaptation to the Egyptian Arabic dataset without severe overfitting.}}{61}{figure.5.10}\protected@file@percent }
+\newlabel{fig:ch5:loss}{{5.10}{61}{Line chart displaying training loss versus validation loss across the fine-tuning steps. The curves indicate successful adaptation to the Egyptian Arabic dataset without severe overfitting}{figure.5.10}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {5.3}{\ignorespaces Fine-tuning hyperparameter configuration for adapting the Whisper model.}}{61}{table.5.3}\protected@file@percent }
+\newlabel{tab:ch5:finetune-config}{{5.3}{61}{Fine-tuning hyperparameter configuration for adapting the Whisper model}{table.5.3}{}}
+\citation{lugaresi2019mediapipe}
+\@writefile{lof}{\contentsline {figure}{\numberline {5.11}{\ignorespaces Abstract representation of processor load during the chunked inference cycle. Spikes correspond to the Whisper model's generate function execution.}}{62}{figure.5.11}\protected@file@percent }
+\newlabel{fig:ch5:tikz2}{{5.11}{62}{Abstract representation of processor load during the chunked inference cycle. Spikes correspond to the Whisper model's generate function execution}{figure.5.11}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {5.7}Raspberry Pi Deployment and BLE Server}{62}{section.5.7}\protected@file@percent }
+\newlabel{sec:ch5:deployment}{{5.7}{62}{Raspberry Pi Deployment and BLE Server}{section.5.7}{}}
+\newlabel{lst:ch5:ble-server}{{5.9}{62}{BLE GATT server characteristic write handler, demonstrating how newly generated text is pushed to connected clients}{lstlisting.5.9}{}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {5.9}BLE GATT server characteristic write handler, demonstrating how newly generated text is pushed to connected clients.}{62}{lstlisting.5.9}\protected@file@percent }
+\citation{dettmers2024qlora}
+\@writefile{lof}{\contentsline {figure}{\numberline {5.12}{\ignorespaces Grouped bar chart showing Raspberry Pi resource usage (CPU percentage, RAM in MB, and Temperature in degrees Celsius) per pipeline stage.}}{63}{figure.5.12}\protected@file@percent }
+\newlabel{fig:ch5:resources}{{5.12}{63}{Grouped bar chart showing Raspberry Pi resource usage (CPU percentage, RAM in MB, and Temperature in degrees Celsius) per pipeline stage}{figure.5.12}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {5.8}Deaf-Mute Assistance Device Mobile App Implementation}{63}{section.5.8}\protected@file@percent }
+\newlabel{sec:ch5:app}{{5.8}{63}{Deaf-Mute Assistance Device Mobile App Implementation}{section.5.8}{}}
+\newlabel{lst:ch5:ble-context}{{5.10}{63}{Key BLE scanning and connection logic implemented within the React Native BluetoothContext}{lstlisting.5.10}{}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {5.10}Key BLE scanning and connection logic implemented within the React Native BluetoothContext.}{63}{lstlisting.5.10}\protected@file@percent }
 \citation{ma2024extending}
 \citation{dalvi2017qcri}
 \citation{gulati2020conformer}
-\newlabel{lst:ch5:transcription-screen}{{5.8}{66}{The real-time transcript display component logic in transcription.tsx}{lstlisting.5.8}{}}
-\@writefile{lol}{\contentsline {lstlisting}{\numberline {5.8}The real-time transcript display component logic in transcription.tsx.}{66}{lstlisting.5.8}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {5.3}{\ignorespaces Implementation summary of key mobile application features.}}{66}{table.5.3}\protected@file@percent }
-\newlabel{tab:ch5:app-features}{{5.3}{66}{Implementation summary of key mobile application features}{table.5.3}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {5.7}System Integration and End-to-End Testing Setup}{66}{section.5.7}\protected@file@percent }
-\newlabel{sec:ch5:integration}{{5.7}{66}{System Integration and End-to-End Testing Setup}{section.5.7}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {5.6}{\ignorespaces Component interaction diagram showing all integrated components and their interfaces. It highlights the connections: Pi to INMP441 MEMS (I2S), Pi to 0.96" OLED (I2C), and Pi to EchoVision App (BLE).}}{67}{figure.5.6}\protected@file@percent }
-\newlabel{fig:ch5:integration}{{5.6}{67}{Component interaction diagram showing all integrated components and their interfaces. It highlights the connections: Pi to INMP441 MEMS (I2S), Pi to 0.96" OLED (I2C), and Pi to EchoVision App (BLE)}{figure.5.6}{}}
+\newlabel{lst:ch5:transcription-screen}{{5.11}{64}{The real-time transcript display component logic in transcription.tsx}{lstlisting.5.11}{}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {5.11}The real-time transcript display component logic in transcription.tsx.}{64}{lstlisting.5.11}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {5.4}{\ignorespaces Implementation summary of key mobile application features.}}{64}{table.5.4}\protected@file@percent }
+\newlabel{tab:ch5:app-features}{{5.4}{64}{Implementation summary of key mobile application features}{table.5.4}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {5.9}System Integration and End-to-End Testing Setup}{64}{section.5.9}\protected@file@percent }
+\newlabel{sec:ch5:integration}{{5.9}{64}{System Integration and End-to-End Testing Setup}{section.5.9}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {5.13}{\ignorespaces Component interaction diagram showing all integrated components and their interfaces. It highlights the connections: Pi to INMP441 MEMS (I2S), Pi to 0.96" OLED (I2C), and Pi to Deaf-Mute Assistance Device App (BLE).}}{65}{figure.5.13}\protected@file@percent }
+\newlabel{fig:ch5:integration}{{5.13}{65}{Component interaction diagram showing all integrated components and their interfaces. It highlights the connections: Pi to INMP441 MEMS (I2S), Pi to 0.96" OLED (I2C), and Pi to Deaf-Mute Assistance Device App (BLE)}{figure.5.13}{}}
 \@setckpt{Chapters/Chapter5}{
-\setcounter{page}{68}
-\setcounter{equation}{0}
+\setcounter{page}{66}
+\setcounter{equation}{1}
 \setcounter{enumi}{5}
 \setcounter{enumii}{0}
 \setcounter{enumiii}{0}
@@ -74,13 +117,13 @@
 \setcounter{mpfootnote}{0}
 \setcounter{part}{0}
 \setcounter{chapter}{5}
-\setcounter{section}{7}
+\setcounter{section}{9}
 \setcounter{subsection}{0}
 \setcounter{subsubsection}{0}
 \setcounter{paragraph}{0}
 \setcounter{subparagraph}{0}
-\setcounter{figure}{6}
-\setcounter{table}{3}
+\setcounter{figure}{13}
+\setcounter{table}{4}
 \setcounter{section@level}{0}
 \setcounter{Item}{22}
 \setcounter{Hfootnote}{0}
@@ -88,5 +131,5 @@
 \setcounter{parentequation}{0}
 \setcounter{float@type}{8}
 \setcounter{lstnumber}{15}
-\setcounter{lstlisting}{8}
+\setcounter{lstlisting}{11}
 }

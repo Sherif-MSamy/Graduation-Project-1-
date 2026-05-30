@@ -14,13 +14,13 @@
 \label{sec:ch8:summary}
 This project embarked on an ambitious mission to dismantle the communication barriers faced by the Egyptian deaf and hard-of-hearing community. The core problem addressed was the glaring absence of an affordable, offline, real-time subtitle system specifically tailored to the nuances of the Egyptian Arabic dialect. Existing solutions invariably relied on expensive cloud-based APIs, introducing unacceptable latency for fluid conversation, imposing recurring financial burdens, and mandating constant internet connectivity. Most critically, these cloud solutions consistently underperformed when transcribing colloquial Egyptian Arabic, effectively marginalizing the target demographic.
 
-To overcome these multifaceted challenges, the project culminated in the development of EchoVision \cite{liang2023sign}. EchoVision is a comprehensive, end-to-end wearable system that integrates custom hardware assembly with highly optimized edge-computing software. The solution proves that sophisticated machine learning tasks, traditionally restricted to data centers, can be efficiently executed on low-power, deeply embedded edge devices. 
+To overcome these multifaceted challenges, the project culminated in the development of Deaf-Mute Assistance Device \cite{liang2023sign}. Deaf-Mute Assistance Device is a comprehensive, end-to-end wearable system that integrates custom hardware assembly with highly optimized edge-computing software. The solution proves that sophisticated machine learning tasks, traditionally restricted to data centers, can be efficiently executed on low-power, deeply embedded edge devices. 
 
-The technical architecture of EchoVision represents a careful orchestration of discrete modules. It features a novel dual INMP441 MEMS microphone array that provides the hardware foundation for a sophisticated noise cancellation pipeline. By implementing Steered Response Power with Phase Transform \cite{furnon2023samba} (SRP-PHAT) beamforming alongside adaptive digital filtering, the system successfully isolates the target speaker's voice in acoustically hostile environments. This clean audio stream is then fed into the project's most significant software achievement: a version of the OpenAI Whisper large-v3 model, rigorously fine-tuned on the MGB-3 dataset specifically for Egyptian Arabic.
+The technical architecture of Deaf-Mute Assistance Device represents a careful orchestration of discrete modules. It features a novel dual INMP441 MEMS microphone array that provides the hardware foundation for a sophisticated noise cancellation pipeline. By implementing Steered Response Power with Phase Transform \cite{furnon2023samba} (SRP-PHAT) beamforming alongside adaptive digital filtering, the system successfully isolates the target speaker's voice in acoustically hostile environments. This clean audio stream is then fed into the project's most significant software achievement: a version of the OpenAI Whisper large-v3 model, rigorously fine-tuned on the MGB-3 dataset specifically for Egyptian Arabic.
 
 The results of this integration are highly compelling. The fine-tuned Whisper model demonstrated a drastic reduction in Word Error Rate (WER), dropping to 14.5\% in typical office noise conditions, a massive improvement over the baseline model's 26.3\%. Crucially, the system maintained an average end-to-end latency of 900 milliseconds. This sub-second performance ensures that the visual text appears on the user's 0.96" OLED display almost immediately after the speaker finishes a sentence, preserving the natural cadence of conversation.
 
-Furthermore, the EchoVision mobile application, built with React Native, seamlessly bridges the gap between the wearable hardware and the user's smartphone via an energy-efficient Bluetooth Low Energy (BLE) connection. This application empowers users to manage offline models, review conversation histories, and adjust device settings without ever compromising their data privacy by transmitting audio to the cloud. The significance of this project lies in its uncompromising offline, privacy-preserving, low-cost, and open-source approach to assistive technology. Table \ref{tab:ch8:achievements} summarizes the successful realization of the project's initial targets.
+Furthermore, the Deaf-Mute Assistance Device mobile application, built with React Native, seamlessly bridges the gap between the wearable hardware and the user's smartphone via an energy-efficient Bluetooth Low Energy (BLE) connection. This application empowers users to manage offline models, review conversation histories, and adjust device settings without ever compromising their data privacy by transmitting audio to the cloud. The significance of this project lies in its uncompromising offline, privacy-preserving, low-cost, and open-source approach to assistive technology. Table \ref{tab:ch8:achievements} summarizes the successful realization of the project's initial targets.
 
 \begin{table}[!ht]
   \centering
@@ -48,13 +48,13 @@ Furthermore, the EchoVision mobile application, built with React Native, seamles
 \FloatBarrier
 \section{Original Contributions}
 \label{sec:ch8:contributions}
-The development of the EchoVision system has yielded several distinct, original contributions to the fields of edge computing and assistive technology. These contributions advance the state of the art in deploying large language models to constrained environments.
+The development of the Deaf-Mute Assistance Device system has yielded several distinct, original contributions to the fields of edge computing and assistive technology. These contributions advance the state of the art in deploying large language models to constrained environments.
 
 \begin{enumerate}
     \item \textbf{Fine-tuned Whisper large-v3 for Egyptian Arabic:} This project represents the first known application of the massively parameterized Whisper large-v3 model fine-tuned specifically for colloquial Egyptian Arabic within a wearable, edge-deployed context. It significantly outperforms generic models on this dialect \cite{wang2024open}.
     \item \textbf{Dual-MEMS Beamforming Pipeline on Pi Zero 2 W:} A novel integration of a dual INMP441 MEMS microphone array with a real-time SRP-PHAT beamforming and adaptive noise reduction pipeline, running entirely on the highly constrained Raspberry Pi Zero 2 WH platform \cite{kovalyov2023dfsnet}.
     \item \textbf{End-to-End Offline Privacy Architecture:} The formulation of a complete subtitle system architecture that mathematically guarantees user privacy by structurally eliminating all cloud connectivity and processing audio strictly on-device.
-    \item \textbf{EchoVision React Native Mobile App:} The design and implementation of a specialized cross-platform mobile application that handles real-time BLE GATT text streaming and heavy model management without relying on external web servers \cite{dettmers2024qlora}.
+    \item \textbf{Deaf-Mute Assistance Device React Native Mobile App:} The design and implementation of a specialized cross-platform mobile application that handles real-time BLE GATT text streaming and heavy model management without relying on external web servers \cite{dettmers2024qlora}.
     \item \textbf{Comprehensive Evaluation on Egyptian Arabic:} Providing a rigorously documented, multi-environment evaluation of an ASR system specifically targeting Egyptian Arabic speech, establishing a new baseline metric for edge devices \cite{dalvi2017qcri}.
 \end{enumerate}
 
@@ -70,7 +70,7 @@ Table \ref{tab:ch8:contributions} contextualizes these contributions against exi
     Egy Arabic Whisper & High & Dialect inclusion & \cite{wang2024open} \\
     Pi Zero Beamforming & Med & Edge DSP limits & \cite{kovalyov2023dfsnet} \\
     Offline Architecture & High & Absolute privacy & \cite{waisberg2024meta} \\
-    EchoVision App & Med & BLE edge bridging & \cite{dettmers2024qlora} \\
+    Deaf-Mute Assistance Device App & Med & BLE edge bridging & \cite{dettmers2024qlora} \\
     Evaluation Baseline & High & Metric standard & \cite{dalvi2017qcri} \\
     \bottomrule
     \end{tabular}
@@ -83,11 +83,11 @@ Table \ref{tab:ch8:contributions} contextualizes these contributions against exi
 \FloatBarrier
 \section{Future Work}
 \label{sec:ch8:future}
-While the current EchoVision prototype successfully achieves its design goals, it serves as a foundational platform for extensive future development. Four primary avenues for expansion have been identified.
+While the current Deaf-Mute Assistance Device prototype successfully achieves its design goals, it serves as a foundational platform for extensive future development. Four primary avenues for expansion have been identified.
 
 \FloatBarrier
 \subsection{Bidirectional Communication — Sign Language Recognition}
-The most transformative proposed extension is evolving EchoVision from a passive listening device into a fully bidirectional communication tool. By activating the integrated camera module, the system can capture the deaf user's sign language gestures. These video frames will be processed using the MediaPipe framework to extract precise hand and facial landmarks \cite{lugaresi2019mediapipe}. 
+The most transformative proposed extension is evolving Deaf-Mute Assistance Device from a passive listening device into a fully bidirectional communication tool. By activating the integrated camera module, the system can capture the deaf user's sign language gestures. These video frames will be processed using the MediaPipe framework to extract precise hand and facial landmarks \cite{lugaresi2019mediapipe}. 
 
 These coordinate landmarks will then feed into a Convolutional Neural Network (CNN) combined with Long Short-Term Memory (LSTM) layers, or a modern Transformer-based gesture classifier, to translate Egyptian Sign Language (ESL) into text \cite{sivasankar2024real}. This text can then be broadcast via the device's speaker or displayed on the conversational partner's smartphone. Figure \ref{fig:ch8:bidirectional} illustrates this proposed parallel architecture.
 
@@ -152,12 +152,12 @@ Table \ref{tab:ch8:future-work} summarizes the priority and effort associated wi
 \FloatBarrier
 \section{Concluding Remarks}
 \label{sec:ch8:conclusion}
-The journey from identifying a profound communication barrier to engineering a functional, real-world prototype has been both technically demanding and deeply rewarding. The Deaf-Mute Assistance Device, realized as EchoVision, stands as a testament to the power of applied edge computing and open-source machine learning. By rejecting the paradigm that advanced AI must reside in the cloud, this project has demonstrated that absolute privacy, offline reliability, and high accuracy are not mutually exclusive targets.
+The journey from identifying a profound communication barrier to engineering a functional, real-world prototype has been both technically demanding and deeply rewarding. The Deaf-Mute Assistance Device, realized as Deaf-Mute Assistance Device, stands as a testament to the power of applied edge computing and open-source machine learning. By rejecting the paradigm that advanced AI must reside in the cloud, this project has demonstrated that absolute privacy, offline reliability, and high accuracy are not mutually exclusive targets.
 
-This endeavor was never solely about minimizing Word Error Rates or optimizing battery life; it was fundamentally about communication equity. For the Egyptian deaf and hard-of-hearing community, the inability to fluidly converse in their native dialect constitutes a daily, systemic exclusion. EchoVision represents a tangible, scalable bridge over this divide. It provides a blueprint for how engineers can leverage cutting-edge technology to give a voice to the voiceless, rather than building tools that exclusively serve the privileged.
+This endeavor was never solely about minimizing Word Error Rates or optimizing battery life; it was fundamentally about communication equity. For the Egyptian deaf and hard-of-hearing community, the inability to fluidly converse in their native dialect constitutes a daily, systemic exclusion. Deaf-Mute Assistance Device represents a tangible, scalable bridge over this divide. It provides a blueprint for how engineers can leverage cutting-edge technology to give a voice to the voiceless, rather than building tools that exclusively serve the privileged.
 
-However, EchoVision is not an endpoint. It is a foundational platform, an open-source provocation to the wider engineering and accessibility communities to iterate, miniaturize, and expand. The challenges of bidirectional communication and hardware ergonomics remain substantial, yet the results documented in this thesis prove that they are surmountable. Ultimately, the true success of this device will not be measured in processing cycles or latency milliseconds, but in the number of conversations it enables. 
+However, Deaf-Mute Assistance Device is not an endpoint. It is a foundational platform, an open-source provocation to the wider engineering and accessibility communities to iterate, miniaturize, and expand. The challenges of bidirectional communication and hardware ergonomics remain substantial, yet the results documented in this thesis prove that they are surmountable. Ultimately, the true success of this device will not be measured in processing cycles or latency milliseconds, but in the number of conversations it enables. 
 
-We envision a future where assistive technology is invisible, ubiquitous, and unequivocally empowering. EchoVision is the first critical step toward that reality.
+We envision a future where assistive technology is invisible, ubiquitous, and unequivocally empowering. Deaf-Mute Assistance Device is the first critical step toward that reality.
 
 

@@ -12,7 +12,7 @@
 \FloatBarrier
 \section{Evaluation Methodology and Experimental Setup}
 \label{sec:ch6:methodology}
-This chapter presents the quantitative and qualitative results obtained from evaluating the fully integrated EchoVision system. The primary goal of these evaluations was to measure the system's performance against its design objectives: real-time transcription, high accuracy in Egyptian Arabic, and stable offline operation on edge hardware.
+This chapter presents the quantitative and qualitative results obtained from evaluating the fully integrated Deaf-Mute Assistance Device system. The primary goal of these evaluations was to measure the system's performance against its design objectives: real-time transcription, high accuracy in Egyptian Arabic, and stable offline operation on edge hardware.
 
 The testing environment was designed to simulate real-world conditions. Experiments were conducted in multiple acoustic settings, including a quiet lab room, an office with background chatter, and a noisy outdoor street. The test subjects included native Egyptian Arabic speakers of varying ages and accents. Ground truth reference transcripts were manually verified \cite{ma2024extending, waisberg2024meta} to ensure accurate Word Error Rate (WER) and Character Error Rate (CER) calculations. The system under test utilized the final Raspberry Pi Zero 2 WH hardware with the dual INMP441 MEMS array.
 
@@ -174,7 +174,7 @@ The numerical SNR gains are summarized in Table \ref{tab:ch6:snr-results}, confi
 
 
 \FloatBarrier
-\section{EchoVision App Evaluation}
+\section{Deaf-Mute Assistance Device App Evaluation}
 \label{sec:ch6:app}
 The mobile application was subjected to functional and usability evaluations. Metrics such as connection reliability, model download speed, and UI responsiveness were quantified. Table \ref{tab:ch6:app-eval} presents the results of these functional tests.
 
@@ -193,7 +193,7 @@ The mobile application was subjected to functional and usability evaluations. Me
     \bottomrule
     \end{tabular}
   }
-  \caption{Functional evaluation results for the EchoVision mobile application.}
+  \caption{Functional evaluation results for the Deaf-Mute Assistance Device mobile application.}
   \label{tab:ch6:app-eval}
 \end{table}
 
@@ -234,7 +234,7 @@ The steady-state resource metrics and power draw, critical for estimating batter
 \FloatBarrier
 \section{Comparison with Related Work}
 \label{sec:ch6:related}
-To benchmark EchoVision against the current state-of-the-art, its performance metrics were compared to existing systems documented in literature. Table \ref{tab:ch6:related-work-comparison} contrasts EchoVision with several academic and commercial baselines, highlighting its unique position as an offline, dialect-specific solution \cite{dalvi2017qcri}.
+To benchmark Deaf-Mute Assistance Device against the current state-of-the-art, its performance metrics were compared to existing systems documented in literature. Table \ref{tab:ch6:related-work-comparison} contrasts Deaf-Mute Assistance Device with several academic and commercial baselines, highlighting its unique position as an offline, dialect-specific solution \cite{dalvi2017qcri}.
 
 \begin{table}[!ht]
   \centering
@@ -243,14 +243,14 @@ To benchmark EchoVision against the current state-of-the-art, its performance me
     \toprule
     System & Language & WER\% & Latency & Offline & Privacy & Cost & Ref \\
     \midrule
-    EchoVision & Egy Arabic & 14.5 & 900ms & Yes & High & Low & - \\
+    Deaf-Mute Assistance Device & Egy Arabic & 14.5 & 900ms & Yes & High & Low & - \\
     System A & MSA Arabic & 18.2 & 1200ms & No & Low & High & \cite{wang2024open} \\
     System B & English & 8.5 & 600ms & Yes & Med & Med & \cite{gulati2020conformer} \\
     System C & Multilingual & 22.0 & 1500ms & No & Low & Low & \cite{liang2023sign} \\
     \bottomrule
     \end{tabular}
   }
-  \caption{Comparison of EchoVision against related work and state-of-the-art transcription systems.}
+  \caption{Comparison of Deaf-Mute Assistance Device against related work and state-of-the-art transcription systems.}
   \label{tab:ch6:related-work-comparison}
 \end{table}
 

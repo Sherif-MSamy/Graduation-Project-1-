@@ -15,6 +15,10 @@ preventing voiced speech from inflating the noise estimate.
 Calibration is performed on silence recorded before speech begins.
 The median power across calibration frames is used — robust to
 accidental transients during the silence window.
+
+For a higher-quality (and slightly heavier) MMSE-LSA enhancer with the
+same API, set USE_IMPROVED_NOISE_REDUCER = True in config.py — see
+noise_reducer_improved.py.
 """
 
 import numpy as np

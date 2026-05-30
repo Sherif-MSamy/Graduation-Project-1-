@@ -122,3 +122,9 @@ bun --hot web/server.ts
 ```bash
 python3 live-feed/main.py & python3 write_on_lcd/ble-display-server-0.96inch.py
 ```
+
+## Record from two mics
+
+```bash
+arecord -D hw:0,0 -c 2 -r 16000 -f S32_LE -d 5 stereo_test.wav
+```

@@ -16,7 +16,7 @@ This section provides an analytical synthesis of the quantitative results presen
 
 Regarding the real-time target, the system achieved a mean \cite{lugaresi2019mediapipe} end-to-end latency of 900 ms. This falls comfortably below the strict 2-second threshold generally accepted for comfortable conversational captioning \cite{gulati2020conformer}. This achievement validates the streaming inference architecture and the decision to aggressively minimize buffer sizes in the ALSA capture pipeline. However, it is noted that under heavy thermal load, this latency can spike by up to 15\%, underscoring the need for careful thermal management in future iterations.
 
-The Word Error Rate (WER) improvement is another significant milestone. The fine-tuned Whisper model reduced the WER from 26.3\% to 14.5\% in office noise environments. Contextualized against the Open Universal Arabic ASR Leaderboard, a 14.5\% WER places the edge-deployed EchoVision system within competitive range of much larger, cloud-based models operating on dialectal Arabic \cite{wang2024open}.
+The Word Error Rate (WER) improvement is another significant milestone. The fine-tuned Whisper model reduced the WER from 26.3\% to 14.5\% in office noise environments. Contextualized against the Open Universal Arabic ASR Leaderboard, a 14.5\% WER places the edge-deployed Deaf-Mute Assistance Device system within competitive range of much larger, cloud-based models operating on dialectal Arabic \cite{wang2024open}.
 
 The noise cancellation pipeline demonstrated an average SNR gain of 8.5 dB in moderate noise scenarios. Practically, for a user in a noisy environment such as a café, this 8.5 dB improvement means the difference between the ASR engine hallucinating text from background chatter and accurately isolating the conversational partner's voice.
 
@@ -41,11 +41,11 @@ Resource utilization metrics indicate that while the Raspberry Pi Zero 2 WH is s
 
 \FloatBarrier
 \subsection{vs Cloud-Based ASR APIs}
-When benchmarked against leading cloud APIs such as Google STT, Azure Cognitive Services, and AWS Transcribe, EchoVision demonstrates distinct trade-offs. Cloud APIs currently maintain a slight edge in absolute WER for Standard Arabic due to their massive parameter counts. However, for colloquial Egyptian Arabic, EchoVision's specialized fine-tuning bridges this gap significantly \cite{dalvi2017qcri}. Crucially, EchoVision eliminates the latency introduced by network round-trips and completely circumvents the recurring subscription costs and privacy violations inherent in cloud-based audio processing.
+When benchmarked against leading cloud APIs such as Google STT, Azure Cognitive Services, and AWS Transcribe, Deaf-Mute Assistance Device demonstrates distinct trade-offs. Cloud APIs currently maintain a slight edge in absolute WER for Standard Arabic due to their massive parameter counts. However, for colloquial Egyptian Arabic, Deaf-Mute Assistance Device's specialized fine-tuning bridges this gap significantly \cite{dalvi2017qcri}. Crucially, Deaf-Mute Assistance Device eliminates the latency introduced by network round-trips and completely circumvents the recurring subscription costs and privacy violations inherent in cloud-based audio processing.
 
 \FloatBarrier
 \subsection{vs Commercial Smart Glasses}
-Compared to commercial offerings like the Meta Ray-Ban smart glasses, EchoVision prioritizes accessibility over general-purpose functionality. Meta's glasses rely heavily on a tethered smartphone connection and cloud processing for complex voice commands \cite{waisberg2024meta}. EchoVision, conversely, executes the heaviest computational workload directly on the edge device, specifically targeting continuous transcription rather than intermittent command recognition.
+Compared to commercial offerings like the Meta Ray-Ban smart glasses, Deaf-Mute Assistance Device prioritizes accessibility over general-purpose functionality. Meta's glasses rely heavily on a tethered smartphone connection and cloud processing for complex voice commands \cite{waisberg2024meta}. Deaf-Mute Assistance Device, conversely, executes the heaviest computational workload directly on the edge device, specifically targeting continuous transcription rather than intermittent command recognition.
 
 \FloatBarrier
 \subsection{Quantitative Summary Table}
@@ -58,7 +58,7 @@ Table \ref{tab:ch7:sota-comparison} provides a quantitative breakdown of these c
     \toprule
     System & Cost & Latency & Offline & Privacy & Arabic Support \\
     \midrule
-    EchoVision & Low & Low & Yes & High & Egyptian \\
+    Deaf-Mute Assistance Device & Low & Low & Yes & High & Egyptian \\
     Google STT & High & High & No & Low & General \\
     Azure STT & High & High & No & Low & General \\
     AWS Transcribe & High & High & No & Low & General \\
@@ -66,21 +66,21 @@ Table \ref{tab:ch7:sota-comparison} provides a quantitative breakdown of these c
     \bottomrule
     \end{tabular}
   }
-  \caption{Quantitative comparison of EchoVision against cloud APIs and commercial smart glasses.}
+  \caption{Quantitative comparison of Deaf-Mute Assistance Device against cloud APIs and commercial smart glasses.}
   \label{tab:ch7:sota-comparison}
 \end{table}
 
 \FloatBarrier
 \subsection{Radar Chart Discussion}
-To visualize these systemic trade-offs, a comprehensive radar chart was generated. Figure \ref{fig:ch7:radar-comparison} plots EchoVision against its primary competitors across six dimensions.
+To visualize these systemic trade-offs, a comprehensive radar chart was generated. Figure \ref{fig:ch7:radar-comparison} plots Deaf-Mute Assistance Device against its primary competitors across six dimensions.
 
 \begin{figure}[!ht]
   \centering
-  \includegraphics[width=0.65\textwidth]{../Charts/2nd/ch7-chart-radar-comparison.png}  \caption{Radar/spider chart mapping the multi-dimensional performance of EchoVision against Google STT, Meta Ray-Ban, and Generic Cloud APIs.}
+  \includegraphics[width=0.65\textwidth]{../Charts/2nd/ch7-chart-radar-comparison.png}  \caption{Radar/spider chart mapping the multi-dimensional performance of Deaf-Mute Assistance Device against Google STT, Meta Ray-Ban, and Generic Cloud APIs.}
   \label{fig:ch7:radar-comparison}
 \end{figure}
 
-The radar chart clearly reveals EchoVision's positioning: it strongly dominates the Offline, Privacy, and Cost axes, while exhibiting room for growth on the absolute Accuracy axis when compared to unbounded cloud systems.
+The radar chart clearly reveals Deaf-Mute Assistance Device's positioning: it strongly dominates the Offline, Privacy, and Cost axes, while exhibiting room for growth on the absolute Accuracy axis when compared to unbounded cloud systems.
 
 
 
@@ -110,7 +110,7 @@ The radar chart clearly reveals EchoVision's positioning: it strongly dominates 
     
     \node[color=red, font=\bfseries, align=center] at (4.25, -0.5) {NO DATA\\TRANSFER};
   \end{tikzpicture}
-  \caption{Visualization of the strict ethical boundaries maintained by the EchoVision system's offline architecture.}
+  \caption{Visualization of the strict ethical boundaries maintained by the Deaf-Mute Assistance Device system's offline architecture.}
   \label{fig:ch7:tikz2}
 \end{figure}
 
@@ -160,7 +160,7 @@ Table \ref{tab:ch7:limitations} summarizes these limitations and proposes potent
 
 \FloatBarrier
 \subsection{Privacy by Design}
-EchoVision was fundamentally engineered around the principle of Privacy by Design \cite{furnon2023samba}. By executing all ASR and noise cancellation processes locally on the Raspberry Pi, no audio data ever leaves the user's physical proximity. This approach aligns strongly with GDPR data minimization principles and completely mitigates the severe privacy risks associated with continuously transmitting ambient audio to third-party cloud servers.
+Deaf-Mute Assistance Device was fundamentally engineered around the principle of Privacy by Design \cite{furnon2023samba}. By executing all ASR and noise cancellation processes locally on the Raspberry Pi, no audio data ever leaves the user's physical proximity. This approach aligns strongly with GDPR data minimization principles and completely mitigates the severe privacy risks associated with continuously transmitting ambient audio to third-party cloud servers.
 
 \FloatBarrier
 \subsection{Bystander Awareness}
@@ -168,15 +168,15 @@ A critical ethical challenge in wearable recording devices is bystander awarenes
 
 \FloatBarrier
 \subsection{Accessibility Ethics}
-The development of EchoVision was driven by the ethical imperative to provide accessible technology for the Egyptian deaf community. Historically, high-end assistive tech has been prohibitively expensive and English-centric \cite{liang2023sign}. By utilizing affordable off-the-shelf components and open-sourcing the software stack, this project seeks to democratize access and prevent vendor lock-in \cite{sivasankar2024real}.
+The development of Deaf-Mute Assistance Device was driven by the ethical imperative to provide accessible technology for the Egyptian deaf community. Historically, high-end assistive tech has been prohibitively expensive and English-centric \cite{liang2023sign}. By utilizing affordable off-the-shelf components and open-sourcing the software stack, this project seeks to democratize access and prevent vendor lock-in \cite{sivasankar2024real}.
 
 \FloatBarrier
 \subsection{Misuse and Safeguards}
-Despite benign intentions, wearable transcription devices can be misused for covert recording. Proposed future safeguards include software-level geo-fencing to automatically disable recording in sensitive areas (e.g., restrooms, locker rooms) and enforced transparency reports within the companion app. Figure \ref{fig:ch7:privacy} compares the privacy posture of EchoVision against commercial alternatives.
+Despite benign intentions, wearable transcription devices can be misused for covert recording. Proposed future safeguards include software-level geo-fencing to automatically disable recording in sensitive areas (e.g., restrooms, locker rooms) and enforced transparency reports within the companion app. Figure \ref{fig:ch7:privacy} compares the privacy posture of Deaf-Mute Assistance Device against commercial alternatives.
 
 \begin{figure}[!ht]
   \centering
-  \includegraphics[width=0.65\textwidth]{../Charts/2nd/ch7-chart-privacy-comparison.png}  \caption{Horizontal bar chart comparing the aggregate privacy scores of EchoVision against cloud APIs and commercial smart glasses based on data locality and user control.}
+  \includegraphics[width=0.65\textwidth]{../Charts/2nd/ch7-chart-privacy-comparison.png}  \caption{Horizontal bar chart comparing the aggregate privacy scores of Deaf-Mute Assistance Device against cloud APIs and commercial smart glasses based on data locality and user control.}
   \label{fig:ch7:privacy}
 \end{figure}
 

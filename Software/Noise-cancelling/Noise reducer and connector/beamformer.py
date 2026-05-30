@@ -11,18 +11,19 @@ Diffuse noise:             combines incoherently  → +3 dB SNR
 import numpy as np
 import logging
 from collections import deque
-from config import SAMPLE_RATE, BEAM_GAIN, MAX_DELAY_SAMPLES
+from config import SAMPLE_RATE, BEAM_GAIN, MAX_DELAY_SAMPLES, CHUNK_FRAMES
 
 log = logging.getLogger(__name__)
 
 
 class DelayAndSumBeamformer:
 
-    def __init__(self, max_delay: int = MAX_DELAY_SAMPLES, gain: float = BEAM_GAIN):
+    def __init__(self, max_delay: int = MAX_DELAY_SAMPLES, gain: float = BEAM_GAIN,
+                 history: int = 0):
         self._max_delay = max(max_delay, 4)
         self._gain      = gain
         self._tdoa      = 0.0
-        buf = self._max_delay + 8
+        buf = history or (CHUNK_FRAMES + self._max_delay + 8)
         self._hist_l = deque([0.0] * buf, maxlen=buf)
         self._hist_r = deque([0.0] * buf, maxlen=buf)
 
