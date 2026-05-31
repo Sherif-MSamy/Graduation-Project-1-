@@ -108,7 +108,7 @@ class DualMicCapture:
             "arecord", "-D", f"hw:{self.device}", "-c", str(CHANNELS),
             "-r", str(self.capture_rate), "-f", "S32_LE", "-t", "raw",
             "--period-size", str(self.blocksize),
-            "--buffer-size", str(self.blocksize * 4),
+            "--buffer-size", str(self.blocksize * 2),
             "-q"
         ]
         

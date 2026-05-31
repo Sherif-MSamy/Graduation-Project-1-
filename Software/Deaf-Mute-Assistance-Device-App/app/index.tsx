@@ -1,27 +1,20 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useRouter } from "expo-router";
-import React, { useEffect, useState } from "react";
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from "react-native";
+import React, { useEffect, useMemo, useState } from "react";
+import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from "react-native";
 import {
-  QuestionMarkIcon,
   ServerIcon,
   SettingsIcon
 } from "../components/Icons";
 import { useBluetooth } from "../context/BluetoothContext";
 import { useDownload } from "../context/DownloadContext";
+import { useTheme } from "../context/ThemeContext";
 
 export default function Index() {
   const router = useRouter();
-  const { 
-    isScanning, 
-    devices, 
-    connectedDevice, 
-    error, 
-    scanDevices, 
-    connectToDevice, 
-    disconnect
-  } = useBluetooth();
-  
+  const { colors } = useTheme();
+  const styles = useMemo(() => getStyles(colors), [colors]);
+  const { connectedDevice, isAudioStreaming } = useBluetooth();
   const { downloadedModels } = useDownload();
   const [activeModel, setActiveModel] = useState('');
   const [isRemote, setIsRemote] = useState(false);
@@ -69,7 +62,6 @@ export default function Index() {
     let port = '';
 
     if (remoteType === 'api') {
-      // Convert https to wss for WebSocket connection
       wsUrl = apiUrl.replace('http://', 'ws://').replace('https://', 'wss://');
       if (!wsUrl.endsWith('/ws')) {
         wsUrl = wsUrl.endsWith('/') ? `${wsUrl}ws` : `${wsUrl}/ws`;
@@ -79,7 +71,6 @@ export default function Index() {
         setServerStatus('failed');
         return;
       }
-      // Parse IP and Port
       ip = serverAddress;
       port = '3000';
       if (serverAddress.includes(':')) {
@@ -108,7 +99,7 @@ export default function Index() {
       } else {
         await AsyncStorage.setItem('apiUrl', apiUrl);
       }
-      ws.close(); // Close after check
+      ws.close();
     };
 
     ws.onerror = (e) => {
@@ -149,86 +140,39 @@ export default function Index() {
     await AsyncStorage.setItem('remoteType', type);
   };
 
-  const isReadyToStart = true; // Connection checker removed as requested
-
   return (
-    <View style={styles.container}>
-      {/* --- Header --- */}
+    <KeyboardAvoidingView style={styles.container} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
       <View style={styles.header}>
-        <Text style={styles.headerTitle}>EchoVision</Text>
+        <Text style={styles.headerTitle} numberOfLines={1}>Deaf Mute Assistance Device</Text>
         <View style={styles.headerRight}>
-          <Pressable 
-            onPress={() => router.push('/user_guide' as any)} 
-            style={styles.iconButton}
-          >
-            <QuestionMarkIcon width={22} height={22} color="#1A1A1A" />
-          </Pressable>
+
           <Pressable 
             onPress={() => router.push('/settings' as any)} 
             style={styles.iconButton}
           >
-            <SettingsIcon width={22} height={22} color="#1A1A1A" />
+            <SettingsIcon width={22} height={22} color={colors.text} />
           </Pressable>
         </View>
       </View>
 
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
+
+        <Pressable onPress={() => router.push('/settings' as any)} style={styles.connStatusBar}>
+          <View style={[styles.connStatusDot, { backgroundColor: connectedDevice ? colors.success : colors.error }]} />
+          <Text style={styles.connStatusText} numberOfLines={1}>
+            {connectedDevice ? connectedDevice.name : 'No device connected'}
+          </Text>
+          {isAudioStreaming && <View style={[styles.connStatusDot, { backgroundColor: colors.success, marginLeft: 8 }]} />}
+          <Text style={styles.connSettingsLink}>Manage</Text>
+        </Pressable>
         
-        {/* --- Bluetooth Connection Section --- */}
-        <View style={styles.section}>
-          <Text style={styles.sectionLabel}>CONNECT TO GLASSES</Text>
-          <View style={styles.card}>
-            <View style={styles.statusRow}>
-              <View style={styles.statusInfo}>
-                <View style={[styles.statusIndicator, { backgroundColor: connectedDevice ? '#34C759' : '#FF3B30' }]} />
-                <Text style={styles.statusText}>
-                  {connectedDevice ? connectedDevice.name : 'No device connected'}
-                </Text>
-              </View>
-              {connectedDevice ? (
-                <Pressable onPress={disconnect} style={styles.textButton}>
-                  <Text style={styles.disconnectText}>Disconnect</Text>
-                </Pressable>
-              ) : (
-                <Pressable onPress={scanDevices} style={styles.scanButton} disabled={isScanning}>
-                  {isScanning ? (
-                    <ActivityIndicator color="#FFF" size="small" />
-                  ) : (
-                    <Text style={styles.scanButtonText}>Search</Text>
-                  )}
-                </Pressable>
-              )}
-            </View>
-
-            {!connectedDevice && devices.length > 0 && (
-              <View style={styles.deviceList}>
-                <Text style={styles.subLabel}>Available Devices</Text>
-                {devices.map((device: any) => (
-                  <Pressable 
-                    key={device.id} 
-                    style={styles.deviceItem}
-                    onPress={() => connectToDevice(device)}
-                  >
-                    <Text style={device.id === (connectedDevice as any)?.id ? styles.activeModelText : styles.deviceName}>
-                      {device.name || 'Unknown Device'}
-                    </Text>
-                    <View style={styles.connectChevron} />
-                  </Pressable>
-                ))}
-              </View>
-            )}
-            {error && <Text style={styles.errorText}>{error}</Text>}
-          </View>
-        </View>
-
-        {/* --- Transcription Engine Section --- */}
         <View style={styles.section}>
           <Text style={styles.sectionLabel}>TRANSCRIPTION ENGINE</Text>
           <View style={styles.card}>
               <View style={styles.optionItemNoBorder}>
                 <View style={styles.row}>
-                  <View style={[styles.iconBox, {backgroundColor: '#E0EEFF'}]}>
-                    <ServerIcon width={20} height={20} color="#007AFF" />
+                  <View style={[styles.iconBox, {backgroundColor: colors.statusBlue}]}>
+                    <ServerIcon width={20} height={20} color={colors.accent} />
                   </View>
                   <View style={{ marginLeft: 12 }}>
                     <Text style={styles.optionTextBold}>Cloud Processing</Text>
@@ -238,8 +182,8 @@ export default function Index() {
                 <Switch 
                   value={isRemote} 
                   onValueChange={toggleRemote}
-                  trackColor={{ false: "#D1D1D1", true: "#007AFF" }}
-                  thumbColor="#FFF"
+                  trackColor={{ false: colors.inactive, true: colors.accent }}
+                  thumbColor={colors.card}
                 />
               </View>
 
@@ -268,7 +212,7 @@ export default function Index() {
                       value={remoteType === 'api' ? apiUrl : serverAddress}
                       onChangeText={remoteType === 'api' ? updateApiUrl : updateServerAddress}
                       placeholder={remoteType === 'api' ? "https://api.example.com" : "192.168.1.100:3000"}
-                      placeholderTextColor="#AEAEB2"
+                      placeholderTextColor={colors.textTertiary}
                       autoCapitalize="none"
                       autoCorrect={false}
                     />
@@ -282,16 +226,16 @@ export default function Index() {
                       disabled={serverStatus === 'connecting'}
                     >
                        {serverStatus === 'connecting' ? (
-                         <ActivityIndicator size="small" color="#FFF" />
+                         <ActivityIndicator size="small" color={colors.card} />
                        ) : (
-                         <Text style={styles.checkBtnText}>
-                           {serverStatus === 'connected' ? 'Reset' : 'Check'}
-                         </Text>
+                        <Text style={styles.checkBtnText}>
+                          {serverStatus === 'connected' ? 'Reset' : 'Check'}
+                        </Text>
                        )}
                     </Pressable>
                   </View>
                   <View style={styles.serverStatusInfo}>
-                    <View style={[styles.statusDot, {backgroundColor: serverStatus === 'connected' ? '#34C759' : serverStatus === 'connecting' ? '#FFCC00' : serverStatus === 'failed' ? '#FF3B30' : '#8E8E93'}]} />
+                    <View style={[styles.statusDot, {backgroundColor: serverStatus === 'connected' ? colors.success : serverStatus === 'connecting' ? colors.warning : serverStatus === 'failed' ? colors.error : colors.textSecondary}]} />
                     <Text style={styles.serverStatusText}>
                       {serverStatus === 'connected' ? 'Server Reachable' : serverStatus === 'connecting' ? 'Verifying...' : serverStatus === 'failed' ? 'Cannot Reach Server' : 'Not Verified'}
                     </Text>
@@ -345,7 +289,6 @@ export default function Index() {
           </View>
         </View>
 
-        {/* --- Start Button --- */}
         <Pressable 
           onPress={() => router.push('/transcription' as any)}
           style={styles.primaryButton}
@@ -354,16 +297,14 @@ export default function Index() {
         </Pressable>
 
       </ScrollView>
-    </View>
+    </KeyboardAvoidingView>
   );
 }
 
-
-
-const styles = StyleSheet.create({
+const getStyles = (colors: ReturnType<typeof useTheme>['colors']) => StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F8F9FA',
+    backgroundColor: colors.background,
     paddingTop: 60,
   },
   scrollContent: {
@@ -372,30 +313,32 @@ const styles = StyleSheet.create({
   },
   header: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
     alignItems: 'center',
     paddingHorizontal: 24,
     marginBottom: 25,
   },
   headerTitle: {
-    fontSize: 28,
+    fontSize: 20,
     fontWeight: "900",
-    color: "#1A1A1A",
+    color: colors.text,
     letterSpacing: -0.5,
+    flexShrink: 1,
+    marginRight: 12,
   },
   headerRight: {
     flexDirection: 'row',
     gap: 12,
+    flexShrink: 0,
   },
   iconButton: {
     width: 42,
     height: 42,
     borderRadius: 21,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: colors.card,
     justifyContent: 'center',
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: "#E5E5E5",
+    borderColor: colors.border,
     shadowColor: "#000",
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.05,
@@ -408,7 +351,7 @@ const styles = StyleSheet.create({
   sectionLabel: {
     fontSize: 12,
     fontWeight: "800",
-    color: "#8E8E93",
+    color: colors.textSecondary,
     marginBottom: 10,
     marginLeft: 4,
     letterSpacing: 1,
@@ -416,165 +359,89 @@ const styles = StyleSheet.create({
   card: {
     width: "100%",
     borderRadius: 20,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: colors.card,
     padding: 20,
     borderWidth: 1,
-    borderColor: "#E5E5E5",
+    borderColor: colors.border,
     shadowColor: "#000",
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.04,
     shadowRadius: 10,
     elevation: 3,
-    zIndex: 1, // Ensure the card is above other content for dropdown
-    position: 'relative', // Set position for absolute children
+    zIndex: 1,
+    position: 'relative',
   },
   row: { flexDirection: 'row', alignItems: 'center' },
   iconBox: { width: 40, height: 40, borderRadius: 12, justifyContent: 'center', alignItems: 'center' },
-  optionTextBold: { fontSize: 16, color: "#1A1A1A", fontWeight: "700" },
-  subText: { fontSize: 13, color: "#8E8E93", fontWeight: "500", marginTop: 1 },
+  optionTextBold: { fontSize: 16, color: colors.text, fontWeight: "700" },
+  subText: { fontSize: 13, color: colors.textSecondary, fontWeight: "500", marginTop: 1 },
   optionItemNoBorder: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   remoteTypeRow: { flexDirection: 'row', gap: 10, marginBottom: 20, marginTop: 4 },
-  remoteTypeBtn: { flex: 1, height: 44, borderRadius: 12, backgroundColor: '#F2F2F7', justifyContent: 'center', alignItems: 'center', borderWidth: 1.5, borderColor: 'transparent' },
-  remoteTypeBtnActive: { backgroundColor: '#FFFFFF', borderColor: '#007AFF' },
-  remoteTypeBtnText: { fontSize: 14, fontWeight: '700', color: '#8E8E93' },
-  remoteTypeBtnTextActive: { color: '#007AFF' },
-  serverInputWrapper: { marginTop: 20, paddingTop: 20, borderTopWidth: 1, borderTopColor: '#F2F2F7' },
-  inputLabel: { fontSize: 12, fontWeight: "800", color: "#8E8E93", marginBottom: 8, marginLeft: 2, textAlign: 'left', textTransform: 'uppercase', letterSpacing: 0.5 },
+  remoteTypeBtn: { flex: 1, height: 44, borderRadius: 12, backgroundColor: colors.shade, justifyContent: 'center', alignItems: 'center', borderWidth: 1.5, borderColor: 'transparent' },
+  remoteTypeBtnActive: { backgroundColor: colors.card, borderColor: colors.accent },
+  remoteTypeBtnText: { fontSize: 14, fontWeight: '700', color: colors.textSecondary },
+  remoteTypeBtnTextActive: { color: colors.accent },
+  serverInputWrapper: { marginTop: 20, paddingTop: 20, borderTopWidth: 1, borderTopColor: colors.divider },
+  inputLabel: { fontSize: 12, fontWeight: "800", color: colors.textSecondary, marginBottom: 8, marginLeft: 2, textAlign: 'left', textTransform: 'uppercase', letterSpacing: 0.5 },
   addressInputRow: { flexDirection: 'row', gap: 12, alignItems: 'center', marginTop: 4 },
   addressInput: { 
-    backgroundColor: "#F2F2F7", 
+    backgroundColor: colors.shade, 
     borderRadius: 14, 
     paddingHorizontal: 16, 
     height: 54, 
     fontSize: 15, 
-    color: "#1A1A1A", 
+    color: colors.text, 
     fontWeight: "600", 
     borderWidth: 1.5, 
-    borderColor: '#E5E5EA', 
+    borderColor: colors.borderLight, 
     flex: 1 
   },
   checkServerBtn: { 
-    backgroundColor: '#007AFF', 
+    backgroundColor: colors.accent, 
     paddingHorizontal: 20, 
     height: 54, 
     borderRadius: 14, 
     justifyContent: 'center', 
     alignItems: 'center',
     minWidth: 90,
-    shadowColor: "#007AFF",
+    shadowColor: colors.accent,
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.2,
     shadowRadius: 8,
     elevation: 4
   },
   connectedBtn: {
-    backgroundColor: '#F2F2F7',
-    borderColor: '#E5E5EA',
+    backgroundColor: colors.shade,
+    borderColor: colors.borderLight,
     borderWidth: 1.5,
     shadowOpacity: 0,
     elevation: 0
   },
-  checkBtnText: { color: '#FFF', fontWeight: '800', fontSize: 14 },
+  checkBtnText: { color: colors.card, fontWeight: '800', fontSize: 14 },
   serverStatusInfo: { flexDirection: 'row', alignItems: 'center', marginTop: 14, marginLeft: 4 },
   statusDot: { width: 8, height: 8, borderRadius: 4, marginRight: 8 },
-  serverStatusText: { fontSize: 13, color: "#8E8E93", fontWeight: "600" },
+  serverStatusText: { fontSize: 13, color: colors.textSecondary, fontWeight: "600" },
   localModelsWrapper: {
     borderTopWidth: 1,
-    borderTopColor: '#F2F2F7',
+    borderTopColor: colors.divider,
   },
   cardContainer: {
     position: 'relative',
-  },
-  statusRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  statusInfo: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    flex: 1,
-  },
-  statusIndicator: {
-    width: 10,
-    height: 10,
-    borderRadius: 5,
-    marginRight: 12,
-  },
-  statusText: {
-    fontSize: 16,
-    color: '#1A1A1A',
-    fontWeight: '600',
-  },
-  scanButton: {
-    backgroundColor: '#007AFF',
-    paddingHorizontal: 16,
-    paddingVertical: 10,
-    borderRadius: 10,
-    minWidth: 80,
-    alignItems: 'center',
-  },
-  scanButtonText: {
-    color: '#FFF',
-    fontWeight: '700',
-    fontSize: 14,
-  },
-  textButton: {
-    paddingVertical: 8,
-    paddingHorizontal: 12,
-  },
-  disconnectText: {
-    color: '#FF3B30',
-    fontWeight: '700',
-    fontSize: 14,
-  },
-  subLabel: {
-    fontSize: 14,
-    fontWeight: "700",
-    color: "#8E8E93",
-    marginTop: 15,
-    marginBottom: 8,
-    textTransform: 'uppercase',
-  },
-  deviceList: {
-    marginTop: 5,
-    gap: 8,
-  },
-  deviceItem: {
-    backgroundColor: '#F2F2F7',
-    padding: 14,
-    borderRadius: 12,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  deviceName: {
-    fontSize: 15,
-    color: '#1A1A1A',
-    fontWeight: '500',
-  },
-  connectChevron: {
-    width: 8,
-    height: 8,
-    borderTopWidth: 2,
-    borderRightWidth: 2,
-    borderColor: '#C7C7CC',
-    transform: [{ rotate: '45deg' }],
   },
   dropdownButton: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: '#F2F2F7',
+    backgroundColor: colors.shade,
     padding: 14,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#E5E5EA',
+    borderColor: colors.borderLight,
     marginTop: 10,
   },
   dropdownButtonText: {
     fontSize: 15,
-    color: '#1A1A1A',
+    color: colors.text,
     fontWeight: '500',
   },
   dropdownArrow: {
@@ -582,7 +449,7 @@ const styles = StyleSheet.create({
     height: 8,
     borderBottomWidth: 2,
     borderRightWidth: 2,
-    borderColor: '#C7C7CC',
+    borderColor: colors.inactive,
     transform: [{ rotate: '45deg' }],
   },
   rowBetween: {
@@ -593,41 +460,41 @@ const styles = StyleSheet.create({
   },
   manageLink: {
     fontSize: 12,
-    color: '#007AFF',
+    color: colors.accent,
     fontWeight: '700',
   },
   dropdownList: {
     position: 'absolute',
-    top: 60, // Position it below the button within the card
+    top: 60,
     left: 0,
     right: 0,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.card,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#E5E5E5',
-    maxHeight: 200, // Adjust as needed
+    borderColor: colors.border,
+    maxHeight: 200,
     overflow: 'hidden',
     zIndex: 10,
   },
   dropdownItem: {
     padding: 14,
     borderBottomWidth: 1,
-    borderBottomColor: '#F2F2F7',
+    borderBottomColor: colors.divider,
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
   },
   activeDropdownItem: {
-    backgroundColor: '#F0F7FF',
+    backgroundColor: colors.statusBlue,
   },
   dropdownItemText: {
     fontSize: 15,
-    color: '#48484A',
+    color: colors.text,
     fontWeight: '500',
   },
   activeDropdownItemText: {
     fontWeight: '700',
-    color: '#007AFF',
+    color: colors.accent,
   },
   modelList: {
     flexDirection: 'column',
@@ -639,29 +506,29 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     padding: 14,
     borderRadius: 12,
-    backgroundColor: '#F8F9FA',
+    backgroundColor: colors.shadeLight,
     borderWidth: 1.5,
     borderColor: 'transparent',
   },
   activeModelRow: {
-    backgroundColor: '#F0F7FF',
-    borderColor: '#007AFF',
+    backgroundColor: colors.statusBlue,
+    borderColor: colors.accent,
   },
   modelText: {
     fontSize: 15,
-    color: '#48484A',
+    color: colors.text,
     fontWeight: '500',
   },
   activeModelText: {
     fontWeight: '700',
-    color: '#007AFF',
+    color: colors.accent,
   },
   checkIcon: {
     width: 10,
     height: 18,
     borderBottomWidth: 3,
     borderRightWidth: 3,
-    borderColor: '#007AFF',
+    borderColor: colors.accent,
     transform: [{ rotate: '45deg' }, { translateY: -2 }],
     marginRight: 5,
   },
@@ -672,26 +539,19 @@ const styles = StyleSheet.create({
   },
   emptyText: {
     fontSize: 14,
-    color: '#8E8E93',
+    color: colors.textSecondary,
     fontStyle: 'italic',
   },
   linkText: {
     fontSize: 14,
-    color: '#007AFF',
+    color: colors.accent,
     fontWeight: '700',
-  },
-  errorText: {
-    color: '#FF3B30',
-    fontSize: 12,
-    marginTop: 12,
-    fontWeight: '500',
-    textAlign: 'center',
   },
   primaryButton: {
     width: "100%",
     height: 58,   
     borderRadius: 16,
-    backgroundColor: "#1A1A1A",
+    backgroundColor: colors.text,
     justifyContent: "center",
     alignItems: "center",
     marginTop: 10,
@@ -702,13 +562,42 @@ const styles = StyleSheet.create({
     elevation: 6,
   },
   primaryButtonDisabled: {
-    backgroundColor: '#D1D1D6',
+    backgroundColor: colors.inactive,
     shadowOpacity: 0,
     elevation: 0,
   },
   primaryButtonText: {
     fontSize: 18,
     fontWeight: "800",
-    color: "#FFFFFF",
+    color: colors.card,
+  },
+  connStatusBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: colors.card,
+    borderRadius: 14,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    marginBottom: 20,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  connStatusDot: {
+    width: 10,
+    height: 10,
+    borderRadius: 5,
+    marginRight: 8,
+  },
+  connStatusText: {
+    flex: 1,
+    fontSize: 14,
+    color: colors.text,
+    fontWeight: '600',
+  },
+  connSettingsLink: {
+    fontSize: 13,
+    color: colors.accent,
+    fontWeight: '700',
+    marginLeft: 8,
   },
 });

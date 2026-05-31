@@ -12,24 +12,33 @@ from bless import (
     GATTAttributePermissions
 )
 
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFont, features
+import os
 
 # OLED imports
 from luma.core.interface.serial import i2c
 from luma.oled.device import ssd1306
 
-# Arabic support
+# Check if Pillow has native complex text layout (raqm + fribidi + harfbuzz)
+PILLOW_HAS_RAQM = features.check("raqm") and features.check("fribidi")
+if PILLOW_HAS_RAQM:
+    print("Pillow raqm support enabled - using native Arabic text layout.")
+else:
+    print("Pillow raqm not available - falling back to arabic_reshaper + bidi.")
+
+# Arabic support via external libraries (fallback when raqm is unavailable)
 ARABIC_SUPPORT = False
 
-try:
-    import arabic_reshaper
-    from bidi.algorithm import get_display
+if not PILLOW_HAS_RAQM:
+    try:
+        import arabic_reshaper
+        from bidi.algorithm import get_display
 
-    ARABIC_SUPPORT = True
-    print("Arabic support enabled.")
+        ARABIC_SUPPORT = True
+        print("Arabic external support enabled.")
 
-except ImportError:
-    print("Arabic libraries not installed.")
+    except ImportError:
+        print("Arabic libraries not installed.")
 
 # BLE UUIDs
 SERVICE_UUID = "0000ffe0-0000-1000-8000-00805f9b34fb"
@@ -51,8 +60,23 @@ class BLEOLEDServer:
         self.current_text = ""
         self.font_size = 12
 
-        # Font path
+        # Font paths
         self.font_path = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
+        self.arabic_font_path = None
+
+        # Look for Arabic-capable fonts (needed for arabic_reshaper presentation forms)
+        arabic_font_candidates = [
+            "/usr/share/fonts/noto/NotoNaskhArabic-Regular.ttf",
+            "/usr/share/fonts/noto/NotoSansArabic-Regular.ttf",
+        ]
+        for fp in arabic_font_candidates:
+            if os.path.exists(fp):
+                self.arabic_font_path = fp
+                print(f"Found Arabic font: {fp}")
+                break
+
+        # Horizontal flip for display mirroring
+        self.h_flip = False
 
         # Initial screen
         self.update_display("BLE OLED READY")
@@ -60,6 +84,8 @@ class BLEOLEDServer:
     def process_arabic(self, text):
 
         if not ARABIC_SUPPORT:
+            print("Warning: Arabic text detected but arabic_reshaper / python-bidi not available.")
+            print("Install with: pip install arabic-reshaper python-bidi")
             return text
 
         try:
@@ -67,7 +93,8 @@ class BLEOLEDServer:
             bidi_text = get_display(reshaped)
             return bidi_text
 
-        except Exception:
+        except Exception as e:
+            print(f"Arabic processing error for '{text}': {e}")
             return text
 
     def update_display(self, text=None):
@@ -78,15 +105,19 @@ class BLEOLEDServer:
         image = Image.new("1", (self.width, self.height), 0)
         draw = ImageDraw.Draw(image)
 
-        try:
-            font = ImageFont.truetype(self.font_path, self.font_size)
+        # Arabic text detection and font selection
+        is_arabic = any('\u0600' <= c <= '\u06FF' for c in text)
+        if is_arabic:
+            font_path = self.arabic_font_path if self.arabic_font_path else self.font_path
+            if not PILLOW_HAS_RAQM:
+                text = self.process_arabic(text)
+        else:
+            font_path = self.font_path
 
+        try:
+            font = ImageFont.truetype(font_path, self.font_size)
         except:
             font = ImageFont.load_default()
-
-        # Arabic detection
-        if any('\u0600' <= c <= '\u06FF' for c in text):
-            text = self.process_arabic(text)
 
         # Word wrapping
         words = text.split()
@@ -122,6 +153,10 @@ class BLEOLEDServer:
             draw.text((x, y), line, fill=255, font=font)
 
             y += self.font_size + 2
+
+        # Optional horizontal flip (for physically mirrored displays)
+        if self.h_flip:
+            image = image.transpose(Image.FLIP_LEFT_RIGHT)
 
         self.device.display(image)
 
@@ -164,7 +199,7 @@ async def main():
 
     oled_logic = BLEOLEDServer()
 
-    server = BlessServer(name="SmartGlass-OLED")
+    server = BlessServer(name="OLED-PI")
 
     server.read_request_func = lambda char: b""
 

@@ -6,6 +6,7 @@ import { StatusBar } from "expo-status-bar";
 import Animated, { FadeIn, FadeOut } from "react-native-reanimated";
 import { BluetoothProvider } from "../context/BluetoothContext";
 import { DownloadProvider } from "../context/DownloadContext";
+import { ThemeProvider } from "../context/ThemeContext";
 
 // Keep the splash screen visible while we fetch resources
 SplashScreen.preventAutoHideAsync();
@@ -34,7 +35,8 @@ export default function Layout() {
 
   return (
     <View style={{ flex: 1 }}>
-      <StatusBar style="dark" translucent={true} />
+      <StatusBar style="auto" translucent={true} />
+      <ThemeProvider>
       <DownloadProvider>
         <BluetoothProvider>
           <Stack
@@ -45,6 +47,7 @@ export default function Layout() {
           />
         </BluetoothProvider>
       </DownloadProvider>
+      </ThemeProvider>
 
       {splashVisible && (
         <Animated.View
@@ -53,9 +56,9 @@ export default function Layout() {
           style={styles.splashOverlay}
         >
           <View style={styles.content}>
-            <Text style={styles.brand}>ECHOVISION</Text>
+            <Text style={styles.brand}>DEAF MUTE ASSISTANCE DEVICE</Text>
             <View style={styles.divider} />
-            <Text style={styles.credit}>Created by EchoVision Team</Text>
+            <Text style={styles.credit}>Created by Deaf Mute Assistance Device Team</Text>
             <Text style={styles.supervisor}>
               Supervised by Prof. Sabah Saad
             </Text>

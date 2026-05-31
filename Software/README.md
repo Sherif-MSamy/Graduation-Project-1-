@@ -120,7 +120,7 @@ bun --hot web/server.ts
 ## Run Camera & LCD Codes Simultaneously
 
 ```bash
-python3 live-feed/main.py & python3 write_on_lcd/ble-display-server-0.96inch.py
+python3 CAM/CAM.py & python3 OLED/OLED.py
 ```
 
 ## Record from two mics

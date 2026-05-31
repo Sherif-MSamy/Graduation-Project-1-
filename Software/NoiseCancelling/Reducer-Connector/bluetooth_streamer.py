@@ -158,6 +158,16 @@ class BluetoothStreamServer:
 
         _register_sdp_spp(self._channel)
 
+        # Set the Bluetooth adapter alias so the device appears as MICs-PI
+        # during phone scans, regardless of the hostname plugin.
+        try:
+            subprocess.run(
+                ["bluetoothctl", "system-alias", BT_SERVICE_NAME],
+                capture_output=True, timeout=5,
+            )
+        except Exception:
+            pass  # non-fatal
+
         self._running = True
         self._accept_thread.start()
         self._send_thread.start()

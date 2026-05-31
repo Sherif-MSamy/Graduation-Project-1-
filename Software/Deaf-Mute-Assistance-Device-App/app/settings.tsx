@@ -1,12 +1,13 @@
 import React, { useState, useEffect, useMemo } from "react";
-import { StyleSheet, View, Text, Pressable, ActivityIndicator, Alert, ScrollView, TextInput, Switch } from "react-native";
+import { StyleSheet, View, Text, Pressable, ActivityIndicator, Alert, ScrollView, Switch } from "react-native";
 import { useRouter } from "expo-router";
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Slider from '@react-native-community/slider';
 
-import { BackIcon, DownloadIcon, CheckIcon, TrashIcon, PauseIcon, PlayIcon, CloseIcon, BrightnessIcon, FontIcon } from '../components/Icons';
+import { BackIcon, DownloadIcon, CheckIcon, TrashIcon, PauseIcon, PlayIcon, CloseIcon, BrightnessIcon, FontIcon, QuestionMarkIcon } from '../components/Icons';
 import { useDownload } from '../context/DownloadContext';
 import { useBluetooth } from "../context/BluetoothContext";
+import { useTheme } from '../context/ThemeContext';
 
 // --- DATA STRUCTURES ---
 
@@ -15,15 +16,6 @@ const MODEL_FAMILIES = [
   { id: 'base', name: 'Base', hasEn: true, baseSize: 145 },
   { id: 'small', name: 'Small', hasEn: true, baseSize: 480 },
 ];
-
-const QUANT_OPTIONS: Record<string, string[]> = {
-  'tiny': ['standard', 'q5_1', 'q8_0'],
-  'tiny.en': ['standard', 'q5_1', 'q8_0'],
-  'base': ['standard', 'q5_1', 'q8_0'],
-  'base.en': ['standard', 'q5_1', 'q8_0'],
-  'small': ['standard', 'q5_1', 'q8_0'],
-  'small.en': ['standard', 'q5_1', 'q8_0'],
-};
 
 const getEstSize = (familyId: string, quant: string) => {
   const family = MODEL_FAMILIES.find(f => f.id === familyId);
@@ -43,8 +35,17 @@ type Mode = 'brightness' | 'font';
 
 export default function Settings() {
   const router = useRouter();
+  const { colors, isDark, setDarkMode } = useTheme();
+  const styles = useMemo(() => getStyles(colors), [colors]);
   const {
     sendData,
+    isScanning,
+    devices,
+    connectedDevice,
+    error,
+    scanDevices,
+    connectToDevice,
+    disconnect,
     pairedAudioDevices,
     audioDevice,
     isAudioStreaming,
@@ -67,9 +68,7 @@ export default function Settings() {
   const [activeMode, setActiveMode] = useState<Mode>('brightness');
   const [brightness, setBrightness] = useState(60);
   const [fontSize, setFontSize] = useState(24);
-
-  const activeColor = "#007AFF";
-  const inactiveColor = "#8E8E93";
+  const [sensitivity, setSensitivity] = useState(50);
 
   const isBrightness = activeMode === 'brightness';
   const currentValue = isBrightness ? brightness : fontSize;
@@ -78,18 +77,7 @@ export default function Settings() {
 
   useEffect(() => {
     loadSettings();
-    refreshPairedAudioDevices();
   }, []);
-
-  const handleConnectAudio = async (device: any) => {
-    const ok = await connectAudioDevice(device);
-    if (!ok) {
-      Alert.alert(
-        'Audio Device',
-        'Failed to connect. Make sure the glasses are paired in Android Bluetooth settings first.'
-      );
-    }
-  };
 
   useEffect(() => {
     const family = MODEL_FAMILIES.find(f => f.id === selFamily);
@@ -102,15 +90,27 @@ export default function Settings() {
       const lang = await AsyncStorage.getItem('language');
       const model = await AsyncStorage.getItem('model');
       const remote = await AsyncStorage.getItem('isRemote');
+      const sens = await AsyncStorage.getItem('sensitivity');
       if (lang) setSelectedLanguage(lang);
       if (model) setActiveModel(model);
       if (remote) setIsRemote(remote === 'true');
+      if (sens) setSensitivity(Number(sens));
     } catch (e) { }
   };
 
   const saveLanguage = async (lang: string) => {
     setSelectedLanguage(lang);
     await AsyncStorage.setItem('language', lang);
+  };
+
+  const handleConnectAudio = async (device: any) => {
+    const ok = await connectAudioDevice(device);
+    if (!ok) {
+      Alert.alert(
+        'Audio Device',
+        'Failed to connect. Make sure the glasses are paired in Android Bluetooth settings first.'
+      );
+    }
   };
 
   const currentCombination = useMemo(() => {
@@ -142,32 +142,77 @@ export default function Settings() {
     if (isBrightness) sendData(`cmd:brightness:${roundedVal}`); else sendData(`cmd:font:${roundedVal}`);
   };
 
-  const availableQuants = QUANT_OPTIONS[selType === 'en' ? `${selFamily}.en` : selFamily] || ['standard'];
   const currentTask = downloadState.modelId === currentCombination ? downloadState : null;
 
   return (
     <View style={styles.container}>
       <View style={styles.header}>
         <Pressable onPress={() => router.back()} style={styles.backButton}>
-          <BackIcon width={22} height={22} color="#1A1A1A" />
+          <BackIcon width={22} height={22} color={colors.text} />
         </Pressable>
         <Text style={styles.headerTitle}>Settings</Text>
+        <Pressable onPress={() => router.push('/user_guide' as any)} style={styles.helpButton}>
+          <QuestionMarkIcon width={20} height={20} color={colors.text} />
+        </Pressable>
       </View>
 
-      <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
 
-        {/* --- Audio Receiver Section --- */}
+        {/* --- 1. DEVICE CONNECTION --- */}
         <View style={styles.section}>
-          <Text style={styles.sectionLabel}>AUDIO RECEIVER (GLASSES)</Text>
+          <Text style={styles.sectionLabel}>CONNECT TO GLASSES</Text>
           <View style={styles.card}>
+            <View style={{ marginBottom: 6 }}>
+              <Text style={styles.connLabel}>TEXT STREAM (Phone → Glasses)</Text>
+            </View>
+            <View style={styles.statusRow}>
+              <View style={styles.statusInfo}>
+                <View style={[styles.statusIndicator, { backgroundColor: connectedDevice ? colors.success : colors.error }]} />
+                <Text style={styles.statusText} numberOfLines={1}>
+                  {connectedDevice ? connectedDevice.name : 'No device connected'}
+                </Text>
+              </View>
+              {connectedDevice ? (
+                <Pressable onPress={disconnect} style={styles.textButton}>
+                  <Text style={styles.disconnectText}>Disconnect</Text>
+                </Pressable>
+              ) : (
+                <Pressable onPress={scanDevices} style={styles.scanButton} disabled={isScanning}>
+                  {isScanning ? (
+                    <ActivityIndicator color={colors.card} size="small" />
+                  ) : (
+                    <Text style={styles.scanButtonText}>Search</Text>
+                  )}
+                </Pressable>
+              )}
+            </View>
+
+            {!connectedDevice && devices.length > 0 && (
+              <View style={styles.deviceList}>
+                <Text style={styles.subLabel}>Available Devices</Text>
+                {devices.map((device: any) => (
+                  <Pressable
+                    key={device.id}
+                    style={styles.deviceItem}
+                    onPress={() => connectToDevice(device)}
+                  >
+                    <Text style={device.id === (connectedDevice as any)?.id ? styles.activeModelText : styles.deviceName}>
+                      {device.name || 'Unknown Device'}
+                    </Text>
+                    <View style={styles.connectChevron} />
+                  </Pressable>
+                ))}
+              </View>
+            )}
+
+            <View style={styles.btDivider} />
+
+            <View style={{ marginBottom: 6 }}>
+              <Text style={styles.connLabel}>AUDIO STREAM (Glasses → Phone)</Text>
+            </View>
             <View style={styles.audioStatusRow}>
               <View style={styles.audioStatusInfo}>
-                <View
-                  style={[
-                    styles.audioStatusDot,
-                    { backgroundColor: isAudioStreaming ? '#34C759' : '#FF3B30' },
-                  ]}
-                />
+                <View style={[styles.audioStatusDot, { backgroundColor: isAudioStreaming ? colors.success : colors.error }]} />
                 <Text style={styles.audioStatusText} numberOfLines={1}>
                   {audioDevice
                     ? audioDevice.name || audioDevice.address
@@ -175,27 +220,27 @@ export default function Settings() {
                 </Text>
               </View>
               {audioDevice ? (
-                <Pressable onPress={disconnectAudio} style={styles.audioTextButton}>
-                  <Text style={styles.audioDisconnectText}>Disconnect</Text>
+                <Pressable onPress={disconnectAudio} style={styles.textButton}>
+                  <Text style={styles.disconnectText}>Disconnect</Text>
                 </Pressable>
               ) : (
-                <Pressable onPress={refreshPairedAudioDevices} style={styles.audioRefreshButton}>
-                  <Text style={styles.audioRefreshButtonText}>Refresh</Text>
+                <Pressable onPress={refreshPairedAudioDevices} style={styles.scanButton}>
+                  <Text style={styles.scanButtonText}>Refresh</Text>
                 </Pressable>
               )}
             </View>
 
             {!audioDevice && pairedAudioDevices.length > 0 && (
-              <View style={styles.audioDeviceList}>
+              <View style={styles.deviceList}>
                 <Text style={styles.subLabel}>Paired devices</Text>
                 {pairedAudioDevices.map((d) => (
                   <Pressable
                     key={d.address}
-                    style={styles.audioDeviceItem}
+                    style={styles.deviceItem}
                     onPress={() => handleConnectAudio(d)}
                   >
-                    <Text style={styles.audioDeviceName}>{d.name || d.address}</Text>
-                    <View style={styles.audioConnectChevron} />
+                    <Text style={styles.deviceName}>{d.name || d.address}</Text>
+                    <View style={styles.connectChevron} />
                   </Pressable>
                 ))}
               </View>
@@ -203,15 +248,73 @@ export default function Settings() {
 
             {!audioDevice && pairedAudioDevices.length === 0 && (
               <Text style={styles.audioHelperText}>
-                Pair "SmartGlassesAudio" in Android Bluetooth settings, then tap Refresh.
+                Pair &ldquo;SmartGlassesAudio&rdquo; in Android Bluetooth settings, then tap Refresh.
               </Text>
             )}
+
+            {error && <Text style={styles.errorText}>{error}</Text>}
           </View>
         </View>
 
-        {/* --- Screen Control Section --- */}
+        {/* --- 2. TRANSCRIPTION (Language + Sensitivity) --- */}
         <View style={styles.section}>
-          <Text style={styles.sectionLabel}>SCREEN CONTROL</Text>
+          <Text style={styles.sectionLabel}>TRANSCRIPTION</Text>
+          <View style={styles.card}>
+            <Text style={styles.sliderLabel}>Language</Text>
+            <View style={[styles.chipContainer, { marginBottom: 0 }]}>
+              {LANGUAGES.map((lang) => (
+                <Pressable 
+                  key={lang.id} 
+                  onPress={() => saveLanguage(lang.id)} 
+                  style={[styles.chip, selectedLanguage === lang.id && styles.activeChip]}
+                >
+                  <Text style={[styles.chipText, selectedLanguage === lang.id && styles.activeChipText]}>{lang.name}</Text>
+                </Pressable>
+              ))}
+            </View>
+
+            <View style={styles.divider} />
+
+            <View style={styles.sliderSection}>
+              <View style={styles.sliderHeader}>
+                <Text style={styles.sliderLabel}>Audio Sensitivity</Text>
+                <View style={styles.valueBubble}>
+                  <Text style={styles.valueBubbleText}>{sensitivity}%</Text>
+                </View>
+              </View>
+              <View style={styles.sliderWrapper}>
+                <Text style={styles.scaleIcon}>Strict</Text>
+                <Slider
+                  style={styles.slider}
+                  minimumValue={0}
+                  maximumValue={100}
+                  step={5}
+                  value={sensitivity}
+                  onValueChange={(v) => setSensitivity(Math.round(v))}
+                  onSlidingComplete={(v) => {
+                    const rounded = Math.round(v);
+                    setSensitivity(rounded);
+                    AsyncStorage.setItem('sensitivity', String(rounded));
+                  }}
+                  minimumTrackTintColor={colors.accent}
+                  maximumTrackTintColor={colors.borderLight}
+                  thumbTintColor={colors.accent}
+                />
+                <Text style={styles.scaleIcon}>Sensitive</Text>
+              </View>
+            </View>
+
+            <View style={styles.divider} />
+
+            <Text style={{ fontSize: 13, color: colors.textSecondary, fontWeight: '500', lineHeight: 18 }}>
+              Lower sensitivity reduces false transcriptions from background noise. Higher sensitivity captures quieter speech.
+            </Text>
+          </View>
+        </View>
+
+        {/* --- 3. DISPLAY CONTROL --- */}
+        <View style={styles.section}>
+          <Text style={styles.sectionLabel}>DISPLAY CONTROL</Text>
           
           <View style={styles.card}>
                 <View style={styles.controlsRow}>
@@ -219,14 +322,14 @@ export default function Settings() {
                     style={[styles.controlToggle, isBrightness && styles.activeControlToggle]} 
                     onPress={() => setActiveMode('brightness')}
                   >
-                     <BrightnessIcon width={18} height={18} color={isBrightness ? activeColor : inactiveColor} />
+                     <BrightnessIcon width={18} height={18} color={isBrightness ? colors.accent : colors.textSecondary} />
                      <Text style={[styles.controlText, isBrightness ? styles.activeControlText : styles.inactiveControlText]}>Brightness</Text>
                   </Pressable>
                   <Pressable 
                     style={[styles.controlToggle, !isBrightness && styles.activeControlToggle]} 
                     onPress={() => setActiveMode('font')}
                   >
-                     <FontIcon width={18} height={18} color={!isBrightness ? activeColor : inactiveColor} />
+                     <FontIcon width={18} height={18} color={!isBrightness ? colors.accent : colors.textSecondary} />
                      <Text style={[styles.controlText, !isBrightness ? styles.activeControlText : styles.inactiveControlText]}>Font Size</Text>
                   </Pressable>
                 </View>
@@ -240,7 +343,7 @@ export default function Settings() {
                   </View>
                   
                   <View style={styles.sliderWrapper}>
-                    {isBrightness ? <BrightnessIcon width={14} height={14} color="#C7C7CC" /> : <Text style={styles.scaleIcon}>A</Text>}
+                    {isBrightness ? <BrightnessIcon width={14} height={14} color={colors.inactive} /> : <Text style={styles.scaleIcon}>A</Text>}
                     <Slider
                       style={styles.slider}
                       minimumValue={minVal}
@@ -248,35 +351,21 @@ export default function Settings() {
                       value={currentValue}
                       onValueChange={handleSliderChange}
                       onSlidingComplete={handleSlidingComplete}
-                      minimumTrackTintColor={activeColor}
-                      maximumTrackTintColor="#E5E5EA"
-                      thumbTintColor={activeColor}
+                      minimumTrackTintColor={colors.accent}
+                      maximumTrackTintColor={colors.borderLight}
+                      thumbTintColor={colors.accent}
                     />
-                    {isBrightness ? <BrightnessIcon width={22} height={22} color="#8E8E93" /> : <Text style={[styles.scaleIcon, {fontSize: 20}]}>A</Text>}
+                    {isBrightness ? <BrightnessIcon width={22} height={22} color={colors.textSecondary} /> : <Text style={[styles.scaleIcon, {fontSize: 20}]}>A</Text>}
                   </View>
-                </View>
-
-                <View style={styles.divider} />
-
-                <Text style={styles.sliderLabel}>Language</Text>
-                <View style={[styles.chipContainer, { marginBottom: 0, marginTop: 12 }]}>
-                  {LANGUAGES.map((lang) => (
-                    <Pressable 
-                      key={lang.id} 
-                      onPress={() => saveLanguage(lang.id)} 
-                      style={[styles.chip, selectedLanguage === lang.id && styles.activeChip]}
-                    >
-                      <Text style={[styles.chipText, selectedLanguage === lang.id && styles.activeChipText]}>{lang.name}</Text>
-                    </Pressable>
-                  ))}
                 </View>
           </View>
         </View>
 
-        {/* Model Builder */}
+        {/* --- 4. MODELS (builder + storage merged) --- */}
         <View style={styles.section}>
-          <Text style={styles.sectionLabel}>OFFLINE MODEL SETUP</Text>
+          <Text style={styles.sectionLabel}>MODELS</Text>
           <View style={styles.card}>
+              {/* -- Builder -- */}
               <Text style={styles.configLabel}>Model Type</Text>
               <View style={styles.configChipGroup}>
                 {MODEL_FAMILIES.map(f => (
@@ -312,32 +401,28 @@ export default function Settings() {
 
               {isCurrentDownloaded ? (
                 <View style={styles.readyBadge}>
-                   <CheckIcon color="#34C759" width={18} height={18} />
+                   <CheckIcon color={colors.success} width={18} height={18} />
                    <Text style={styles.readyBadgeText}>Already in Storage</Text>
                 </View>
               ) : currentTask ? (
                 <View style={styles.readyBadge}>
-                   <ActivityIndicator color={activeColor} size="small" />
-                   <Text style={[styles.readyBadgeText, {color: activeColor}]}>{currentTask.isPaused ? 'Paused' : 'Downloading...'}</Text>
+                   <ActivityIndicator color={colors.accent} size="small" />
+                   <Text style={[styles.readyBadgeText, {color: colors.accent}]}>{currentTask.isPaused ? 'Paused' : 'Downloading...'}</Text>
                 </View>
               ) : (
                 <Pressable onPress={() => downloadModel(currentCombination)} style={styles.downloadPrimaryAction}>
-                  <DownloadIcon color="#FFF" width={20} height={20} />
+                  <DownloadIcon color={colors.card} width={20} height={20} />
                   <Text style={styles.downloadPrimaryActionText}>Start Download</Text>
                 </Pressable>
               )}
-          </View>
-        </View>
 
-        {/* Management */}
-        <View style={styles.section}>
-          <Text style={styles.sectionLabel}>STORAGE MANAGEMENT</Text>
-          <View style={styles.card}>
-              {/* Show Active Download in Storage Management if exists */}
+              <View style={styles.divider} />
+
+              {/* -- Storage -- */}
               {downloadState.modelId && (
                 <View style={[styles.optionItem, downloadedModels.length > 0 && { borderBottomWidth: 1 }]}>
                   <View style={{ flex: 1 }}>
-                    <Text style={[styles.optionText, { color: activeColor }]}>{downloadState.modelId}</Text>
+                    <Text style={[styles.optionText, { color: colors.accent }]}>{downloadState.modelId}</Text>
                     <View style={styles.progressRowStorage}>
                       <View style={styles.progressBarBg}>
                          <View style={[styles.progressBarFill, { width: `${downloadState.progress * 100}%` }]} />
@@ -347,9 +432,9 @@ export default function Settings() {
                   </View>
                   <View style={styles.downloadButtonsStorage}>
                     <Pressable onPress={() => downloadState.isPaused ? resumeDownload() : pauseDownload()} style={styles.smallActionBtn}>
-                      {downloadState.isPaused ? <PlayIcon width={16} height={16} color={activeColor} /> : <PauseIcon width={16} height={16} color={activeColor} />}
+                      {downloadState.isPaused ? <PlayIcon width={16} height={16} color={colors.accent} /> : <PauseIcon width={16} height={16} color={colors.accent} />}
                     </Pressable>
-                    <Pressable onPress={() => cancelDownload()} style={styles.smallActionBtn}><CloseIcon width={16} height={16} color="#FF3B30" /></Pressable>
+                    <Pressable onPress={() => cancelDownload()} style={styles.smallActionBtn}><CloseIcon width={16} height={16} color={colors.error} /></Pressable>
                   </View>
                 </View>
               )}
@@ -361,12 +446,28 @@ export default function Settings() {
                   <View key={m} style={[styles.optionItem, idx === downloadedModels.length-1 && {borderBottomWidth:0}]}>
                     <View style={styles.modelItemInfo}>
                       <Text style={[styles.optionText, activeModel === m && styles.selectedText]}>{m}</Text>
-                      {activeModel === m && <View style={[styles.statusDot, {backgroundColor: activeColor, width:6, height:6}]} />}
+                      {activeModel === m && <View style={[styles.statusDot, {backgroundColor: colors.accent, width:6, height:6}]} />}
                     </View>
-                    <Pressable onPress={() => handleDeleteModel(m)} style={styles.deleteButton}><TrashIcon width={18} height={18} color="#FF3B30" /></Pressable>
+                    <Pressable onPress={() => handleDeleteModel(m)} style={styles.deleteButton}><TrashIcon width={18} height={18} color={colors.error} /></Pressable>
                   </View>
                 ))
               )}
+          </View>
+        </View>
+
+        {/* --- 5. APPEARANCE --- */}
+        <View style={styles.section}>
+          <Text style={styles.sectionLabel}>APPEARANCE</Text>
+          <View style={styles.card}>
+            <View style={styles.appearanceRow}>
+              <Text style={styles.appearanceLabel}>Dark Mode</Text>
+              <Switch
+                value={isDark}
+                onValueChange={setDarkMode}
+                trackColor={{ false: colors.borderLight, true: colors.accent }}
+                thumbColor={colors.card}
+              />
+            </View>
           </View>
         </View>
 
@@ -375,101 +476,112 @@ export default function Settings() {
   );
 }
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F8F9FA', paddingTop: 60 },
+const getStyles = (colors: ReturnType<typeof useTheme>['colors']) => StyleSheet.create({
+  container: { flex: 1, backgroundColor: colors.background, paddingTop: 60 },
   header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 24, marginBottom: 20 },
-  backButton: { width: 40, height: 40, borderRadius: 20, backgroundColor: "#FFFFFF", justifyContent: 'center', alignItems: 'center', borderWidth: 1, borderColor: "#E5E5E5", marginRight: 16 },
-  headerTitle: { fontSize: 24, fontWeight: "800", color: "#1A1A1A", letterSpacing: -0.5 },
+  backButton: { width: 40, height: 40, borderRadius: 20, backgroundColor: colors.card, justifyContent: 'center', alignItems: 'center', borderWidth: 1, borderColor: colors.border, marginRight: 16 },
+  headerTitle: { fontSize: 24, fontWeight: "800", color: colors.text, letterSpacing: -0.5, flex: 1 },
+  helpButton: { width: 40, height: 40, borderRadius: 20, backgroundColor: colors.card, justifyContent: 'center', alignItems: 'center', borderWidth: 1, borderColor: colors.border },
   scrollContent: { paddingHorizontal: 20, paddingBottom: 40 },
   section: { marginBottom: 32 },
-  sectionLabel: { fontSize: 11, fontWeight: "800", color: "#8E8E93", marginBottom: 12, marginLeft: 4, letterSpacing: 1 },
-  subLabel: { fontSize: 12, fontWeight: "700", color: "#48484A", marginBottom: 10, marginLeft: 4 },
+  sectionLabel: { fontSize: 11, fontWeight: "800", color: colors.textSecondary, marginBottom: 12, marginLeft: 4, letterSpacing: 1 },
+  subLabel: { fontSize: 14, fontWeight: "700", color: colors.textSecondary, marginTop: 15, marginBottom: 8, textTransform: 'uppercase' },
+  errorText: { color: colors.error, fontSize: 12, marginTop: 12, fontWeight: '500', textAlign: 'center' },
+  statusRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  statusInfo: { flexDirection: 'row', alignItems: 'center', flex: 1, flexShrink: 1, minWidth: 0 },
+  statusIndicator: { width: 10, height: 10, borderRadius: 5, marginRight: 12 },
+  statusText: { fontSize: 15, color: colors.text, fontWeight: '600', flexShrink: 1 },
+  scanButton: { backgroundColor: colors.accent, paddingHorizontal: 16, paddingVertical: 10, borderRadius: 10, minWidth: 80, alignItems: 'center' },
+  scanButtonText: { color: colors.card, fontWeight: '700', fontSize: 14 },
+  textButton: { paddingVertical: 8, paddingHorizontal: 12 },
+  disconnectText: { color: colors.error, fontWeight: '700', fontSize: 14 },
+  deviceList: { marginTop: 5, gap: 8 },
+  deviceItem: { backgroundColor: colors.shade, padding: 14, borderRadius: 12, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  deviceName: { fontSize: 15, color: colors.text, fontWeight: '500' },
+  activeModelText: { fontWeight: '700', color: colors.accent },
+  connectChevron: { width: 8, height: 8, borderTopWidth: 2, borderRightWidth: 2, borderColor: colors.inactive, transform: [{ rotate: '45deg' }] },
+  btDivider: { height: 1, backgroundColor: colors.border, marginVertical: 16 },
+  audioStatusRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  audioStatusInfo: { flexDirection: 'row', alignItems: 'center', flex: 1, marginRight: 12 },
+  audioStatusDot: { width: 10, height: 10, borderRadius: 5, marginRight: 12 },
+  audioStatusText: { fontSize: 15, color: colors.text, fontWeight: '600', flex: 1 },
+  audioHelperText: { marginTop: 12, fontSize: 13, color: colors.textSecondary, fontWeight: '500', lineHeight: 18 },
+  connLabel: { fontSize: 11, fontWeight: '800', color: colors.textSecondary, letterSpacing: 0.5 },
   card: { 
     width: "100%", 
     borderRadius: 20, 
-    backgroundColor: "#FFFFFF", 
+    backgroundColor: colors.card, 
     padding: 20, 
     borderWidth: 1, 
-    borderColor: "#E5E5E5", 
+    borderColor: colors.border, 
     shadowColor: "#000", 
     shadowOffset: { width: 0, height: 2 }, 
     shadowOpacity: 0.04, 
     shadowRadius: 10, 
-    elevation: 3 
+    elevation: 3,
   },
   controlsRow: { flexDirection: 'row', gap: 12, marginBottom: 24 },
-  controlToggle: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingVertical: 12, borderRadius: 14, backgroundColor: '#F2F2F7', borderWidth: 1.5, borderColor: 'transparent' },
-  activeControlToggle: { backgroundColor: '#FFFFFF', borderColor: '#007AFF', shadowColor: "#000", shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.05, shadowRadius: 4, elevation: 2 },
+  controlToggle: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingVertical: 12, borderRadius: 14, backgroundColor: colors.shade, borderWidth: 1.5, borderColor: 'transparent' },
+  activeControlToggle: { backgroundColor: colors.card, borderColor: colors.accent, shadowColor: "#000", shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.05, shadowRadius: 4, elevation: 2 },
   controlText: { fontSize: 14, fontWeight: '700' },
-  activeControlText: { color: '#007AFF' },
-  inactiveControlText: { color: '#8E8E93' },
+  activeControlText: { color: colors.accent },
+  inactiveControlText: { color: colors.textSecondary },
   sliderSection: { marginTop: 5 },
   sliderHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 },
-  sliderLabel: { fontSize: 13, fontWeight: '700', color: '#1A1A1A', textTransform: 'uppercase', letterSpacing: 0.5 },
-  valueBubble: { backgroundColor: '#007AFF', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 10 },
-  valueBubbleText: { color: '#FFFFFF', fontSize: 13, fontWeight: '800' },
+  sliderLabel: { fontSize: 13, fontWeight: '700', color: colors.text, textTransform: 'uppercase', letterSpacing: 0.5 },
+  valueBubble: { backgroundColor: colors.accent, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 10 },
+  valueBubbleText: { color: colors.card, fontSize: 13, fontWeight: '800' },
   sliderWrapper: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   slider: { flex: 1, height: 40 },
-  divider: { height: 1, backgroundColor: '#F2F2F7', marginVertical: 20, width: '100%' },
-  scaleIcon: { fontSize: 12, fontWeight: '800', color: '#C7C7CC' },
-  optionItem: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 16, borderBottomWidth: 1, borderBottomColor: "#F2F2F7" },
-  optionText: { fontSize: 16, color: "#1A1A1A", fontWeight: "600" },
-  selectedText: { color: "#007AFF" },
+  divider: { height: 1, backgroundColor: colors.divider, marginVertical: 20, width: '100%' },
+  scaleIcon: { fontSize: 12, fontWeight: '800', color: colors.inactive },
+  appearanceRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  appearanceLabel: { fontSize: 16, color: colors.text, fontWeight: '600' },
+  optionItem: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 16, borderBottomWidth: 1, borderBottomColor: colors.divider },
+  optionText: { fontSize: 16, color: colors.text, fontWeight: "600" },
+  selectedText: { color: colors.accent },
   chipContainer: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 18, paddingHorizontal: 2 },
-  chip: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 12, backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: "#E5E5E5" },
-  activeChip: { backgroundColor: "#007AFF", borderColor: "#007AFF" },
-  chipText: { fontSize: 13, color: "#48484A", fontWeight: "600" },
-  activeChipText: { color: "#FFF" },
-  configLabel: { fontSize: 11, fontWeight: '800', color: '#8E8E93', marginBottom: 12, textTransform: 'uppercase', letterSpacing: 0.5 },
+  chip: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 12, backgroundColor: colors.chipBg, borderWidth: 1, borderColor: colors.chipBorder },
+  activeChip: { backgroundColor: colors.accent, borderColor: colors.accent },
+  chipText: { fontSize: 13, color: colors.text, fontWeight: "600" },
+  activeChipText: { color: colors.card },
+  configLabel: { fontSize: 11, fontWeight: '800', color: colors.textSecondary, marginBottom: 12, textTransform: 'uppercase', letterSpacing: 0.5 },
   configChipGroup: { flexDirection: 'row', gap: 8, marginBottom: 20 },
-  configChip: { flex: 1, paddingVertical: 10, borderRadius: 12, backgroundColor: '#F2F2F7', alignItems: 'center', borderWidth: 1.5, borderColor: 'transparent' },
-  activeConfigChip: { backgroundColor: '#FFFFFF', borderColor: '#007AFF', shadowColor: "#000", shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.05, shadowRadius: 2, elevation: 1 },
-  configChipText: { fontSize: 13, fontWeight: '700', color: '#8E8E93' },
-  activeConfigChipText: { color: '#007AFF' },
-  modelPreviewBox: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: '#F8F9FA', padding: 16, borderRadius: 16, marginBottom: 16, borderWidth: 1, borderColor: '#F2F2F7' },
-  previewLabel: { fontSize: 9, fontWeight: '900', color: '#AEAEB2', letterSpacing: 1, marginBottom: 2 },
-  previewValue: { fontSize: 16, fontWeight: '800', color: '#1A1A1A' },
-  sizeBadge: { backgroundColor: '#E5E5EA', paddingHorizontal: 10, paddingVertical: 6, borderRadius: 8 },
-  sizeBadgeText: { fontSize: 12, fontWeight: '800', color: '#48484A' },
-  downloadPrimaryAction: { backgroundColor: '#1A1A1A', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', height: 54, borderRadius: 14, gap: 10 },
-  downloadPrimaryActionText: { color: '#FFF', fontWeight: '800', fontSize: 15 },
+  configChip: { flex: 1, paddingVertical: 10, borderRadius: 12, backgroundColor: colors.shade, alignItems: 'center', borderWidth: 1.5, borderColor: 'transparent' },
+  activeConfigChip: { backgroundColor: colors.card, borderColor: colors.accent, shadowColor: "#000", shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.05, shadowRadius: 2, elevation: 1 },
+  configChipText: { fontSize: 13, fontWeight: '700', color: colors.textSecondary },
+  activeConfigChipText: { color: colors.accent },
+  modelPreviewBox: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: colors.shadeLight, padding: 16, borderRadius: 16, marginBottom: 16, borderWidth: 1, borderColor: colors.borderLight },
+  previewLabel: { fontSize: 9, fontWeight: '900', color: colors.textTertiary, letterSpacing: 1, marginBottom: 2 },
+  previewValue: { fontSize: 16, fontWeight: '800', color: colors.text },
+  sizeBadge: { backgroundColor: colors.borderLight, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 8 },
+  sizeBadgeText: { fontSize: 12, fontWeight: '800', color: colors.text },
+  downloadPrimaryAction: { backgroundColor: colors.text, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', height: 54, borderRadius: 14, gap: 10 },
+  downloadPrimaryActionText: { color: colors.card, fontWeight: '800', fontSize: 15 },
   readyBadge: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, height: 54 },
-  readyBadgeText: { fontSize: 15, fontWeight: '800', color: '#34C759' },
+  readyBadgeText: { fontSize: 15, fontWeight: '800', color: colors.success },
   statusInfoCenter: { alignItems: 'center', marginBottom: 15 },
-  currentModelLabel: { fontSize: 11, fontWeight: '800', color: "#8E8E93", textTransform: 'uppercase' },
-  currentModelName: { fontSize: 18, fontWeight: "800", color: "#1A1A1A" },
-  sizeText: { fontSize: 13, color: "#8E8E93", fontWeight: "600" },
-  downloadAction: { backgroundColor: "#1A1A1A", flexDirection: 'row', alignItems: 'center', justifyContent: 'center', paddingVertical: 14, borderRadius: 12, width: '100%', gap: 10 },
-  disabledButton: { backgroundColor: "#C7C7CC" },
-  downloadActionText: { color: "#FFF", fontWeight: "800", fontSize: 15 },
+  currentModelLabel: { fontSize: 11, fontWeight: '800', color: colors.textSecondary, textTransform: 'uppercase' },
+  currentModelName: { fontSize: 18, fontWeight: "800", color: colors.text },
+  sizeText: { fontSize: 13, color: colors.textSecondary, fontWeight: "600" },
+  downloadAction: { backgroundColor: colors.text, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', paddingVertical: 14, borderRadius: 12, width: '100%', gap: 10 },
+  disabledButton: { backgroundColor: colors.inactive },
+  downloadActionText: { color: colors.card, fontWeight: "800", fontSize: 15 },
   downloadProgressCard: { width: '100%', gap: 12 },
   progressRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10 },
-  progressText: { fontSize: 14, fontWeight: "700", color: "#007AFF" },
+  progressText: { fontSize: 14, fontWeight: "700", color: colors.accent },
   downloadButtons: { flexDirection: 'row', justifyContent: 'center', gap: 16 },
-  actionIconButton: { width: 44, height: 44, borderRadius: 22, justifyContent: 'center', alignItems: 'center', backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E5E5E5' },
+  actionIconButton: { width: 44, height: 44, borderRadius: 22, justifyContent: 'center', alignItems: 'center', backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border },
   downloadedBadge: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingVertical: 12 },
-  downloadedBadgeText: { color: '#007AFF', fontWeight: '800', fontSize: 14 },
+  downloadedBadgeText: { color: colors.accent, fontWeight: '800', fontSize: 14 },
   progressRowStorage: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 8 },
-  progressBarBg: { flex: 1, height: 6, backgroundColor: '#F2F2F7', borderRadius: 3, overflow: 'hidden' },
-  progressBarFill: { height: '100%', backgroundColor: '#007AFF' },
-  progressPercentageText: { fontSize: 12, fontWeight: '700', color: '#8E8E93', minWidth: 35 },
+  progressBarBg: { flex: 1, height: 6, backgroundColor: colors.shade, borderRadius: 3, overflow: 'hidden' },
+  progressBarFill: { height: '100%', backgroundColor: colors.accent },
+  progressPercentageText: { fontSize: 12, fontWeight: '700', color: colors.textSecondary, minWidth: 35 },
   downloadButtonsStorage: { flexDirection: 'row', gap: 8, marginLeft: 12 },
-  smallActionBtn: { width: 32, height: 32, borderRadius: 16, backgroundColor: '#F8F9FA', justifyContent: 'center', alignItems: 'center', borderWidth: 1, borderColor: '#E5E5E5' },
+  smallActionBtn: { width: 32, height: 32, borderRadius: 16, backgroundColor: colors.shadeLight, justifyContent: 'center', alignItems: 'center', borderWidth: 1, borderColor: colors.border },
   modelItemInfo: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  deleteButton: { width: 36, height: 36, borderRadius: 18, justifyContent: 'center', alignItems: 'center', backgroundColor: '#FFF1F0' },
-  emptyText: { textAlign: 'center', color: "#8E8E93", fontSize: 14, fontWeight: "500" },
+  deleteButton: { width: 36, height: 36, borderRadius: 18, justifyContent: 'center', alignItems: 'center', backgroundColor: colors.deleteBg },
+  emptyText: { textAlign: 'center', color: colors.textSecondary, fontSize: 14, fontWeight: "500" },
   statusDot: { width: 8, height: 8, borderRadius: 4, marginRight: 8 },
-  audioStatusRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  audioStatusInfo: { flexDirection: 'row', alignItems: 'center', flex: 1, marginRight: 12 },
-  audioStatusDot: { width: 10, height: 10, borderRadius: 5, marginRight: 12 },
-  audioStatusText: { fontSize: 15, color: '#1A1A1A', fontWeight: '600', flex: 1 },
-  audioTextButton: { paddingVertical: 8, paddingHorizontal: 12 },
-  audioDisconnectText: { color: '#FF3B30', fontWeight: '700', fontSize: 14 },
-  audioRefreshButton: { backgroundColor: '#007AFF', paddingHorizontal: 16, paddingVertical: 10, borderRadius: 10, minWidth: 80, alignItems: 'center' },
-  audioRefreshButtonText: { color: '#FFF', fontWeight: '700', fontSize: 14 },
-  audioDeviceList: { marginTop: 14, gap: 8 },
-  audioDeviceItem: { backgroundColor: '#F2F2F7', padding: 14, borderRadius: 12, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  audioDeviceName: { fontSize: 15, color: '#1A1A1A', fontWeight: '500' },
-  audioConnectChevron: { width: 8, height: 8, borderTopWidth: 2, borderRightWidth: 2, borderColor: '#C7C7CC', transform: [{ rotate: '45deg' }] },
-  audioHelperText: { marginTop: 12, fontSize: 13, color: '#8E8E93', fontWeight: '500', lineHeight: 18 },
 });

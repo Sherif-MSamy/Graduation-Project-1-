@@ -192,7 +192,7 @@ class WienerFilter:
 
     def __init__(self,
                  samplerate   = SAMPLE_RATE,
-                 frame_ms     = 32,
+                 frame_ms     = 20,
                  overlap      = 0.5,
                  max_atten_db = MAX_REDUCTION_DB,
                  floor        = SPECTRAL_FLOOR,

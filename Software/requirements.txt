@@ -1,0 +1,28 @@
+# ── Smart Glasses — Python Dependencies ────────────────────────────────
+# Install:  python3 -m venv venv && source venv/bin/activate && pip install -r requirements.txt
+
+# ── Core — needed by all components ────────────────────────────────────
+numpy
+
+# ── MICs — Audio pipeline (NoiseCancelling/Reducer-Connector) ──────────
+sounddevice
+
+# ── OLED — BLE Display Server (OLED/OLED.py) ───────────────────────────
+bless
+Pillow
+luma.core
+luma.oled
+arabic-reshaper
+python-bidi
+
+# ── CAM — Video Stream Server (CAM/CAM.py) ─────────────────────────────
+opencv-python
+flask
+Flask-BasicAuth
+
+# ── Sign2Speech — Sign Language Recognition (optional) ─────────────────
+# mediapipe
+# tensorflow
+# google-genai
+# gtts
+# pygame

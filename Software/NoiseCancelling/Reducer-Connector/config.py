@@ -7,7 +7,7 @@ SAMPLE_RATE         = 16000       # Hz — pipeline / output rate (after decimat
 CHANNELS            = 2           # stereo: Left mic = ch0, Right mic = ch1
 CAPTURE_DTYPE       = "int32"     # INMP441: 24-bit audio in 32-bit I2S frames
 INMP441_BIT_SHIFT   = 8           # right-shift to recover 24-bit value
-CHUNK_FRAMES        = 512         # OUTPUT samples per processing block (~32 ms @ 16 kHz)
+CHUNK_FRAMES        = 256         # OUTPUT samples per processing block (~16 ms @ 16 kHz)
 
 # Capture device + rate.
 # The Google voiceHAT / INMP441 I2S card runs natively at 48 kHz only.  Asking
@@ -74,7 +74,7 @@ CALIB_SEC             = 2.0       # seconds of silence recorded at startup
 # Serial Port Profile SDP record.  The EchoVision phone app pairs with the RPi
 # once via bluetoothctl, then connects over SPP and receives newline-delimited
 # base64 frames of continuous PCM16 mono audio.
-BT_SERVICE_NAME     = "SmartGlassesAudio"
+BT_SERVICE_NAME     = "MICs-PI"
 BT_RFCOMM_CHANNEL   = 1           # 1–30; auto-selected if the channel is busy
 
 # ── Output Audio Format ──────────────────────────────────────────────────────────
