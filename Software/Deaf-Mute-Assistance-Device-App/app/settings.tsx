@@ -1,11 +1,12 @@
 import React, { useState, useEffect, useMemo } from "react";
-import { StyleSheet, View, Text, Pressable, ActivityIndicator, Alert, ScrollView, Switch } from "react-native";
+import { StyleSheet, View, Text, Pressable, ActivityIndicator, Alert, ScrollView, Switch, TextInput } from "react-native";
 import { useRouter } from "expo-router";
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Slider from '@react-native-community/slider';
 
 import { BackIcon, DownloadIcon, CheckIcon, TrashIcon, PauseIcon, PlayIcon, CloseIcon, BrightnessIcon, FontIcon, QuestionMarkIcon } from '../components/Icons';
 import { useDownload } from '../context/DownloadContext';
+import { useAudioSource } from '../context/AudioSourceContext';
 import { useBluetooth } from "../context/BluetoothContext";
 import { useTheme } from '../context/ThemeContext';
 
@@ -46,13 +47,17 @@ export default function Settings() {
     scanDevices,
     connectToDevice,
     disconnect,
-    pairedAudioDevices,
-    audioDevice,
-    isAudioStreaming,
-    refreshPairedAudioDevices,
-    connectAudioDevice,
-    disconnectAudio,
   } = useBluetooth();
+
+  const {
+    micSource,
+    piWsStatus,
+    piWsUrl,
+    setMicSource,
+    setPiWsUrl,
+    connectPiWs,
+    disconnectPiWs,
+  } = useAudioSource();
   const {
     downloadState, downloadModel, pauseDownload, resumeDownload, cancelDownload, downloadedModels, deleteModel: deleteModelFromStore
   } = useDownload();
@@ -101,16 +106,6 @@ export default function Settings() {
   const saveLanguage = async (lang: string) => {
     setSelectedLanguage(lang);
     await AsyncStorage.setItem('language', lang);
-  };
-
-  const handleConnectAudio = async (device: any) => {
-    const ok = await connectAudioDevice(device);
-    if (!ok) {
-      Alert.alert(
-        'Audio Device',
-        'Failed to connect. Make sure the glasses are paired in Android Bluetooth settings first.'
-      );
-    }
   };
 
   const currentCombination = useMemo(() => {
@@ -207,49 +202,95 @@ export default function Settings() {
 
             <View style={styles.btDivider} />
 
-            <View style={{ marginBottom: 6 }}>
-              <Text style={styles.connLabel}>AUDIO STREAM (Glasses → Phone)</Text>
+            {/* --- AUDIO SOURCE --- */}
+            <View style={{ marginBottom: 12 }}>
+              <Text style={styles.connLabel}>AUDIO SOURCE</Text>
             </View>
-            <View style={styles.audioStatusRow}>
-              <View style={styles.audioStatusInfo}>
-                <View style={[styles.audioStatusDot, { backgroundColor: isAudioStreaming ? colors.success : colors.error }]} />
-                <Text style={styles.audioStatusText} numberOfLines={1}>
-                  {audioDevice
-                    ? audioDevice.name || audioDevice.address
-                    : 'No audio device connected'}
+
+            {/* Internal Mic Option */}
+            <Pressable
+              style={[styles.audioSourceOption, micSource === 'internal' && styles.audioSourceOptionActive]}
+              onPress={() => setMicSource('internal')}
+            >
+              <View style={styles.audioSourceRadioOuter}>
+                {micSource === 'internal' && <View style={styles.audioSourceRadioInner} />}
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={[styles.audioSourceLabel, micSource === 'internal' && styles.audioSourceLabelActive]}>
+                  Internal Microphone
                 </Text>
+                <Text style={styles.audioSourceDesc}>Use phone microphone (default)</Text>
               </View>
-              {audioDevice ? (
-                <Pressable onPress={disconnectAudio} style={styles.textButton}>
-                  <Text style={styles.disconnectText}>Disconnect</Text>
-                </Pressable>
-              ) : (
-                <Pressable onPress={refreshPairedAudioDevices} style={styles.scanButton}>
-                  <Text style={styles.scanButtonText}>Refresh</Text>
-                </Pressable>
+              {micSource === 'internal' && <View style={[styles.statusDot, { backgroundColor: colors.success }]} />}
+            </Pressable>
+
+            {/* PI-MICs Option */}
+            <Pressable
+              style={[styles.audioSourceOption, micSource === 'pi_ws' && styles.audioSourceOptionActive]}
+              onPress={() => setMicSource('pi_ws')}
+            >
+              <View style={styles.audioSourceRadioOuter}>
+                {micSource === 'pi_ws' && <View style={styles.audioSourceRadioInner} />}
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={[styles.audioSourceLabel, micSource === 'pi_ws' && styles.audioSourceLabelActive]}>
+                  PI-MICs (WebSocket)
+                </Text>
+                <Text style={styles.audioSourceDesc}>Raspberry Pi microphone array over WiFi</Text>
+              </View>
+              {micSource === 'pi_ws' && piWsStatus === 'connected' && (
+                <View style={[styles.statusDot, { backgroundColor: colors.success }]} />
               )}
-            </View>
+            </Pressable>
 
-            {!audioDevice && pairedAudioDevices.length > 0 && (
-              <View style={styles.deviceList}>
-                <Text style={styles.subLabel}>Paired devices</Text>
-                {pairedAudioDevices.map((d) => (
+            {micSource === 'pi_ws' && (
+              <View style={styles.piWsConfigBox}>
+                <Text style={styles.inputLabel}>Server Address</Text>
+                <View style={styles.addressInputRow}>
+                  <TextInput
+                    style={styles.addressInput}
+                    value={piWsUrl}
+                    onChangeText={setPiWsUrl}
+                    placeholder="ws://192.168.1.100:8765"
+                    placeholderTextColor={colors.textTertiary}
+                    autoCapitalize="none"
+                    autoCorrect={false}
+                    keyboardType="url"
+                  />
                   <Pressable
-                    key={d.address}
-                    style={styles.deviceItem}
-                    onPress={() => handleConnectAudio(d)}
+                    onPress={piWsStatus === 'connected' ? disconnectPiWs : connectPiWs}
+                    style={[
+                      styles.checkServerBtn,
+                      piWsStatus === 'connected' && styles.connectedBtn,
+                      piWsStatus === 'connecting' && { opacity: 0.7 },
+                    ]}
+                    disabled={piWsStatus === 'connecting'}
                   >
-                    <Text style={styles.deviceName}>{d.name || d.address}</Text>
-                    <View style={styles.connectChevron} />
+                    {piWsStatus === 'connecting' ? (
+                      <ActivityIndicator size="small" color={colors.card} />
+                    ) : (
+                      <Text style={styles.checkBtnText}>
+                        {piWsStatus === 'connected' ? 'Disconnect' : 'Connect'}
+                      </Text>
+                    )}
                   </Pressable>
-                ))}
+                </View>
+                <View style={styles.serverStatusInfo}>
+                  <View style={[styles.statusDot, {
+                    backgroundColor:
+                      piWsStatus === 'connected' ? colors.success :
+                      piWsStatus === 'connecting' ? colors.warning :
+                      piWsStatus === 'failed' ? colors.error :
+                      colors.textSecondary
+                  }]} />
+                  <Text style={styles.serverStatusText}>
+                    {piWsStatus === 'connected' ? 'Connected' :
+                     piWsStatus === 'connecting' ? 'Connecting...' :
+                     piWsStatus === 'failed' ? 'Connection failed' :
+                     'Not connected'}
+                  </Text>
+                </View>
               </View>
-            )}
-
-            {!audioDevice && pairedAudioDevices.length === 0 && (
-              <Text style={styles.audioHelperText}>
-                Pair &ldquo;SmartGlassesAudio&rdquo; in Android Bluetooth settings, then tap Refresh.
-              </Text>
             )}
 
             {error && <Text style={styles.errorText}>{error}</Text>}
@@ -584,4 +625,112 @@ const getStyles = (colors: ReturnType<typeof useTheme>['colors']) => StyleSheet.
   deleteButton: { width: 36, height: 36, borderRadius: 18, justifyContent: 'center', alignItems: 'center', backgroundColor: colors.deleteBg },
   emptyText: { textAlign: 'center', color: colors.textSecondary, fontSize: 14, fontWeight: "500" },
   statusDot: { width: 8, height: 8, borderRadius: 4, marginRight: 8 },
+
+  // Audio Source styles
+  audioSourceOption: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: 14,
+    borderRadius: 14,
+    backgroundColor: colors.shade,
+    borderWidth: 1.5,
+    borderColor: 'transparent',
+    marginBottom: 8,
+    gap: 12,
+  },
+  audioSourceOptionActive: {
+    backgroundColor: colors.card,
+    borderColor: colors.accent,
+  },
+  audioSourceRadioOuter: {
+    width: 20,
+    height: 20,
+    borderRadius: 10,
+    borderWidth: 2,
+    borderColor: colors.textSecondary,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  audioSourceRadioInner: {
+    width: 10,
+    height: 10,
+    borderRadius: 5,
+    backgroundColor: colors.accent,
+  },
+  audioSourceLabel: {
+    fontSize: 15,
+    fontWeight: '700',
+    color: colors.text,
+  },
+  audioSourceLabelActive: {
+    color: colors.accent,
+  },
+  audioSourceDesc: {
+    fontSize: 12,
+    color: colors.textSecondary,
+    fontWeight: '500',
+    marginTop: 2,
+  },
+  piWsConfigBox: {
+    marginTop: 12,
+    paddingTop: 16,
+    borderTopWidth: 1,
+    borderTopColor: colors.divider,
+  },
+  inputLabel: {
+    fontSize: 12,
+    fontWeight: '800',
+    color: colors.textSecondary,
+    marginBottom: 8,
+    marginLeft: 2,
+    textTransform: 'uppercase',
+    letterSpacing: 0.5,
+  },
+  addressInputRow: {
+    flexDirection: 'row',
+    gap: 12,
+    alignItems: 'center',
+  },
+  addressInput: {
+    backgroundColor: colors.shade,
+    borderRadius: 14,
+    paddingHorizontal: 16,
+    height: 54,
+    fontSize: 12,
+    color: colors.text,
+    fontWeight: '600',
+    borderWidth: 1.5,
+    borderColor: colors.borderLight,
+    flex: 1,
+  },
+  checkServerBtn: {
+    backgroundColor: colors.accent,
+    paddingHorizontal: 20,
+    height: 54,
+    borderRadius: 14,
+    justifyContent: 'center',
+    alignItems: 'center',
+    minWidth: 100,
+  },
+  connectedBtn: {
+    backgroundColor: colors.shade,
+    borderColor: colors.borderLight,
+    borderWidth: 1.5,
+  },
+  checkBtnText: {
+    color: colors.card,
+    fontWeight: '800',
+    fontSize: 14,
+  },
+  serverStatusInfo: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: 14,
+    marginLeft: 4,
+  },
+  serverStatusText: {
+    fontSize: 13,
+    color: colors.textSecondary,
+    fontWeight: '600',
+  },
 });

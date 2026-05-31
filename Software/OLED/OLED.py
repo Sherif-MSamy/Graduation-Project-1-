@@ -75,11 +75,14 @@ class BLEOLEDServer:
                 print(f"Found Arabic font: {fp}")
                 break
 
+        # Track client connections to clear display on connect
+        self.client_connected = False
+
         # Horizontal flip for display mirroring
         self.h_flip = False
 
-        # Initial screen
-        self.update_display("BLE OLED READY")
+        # Show "Ready to Connect" before any client connects
+        self.update_display("Ready to Connect")
 
     def process_arabic(self, text):
 
@@ -160,6 +163,20 @@ class BLEOLEDServer:
 
         self.device.display(image)
 
+    def on_connect(self):
+        """Called when a BLE client connects — clear the display."""
+        self.client_connected = True
+        self.current_text = ""
+        self.update_display("")
+        print("Client connected — display cleared")
+
+    def on_disconnect(self):
+        """Called when a BLE client disconnects — show ready message."""
+        self.client_connected = False
+        self.current_text = ""
+        self.update_display("Ready to Connect")
+        print("Client disconnected — showing 'Ready to Connect'")
+
     def write_request(
         self,
         characteristic: BlessGATTCharacteristic,
@@ -171,6 +188,10 @@ class BLEOLEDServer:
             incoming = value.decode("utf-8")
 
             print(f"Received: {incoming}")
+
+            # On first write after disconnect, clear the display
+            if not self.client_connected:
+                self.on_connect()
 
             # Commands
             if incoming.startswith("cmd:"):
@@ -204,6 +225,8 @@ async def main():
     server.read_request_func = lambda char: b""
 
     server.write_request_func = oled_logic.write_request
+    # bless does NOT support connected_callback / disconnected_callback.
+    # Connection detection happens in write_request (first write = connected).
 
     await server.add_new_service(SERVICE_UUID)
 

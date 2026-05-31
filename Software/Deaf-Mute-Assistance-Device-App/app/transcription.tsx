@@ -13,7 +13,8 @@ import LiveAudioStream from 'react-native-live-audio-stream';
 import { Buffer } from 'buffer';
 
 // --- CUSTOM COMPONENTS ---
-import { MicIcon, WaveformIcon, StopIcon, MicStartIcon, ClearIcon, BackIcon } from '@/components/Icons';
+import { MicIcon, StopIcon, MicStartIcon, ClearIcon, BackIcon, SettingsIcon } from '@/components/Icons';
+import { useAudioSource } from '../context/AudioSourceContext';
 import { useBluetooth } from '../context/BluetoothContext';
 import { useTheme } from '../context/ThemeContext';
 
@@ -46,16 +47,32 @@ console.warn = (...args) => {
   originalWarn(...args);
 };
 
-// Live BT-audio level meter (equalizer) configuration.
 const METER_BARS = 16;
 
-// --- MAIN COMPONENT ---
+// ── Helpers ───────────────────────────────────────────────────────────
+
+const langLabel = (code: string) => code === 'ar' ? 'Arabic' : 'English';
+
+const micLabel = (source: string, status: string) => {
+  if (source === 'pi_ws' && status === 'connected') return 'PI-MICs (WiFi)';
+  return 'Phone Mic';
+};
+
+const engineLabel = (remote: boolean, model: string) => {
+  return remote ? `Remote Server` : `${model}`;
+};
+
+const statusColor = (colors: any, connected: boolean) =>
+  connected ? colors.success : colors.textTertiary;
+
+// ── MAIN COMPONENT ────────────────────────────────────────────────────
 
 export default function Transcription() {
   const router = useRouter();
   const { colors } = useTheme();
   const styles = useMemo(() => getStyles(colors), [colors]);
-  const { connectedDevice, sendData, audioDevice, onAudioData } = useBluetooth();
+  const { connectedDevice, sendData } = useBluetooth();
+  const { micSource, piWsStatus, onAudioData } = useAudioSource();
   const [modelReady, setModelReady] = useState(false);
   const [modelPath, setModelPath] = useState<string | null>(null);
   const [selectedLanguage, setSelectedLanguage] = useState('en');
@@ -66,6 +83,7 @@ export default function Transcription() {
   const [currentText, setCurrentText] = useState("");
   const [isRecording, setIsRecording] = useState(false);
   const [status, setStatus] = useState("Initializing...");
+  const [sensitivity, setSensitivity] = useState(50);
 
   const realtimeRef = useRef<RealtimeTranscriberInstance | null>(null);
   const stopLegacyRef = useRef<(() => Promise<void>) | null>(null);
@@ -78,12 +96,8 @@ export default function Transcription() {
   const silenceTimerRef = useRef<number | null>(null);
   const lastFinalizedTextRef = useRef("");
   const sessionPrefixRef = useRef("");
-  const [sensitivity, setSensitivity] = useState(50);
   const sensitivityRef = useRef(50);
 
-  // Bluetooth-audio routing: when the glasses are streaming PCM over RFCOMM
-  // we use that instead of the phone microphone. The local path buffers
-  // ~LOCAL_CHUNK_SEC of audio per call to whisper.rn's transcribe().
   const btUnsubRef = useRef<(() => void) | null>(null);
   const btFlushTimerRef = useRef<number | null>(null);
   const btBufferRef = useRef<Float32Array>(new Float32Array(0));
@@ -91,9 +105,11 @@ export default function Transcription() {
   const LOCAL_CHUNK_SEC = 1;
   const BT_SAMPLE_RATE = 16000;
 
-  // Live audio-level meter state (driven by the incoming BT PCM stream).
   const btMeterLevelRef = useRef(0);
   const [meterBars, setMeterBars] = useState<number[]>(() => new Array(METER_BARS).fill(0));
+
+  const piMicConnected = micSource === 'pi_ws' && piWsStatus === 'connected';
+  const glassesConnected = !!connectedDevice;
 
   useEffect(() => {
     setupApp();
@@ -120,13 +136,9 @@ export default function Transcription() {
     sensitivityRef.current = sensitivity;
   }, [sensitivity]);
 
-  // ── Live BT audio equalizer ────────────────────────────────────────────────
-  // Active whenever the glasses are connected — independent of recording — so
-  // it visually confirms the audio stream is arriving and how loud it is.
-  // Each incoming PCM chunk updates a peak level; a timer shifts that level
-  // into a scrolling bar history and decays it so the bars fall when quiet.
+  // ── Live PI-MICs audio equalizer ────────────────────────────────────
   useEffect(() => {
-    if (!audioDevice) {
+    if (!piMicConnected) {
       setMeterBars(new Array(METER_BARS).fill(0));
       return;
     }
@@ -135,15 +147,15 @@ export default function Transcription() {
       let sumSq = 0;
       for (let i = 0; i < pcm.length; i++) { const v = pcm[i]; sumSq += v * v; }
       const rms = pcm.length ? Math.sqrt(sumSq / pcm.length) : 0;
-      const norm = rms / 32768;                          // 0..1
-      const lvl = Math.min(1, Math.sqrt(norm) * 3.2);    // perceptual-ish scaling
-      if (lvl > btMeterLevelRef.current) btMeterLevelRef.current = lvl;  // fast attack
+      const norm = rms / 32768;
+      const lvl = Math.min(1, Math.sqrt(norm) * 3.2);
+      if (lvl > btMeterLevelRef.current) btMeterLevelRef.current = lvl;
     });
     const timer = setInterval(() => {
       setMeterBars((prev) => {
         const next = prev.slice(1);
         next.push(btMeterLevelRef.current);
-        btMeterLevelRef.current *= 0.6;                  // decay toward 0 when quiet
+        btMeterLevelRef.current *= 0.6;
         return next;
       });
     }, 70) as unknown as number;
@@ -151,21 +163,21 @@ export default function Transcription() {
       unsub();
       clearInterval(timer);
     };
-  }, [audioDevice, onAudioData]);
+  }, [piMicConnected, onAudioData]);
 
   const speakText = (text: string) => {
-    Speech.stop(); 
+    Speech.stop();
     Speech.speak(text, { language: selectedLanguage === 'ar' ? 'ar-SA' : 'en-US', pitch: 1.0, rate: 0.9 });
   };
 
-  const handleKeyboardPress = () => {
+  const handleClear = () => {
     setMessages([]);
     setCurrentText("");
     lastFinalizedTextRef.current = "";
     sessionPrefixRef.current = "";
     lastSentTextRef.current = "";
-    if (connectedDevice) {
-      sendData("cmd:clear"); // Send command to clear glasses LCD
+    if (glassesConnected) {
+      sendData("cmd:clear");
     }
   };
 
@@ -195,7 +207,6 @@ export default function Transcription() {
     } catch (e) { }
   };
 
-  // 44-byte WAV header + interleaved PCM16 for whisper.rn's transcribe().
   const encodeWavPcm16 = (samples: Float32Array, sampleRate: number): Buffer => {
     const dataSize = samples.length * 2;
     const buf = Buffer.alloc(44 + dataSize);
@@ -204,8 +215,8 @@ export default function Transcription() {
     buf.write('WAVE', 8);
     buf.write('fmt ', 12);
     buf.writeUInt32LE(16, 16);
-    buf.writeUInt16LE(1, 20);            // PCM
-    buf.writeUInt16LE(1, 22);            // mono
+    buf.writeUInt16LE(1, 20);
+    buf.writeUInt16LE(1, 22);
     buf.writeUInt32LE(sampleRate, 24);
     buf.writeUInt32LE(sampleRate * 2, 28);
     buf.writeUInt16LE(2, 32);
@@ -219,16 +230,9 @@ export default function Transcription() {
     return buf;
   };
 
-  // Save a buffered chunk, transcribe it via whisper.rn, hand result to the
-  // normal handleNewTranscription path. Inflight guard avoids overlapping jobs.
-  //
-  // The BT mic audio is far-field and quiet (~ -40 dBFS), so we auto-gain each
-  // chunk up to a healthy level before Whisper sees it.  Near-silent chunks are
-  // skipped so the noise floor isn't amplified into hallucinated words.
   const transcribeBtChunk = async (chunk: Float32Array) => {
-    console.log(`[BT-WHISPER] enter: samples=${chunk.length} hasCtx=${!!whisperContextRef.current} busy=${btTranscribingRef.current}`);
-    if (!whisperContextRef.current) { console.log('[BT-WHISPER] abort: no whisper context'); return; }
-    if (btTranscribingRef.current) { console.log('[BT-WHISPER] abort: previous job still running'); return; }
+    if (!whisperContextRef.current) return;
+    if (btTranscribingRef.current) return;
     btTranscribingRef.current = true;
 
     let sumSq = 0, peak = 0;
@@ -242,15 +246,10 @@ export default function Transcription() {
 
     let path: string | null = null;
     try {
-      // Sensitivity-adjusted noise floor threshold.
       const sensVal = sensitivityRef.current;
       const peakThreshold = 0.02 - 0.000195 * sensVal;
-      if (peak < peakThreshold) {
-        console.log(`[BT-WHISPER] skip near-silent chunk (peak=${peak.toFixed(4)} rms=${rms.toFixed(4)} threshold=${peakThreshold.toFixed(4)})`);
-        return;
-      }
+      if (peak < peakThreshold) return;
 
-      // Sensitivity-adjusted auto-gain cap.
       const gainCap = sensVal <= 50 ? 5 + (sensVal / 50) * 15 : 20 + ((sensVal - 50) / 50) * 30;
       const gain = Math.min(gainCap, 0.6 / peak);
       const boosted = new Float32Array(chunk.length);
@@ -260,15 +259,9 @@ export default function Transcription() {
         boosted[i] = s;
       }
 
-      console.log(
-        `[BT-WHISPER] transcribing ${chunk.length} samples ` +
-        `(${(chunk.length / BT_SAMPLE_RATE).toFixed(1)}s) rms=${rms.toFixed(4)} ` +
-        `peak=${peak.toFixed(4)} gain=${gain.toFixed(1)}x`
-      );
-
       const FS = FileSystem;
       const dir = FS.cacheDirectory ?? FS.documentDirectory;
-      if (!dir) { console.log('[BT-WHISPER] abort: no cache/document directory'); return; }
+      if (!dir) return;
       path = `${dir}bt-chunk-${Date.now()}.wav`;
       const wav = encodeWavPcm16(boosted, BT_SAMPLE_RATE);
       await FS.writeAsStringAsync(path, wav.toString('base64'), {
@@ -281,7 +274,6 @@ export default function Transcription() {
       });
       const result = await (job?.promise ?? job);
       const text = (result?.result ?? '').toString().trim();
-      console.log(`[BT-WHISPER] result="${text}"`);
       if (text) handleNewTranscription(text);
     } catch (e) {
       console.warn('[BT-WHISPER] transcribe error:', e);
@@ -295,8 +287,8 @@ export default function Transcription() {
 
   const requestMicrophonePermission = async () => {
     try {
-      const status = await AudioModule.requestRecordingPermissionsAsync();
-      if (!status.granted) {
+      const granted = await AudioModule.requestRecordingPermissionsAsync();
+      if (!granted) {
         Alert.alert("Permission Required", "Go to Settings > Apps and enable Microphone access.");
         return false;
       }
@@ -394,7 +386,7 @@ export default function Transcription() {
 
     if (delta.trim().length > 0) {
       setCurrentText(cleanText);
-      if (connectedDevice) sendData(delta);
+      if (glassesConnected) sendData(delta);
       lastSentTextRef.current = cleanText;
 
       if (silenceTimerRef.current) clearTimeout(silenceTimerRef.current);
@@ -426,12 +418,8 @@ export default function Transcription() {
         setCurrentText(""); lastSentTextRef.current = ""; sessionPrefixRef.current = "";
       }
     } else {
-      const useBtAudio = !!audioDevice;
-      console.log(
-        `[REC] start: isRemote=${isRemote} useBtAudio=${useBtAudio} ` +
-        `hasWhisper=${!!whisperContextRef.current} hasRealtime=${!!RealtimeTranscriber} modelPath=${!!modelPath}`
-      );
-      if (!useBtAudio) {
+      const usePiMic = piMicConnected;
+      if (!usePiMic) {
         const hasPermission = await requestMicrophonePermission();
         if (!hasPermission) return;
       }
@@ -445,25 +433,22 @@ export default function Transcription() {
             return; 
           }
           const trimmedUrl = serverUrl.trim();
-          console.log("Connecting to WebSocket:", trimmedUrl);
           let ws: WebSocket;
           try {
             ws = new WebSocket(trimmedUrl);
             wsRef.current = ws;
           } catch (createError: any) {
-            console.error("WebSocket Constructor Error:", createError);
             Alert.alert("Connection Error", `Could not create WebSocket for ${trimmedUrl}: ${createError.message}`);
             setIsRecording(false);
             return;
           }
 
           ws.onopen = () => {
-            console.log("WebSocket Connected");
             ws.send(JSON.stringify({ type: "set_language", language: selectedLanguage }));
             ws.send(JSON.stringify({ type: "reset" }));
 
             try {
-              if (useBtAudio) {
+              if (usePiMic) {
                 btUnsubRef.current = onAudioData((pcm) => {
                   if (ws && ws.readyState === WebSocket.OPEN) {
                     ws.send(pcm.buffer.slice(pcm.byteOffset, pcm.byteOffset + pcm.byteLength));
@@ -480,7 +465,6 @@ export default function Transcription() {
                 LiveAudioStream.start();
               }
             } catch (audioError: any) {
-              console.error("Audio initialization error:", audioError);
               Alert.alert("Audio Error", "Failed to start audio streaming.");
             }
           };
@@ -495,27 +479,22 @@ export default function Transcription() {
               else if (data.type === "switching_model") setStatus(`Switching to ${data.model}...`);
               else if (data.type === "switched_model") setStatus(`Ready (Remote: ${data.model})`);
               else if (data.type === "error") {
-                console.error("Server Error:", data.message);
                 setStatus("Server Error");
               }
-            } catch (parseError) {
-              console.error("Message parse error:", parseError);
-            }
+            } catch (parseError) { }
           };
           
           ws.onerror = (e: any) => { 
-            console.error("WebSocket Error Object:", e);
             const errorMsg = e.message || "Connection refused or server unreachable.";
-            Alert.alert("Connection Error", `Failed to connect to ${trimmedUrl}.\n\nReason: ${errorMsg}\n\nCheck if the server is running on the correct IP and port.`);
+            Alert.alert("Connection Error", `Failed to connect to ${trimmedUrl}.\n\n${errorMsg}`);
             setIsRecording(false); 
             stopRecordingSession(); 
           };
           
-          ws.onclose = (e) => {
-            console.log("WebSocket Closed:", e.code, e.reason);
+          ws.onclose = () => {
             setIsRecording(false);
           };
-        } else if (useBtAudio && whisperContextRef.current) {
+        } else if (usePiMic && whisperContextRef.current) {
            btBufferRef.current = new Float32Array(0);
            btUnsubRef.current = onAudioData((pcm) => {
              const fl = new Float32Array(pcm.length);
@@ -528,12 +507,10 @@ export default function Transcription() {
            btFlushTimerRef.current = setInterval(() => {
              const minSamples = BT_SAMPLE_RATE * LOCAL_CHUNK_SEC;
              const have = btBufferRef.current.length;
-             console.log(`[BT-FLUSH] buffer=${have}/${minSamples} transcribing=${btTranscribingRef.current}`);
              if (have < minSamples) return;
              if (btTranscribingRef.current) return;
              const chunk = btBufferRef.current;
              btBufferRef.current = new Float32Array(0);
-             console.log(`[BT-WHISPER] buffer full (${chunk.length} samples) → invoking transcribe`);
              void transcribeBtChunk(chunk);
            }, 500) as unknown as number;
         } else if (RealtimeTranscriber) {
@@ -564,38 +541,67 @@ export default function Transcription() {
     }
   };
 
+  // ── Render ─────────────────────────────────────────────────────────
+
   return (
     <View style={styles.container}>
+      {/* ── Header ───────────────────────────────────────────── */}
       <View style={styles.header}>
         <Pressable onPress={() => router.back()} style={styles.backButton}>
           <BackIcon width={22} height={22} color={colors.text} />
         </Pressable>
-        <Text style={styles.headerTitle}>Transcription</Text>
-        <View style={styles.headerBadges}>
+        <Text style={styles.headerTitle}>Voice Transcription</Text>
+      </View>
+
+      {/* ── Settings Info Bar ────────────────────────────────── */}
+      <View style={styles.infoBar}>
+        <View style={styles.infoRow}>
+          <InfoChip
+            label="Mic"
+            value={micLabel(micSource, piWsStatus)}
+            color={piMicConnected ? colors.orange : colors.textSecondary}
+            colors={colors}
+          />
+          <InfoChip
+            label="Engine"
+            value={engineLabel(isRemote, selectedModel)}
+            color={colors.accent}
+            colors={colors}
+          />
+          <InfoChip
+            label="Lang"
+            value={langLabel(selectedLanguage)}
+            color={colors.success}
+            colors={colors}
+          />
+        </View>
+        <View style={styles.infoRow}>
+          <InfoChip
+            label="Glasses"
+            value={glassesConnected ? "Connected" : "Not connected"}
+            color={glassesConnected ? colors.success : colors.textTertiary}
+            colors={colors}
+          />
+          <InfoChip
+            label="Sensitivity"
+            value={`${sensitivity}%`}
+            color={colors.warning}
+            colors={colors}
+          />
           {isRemote && (
-            <View style={[styles.statusBadge, { backgroundColor: colors.statusBlue }]}>
-              <View style={[styles.statusDot, { backgroundColor: colors.accent }]} />
-              <Text style={[styles.statusBadgeText, { color: colors.accent }]}>Remote</Text>
-            </View>
-          )}
-          {connectedDevice && (
-            <View style={[styles.statusBadge, { backgroundColor: colors.statusGreen }]}>
-              <View style={[styles.statusDot, { backgroundColor: colors.success }]} />
-              <Text style={[styles.statusBadgeText, { color: colors.success }]}>CONNECTED</Text>
-            </View>
-          )}
-          {audioDevice && (
-            <View style={[styles.statusBadge, { backgroundColor: colors.statusOrange }]}>
-              <View style={[styles.statusDot, { backgroundColor: colors.orange }]} />
-              <Text style={[styles.statusBadgeText, { color: colors.orange }]}>BT MIC</Text>
-            </View>
+            <InfoChip
+              label="Server"
+              value="Online"
+              color={colors.accent}
+              colors={colors}
+            />
           )}
         </View>
       </View>
 
-      {audioDevice && (
+      {/* ── Audio Meter ──────────────────────────────────────── */}
+      {piMicConnected && (
         <View style={styles.meterContainer}>
-          <Text style={styles.meterLabel}>BT AUDIO</Text>
           <View style={styles.meterBars}>
             {meterBars.map((v, i) => {
               const active = v > 0.04;
@@ -607,16 +613,18 @@ export default function Transcription() {
                     {
                       height: 4 + Math.round(v * 26),
                       backgroundColor: active ? colors.orange : colors.meterBar,
-                      opacity: active ? 0.45 + 0.55 * Math.min(1, v) : 1,
+                      opacity: active ? 0.5 + 0.5 * Math.min(1, v) : 1,
                     },
                   ]}
                 />
               );
             })}
           </View>
+          <Text style={styles.meterLabel}>PI-MICs audio</Text>
         </View>
       )}
 
+      {/* ── Transcription Area ───────────────────────────────── */}
       <View style={styles.contentFrame}>
         {!modelReady && (
           <View style={styles.loaderContainer}>
@@ -625,23 +633,30 @@ export default function Transcription() {
           </View>
         )}
 
-        <ScrollView 
+        <ScrollView
           ref={scrollViewRef}
-          style={styles.scrollView} 
+          style={styles.scrollView}
           contentContainerStyle={styles.scrollContent}
           showsVerticalScrollIndicator={false}
         >
           {messages.length === 0 && currentText === "" && modelReady && (
             <View style={styles.emptyPrompt}>
-              <Text style={styles.emptyPromptText}>Awaiting voice input...</Text>
-              <Text style={styles.emptyPromptSub}>Hardware bridge is active.</Text>
+              <MicStartIcon width={48} height={48} color={colors.textTertiary} />
+              <Text style={styles.emptyTitle}>Ready to transcribe</Text>
+              <Text style={styles.emptySubtitle}>Tap the microphone button to start</Text>
+              <View style={styles.emptyDetails}>
+                <Text style={styles.emptyDetailText}>
+                  Using {isRemote ? 'remote server' : `local model (${selectedModel})`}
+                  {piMicConnected ? ' • PI-MICs audio' : ' • Phone mic'}
+                </Text>
+              </View>
             </View>
           )}
 
           {messages.map((msg, index) => (
             <View key={index} style={styles.messageCard}>
               <Text style={styles.messageText}>{msg}</Text>
-              <Pressable 
+              <Pressable
                 style={styles.speakButton}
                 onPress={() => speakText(msg)}
                 hitSlop={15}
@@ -655,22 +670,23 @@ export default function Transcription() {
             <View style={[styles.messageCard, styles.activeMessageCard]}>
               <Text style={[styles.messageText, styles.activeMessageText]}>{currentText}</Text>
               <View style={styles.activeIndicator}>
-                <ActivityIndicator size="small" color={colors.accent} />
+                <View style={styles.pulseDot} />
               </View>
             </View>
           )}
         </ScrollView>
       </View>
 
+      {/* ── Footer ───────────────────────────────────────────── */}
       <View style={styles.footer}>
-          <Pressable style={styles.footerIconButton} onPress={handleKeyboardPress}>
-             <ClearIcon width={24} height={24} color={colors.text} />
-          </Pressable>
-          <View style={styles.waveformContainer}>
-             <WaveformIcon color={isRecording ? colors.error : colors.accent} />
-          </View>
-          <Pressable 
-            style={[styles.recordButton, isRecording && styles.recordButtonActive]} 
+        <Pressable style={styles.footerButton} onPress={handleClear}>
+          <ClearIcon width={22} height={22} color={colors.text} />
+          <Text style={styles.footerButtonLabel}>Clear</Text>
+        </Pressable>
+
+        <View style={styles.recordSection}>
+          <Pressable
+            style={[styles.recordButton, isRecording && styles.recordButtonActive]}
             onPress={toggleRecording}
             disabled={!modelReady}
           >
@@ -680,41 +696,299 @@ export default function Transcription() {
               <MicStartIcon width={28} height={28} color={!modelReady ? colors.inactive : colors.accent} />
             )}
           </Pressable>
+          <Text style={styles.recordLabel}>{isRecording ? 'Recording...' : 'Tap to speak'}</Text>
+        </View>
+
+        <Pressable style={styles.footerButton} onPress={() => router.push('/settings' as any)}>
+          <SettingsIcon width={20} height={20} color={colors.text} />
+          <Text style={styles.footerButtonLabel}>Settings</Text>
+        </Pressable>
       </View>
     </View>
   );
 }
 
+// ── Info Chip Component ────────────────────────────────────────────
+
+function InfoChip({ label, value, color, colors }: {
+  label: string;
+  value: string;
+  color: string;
+  colors: any;
+}) {
+  return (
+    <View style={[infoChipStyles.chip, { backgroundColor: colors.shade, borderColor: colors.borderLight }]}>
+      <Text style={[infoChipStyles.label, { color: colors.textTertiary }]}>{label}</Text>
+      <View style={[infoChipStyles.dot, { backgroundColor: color }]} />
+      <Text style={[infoChipStyles.value, { color }]} numberOfLines={1}>{value}</Text>
+    </View>
+  );
+}
+
+const infoChipStyles = StyleSheet.create({
+  chip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 10,
+    borderWidth: 1,
+    gap: 5,
+  },
+  label: {
+    fontSize: 9,
+    fontWeight: '800',
+    letterSpacing: 0.5,
+  },
+  dot: {
+    width: 5,
+    height: 5,
+    borderRadius: 2.5,
+  },
+  value: {
+    fontSize: 11,
+    fontWeight: '700',
+    maxWidth: 90,
+  },
+});
+
+// ── Styles ─────────────────────────────────────────────────────────
+
 const getStyles = (colors: ReturnType<typeof useTheme>['colors']) => StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.background, paddingTop: 60 },
-  header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 24, marginBottom: 20, width: '100%' },
-  backButton: { width: 40, height: 40, borderRadius: 20, backgroundColor: colors.card, justifyContent: 'center', alignItems: 'center', borderWidth: 1, borderColor: colors.border, marginRight: 16 },
-  headerTitle: { fontSize: 24, fontWeight: "800", color: colors.text },
-  headerBadges: { flexDirection: 'row', marginLeft: 'auto', gap: 8 },
-  statusBadge: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 10, paddingVertical: 6, borderRadius: 20, gap: 6 },
-  statusDot: { width: 6, height: 6, borderRadius: 3 },
-  statusBadgeText: { fontSize: 11, fontWeight: '800', textTransform: 'uppercase' },
-  meterContainer: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 24, marginBottom: 16, gap: 12 },
-  meterLabel: { fontSize: 10, fontWeight: '800', color: colors.orange, letterSpacing: 0.5, width: 56 },
-  meterBars: { flex: 1, flexDirection: 'row', alignItems: 'flex-end', height: 32, gap: 3 },
-  meterBar: { flex: 1, borderRadius: 2, minHeight: 4 },
-  contentFrame: { flex: 1, width: "100%", backgroundColor: colors.card, borderTopLeftRadius: 32, borderTopRightRadius: 32, borderWidth: 1, borderColor: colors.border, overflow: 'hidden' },
-  loaderContainer: { padding: 20, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 12, borderBottomWidth: 1, borderBottomColor: colors.divider },
-  statusText: { color: colors.textSecondary, fontSize: 14, fontWeight: '600' },
-  scrollView: { flex: 1 },
-  scrollContent: { padding: 24, gap: 16, paddingBottom: 40 },
-  emptyPrompt: { marginTop: 60, alignItems: 'center', gap: 8 },
-  emptyPromptText: { fontSize: 18, fontWeight: '700', color: colors.textTertiary },
-  emptyPromptSub: { fontSize: 14, fontWeight: '500', color: colors.inactive },
-  messageCard: { width: "100%", backgroundColor: colors.shade, padding: 18, paddingBottom: 30, borderRadius: 20, borderWidth: 1, borderColor: 'transparent', position: 'relative' },
-  activeMessageCard: { backgroundColor: colors.card, borderColor: colors.accent, borderWidth: 1.5 },
-  messageText: { fontSize: 16, fontWeight: "600", color: colors.text, lineHeight: 24 },
-  activeMessageText: { color: colors.accent },
-  speakButton: { position: 'absolute', bottom: 12, right: 12, width: 32, height: 32, borderRadius: 16, backgroundColor: colors.card, justifyContent: 'center', alignItems: 'center', shadowColor: "#000", shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.1, shadowRadius: 2, elevation: 2 },
-  activeIndicator: { position: 'absolute', bottom: 12, right: 12 },
-  footer: { width: "100%", height: 100, backgroundColor: colors.card, borderTopWidth: 1, borderTopColor: colors.border, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 24, paddingBottom: 20 },
-  footerIconButton: { width: 54, height: 54, justifyContent: 'center', alignItems: 'center', backgroundColor: colors.shade, borderRadius: 27 },
-  recordButton: { width: 64, height: 64, justifyContent: 'center', alignItems: 'center', backgroundColor: colors.shade, borderRadius: 32, borderWidth: 1, borderColor: colors.border },
-  recordButtonActive: { borderColor: colors.error, backgroundColor: colors.deleteBg },
-  waveformContainer: { flex: 1, height: 54, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 20 }
+  container: {
+    flex: 1,
+    backgroundColor: colors.background,
+    paddingTop: 60,
+  },
+
+  // Header
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 20,
+    marginBottom: 12,
+  },
+  backButton: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: colors.card,
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: colors.border,
+    marginRight: 12,
+  },
+  headerTitle: {
+    fontSize: 20,
+    fontWeight: '800',
+    color: colors.text,
+    flex: 1,
+  },
+  settingsButton: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: colors.card,
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+
+  // Settings info bar
+  infoBar: {
+    paddingHorizontal: 20,
+    marginBottom: 8,
+    gap: 6,
+  },
+  infoRow: {
+    flexDirection: 'row',
+    gap: 6,
+  },
+
+  // Audio meter
+  meterContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 20,
+    marginBottom: 8,
+    gap: 10,
+  },
+  meterLabel: {
+    fontSize: 10,
+    fontWeight: '700',
+    color: colors.orange,
+    letterSpacing: 0.3,
+  },
+  meterBars: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'flex-end',
+    height: 24,
+    gap: 2,
+  },
+  meterBar: {
+    flex: 1,
+    borderRadius: 2,
+    minHeight: 3,
+  },
+
+  // Content frame
+  contentFrame: {
+    flex: 1,
+    marginHorizontal: 20,
+    backgroundColor: colors.card,
+    borderRadius: 24,
+    borderWidth: 1,
+    borderColor: colors.border,
+    overflow: 'hidden',
+    marginBottom: 12,
+  },
+  loaderContainer: {
+    padding: 20,
+    alignItems: 'center',
+    justifyContent: 'center',
+    flexDirection: 'row',
+    gap: 12,
+  },
+  statusText: {
+    color: colors.textSecondary,
+    fontSize: 14,
+    fontWeight: '600',
+  },
+  scrollView: {
+    flex: 1,
+  },
+  scrollContent: {
+    padding: 16,
+    gap: 12,
+    paddingBottom: 20,
+  },
+
+  // Empty state
+  emptyPrompt: {
+    marginTop: 60,
+    alignItems: 'center',
+    gap: 12,
+  },
+  emptyTitle: {
+    fontSize: 20,
+    fontWeight: '700',
+    color: colors.text,
+  },
+  emptySubtitle: {
+    fontSize: 14,
+    fontWeight: '500',
+    color: colors.textSecondary,
+  },
+  emptyDetails: {
+    marginTop: 8,
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    backgroundColor: colors.shade,
+    borderRadius: 12,
+  },
+  emptyDetailText: {
+    fontSize: 12,
+    color: colors.textTertiary,
+    fontWeight: '500',
+    textAlign: 'center',
+  },
+
+  // Message cards
+  messageCard: {
+    width: '100%',
+    backgroundColor: colors.shade,
+    padding: 16,
+    paddingBottom: 28,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: 'transparent',
+    position: 'relative',
+  },
+  activeMessageCard: {
+    backgroundColor: colors.card,
+    borderColor: colors.accent,
+    borderWidth: 1.5,
+  },
+  messageText: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: colors.text,
+    lineHeight: 24,
+  },
+  activeMessageText: {
+    color: colors.accent,
+  },
+  speakButton: {
+    position: 'absolute',
+    bottom: 8,
+    right: 8,
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: colors.card,
+    justifyContent: 'center',
+    alignItems: 'center',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.1,
+    shadowRadius: 2,
+    elevation: 2,
+  },
+  activeIndicator: {
+    position: 'absolute',
+    bottom: 12,
+    right: 12,
+  },
+  pulseDot: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: colors.accent,
+  },
+
+  // Footer
+  footer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 24,
+    paddingBottom: 20,
+    paddingTop: 8,
+  },
+  footerButton: {
+    alignItems: 'center',
+    gap: 4,
+    width: 60,
+  },
+  footerButtonLabel: {
+    fontSize: 11,
+    fontWeight: '600',
+    color: colors.textSecondary,
+  },
+  recordSection: {
+    alignItems: 'center',
+    gap: 6,
+  },
+  recordButton: {
+    width: 64,
+    height: 64,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: colors.card,
+    borderRadius: 32,
+    borderWidth: 2,
+    borderColor: colors.border,
+  },
+  recordButtonActive: {
+    borderColor: colors.error,
+    backgroundColor: colors.deleteBg,
+  },
+  recordLabel: {
+    fontSize: 11,
+    fontWeight: '600',
+    color: colors.textSecondary,
+  },
 });

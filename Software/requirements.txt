@@ -6,6 +6,7 @@ numpy
 
 # ── MICs — Audio pipeline (NoiseCancelling/Reducer-Connector) ──────────
 sounddevice
+websockets
 
 # ── OLED — BLE Display Server (OLED/OLED.py) ───────────────────────────
 bless

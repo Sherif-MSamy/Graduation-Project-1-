@@ -69,13 +69,13 @@ MAX_REDUCTION_DB      = 20.0     # 12 dB for listening, 20 dB for STT
 SPECTRAL_FLOOR        = 0.25
 CALIB_SEC             = 2.0       # seconds of silence recorded at startup
 
-# ── Bluetooth RFCOMM Stream ──────────────────────────────────────────────────────
-# The RPi listens on an RFCOMM channel and (in BlueZ compat mode) publishes a
-# Serial Port Profile SDP record.  The EchoVision phone app pairs with the RPi
-# once via bluetoothctl, then connects over SPP and receives newline-delimited
-# base64 frames of continuous PCM16 mono audio.
-BT_SERVICE_NAME     = "MICs-PI"
-BT_RFCOMM_CHANNEL   = 1           # 1–30; auto-selected if the channel is busy
+# ── WebSocket Audio Stream ───────────────────────────────────────────────────────
+# Audio server on the Pi that the phone connects to over WiFi.  The phone
+# receives raw binary PCM16 frames (Int16Array) — no base64 overhead, no
+# Bluetooth pairing required.  Default port 8765 is unprivileged and unlikely
+# to conflict with other services.
+WS_HOST             = "0.0.0.0"   # listen on all interfaces
+WS_PORT             = 8765        # phone connects to ws://PI-IP:8765
 
 # ── Output Audio Format ──────────────────────────────────────────────────────────
 OUT_SAMPLE_RATE     = 16000       # Hz

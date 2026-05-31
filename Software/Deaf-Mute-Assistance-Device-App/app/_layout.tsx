@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import Animated, { FadeIn, FadeOut } from "react-native-reanimated";
+import { AudioSourceProvider } from "../context/AudioSourceContext";
 import { BluetoothProvider } from "../context/BluetoothContext";
 import { DownloadProvider } from "../context/DownloadContext";
 import { ThemeProvider } from "../context/ThemeContext";
@@ -39,12 +40,14 @@ export default function Layout() {
       <ThemeProvider>
       <DownloadProvider>
         <BluetoothProvider>
+        <AudioSourceProvider>
           <Stack
             screenOptions={{
               headerShown: false,
               animation: "fade",
             }}
           />
+        </AudioSourceProvider>
         </BluetoothProvider>
       </DownloadProvider>
       </ThemeProvider>

@@ -5,20 +5,18 @@ pipeline.py — Unified Smart Glasses Launcher
 Runs all three subsystems concurrently as subprocesses:
   OLED  — BLE GATT server for the OLED display
   CAM   — Flask MJPEG video stream server on port 5000
-  MICs  — Audio capture → DOA → beamformer → noise reduction → BT stream
+  MICs  — Audio capture → DOA → beamformer → noise reduction → WS stream
 
 Usage:
   python3 pipeline.py
 
-Stop with Ctrl+C (SIGINT) — all children are terminated cleanly.
+Stop with Ctrl+C — all children are terminated cleanly.
 """
 
 import subprocess
-import signal
 import sys
 import os
 import time
-import threading
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 
@@ -28,47 +26,52 @@ SCRIPTS = {
     "MICs": os.path.join(BASE, "NoiseCancelling", "Reducer-Connector", "main.py"),
 }
 
+HEADERS = {
+    "OLED": "BLE display server",
+    "CAM":  "Video stream on http://PI-IP:5000",
+    "MICs": "Audio pipeline + WebSocket",
+}
+
 procs: dict[str, subprocess.Popen] = {}
-
-
-def _pipe_reader(proc: subprocess.Popen, label: str):
-    for line in iter(proc.stdout.readline, b""):
-        sys.stdout.write(f"[{label}] {line.decode(errors='replace').rstrip()}\n")
-        sys.stdout.flush()
 
 
 def start_all():
     print()
-    print("  ╔══════════════════════════════════════════════════╗")
-    print("  ║     Smart Glasses — All Systems Starting         ║")
-    print("  ║                                                 ║")
-    print("  ║  OLED  — BLE display server                      ║")
-    print("  ║  CAM   — Video stream on http://PI-IP:5000       ║")
-    print("  ║  MICs  — Audio pipeline + Bluetooth RFCOMM       ║")
-    print("  ╚══════════════════════════════════════════════════╝")
+    print("  ╔════════════════════════════════════════╗")
+    print("  ║     Smart Glasses — Starting All       ║")
+    print("  ╠════════════════════════════════════════╣")
+    for name in SCRIPTS:
+        print(f"  ║  {name:<4}  {HEADERS[name]:<32}║")
+    print("  ╚════════════════════════════════════════╝")
     print()
 
     for name, path in SCRIPTS.items():
         try:
             procs[name] = subprocess.Popen(
                 [sys.executable, path],
-                stdout=subprocess.PIPE,
-                stderr=subprocess.STDOUT,
             )
-            print(f"  [{name}] PID {procs[name].pid}  started")
+            print(f"  ✓  {name}  (PID {procs[name].pid})")
         except Exception as e:
-            print(f"  [{name}] FAILED: {e}")
+            print(f"  ✗  {name}  FAILED: {e}")
 
+    print()
+    print("  ►  Press Ctrl+C to stop all services")
+    print()
+
+
+def stop_all():
+    print()
+    print("  ╔════════════════════════════════════════╗")
+    print("  ║     Shutting down all systems …        ║")
+    print("  ╚════════════════════════════════════════╝")
+
+    # Phase 1 — SIGTERM
     for name, p in procs.items():
-        t = threading.Thread(target=_pipe_reader, args=(p, name), daemon=True)
-        t.start()
-
-
-def stop_all(sig=None, frame=None):
-    print("\n  ✕  Shutting down all systems ...")
-    for name, p in procs.items():
-        print(f"  [{name}] terminating PID {p.pid}")
-        p.terminate()
+        try:
+            p.terminate()
+            print(f"  ✕  {name}  SIGTERM")
+        except Exception:
+            pass
 
     deadline = time.monotonic() + 5.0
     for name, p in procs.items():
@@ -76,22 +79,26 @@ def stop_all(sig=None, frame=None):
         if remaining > 0:
             try:
                 p.wait(timeout=remaining)
+                print(f"  ✓  {name}  stopped")
+                continue
             except subprocess.TimeoutExpired:
-                print(f"  [{name}] killing (timeout)")
-                p.kill()
-                p.wait()
-        else:
+                pass
+
+        # Phase 2 — SIGKILL
+        try:
             p.kill()
-            p.wait()
-        print(f"  [{name}] stopped")
+            print(f"  ✕  {name}  SIGKILL (forced)")
+        except Exception:
+            pass
+        p.wait()
+        print(f"  ✓  {name}  stopped")
+
+    print()
     print("  ✓  All systems stopped.")
-    sys.exit(0)
+    print()
 
 
 if __name__ == "__main__":
-    signal.signal(signal.SIGINT, stop_all)
-    signal.signal(signal.SIGTERM, stop_all)
-
     start_all()
 
     try:
@@ -99,3 +106,4 @@ if __name__ == "__main__":
             p.wait()
     except KeyboardInterrupt:
         stop_all()
+        sys.exit(0)

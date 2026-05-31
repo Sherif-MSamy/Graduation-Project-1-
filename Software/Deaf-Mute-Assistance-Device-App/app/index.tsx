@@ -6,6 +6,7 @@ import {
   ServerIcon,
   SettingsIcon
 } from "../components/Icons";
+import { useAudioSource } from "../context/AudioSourceContext";
 import { useBluetooth } from "../context/BluetoothContext";
 import { useDownload } from "../context/DownloadContext";
 import { useTheme } from "../context/ThemeContext";
@@ -14,8 +15,10 @@ export default function Index() {
   const router = useRouter();
   const { colors } = useTheme();
   const styles = useMemo(() => getStyles(colors), [colors]);
-  const { connectedDevice, isAudioStreaming } = useBluetooth();
+  const { connectedDevice } = useBluetooth();
+  const { micSource, piWsStatus } = useAudioSource();
   const { downloadedModels } = useDownload();
+  const isPiMicConnected = micSource === 'pi_ws' && piWsStatus === 'connected';
   const [activeModel, setActiveModel] = useState('');
   const [isRemote, setIsRemote] = useState(false);
   const [remoteType, setRemoteType] = useState<'api' | 'local'>('local');
@@ -162,7 +165,7 @@ export default function Index() {
           <Text style={styles.connStatusText} numberOfLines={1}>
             {connectedDevice ? connectedDevice.name : 'No device connected'}
           </Text>
-          {isAudioStreaming && <View style={[styles.connStatusDot, { backgroundColor: colors.success, marginLeft: 8 }]} />}
+          {isPiMicConnected && <View style={[styles.connStatusDot, { backgroundColor: colors.orange, marginLeft: 8 }]} />}
           <Text style={styles.connSettingsLink}>Manage</Text>
         </Pressable>
         

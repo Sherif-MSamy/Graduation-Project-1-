@@ -6,8 +6,8 @@ Captures stereo audio from 2× INMP441 microphones, runs:
   DOA estimation (SRP-PHAT) → delay-and-sum beamforming → noise
   reduction (Wiener filter, or the MMSE-LSA enhancer when
   USE_IMPROVED_NOISE_REDUCER is enabled in config.py)
-and streams the processed 16 kHz mono PCM16 audio to the EchoVision
-phone app over Bluetooth Classic RFCOMM.
+and streams the processed 16 kHz mono PCM16 audio to the
+Deaf-Mute-Assistance-Device phone app over WebSocket (WiFi, raw binary frames).
 
 Start manually:
   python3 main.py
@@ -40,7 +40,7 @@ if USE_IMPROVED_NOISE_REDUCER:
     from noise_reducer_improved import WienerFilter   # MMSE-LSA speech enhancer
 else:
     from noise_reducer          import WienerFilter   # original Wiener filter
-from bluetooth_streamer import BluetoothStreamServer
+from websocket_streamer import WebSocketStreamServer
 
 logging.basicConfig(
     level    = getattr(logging, LOG_LEVEL, logging.INFO),
@@ -66,7 +66,7 @@ class SmartGlassesPipeline:
         self.doa      = SRPPHATProcessor()
         self.bf       = DelayAndSumBeamformer()
         self.nr       = WienerFilter()
-        self.server   = BluetoothStreamServer()
+        self.server   = WebSocketStreamServer()
         self._running = False
 
         self._doa_l: list[np.ndarray] = []
@@ -140,11 +140,11 @@ class SmartGlassesPipeline:
         print("  ╔══════════════════════════════════════════════════╗")
         print("  ║       Smart Glasses — Audio Stream Server        ║")
         print("  ╠══════════════════════════════════════════════════╣")
-        print(f"  ║  Transport : Bluetooth RFCOMM                    ║")
+        print(f"  ║  Transport : WebSocket (raw PCM16 binary)         ║")
         print(f"  ║  {stream_info:<48} ║")
         print("  ║                                                  ║")
-        print("  ║  Pair the EchoVision phone app to receive audio  ║")
-        print("  ║  (16 kHz mono PCM16)                             ║")
+        print("  ║  Connect the Deaf-Mute-Assistance-Device app to   ║")
+        print("  ║  audio via WebSocket (16 kHz mono PCM16)          ║")
         print("  ╚══════════════════════════════════════════════════╝")
         print()
 

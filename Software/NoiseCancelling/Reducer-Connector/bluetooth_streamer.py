@@ -1,8 +1,8 @@
 """
 bluetooth_streamer.py — Bluetooth RFCOMM Audio Stream Server (stdlib)
 ====================================================================
-Streams processed mono PCM16 audio to the EchoVision phone app over
-Bluetooth Classic RFCOMM, using ONLY the Python standard library
+Streams processed mono PCM16 audio to the Deaf-Mute-Assistance-Device
+phone app over Bluetooth Classic RFCOMM, using ONLY the Python standard library
 (the `socket` module with AF_BLUETOOTH / BTPROTO_RFCOMM).  There is NO
 pybluez / pybluez2 dependency, so this works on Python 3.13 with no
 C-extension to compile.
