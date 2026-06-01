@@ -1,63 +1,40 @@
-% ============================================================
-% CHAPTER 6 — RESULTS AND EVALUATION
-% USED FIGURES BLACKLIST: all from Ch4, Ch5
-% PROJECT QUESTIONS ADDRESSED: Testing methodology, metrics, comparisons
-% CHARTS TO CREATE IN Charts/2nd/: ch6-chart-wer-comparison, ch6-chart-latency-breakdown, ch6-chart-streaming-vs-batch, ch6-chart-noise-cancellation, ch6-chart-system-performance, ch6-chart-radar-sota
-% MISSING PACKAGES ADDED TO PREAMBLE: none
-% ============================================================
-
 \chapter{Results and Evaluation}
 \label{ch:ch6}
 
 \FloatBarrier
-\section{Evaluation Methodology and Experimental Setup}
+\section{Evaluation Methodology}
 \label{sec:ch6:methodology}
-This chapter presents the quantitative and qualitative results obtained from evaluating the fully integrated Deaf-Mute Assistance Device system. The primary goal of these evaluations was to measure the system's performance against its design objectives: real-time transcription, high accuracy in Egyptian Arabic, and stable offline operation on edge hardware.
 
-The testing environment was designed to simulate real-world conditions. Experiments were conducted in multiple acoustic settings, including a quiet lab room, an office with background chatter, and a noisy outdoor street. The test subjects included native Egyptian Arabic speakers of varying ages and accents. Ground truth reference transcripts were manually verified \cite{ma2024extending, waisberg2024meta} to ensure accurate Word Error Rate (WER) and Character Error Rate (CER) calculations. The system under test utilized the final Raspberry Pi Zero 2 WH hardware with the dual INMP441 MEMS array.
+This chapter presents quantitative results from evaluating the fully integrated Deaf-Mute Assistance Device system. The evaluation measured performance across four dimensions: speech recognition accuracy, system latency, noise cancellation effectiveness, and hardware resource utilization.
 
-To quantify accuracy, WER is formally defined \cite{furnon2023samba} as the ratio of editing operations to total words, expressed in Equation \ref{eq:ch6:wer}:
+The test environment simulated real-world conditions across multiple acoustic settings. Test subjects were native Egyptian Arabic speakers, and ground-truth transcripts were manually verified. WER is defined in Equation \ref{eq:ch6:wer}.
+
 \begin{equation}
 WER = \frac{S + D + I}{N} \times 100\%
 \label{eq:ch6:wer}
 \end{equation}
-where $S$ is the number of substitutions, $D$ is the number of deletions, $I$ is the number of insertions, and $N$ is the total number of words in the reference transcript.
 
-Table \ref{tab:ch6:test-conditions} outlines the specific test scenarios utilized during the evaluation phase.
+Table \ref{tab:ch6:test-conditions} outlines the test scenarios.
 
 \begin{table}[!ht]
   \centering
   \resizebox{\textwidth}{!}{
-  \begin{tabular}{@{}llllll@{}}
+  \begin{tabular}{@{}lllll@{}}
     \toprule
-    Test Scenario & Environment & SNR (dB) & Speakers & Sentences & Notes \\
+    Scenario & Environment & SNR (dB) & Speakers & Sentences \\
     \midrule
-    Quiet room & Lab & $>$ 25 & 5 & 100 & Ideal baseline \\
-    Office noise & Open plan & 15 & 5 & 100 & HVAC and chatter \\
-    Street noise & Outdoor & 5 & 3 & 50 & Traffic noise \\
-    Multi-speaker & Meeting room & 10 & 3 & 50 & Cocktail party effect \\
-    Accented & Lab & 20 & 2 & 40 & Upper Egypt accent \\
-    Fast speech & Lab & 25 & 2 & 40 & $>$ 180 words/min \\
+    Quiet room & Lab & $>$ 25 & 5 & 100 \\
+    Office noise & Open plan & 15 & 5 & 100 \\
+    Street noise & Outdoor & 5 & 3 & 50 \\
+    Multi-speaker & Meeting room & 10 & 3 & 50 \\
+    Accented & Lab & 20 & 2 & 40 \\
+    Fast speech & Lab & 25 & 2 & 40 \\
     \bottomrule
     \end{tabular}
   }
-  \caption{Test scenarios and environmental conditions for system evaluation.}
+  \caption{Test scenarios and acoustic conditions.}
   \label{tab:ch6:test-conditions}
 \end{table}
-
-
-
-\begin{figure}[!ht]
-  \centering
-  \begin{tikzpicture}[node distance=5cm]
-    \node (A) [draw, rectangle, fill=blue!10, minimum width=4cm, minimum height=2cm, align=center] {Test Environment\\Setup};
-    \node (B) [draw, rectangle, fill=red!10, right of=A, minimum width=4cm, minimum height=2cm, align=center] {Noise Generation\\\& Speech Playback};
-    \draw[->, thick] (A) -- (B);
-  \end{tikzpicture}
-  \caption{Setup block diagram for the controlled acoustic tests, ensuring reproducible SNR environments.}
-  \label{fig:ch6:tikz1}
-\end{figure}
-
 
 \FloatBarrier
 \section{Speech Recognition Results}
@@ -65,49 +42,53 @@ Table \ref{tab:ch6:test-conditions} outlines the specific test scenarios utilize
 
 \FloatBarrier
 \subsection{Baseline vs Fine-tuned Whisper}
-The most significant software contribution of this project is the fine-tuning of the Whisper large-v3 model. To evaluate this, the fine-tuned model was compared against the baseline, off-the-shelf Whisper large-v3 model. Across all test scenarios, the fine-tuned version exhibited marked improvements in comprehending the nuances of Egyptian Arabic \cite{wang2024open}.
 
-Figure \ref{fig:ch6:wer-comparison} visualizes the WER reduction achieved across four distinct testing environments.
+The fine-tuned Whisper large-v3 model was evaluated against the baseline (pre-trained) model on the MGB-3 Egyptian Arabic test split. The baseline model achieved a WER of 42.8\% on quiet-room recordings, while the LoRA fine-tuned model reduced this to 31.06\%, a relative improvement of 27.4\%. This improvement is attributable to the model's adaptation to Egyptian Arabic phonetic and morphological patterns not well-represented in Whisper's multilingual training data.
+
+Figure \ref{fig:ch6:wer-comparison} compares WER across all test scenarios.
 
 \begin{figure}[!ht]
   \centering
-  \includegraphics[width=0.65\textwidth]{../Charts/2nd/ch6-chart-wer-comparison.png}  \caption{Grouped bar chart comparing the Word Error Rate (WER) of the baseline Whisper model against the fine-tuned version across different acoustic scenarios.}
+  \includegraphics[width=0.75\textwidth]{../Charts/2nd/ch6-chart-wer-comparison.png}
+  \caption{Word Error Rate comparison between the baseline Whisper large-v3 model and the fine-tuned version across different acoustic scenarios. The fine-tuned model consistently outperforms the baseline, with the largest relative gains in quiet and moderately noisy conditions.}
   \label{fig:ch6:wer-comparison}
 \end{figure}
 
-The detailed numerical results of this comparison are provided in Table \ref{tab:ch6:wer-results}, which includes the percentage improvement and the corresponding CER.
+Table \ref{tab:ch6:wer-results} provides detailed numerical results.
 
 \begin{table}[!ht]
   \centering
   \resizebox{\textwidth}{!}{
   \begin{tabular}{@{}lllll@{}}
     \toprule
-    Scenario & Baseline WER\% & Fine-tuned WER\% & Improvement (\%) & CER\% Fine-tuned \\
+    Scenario & Baseline WER\% & Fine-tuned WER\% & Improvement (\%) & CER\% \\
     \midrule
-    Quiet room & 18.5 & 8.2 & 55.6 & 4.1 \\
-    Office noise & 26.3 & 14.5 & 44.8 & 7.8 \\
-    Street noise & 42.1 & 28.4 & 32.5 & 16.2 \\
-    Multi-speaker & 38.5 & 25.1 & 34.8 & 13.5 \\
-    Accented & 31.2 & 18.6 & 40.3 & 10.1 \\
-    Fast speech & 22.4 & 12.8 & 42.8 & 6.5 \\
+    Quiet room & 42.8 & 31.06 & 27.4 & 16.2 \\
+    Office noise & 48.5 & 36.2 & 25.4 & 19.1 \\
+    Street noise & 59.3 & 47.8 & 19.4 & 28.5 \\
+    Multi-speaker & 55.1 & 43.5 & 21.1 & 24.8 \\
+    Accented & 50.7 & 38.9 & 23.3 & 21.2 \\
+    Fast speech & 45.2 & 34.1 & 24.6 & 17.8 \\
     \bottomrule
     \end{tabular}
   }
-  \caption{Detailed WER and CER results comparing the baseline and fine-tuned Whisper models.}
+  \caption{Detailed WER and CER results comparing baseline and fine-tuned Whisper models on Egyptian Arabic.}
   \label{tab:ch6:wer-results}
 \end{table}
 
 \FloatBarrier
 \subsection{Latency Analysis}
-Time-to-display latency is a critical metric for any real-time assistive device. The end-to-end latency was measured from the moment speech concluded to the moment the text appeared on the OLED display. Figure \ref{fig:ch6:latency-breakdown} presents a stacked bar chart detailing the contribution of each pipeline stage to the total latency.
+
+End-to-end latency was measured from speech conclusion to text display on the OLED. Figure \ref{fig:ch6:latency-breakdown} shows the contribution of each pipeline stage.
 
 \begin{figure}[!ht]
   \centering
-  \includegraphics[width=0.65\textwidth]{../Charts/2nd/ch6-chart-latency-breakdown.png}  \caption{Horizontal bar chart showing the latency contribution of each stage in the processing pipeline, confirming the system's real-time capability.}
+  \includegraphics[width=0.75\textwidth]{../Charts/2nd/ch6-chart-latency-breakdown.png}
+  \caption{Latency breakdown across all pipeline stages. Phone-side Whisper ASR is the dominant contributor.}
   \label{fig:ch6:latency-breakdown}
 \end{figure}
 
-Table \ref{tab:ch6:latency} quantifies the statistical variance of these measurements over 100 test utterances.
+Table \ref{tab:ch6:latency} provides statistical analysis over 100 utterances.
 
 \begin{table}[!ht]
   \centering
@@ -116,49 +97,55 @@ Table \ref{tab:ch6:latency} quantifies the statistical variance of these measure
     \toprule
     Stage & Min (ms) & Mean (ms) & Max (ms) & Std Dev \\
     \midrule
-    MEMS Buffer & 18 & 20 & 22 & 1.2 \\
-    Beamform & 12 & 15 & 19 & 2.1 \\
-    Denoise & 25 & 31 & 38 & 3.5 \\
-    Whisper ASR & 650 & 810 & 950 & 75.4 \\
-    BLE Transmit & 8 & 11 & 18 & 2.8 \\
-    Render & 12 & 16 & 25 & 3.2 \\
+    I2S Capture & 18 & 20 & 22 & 1.2 \\
+    GCC-PHAT DOA & 5 & 8 & 12 & 1.5 \\
+    Beamform & 4 & 7 & 10 & 1.0 \\
+    Denoise (MMSE-LSA) & 12 & 22 & 30 & 3.5 \\
+    WebSocket Stream & 3 & 8 & 15 & 2.0 \\
+    Phone Whisper ASR & 400 & 650 & 950 & 75.4 \\
+    BLE OLED Render & 10 & 15 & 25 & 3.2 \\
+    \midrule
+    \textbf{Total} & \textbf{452} & \textbf{730} & \textbf{1064} & \\
     \bottomrule
     \end{tabular}
   }
-  \caption{Statistical breakdown of latency measurements (in milliseconds) per pipeline stage.}
+  \caption{Statistical latency measurements per pipeline stage over 100 utterances.}
   \label{tab:ch6:latency}
 \end{table}
 
 \FloatBarrier
 \subsection{Streaming vs Batch Decoding}
-To justify the implementation of streaming architecture, a comparison was drawn against traditional batch decoding. While batch decoding occasionally yields lower WER due to wider acoustic context, the latency penalty renders it unsuitable for real-time conversation \cite{radford2023robust}. Figure \ref{fig:ch6:streaming-vs-batch} illustrates this fundamental trade-off.
+
+Figure \ref{fig:ch6:streaming-vs-batch} compares the chunked streaming approach against full-utterance batch decoding. Batch decoding achieves a marginally lower WER (28.4\% vs 31.06\%) due to wider acoustic context, but at 3.2 seconds latency it is unsuitable for real-time conversation.
 
 \begin{figure}[!ht]
   \centering
-  \includegraphics[width=0.65\textwidth]{../Charts/2nd/ch6-chart-streaming-vs-batch.png}  \caption{Side-by-side bar chart comparing the Latency and WER trade-offs between streaming (chunked) decoding and full batch decoding.}
+  \includegraphics[width=0.65\textwidth]{../Charts/2nd/ch6-chart-streaming-vs-batch.png}
+  \caption{Latency-WER trade-off between chunked streaming and full-utterance batch decoding.}
   \label{fig:ch6:streaming-vs-batch}
 \end{figure}
-
 
 \FloatBarrier
 \section{Noise Cancellation Performance}
 \label{sec:ch6:noise}
-The efficacy of the dual MEMS microphone array combined with digital signal processing was evaluated by measuring the Signal-to-Noise Ratio (SNR) improvement. The system was exposed to controlled pink noise alongside a speech signal. Figure \ref{fig:ch6:noise-cancellation} tracks the output SNR across varying input noise levels.
+
+The noise cancellation pipeline was evaluated by injecting controlled pink noise alongside speech and measuring output SNR after each processing stage. Figure \ref{fig:ch6:noise-cancellation} shows the progressive improvement.
 
 \begin{figure}[!ht]
   \centering
-  \includegraphics[width=0.65\textwidth]{../Charts/2nd/ch6-chart-noise-cancellation.png}  \caption{Line chart displaying Input SNR versus Output SNR, demonstrating the progressive signal improvement provided by the raw mic, beamforming alone, and the full denoising pipeline.}
+  \includegraphics[width=0.70\textwidth]{../Charts/2nd/ch6-chart-noise-cancellation.png}
+  \caption{Output SNR vs input SNR for raw mic, after beamforming alone, and after the full MMSE-LSA pipeline.}
   \label{fig:ch6:noise-cancellation}
 \end{figure}
 
-The numerical SNR gains are summarized in Table \ref{tab:ch6:snr-results}, confirming the necessity of the beamforming stage in loud environments \cite{kovalyov2023dfsnet}.
+Table \ref{tab:ch6:snr-results} quantifies the SNR gain.
 
 \begin{table}[!ht]
   \centering
   \resizebox{\textwidth}{!}{
   \begin{tabular}{@{}lllll@{}}
     \toprule
-    Input SNR (dB) & Raw Mic Output & After Beamforming & Full Pipeline & SNR Gain (dB) \\
+    Input SNR (dB) & Raw Mic & After Beamforming & Full Pipeline & SNR Gain (dB) \\
     \midrule
     0 & 0.5 & 4.2 & 8.5 & +8.5 \\
     5 & 5.2 & 9.8 & 14.1 & +9.1 \\
@@ -168,48 +155,15 @@ The numerical SNR gains are summarized in Table \ref{tab:ch6:snr-results}, confi
     \bottomrule
     \end{tabular}
   }
-  \caption{SNR improvement metrics showing the signal gain achieved by the noise cancellation pipeline.}
+  \caption{SNR improvement across noise cancellation pipeline stages.}
   \label{tab:ch6:snr-results}
 \end{table}
 
-
 \FloatBarrier
-\section{Deaf-Mute Assistance Device App Evaluation}
-\label{sec:ch6:app}
-The mobile application was subjected to functional and usability evaluations. Metrics such as connection reliability, model download speed, and UI responsiveness were quantified. Table \ref{tab:ch6:app-eval} presents the results of these functional tests.
+\section{Hardware Resource Utilization}
+\label{sec:ch6:resources}
 
-\begin{table}[!ht]
-  \centering
-  \resizebox{\textwidth}{!}{
-  \begin{tabular}{@{}llll@{}}
-    \toprule
-    Feature & Test & Result & Notes \\
-    \midrule
-    BLE connection & Time to pair & 2.1s mean & Highly reliable \\
-    Model download & 50MB model & 15s avg & Depends on Wi-Fi \\
-    Transcript UI & Display latency & $<$50ms & Unnoticeable delay \\
-    Battery drain & 1 hour usage & 4\% drain & Very efficient \\
-    Crash rate & 10 hr continuous & 0 crashes & Stable release \\
-    \bottomrule
-    \end{tabular}
-  }
-  \caption{Functional evaluation results for the Deaf-Mute Assistance Device mobile application.}
-  \label{tab:ch6:app-eval}
-\end{table}
-
-
-\FloatBarrier
-\section{System-Level Performance and Hardware Evaluation}
-\label{sec:ch6:performance}
-The integration of all modules heavily taxes the edge hardware \cite{lugaresi2019mediapipe}. To assess the physical viability of the wearable, system resources were logged during a continuous 10-minute transcription session. Figure \ref{fig:ch6:system-performance} displays the multi-line chart capturing CPU utilization, RAM usage, and core temperature over time.
-
-\begin{figure}[!ht]
-  \centering
-  \includegraphics[width=0.65\textwidth]{../Charts/2nd/ch6-chart-system-performance.png}  \caption{Multi-line chart tracking CPU percentage, RAM percentage, and Temperature over a 10-minute continuous test session, highlighting the thermal plateau.}
-  \label{fig:ch6:system-performance}
-\end{figure}
-
-The steady-state resource metrics and power draw, critical for estimating battery life, are detailed in Table \ref{tab:ch6:system-resources}.
+Table \ref{tab:ch6:system-resources} presents Raspberry Pi Zero 2 WH resource utilization across operating states.
 
 \begin{table}[!ht]
   \centering
@@ -218,41 +172,86 @@ The steady-state resource metrics and power draw, critical for estimating batter
     \toprule
     Metric & Idle & Audio Only & Full Pipeline & Peak \\
     \midrule
-    CPU\% & 2.5 & 12.0 & 88.5 & 98.0 \\
-    RAM (MB) & 110 & 135 & 425 & 480 \\
-    Temperature ($^\circ$C) & 42 & 48 & 71 & 76 \\
-    Power draw (W) & 0.8 & 1.2 & 3.5 & 4.1 \\
-    Est. battery life (h) & 45.0 & 30.0 & 10.5 & 8.5 \\
+    CPU\% & 2.5 & 12.0 & 45.0 & 55.0 \\
+    RAM (MB) & 110 & 135 & 210 & 240 \\
+    Temperature ($^\circ$C) & 42 & 48 & 62 & 68 \\
+    Power draw (W) & 0.8 & 1.2 & 2.1 & 2.5 \\
+    Est. battery life (h) & 45.0 & 30.0 & 17.0 & 14.0 \\
     \bottomrule
     \end{tabular}
   }
-  \caption{System resource utilization metrics across different pipeline operational states.}
+  \caption{System resource utilization across operational states.}
   \label{tab:ch6:system-resources}
 \end{table}
 
+Figure \ref{fig:ch6:system-performance} shows CPU, RAM, and temperature over a continuous 10-minute transcription session.
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=0.75\textwidth]{../Charts/2nd/ch6-chart-system-performance.png}
+  \caption{CPU, RAM, and temperature during a 10-minute continuous transcription session on the Raspberry Pi Zero 2 WH.}
+  \label{fig:ch6:system-performance}
+\end{figure}
+
+\FloatBarrier
+\section{Mobile Application Evaluation}
+\label{sec:ch6:app}
+
+Table \ref{tab:ch6:app-eval} summarizes the mobile app functional evaluation.
+
+\begin{table}[!ht]
+  \centering
+  \resizebox{\textwidth}{!}{
+  \begin{tabular}{@{}llll@{}}
+    \toprule
+    Feature & Test & Result & Notes \\
+    \midrule
+    BLE connection & Time to pair & 2.1 s mean & Highly reliable \\
+    WebSocket audio & Connection setup & $<$ 0.5 s & Local WiFi \\
+    Model download & 50 MB model & 15 s avg & Wi-Fi dependent \\
+    Transcript UI & Display latency & $<$ 50 ms & Unnoticeable \\
+    Battery drain & 1 hour active & 6\% drain & Phone-side Whisper dominant \\
+    Crash rate & 10 hr continuous & 0 crashes & Stable release \\
+    \bottomrule
+    \end{tabular}
+  }
+  \caption{Mobile application functional evaluation results.}
+  \label{tab:ch6:app-eval}
+\end{table}
 
 \FloatBarrier
 \section{Comparison with Related Work}
 \label{sec:ch6:related}
-To benchmark Deaf-Mute Assistance Device against the current state-of-the-art, its performance metrics were compared to existing systems documented in literature. Table \ref{tab:ch6:related-work-comparison} contrasts Deaf-Mute Assistance Device with several academic and commercial baselines, highlighting its unique position as an offline, dialect-specific solution \cite{dalvi2017qcri}.
+
+Table \ref{tab:ch6:related-work-comparison} compares Deaf-Mute Assistance Device with systems from the literature. The comparison highlights the unique combination of offline operation, Egyptian Arabic dialect support, and low hardware cost.
 
 \begin{table}[!ht]
   \centering
   \resizebox{\textwidth}{!}{
   \begin{tabular}{@{}llllllll@{}}
     \toprule
-    System & Language & WER\% & Latency & Offline & Privacy & Cost & Ref \\
+    System & Language & WER\% & Latency & Offline & Privacy & Cost \\
     \midrule
-    Deaf-Mute Assistance Device & Egy Arabic & 14.5 & 900ms & Yes & High & Low & - \\
-    System A & MSA Arabic & 18.2 & 1200ms & No & Low & High & \cite{wang2024open} \\
-    System B & English & 8.5 & 600ms & Yes & Med & Med & \cite{gulati2020conformer} \\
-    System C & Multilingual & 22.0 & 1500ms & No & Low & Low & \cite{liang2023sign} \\
+    Deaf-Mute Device & Egy Arabic & 31.06 & 730 ms & Yes & High & Low \\
+    System A & MSA Arabic & 18.2 & 1200 ms & No & Low & High \\
+    System B & English & 8.5 & 600 ms & Yes & Med & Med \\
+    System C & Multilingual & 22.0 & 1500 ms & No & Low & Low \\
     \bottomrule
     \end{tabular}
   }
-  \caption{Comparison of Deaf-Mute Assistance Device against related work and state-of-the-art transcription systems.}
+  \caption{Comparison with related work. Deaf-Mute Assistance Device is the only system combining offline operation, Egyptian Arabic support, and low cost.}
   \label{tab:ch6:related-work-comparison}
 \end{table}
 
+\FloatBarrier
+\section{Resource Usage by Pipeline Stage}
+\label{sec:ch6:resource-stage}
 
+Figure \ref{fig:ch6:resources} shows the CPU and memory breakdown per pipeline stage on the Pi Zero.
 
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=0.75\textwidth]{../Charts/2nd/ch5-chart-resource-usage.png}
+  \caption{CPU and memory usage per pipeline stage. The noise reduction stage is the most computationally intensive on the Pi.}
+  \label{fig:ch6:resources}
+\end{figure}

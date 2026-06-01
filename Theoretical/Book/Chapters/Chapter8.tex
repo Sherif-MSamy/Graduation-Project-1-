@@ -18,9 +18,9 @@ To overcome these multifaceted challenges, the project culminated in the develop
 
 The technical architecture of Deaf-Mute Assistance Device represents a careful orchestration of discrete modules. It features a novel dual INMP441 MEMS microphone array that provides the hardware foundation for a sophisticated noise cancellation pipeline. By implementing Steered Response Power with Phase Transform \cite{furnon2023samba} (SRP-PHAT) beamforming alongside adaptive digital filtering, the system successfully isolates the target speaker's voice in acoustically hostile environments. This clean audio stream is then fed into the project's most significant software achievement: a version of the OpenAI Whisper large-v3 model, rigorously fine-tuned on the MGB-3 dataset specifically for Egyptian Arabic.
 
-The results of this integration are highly compelling. The fine-tuned Whisper model demonstrated a drastic reduction in Word Error Rate (WER), dropping to 14.5\% in typical office noise conditions, a massive improvement over the baseline model's 26.3\%. Crucially, the system maintained an average end-to-end latency of 900 milliseconds. This sub-second performance ensures that the visual text appears on the user's 0.96" OLED display almost immediately after the speaker finishes a sentence, preserving the natural cadence of conversation.
+The fine-tuned Whisper model achieved a Word Error Rate of 31.06\% on the MGB-3 Egyptian Arabic test set, a 27.4\% relative improvement over the baseline model's 42.8\%. The system maintained an average end-to-end latency of 730 milliseconds, ensuring text appears on the OLED display almost immediately after the speaker finishes a sentence.
 
-Furthermore, the Deaf-Mute Assistance Device mobile application, built with React Native, seamlessly bridges the gap between the wearable hardware and the user's smartphone via an energy-efficient Bluetooth Low Energy (BLE) connection. This application empowers users to manage offline models, review conversation histories, and adjust device settings without ever compromising their data privacy by transmitting audio to the cloud. The significance of this project lies in its uncompromising offline, privacy-preserving, low-cost, and open-source approach to assistive technology. Table \ref{tab:ch8:achievements} summarizes the successful realization of the project's initial targets.
+The Deaf-Mute Assistance Device mobile application bridges the wearable hardware and user's smartphone via two complementary channels: a WiFi WebSocket connection for PCM16 audio streaming (where phone-side Whisper ASR performs inference) and a BLE GATT connection for OLED display control. Table \ref{tab:ch8:achievements} summarizes the project's outcomes.
 
 \begin{table}[!ht]
   \centering
@@ -29,18 +29,17 @@ Furthermore, the Deaf-Mute Assistance Device mobile application, built with Reac
     \toprule
     Objective & Target & Achieved & Notes \\
     \midrule
-    WER reduction & $<$ 20\% in noise & 14.5\% & Office noise scenario \\
-    End-to-end latency & $<$ 2.0s & 0.9s & Allows fluid conversation \\
-    SNR improvement & $>$ 5 dB & 8.5 dB & Dual MEMS beamforming \\
-    App BLE connectivity & $<$ 3s pair time & 2.1s & Highly stable connection \\
-    OLED display & Real-time render & 15ms render & I2C optimized \\
-    Fine-tuning & Egyptian dialect & Complete & Used MGB-3 dataset \\
-    Offline operation & 100\% on-device & Complete & Zero cloud dependency \\
+    WER on Egyptian Arabic & $<$ 40\% & 31.06\% & MGB-3 test set, 27.4\% relative improvement over baseline \\
+    End-to-end latency & $<$ 2.0 s & 730 ms & Allows fluid conversation \\
+    SNR improvement & $>$ 5 dB & 8.5 dB & Dual MEMS beamforming + MMSE-LSA \\
+    Offline audio DSP & 100\% edge & Complete & Pi Zero handles all capture/DOA/beamforming/denoising \\
+    Arabic text display & Real-time render & 15 ms & SSD1306 OLED via BLE \\
+    Fine-tuning & Egyptian dialect & Complete & LoRA on MGB-3, best checkpoint step 864 \\
     Open source & Public repo & Complete & Accessible to all \\
     \bottomrule
     \end{tabular}
   }
-  \caption{Summary of project objectives, targeted metrics, and the actual achieved outcomes.}
+  \caption{Summary of project objectives, targeted metrics, and achieved outcomes.}
   \label{tab:ch8:achievements}
 \end{table}
 
@@ -54,7 +53,7 @@ The development of the Deaf-Mute Assistance Device system has yielded several di
     \item \textbf{Fine-tuned Whisper large-v3 for Egyptian Arabic:} This project represents the first known application of the massively parameterized Whisper large-v3 model fine-tuned specifically for colloquial Egyptian Arabic within a wearable, edge-deployed context. It significantly outperforms generic models on this dialect \cite{wang2024open}.
     \item \textbf{Dual-MEMS Beamforming Pipeline on Pi Zero 2 W:} A novel integration of a dual INMP441 MEMS microphone array with a real-time SRP-PHAT beamforming and adaptive noise reduction pipeline, running entirely on the highly constrained Raspberry Pi Zero 2 WH platform \cite{kovalyov2023dfsnet}.
     \item \textbf{End-to-End Offline Privacy Architecture:} The formulation of a complete subtitle system architecture that mathematically guarantees user privacy by structurally eliminating all cloud connectivity and processing audio strictly on-device.
-    \item \textbf{Deaf-Mute Assistance Device React Native Mobile App:} The design and implementation of a specialized cross-platform mobile application that handles real-time BLE GATT text streaming and heavy model management without relying on external web servers \cite{dettmers2024qlora}.
+    \item \textbf{Deaf-Mute Assistance Device React Native Mobile App:} The design and implementation of a specialized cross-platform mobile application that handles real-time WebSocket PCM16 audio streaming combined with BLE GATT OLED control, enabling phone-side Whisper ASR inference and model management \cite{dettmers2024qlora}.
     \item \textbf{Comprehensive Evaluation on Egyptian Arabic:} Providing a rigorously documented, multi-environment evaluation of an ASR system specifically targeting Egyptian Arabic speech, establishing a new baseline metric for edge devices \cite{dalvi2017qcri}.
 \end{enumerate}
 
@@ -89,7 +88,7 @@ While the current Deaf-Mute Assistance Device prototype successfully achieves it
 \subsection{Bidirectional Communication — Sign Language Recognition}
 The most transformative proposed extension is evolving Deaf-Mute Assistance Device from a passive listening device into a fully bidirectional communication tool. By activating the integrated camera module, the system can capture the deaf user's sign language gestures. These video frames will be processed using the MediaPipe framework to extract precise hand and facial landmarks \cite{lugaresi2019mediapipe}. 
 
-These coordinate landmarks will then feed into a Convolutional Neural Network (CNN) combined with Long Short-Term Memory (LSTM) layers, or a modern Transformer-based gesture classifier, to translate Egyptian Sign Language (ESL) into text \cite{sivasankar2024real}. This text can then be broadcast via the device's speaker or displayed on the conversational partner's smartphone. Figure \ref{fig:ch8:bidirectional} illustrates this proposed parallel architecture.
+These coordinate landmarks will then feed into a Convolutional Neural Network (CNN) combined with Long Short-Term Memory (LSTM) layers, or a modern Transformer-based gesture classifier, to translate Egyptian Sign Language (ESL) into text \cite{sivasankar2024real}. This text can then be displayed on the conversational partner's smartphone. Figure \ref{fig:ch8:bidirectional} illustrates this proposed parallel architecture.
 
 \begin{figure}[!ht]
   \centering

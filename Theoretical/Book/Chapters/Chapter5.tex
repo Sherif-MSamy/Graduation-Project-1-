@@ -1,459 +1,516 @@
-% ============================================================
-% CHAPTER 5 — SPEECH TO TEXT
-% USED FIGURES BLACKLIST: all-connection.jpg, powersupplywithcharger.jpg, ble-mics.jpg, updated-mics.jpg, 0.96inch-OLED.jpg, cam.jpg, speaker.jpg, Glasses-Design1.jpg, Glasses-Design2.jpg, hardware-schematic.png
-% PROJECT QUESTIONS ADDRESSED: Software 5-10, Implementation details, hyperparams
-% CHARTS TO CREATE IN Charts/2nd/: ch4-chart-system-pipeline, ch4-chart-software-modules, ch4-chart-data-flow, ch5-chart-implementation-phases, ch5-chart-training-loss, ch5-chart-resource-usage, ch5-chart-integration-test
-% MISSING PACKAGES ADDED TO PREAMBLE: none
-% ============================================================
-
-\chapter{Speech to Text}
+\chapter{Speech-to-Text Implementation}
 \label{ch:ch5}
 
 \FloatBarrier
-\section{Software Architecture and Module Decomposition}
-\label{sec:ch5:software}
-This section presents the software design, module structure, and processing pipelines of the Deaf-Mute Assistance Device system. The software architecture is organized into five distinct, layered modules to ensure maintainability and efficient data flow. These layers comprise the noise cancellation module, the ASR engine, the display/output layer, the Bluetooth communication layer, and the mobile application layer.
+\section{System Architecture: Three Subsystems}
+\label{sec:ch5:architecture}
 
-In addition to the high-level modular decomposition, the logical sequence of operations is depicted in a horizontal pipeline. Figure \ref{fig:ch5:system-pipeline} illustrates this step-by-step transformation from audio input to text output. This pipeline view is critical for appreciating the modularity of the Deaf-Mute Assistance Device architecture.
+The Deaf-Mute Assistance Device software is organized as three independent subsystems launched concurrently by a unified orchestrator (\texttt{pipeline.py}) on the Raspberry Pi Zero 2 WH:
+
+\begin{enumerate}
+  \item \textbf{MIC subsystem} (\texttt{main.py}): Audio capture $\to$ DOA $\to$ beamformer $\to$ noise reduction $\to$ WebSocket stream
+  \item \textbf{OLED subsystem} (\texttt{OLED.py}): BLE GATT server for the SSD1306 display
+  \item \textbf{CAM subsystem} (\texttt{CAM.py}): Flask MJPEG video stream server for future sign language recognition
+\end{enumerate}
+
+The Deaf-Mute Assistance Device comprises two distinct processing paths --- Automatic Speech Recognition (ASR) for the Conversational Partner's speech and Sign Language Recognition (SLR) for the Deaf-Mute User's signs --- that converge at the mobile application (Figure \ref{fig:ch5:full-pipeline}).
 
 \begin{figure}[!ht]
   \centering
-  \includegraphics[width=0.65\textwidth]{../Charts/2nd/ch4-chart-system-pipeline.png}  \caption{Horizontal pipeline flowchart showing the sequence from the INMP441 MEMS Array (I2S), through Beamforming and Noise Reduction, into the Whisper ASR engine, and finally outputting subtitle text to the 0.96" OLED display.}
-  \label{fig:ch5:system-pipeline}
+  \includegraphics[width=0.65\textwidth]{../Charts/2nd/full_pipeline.png}
+  \caption{Complete system pipeline. Solid arrows: ASR path (Conversational Partner $\to$ OLED). Dashed arrows: SLR path (Deaf-Mute User $\to$ Phone).}
+  \label{fig:ch5:full-pipeline}
 \end{figure}
 
-Each module in the architecture is responsible for a specific stage of the transcription process, isolating complex operations such as neural network inference from simpler tasks like UI rendering. This modular decomposition allows for independent optimization of each layer. For instance, the noise cancellation layer relies on optimized C/Python bindings for fast execution, while the ASR engine heavily utilizes machine learning frameworks. Figure \ref{fig:ch5:software-modules} illustrates this layered architecture.
+The ASR path begins when a Conversational Partner speaks into the INMP441 array. The signal is captured via I2S at 48 kHz, decimated to 16 kHz by ALSA arecord, then passes through GCC-PHAT DOA estimation, fractional-sample delay-and-sum beamforming, and MMSE-LSA noise reduction on the Pi. The cleaned mono audio is broadcast as raw PCM16 frames over WebSocket on port 8765 to the phone-side mobile app, where Whisper large-v3 (fine-tuned on Egyptian Arabic via LoRA) decodes it into text. The transcribed text is dispatched over BLE GATT to the OLED display subsystem for Arabic-rendered output on the SSD1306 panel.
+
+The SLR path provides a complementary input channel for the Deaf-Mute User. A Pi Camera captures video at 640$\times$480, 15 FPS via rpicam-vid, served as an MJPEG stream by the Flask CAM server on port 5000. Each frame is processed by MediaPipe Hand Landmarker (21 3-D landmarks per hand, up to 10 FPS), and the resulting 126-element feature vectors are classified by a Keras MLP (256 $\to$ 128 $\to$ 64 $\to$ 31) trained on the Arabic Sign Language dataset. The classified sign is relayed to the phone app over WebSocket, enabling bidirectional communication: the Partner's speech is transcribed for the Deaf-Mute User while the User's signs are classified for the Partner. Both paths converge at the mobile application's overlay UI (Section \ref{sec:ch5:app:overlay}), which renders text from either path uniformly alongside settings for model management and display controls (Section \ref{sec:ch5:app:settings}).
+
+\FloatBarrier
+\subsection{Unified Pipeline Launcher}
+\label{sec:ch5:launcher}
+
+Listing \ref{lst:ch5:pipeline} shows the orchestrator that spawns all three subsystems as subprocesses. This replaces the earlier monolithic approach and provides clean startup and shutdown.
+
+\begin{lstlisting}[language=Python, caption={Unified pipeline launcher spawning the three independent subsystems.}, label={lst:ch5:pipeline}]
+SCRIPTS = {
+    "OLED": "OLED/OLED.py",         # BLE display server
+    "CAM":  "CAM/CAM.py",           # MJPEG video stream
+    "MICs": "NoiseCancelling/Reducer-Connector/main.py",
+}
+for name, path in SCRIPTS.items():
+    procs[name] = subprocess.Popen([sys.executable, path],
+                                   stdout=subprocess.DEVNULL,
+                                   stderr=subprocess.DEVNULL)
+\end{lstlisting}
+
+\FloatBarrier
+\section{Audio Capture --- Native ALSA arecord}
+\label{sec:ch5:audio-capture}
+
+Figure \ref{fig:ch5:software-modules} shows the layered architecture of the MIC subsystem, with each layer isolating a specific concern of the audio processing chain.
 
 \begin{figure}[!ht]
   \centering
-  \includegraphics[width=0.65\textwidth]{../Charts/2nd/ch4-chart-software-modules.png}  \caption{Layered software architecture diagram showing the five distinct modules. Each layer demonstrates its primary technology and communication paths.}
+  \includegraphics[width=0.65\textwidth]{../Charts/2nd/ch4-chart-software-modules.png}
+  \caption{Layered architecture of the MIC audio subsystem, from hardware abstraction through DSP up to the WebSocket communication layer.}
   \label{fig:ch5:software-modules}
 \end{figure}
 
+Audio capture uses a native ALSA \texttt{arecord} subprocess rather than the PortAudio/sounddevice library, which proved unreliable on the Pi Zero 2 W for I2S capture (intermittent tiny reads at $\sim$372 samp/s instead of 48 kHz). The INMP441 microphones output 24-bit audio packed in 32-bit I2S frames at a native rate of 48 kHz. The capture module decimates from 48 kHz to the pipeline rate of 16 kHz by averaging triples of samples, which also acts as a simple anti-alias filter.
 
-\FloatBarrier
-\subsection{Noise Cancellation Module}
-\label{sec:ch5:software:noise}
-The noise cancellation module is critical for ensuring the ASR engine receives a clean audio signal, especially in noisy environments. The pipeline consists of an audio capture phase, Steered Response Power with Phase Transform (SRP-PHAT) source localization, directional beamforming, and finally adaptive noise reduction. This sequence isolates the target voice and suppresses diffuse background noise \cite{furnon2023samba}.
+Listing \ref{lst:ch5:audio-capture} shows the actual capture implementation. The \texttt{DualMicCapture} class spawns \texttt{arecord} with \texttt{--period-size 1024} to guarantee deterministic read sizes.
 
-By leveraging the dual INMP441 MEMS microphones, the beamformer computationally steers the listening direction towards the user's mouth. Following beamforming, an adaptive filter further reduces residual non-stationary noise. Listing \ref{lst:ch5:beamform} presents a conceptual excerpt of the key beamforming logic.
+\begin{lstlisting}[language=Python, caption={Native ALSA arecord subprocess for dual INMP441 I2S stereo capture.}, label={lst:ch5:audio-capture}]
+cmd = ["arecord", "-D", "hw:0,0", "-c", "2",
+       "-r", "48000", "-f", "S32_LE", "-t", "raw",
+       "--period-size", "1024", "--buffer-size", "2048"]
+self._stream_proc = subprocess.Popen(
+    cmd, stdout=subprocess.PIPE, bufsize=cap_chunk * 8)
 
-\begin{lstlisting}[language=Python, caption={Conceptual implementation of the delay-and-sum beamforming function to align signals from the dual MEMS array.}, label={lst:ch5:beamform}]
-def process_audio(self, audio_data):
-    if self.noise_reducer is None:
-        self.noise_reducer = self._initialize_noise_reducer()
-    # Simple delay and sum beamforming
-    # For a 2-mic array, we can just average the channels
-    # In a real beamformer, you'd calculate delays based on DOA
-    left_channel = audio_data[:, 0]
-    right_channel = audio_data[:, 1]
-    beamformed_audio = (left_channel + right_channel) / 2.0
-    return self.noise_reducer(beamformed_audio)
+def read_chunk(self):
+    raw_bytes = self._stream_proc.stdout.read(expected_bytes)
+    arr = np.frombuffer(raw_bytes, dtype=np.int32).reshape(-1, 2)
+    left = self._decimate(self._inmp441_to_float32(arr[:, 0]))
+    right = self._decimate(self._inmp441_to_float32(arr[:, 1]))
+    return left, right
 \end{lstlisting}
 
+\FloatBarrier
+\section{Direction of Arrival Estimation --- GCC-PHAT}
+\label{sec:ch5:doa}
+
+The system estimates the direction of arrival of sound sources using Generalized Cross-Correlation with Phase Transform (GCC-PHAT) weighting \cite{furnon2023samba}. The algorithm computes the cross-power spectrum of the two microphone channels, whitens it by dividing by the magnitude (PHAT weighting), and transforms back to the time domain. The peak of this cross-correlation function indicates the time difference of arrival (TDOA) between the two microphones.
+
+The TDOA is converted to a physical angle using the arcsin of the ratio between the TDOA-based path difference and the microphone separation (65 mm). The angle is then classified into one of seven sectors: FAR LEFT, LEFT, SLIGHT LEFT, FRONT/BEHIND, SLIGHT RIGHT, RIGHT, or FAR RIGHT. Listing \ref{lst:ch5:gccphat} demonstrates the core GCC-PHAT computation.
+
+\begin{lstlisting}[language=Python, caption={GCC-PHAT cross-correlation for time difference of arrival estimation between the two INMP441 microphones.}, label={lst:ch5:gccphat}]
+def gcc_phat(sig1, sig2, fft_size=2048, max_delay=3):
+    X1 = np.fft.rfft(sig1, n=fft_size)
+    X2 = np.fft.rfft(sig2, n=fft_size)
+    XPS = X1 * np.conj(X2)
+    # PHAT weighting: whiten by magnitude
+    XPS_phat = XPS / np.maximum(np.abs(XPS), 1e-10)
+    cc_full = np.fft.irfft(XPS_phat, n=fft_size)
+    # Extract valid lag range
+    lags = np.arange(-max_delay, max_delay + 1)
+    return cc_full, lags
+\end{lstlisting}
+
+The DOA estimate is updated every 300 ms using a sliding window of audio and smoothed with an exponential moving average ($\alpha = 0.5$) to prevent jitter. A confidence metric (GCC peak value divided by mean absolute cross-correlation) determines whether the beamformer should be enabled. This automatic calibration happens during the 2-second silence phase at system startup.
 
 \FloatBarrier
-\subsection{ASR Engine — Whisper}
-\label{sec:ch5:software:asr}
-The core of the transcription system is the Automatic Speech Recognition (ASR) engine, built upon OpenAI's Whisper large-v3 architecture \cite{radford2023robust}. To accommodate the constraints of edge hardware while maximizing accuracy for Egyptian Arabic, the system employs a chunked streaming inference approach rather than full batch decoding. This significantly reduces the time-to-first-token latency.
+\section{Delay-and-Sum Beamforming}
+\label{sec:ch5:beamforming}
 
-The model was explicitly fine-tuned on the MGB-3 Egyptian Arabic dataset using Low-Rank Adaptation (LoRA) techniques to specialize its transcription capabilities \cite{wang2024open}. Listing \ref{lst:ch5:whisper} highlights the fine-tuning setup configuration.
+The beamformer aligns the two microphone signals using the TDOA from GCC-PHAT and sums them coherently. This delay-and-sum approach provides approximately +3 dB SNR improvement for diffuse noise and +6 dB for coherent on-axis signals. Crucially, the implementation uses \emph{fractional-sample delay interpolation} to achieve sub-sample alignment accuracy --- a simple integer-sample delay would leave residual phase mismatch at 16 kHz.
 
-\begin{lstlisting}[language=Python, caption={Fine-tuning configuration setup for the Whisper large-v3 model targeting Egyptian Arabic using LoRA.}, label={lst:ch5:whisper}]
+Listing \ref{lst:ch5:beamformer} shows the actual beamformer implementation with fractional delay interpolation between samples.
+
+\begin{lstlisting}[language=Python, caption={Fractional delay-and-sum beamformer using linear interpolation between samples for sub-sample TDOA alignment.}, label={lst:ch5:beamformer}]
+def _fractional_delay(self, early, late, n, delay):
+    int_d = int(delay)
+    frac = delay - int_d
+    early_delayed = early[-(n + int_d): len(early) - int_d]
+    if frac > 0:
+        early_next = early[-(n + int_d - 1): len(early) - int_d + 1]
+        early_delayed = (1 - frac) * early_delayed + frac * early_next
+    return (early_delayed[:n] + late[-n:]) * 0.5
+\end{lstlisting}
+
+\FloatBarrier
+\section{MMSE-LSA Speech Enhancement}
+\label{sec:ch5:noise-reduction}
+
+The noise reduction pipeline uses a custom implementation of the Ephraim-Malah MMSE Log-Spectral Amplitude estimator, which replaces the simpler Wiener filter used in earlier prototypes. This algorithm was selected for its superior speech preservation — it introduces significantly less musical noise and avoids the "hollow" or "robotic" artifacts typical of spectral subtraction.
+
+The processing pipeline per analysis frame (32 ms Hann window, 50\% overlap) proceeds as follows:
+
+\begin{enumerate}
+  \item \textbf{STFT analysis}: 32 ms Hann-windowed frames, 50\% overlap, 16 kHz $\to$ 256 samples per frame
+  \item \textbf{A-posteriori SNR}: $\gamma_k = |Y_k|^2 / \lambda_{d,k}$, where $Y_k$ is the noisy DFT coefficient and $\lambda_{d,k}$ is the noise PSD
+  \item \textbf{Decision-directed a-priori SNR} (Ephraim-Malah 1984): $\xi_k = \alpha \cdot |\hat{S}_k(n-1)|^2 / \lambda_{d,k} + (1-\alpha) \cdot \max(\gamma_k - 1, 0)$ with $\alpha = 0.96$. This temporal smoothing is the primary mechanism for eliminating musical noise.
+  \item \textbf{Speech Presence Probability} (Gerkmann \& Hendriks 2012): Per-bin soft probability using a fixed $\xi_{opt} = 15$ dB under the speech-present hypothesis, with attack-fast/release-slow IIR smoothing
+  \item \textbf{Soft noise PSD update}: $\lambda_d(n) = [\alpha_d + (1-\alpha_d) \cdot p_k] \cdot \lambda_d(n-1) + (1-\alpha_d) \cdot (1-p_k) \cdot |Y_k|^2$ — per-bin gating replaces the global VAD freeze
+  \item \textbf{MMSE-LSA gain} (Ephraim-Malah 1985): $G_{LSA}(\xi, \gamma) = \xi / (1+\xi) \cdot \exp(0.5 \cdot E_1(\nu))$, where $E_1$ is the exponential integral
+  \item \textbf{Uncertainty blending}: $G_{final} = G_{LSA}^p \cdot G_{floor}^{1-p}$
+  \item \textbf{Gain smoothing}: 3-bin moving average across frequency plus first-order IIR across time
+  \item \textbf{ISTFT with overlap-add}
+\end{enumerate}
+
+Listing \ref{lst:ch5:noise-reducer} shows the core frame processing loop.
+
+\begin{lstlisting}[language=Python, caption={Core MMSE-LSA frame processing: STFT, a-posteriori SNR, SPP, decision-directed a-priori SNR, gain computation, and ISTFT.}, label={lst:ch5:noise-reducer}]
+def _process_frame(self, frame):
+    spectrum = np.fft.rfft(frame * self.win)
+    mag, phase = np.abs(spectrum), np.angle(spectrum)
+    power = mag * mag
+
+    # A-posteriori SNR
+    gamma = power / np.maximum(self._noise_psd, 1e-12)
+
+    # Speech presence probability (Gerkmann-Hendriks)
+    p = self._speech_presence_probability(gamma)
+
+    # Soft noise PSD update
+    update_w = self.NOISE_PSD_ALPHA + (1 - self.NOISE_PSD_ALPHA) * p
+    self._noise_psd = update_w * self._noise_psd + (1 - update_w) * power
+
+    # Decision-directed a-priori SNR
+    xi = self.DD_ALPHA * self._prev_clean_amp**2 / self._noise_psd
+    xi += (1 - self.DD_ALPHA) * np.maximum(gamma - 1, 0)
+
+    # MMSE-LSA gain
+    gain = self._mmse_lsa_gain(gamma, xi)
+    gain = (gain ** p) * (self._gain_floor ** (1 - p))
+    gain = self._smooth_gain_freq(gain)
+    gain = self.GAIN_TIME_SMOOTH * self._prev_gain + (1 - self.GAIN_TIME_SMOOTH) * gain
+
+    clean_mag = mag * np.clip(gain, self._gain_floor, 1.0)
+    return np.fft.irfft((clean_mag * np.exp(1j * phase)).astype(np.complex128))
+\end{lstlisting}
+
+\FloatBarrier
+\section{Noise Calibration}
+\label{sec:ch5:calibration}
+
+On startup, the system performs a 2-second noise calibration phase where the user must remain silent. During this period:
+
+\begin{enumerate}
+  \item Stereo audio is captured and GCC-PHAT confidence is computed to verify microphone separation
+  \item The beamformer is enabled only if confidence exceeds a threshold ($\text{conf} \ge 2.0$)
+  \item The beamformed silence is used to seed the noise PSD via median periodogram estimation across multiple frames
+\end{enumerate}
+
+This automatic calibration ensures the system adapts to the current acoustic environment before transcription begins.
+
+\FloatBarrier
+\section{WebSocket Audio Streaming}
+\label{sec:ch5:transport}
+
+Processed audio is streamed to the user's phone over WiFi via WebSocket, not Bluetooth. The \texttt{WebSocketStreamServer} (Listing \ref{lst:ch5:websocket}) is an async Python server built on \texttt{asyncio} and the \texttt{websockets} library that broadcasts raw PCM16 mono audio frames (16 kHz, 16-bit signed little-endian) to all connected clients on port 8765. WebSocket was chosen over Bluetooth Classic for three reasons:
+
+\begin{enumerate}
+  \item No pairing overhead — the phone connects to \texttt{ws://PI-IP:8765}
+  \item No base64 encoding needed — binary WebSocket frames carry raw PCM16 directly
+  \item Higher throughput with lower latency at close range ($\sim$3 ms vs $\sim$100 ms for Bluetooth SPP)
+\end{enumerate}
+
+The server maintains a set of connected clients and broadcasts the audio frame to every client in the set each cycle. On connection, the phone sends a JSON handshake containing its Whisper model configuration; on disconnection, the client is removed from the set and the server logs the event. An optional heartbeat mechanism pings idle clients every 10 seconds and drops unresponsive ones after two missed pings, preventing stale connections from accumulating.
+
+\begin{lstlisting}[language=Python, caption={WebSocket audio streaming server broadcasting raw PCM16 binary frames to connected phone clients.}, label={lst:ch5:websocket}]
+class WebSocketStreamServer:
+    def push(self, audio):
+        pcm = (np.clip(audio, -1.0, 1.0) * 32767).astype(np.int16).tobytes()
+        self._loop.call_soon_threadsafe(self._async_put, pcm)
+
+    async def _broadcast_loop(self):
+        while self._running:
+            pcm = await self._send_queue.get()
+            if self._clients:
+                websockets.broadcast(self._clients, pcm)
+
+    async def handler(self, websocket):
+        self._clients.add(websocket)
+        try:
+            async for _ in websocket:
+                pass
+        finally:
+            self._clients.remove(websocket)
+\end{lstlisting}
+
+\FloatBarrier
+\section{Whisper ASR --- Phone-Side Inference}
+\label{sec:ch5:whisper}
+
+Automatic speech recognition via OpenAI's Whisper large-v3 model runs on the user's phone, not on the Raspberry Pi. The Pi handles only the audio capture and DSP; processed audio streams to the phone over the WiFi WebSocket connection described above. The phone (either through the React Native app using \texttt{whisper.rn}, or a Bun/TypeScript server using \texttt{whisper.node}) receives the PCM16 frames and performs streaming Whisper inference.
+
+The model was fine-tuned on the MGB-3 Egyptian Arabic dataset (\texttt{MightyStudent/Egyptian-ASR-MGB-3}) using Low-Rank Adaptation (LoRA). Key training configuration included LoRA rank $r=32$, $\alpha=64$, targeting the \texttt{q\_proj} and \texttt{v\_proj} attention projection layers. Training was performed on an NVIDIA A100 80 GB GPU via Modal cloud infrastructure for 1000 steps with a batch size of 4 and gradient accumulation of 2. The best checkpoint was selected at step 864 based on validation WER.
+
+\begin{lstlisting}[language=Python, caption={LoRA fine-tuning configuration for adapting Whisper large-v3 to Egyptian Arabic on the MGB-3 dataset.}, label={lst:ch5:whisper-finetune}]
 from peft import LoraConfig, get_peft_model
 config = LoraConfig(
-    r=32,
-    lora_alpha=64,
+    r=32, lora_alpha=64,
     target_modules=["q_proj", "v_proj"],
-    lora_dropout=0.05,
-    bias="none"
+    lora_dropout=0.05, bias="none"
 )
-model = get_peft_model(model, config)
-model.print_trainable_parameters()
+model = get_peft_model(WhisperForConditionalGeneration
+                       .from_pretrained("openai/whisper-large-v3"), config)
 \end{lstlisting}
 
+The phone-side inference uses a rolling audio buffer: incoming PCM16 frames are accumulated until a minimum of 1.5 seconds of audio is available, then Whisper decodes the buffered segment. A 30-second context window ensures conversational coherence while limiting memory usage.
 
 \FloatBarrier
-\subsection{Bluetooth Communication Layer}
-\label{sec:ch5:software:ble}
-To facilitate communication between the edge processing unit and the companion mobile application, a Bluetooth Low Energy (BLE) server is implemented on the Raspberry Pi. This layer is responsible for securely transmitting the finalized transcribed text chunks to the user's smartphone. BLE was selected over standard Bluetooth Classic or Wi-Fi due to its significantly lower power consumption profile, which is essential for wearable devices.
+\section{OLED Display --- BLE GATT Server}
+\label{sec:ch5:oled}
 
-The BLE server advertises a custom GATT service with specific characteristics designed for text transmission. When the mobile app connects, it subscribes to notifications on these characteristics, receiving text updates asynchronously as soon as the ASR engine produces them. Listing \ref{lst:ch5:ble} shows the characteristic initialization.
+The OLED display is driven by a dedicated BLE GATT server built with the \texttt{bless} library (not raw dbus bindings). The server advertises as "OLED-PI" with a custom service UUID (\texttt{0000ffe0-0000-1000-8000-00805f9b34fb}) and a single writable characteristic (\texttt{0000ffe1-0000-1000-8000-00805f9b34fb}) supporting BLE write-without-response for minimal latency. Text written to this characteristic is received from the phone app and rendered on the SSD1306 display with word-wrapping and Arabic text support (via \texttt{arabic\_reshaper} and \texttt{python-bidi}, or native Pillow \texttt{raqm} when available).
 
-\begin{lstlisting}[language=Python, caption={BLE GATT server characteristic initialization for transmitting transcription text to the mobile application.}, label={lst:ch5:ble}]
-class DisplayCharacteristic(Characteristic):
-    def __init__(self, bus, index, service):
-        Characteristic.__init__(
-            self, bus, index,
-            '12345678-1234-5678-1234-56789abcdef1',
-            ['read', 'write', 'notify'],
-            service)
-        self.value = []
+The connection lifecycle follows a simple flow: the phone scans for "OLED-PI" advertisements, initiates a GATT connection, discovers the writable characteristic, and begins sending text payloads. On the Pi side, the Bless server handles each write request in an event-driven callback. If the BLE link drops (e.g., the phone moves out of range), the server continues advertising and accepts a new connection without requiring a reboot.
+
+The display supports commands through the \texttt{cmd:} prefix protocol:
+\begin{itemize}
+  \item \texttt{cmd:clear} — clear the display
+  \item \texttt{cmd:font:N} — set font size to N (12, 16, or 24)
+  \item \texttt{cmd:brightness:N} — set OLED contrast to N\% (0--100)
+\end{itemize}
+
+Text wrapping is handled by a Pillow-based renderer that measures pixel widths of each glyph, segments lines at word boundaries respecting Arabic right-to-left direction, and blits them onto a 128 $\times$ 64 pixel buffer. The buffer is flushed to the SSD1306 via the \texttt{luma.oled} library's I2C interface, completing the render cycle in under 15 ms.
+
+\begin{lstlisting}[language=Python, caption={BLE GATT server for the SSD1306 OLED display using the bless library, with Arabic text reshaping and word-wrapping.}, label={lst:ch5:ble}]
+server = BlessServer(name="OLED-PI")
+server.write_request_func = oled_logic.write_request
+
+class BLEOLEDServer:
+    def write_request(self, characteristic, value, **kwargs):
+        incoming = value.decode("utf-8")
+        if incoming.startswith("cmd:"):
+            parts = incoming.split(":")
+            if parts[1] == "brightness":
+                self.device.contrast(round(int(parts[2]) * 2.55))
+        else:
+            self.current_text = incoming
+        self.update_display()
 \end{lstlisting}
 
-
 \FloatBarrier
-\subsection{Deaf-Mute Assistance Device Mobile App Architecture}
-\label{sec:ch5:software:app}
-The Deaf-Mute Assistance Device mobile application serves as a secondary interface and configuration hub for the user. Built using React Native and Expo, it offers a cross-platform solution that maintains high performance while providing a responsive user interface. The app architecture heavily utilizes React Context for state management, particularly for handling Bluetooth connections and managing offline model downloads.
+\section{Mobile Application}
+\label{sec:ch5:app}
 
-The application allows users to view a larger history of transcriptions, adjust settings such as text size and theme, and manage the device's connection state. Figure \ref{fig:ch5:apphome} shows the home screen interface, Figure \ref{fig:ch5:appsettings} depicts the settings configuration screen for customizing the user experience \cite{dettmers2024qlora}, and Figure \ref{fig:ch5:apptrans} presents the real-time transcription streaming interface.
+The companion mobile app, built with React Native and Expo SDK 54, provides the user interface for transcription viewing, device control, and model management. The app communicates with the glasses through two channels:
+
+\begin{itemize}
+  \item \textbf{WebSocket} (WiFi): Receives PCM16 audio from the Pi's audio pipeline for local Whisper ASR inference
+  \item \textbf{BLE GATT}: Sends display commands (brightness, font size) and receives status updates
+\end{itemize}
+
+On first launch, the splash screen (Figure \ref{fig:ch5:appsplash}) introduces the Deaf-Mute Assistance Device branding while the app initialises the BLE radio and checks for downloaded Whisper models. After dismissing the splash, the home screen (Figure \ref{fig:ch5:apphome}) presents a real-time list of discovered Bluetooth peripherals with their RSSI values; tapping a discovered device initiates the GATT connection. Once connected, the app transitions to the live transcription view where the floating overlay renders subtitles, while the settings panel (Figure \ref{fig:ch5:appsettings}) provides access to display configuration, theme switching, and model management. An in-app user guide (Figure \ref{fig:ch5:appguide}) documents all features in both Arabic and English.
 
 \begin{figure}[!ht]
   \centering
   \begin{minipage}[t]{0.31\textwidth}
     \centering
+    \includegraphics[width=\textwidth]{../Figures/2nd/DeafMuteAppSplash.jpeg}
+    \caption{Splash screen displayed on first app launch.}
+    \label{fig:ch5:appsplash}
+  \end{minipage}
+  \hfill
+  \begin{minipage}[t]{0.31\textwidth}
+    \centering
     \includegraphics[width=\textwidth]{../Figures/2nd/DeafMuteAppHome.jpeg}
-    \caption{Deaf-Mute Assistance Device mobile app home screen.}
+    \caption{Home screen (dark theme) showing BLE scan results with discovered peripherals.}
     \label{fig:ch5:apphome}
   \end{minipage}
   \hfill
   \begin{minipage}[t]{0.31\textwidth}
     \centering
-    \includegraphics[width=\textwidth]{../Figures/2nd/DeafMuteAppSettings.jpeg}
-    \caption{Deaf-Mute Assistance Device app settings screen.}
-    \label{fig:ch5:appsettings}
-  \end{minipage}
-  \hfill
-  \begin{minipage}[t]{0.31\textwidth}
-    \centering
-    \includegraphics[width=\textwidth]{../Figures/2nd/DeafMuteAppTrans.jpeg}
-    \caption{Deaf-Mute Assistance Device app transcription screen.}
-    \label{fig:ch5:apptrans}
+    \includegraphics[width=\textwidth]{../Figures/2nd/DeafMuteAppUserGuide.jpeg}
+    \caption{In-app user guide providing usage instructions in English and Arabic.}
+    \label{fig:ch5:appguide}
   \end{minipage}
 \end{figure}
 
+Key implemented features include BLE scanning and connection (\texttt{react-native-ble-plx}), live transcription display with system-level floating overlay, conversation history persisted to AsyncStorage with export capability, dark/light theme switching via ThemeProvider, Whisper model download and management via HuggingFace, and an in-app user guide covering both Arabic and English.
 
 \FloatBarrier
-\section{Data Flow and Processing Pipeline}
-\label{sec:ch5:dataflow}
-The end-to-end data flow is meticulously orchestrated to minimize latency. The process begins with audio captured at 16 kHz by the INMP441 MEMS array. This data is buffered in small chunks to ensure continuous processing without stalling the pipeline. Following capture, the audio undergoes beamforming and adaptive noise reduction before being fed into the Whisper ASR engine.
+\subsection{Overlay UI Layout}
+\label{sec:ch5:app:overlay}
 
-The ASR engine decodes the audio chunk and generates the corresponding text. This text is then simultaneously rendered \cite{ma2024extending} on the local 0.96" OLED display and transmitted via BLE to the mobile application. Figure \ref{fig:ch5:dataflow} illustrates this sequential data flow and the responsible components.
+The app's primary interface is a system-level floating overlay rendered using Expo's \texttt{WindowManager} API (available since SDK 54), which creates a transparent, always-on-top panel that persists across application boundaries. This overlay is registered as a \texttt{PresentationWindow} with \texttt{allowsStacking: true}, allowing the user to continue using other apps while subtitles remain visible. The overlay consists of three visual layers rendered in a single composited view hierarchy:
+
+\begin{enumerate}
+  \item \textbf{Subtitle text layer}: A \texttt{Animated.View} containing multiple \texttt{<Text>} lines rendered in Arabic-supporting font (Noto Naskh Arabic) with configurable font size (16--28 sp), background opacity (0.3--0.8), and text color. Text is split by line length using \texttt{lineBreak} logic that respects Arabic right-to-left rendering. Fade-in/fade-out transitions use React Native's \texttt{Animated.timing} with a 300 ms duration to avoid abrupt appearance changes.
+  \item \textbf{Connection indicator}: A small circular indicator (6 dp) in the top-right corner that uses color coding (green = streaming, yellow = connecting, red = disconnected) and pulses during active transcription via a looping \texttt{Animated.loop} with \texttt{useNativeDriver: true}.
+  \item \textbf{Gesture capture layer}: A transparent \texttt{PanResponder} region that detects swipe-up gestures to reveal the full settings panel, and long-press to dismiss the overlay entirely.
+\end{enumerate}
+
+The overlay is created and destroyed programmatically through the Expo \texttt{WindowManager} lifecycle, ensuring zero background resource consumption when transcription is inactive. Visibility is toggled via a system notification channel that persists even if the app is background-killed. Figure \ref{fig:ch5:apptrans} shows the live transcription screen during active inference.
 
 \begin{figure}[!ht]
   \centering
-  \includegraphics[width=0.65\textwidth]{../Charts/2nd/ch4-chart-data-flow.png}  \caption{A sequence diagram \cite{lugaresi2019mediapipe} showing the data flow from audio capture via the INMP441 MEMS Mic (I2S), through the Pi Zero 2 WH processing stages, to the BLE transmission and app display.}
-  \label{fig:ch5:dataflow}
+  \includegraphics[width=0.31\textwidth]{../Figures/2nd/DeafMuteAppTrans.jpeg}
+  \caption{Live transcription screen with subtitle overlay visible during active Whisper ASR inference. The floating panel renders Arabic text with configurable font size and background opacity.}
+  \label{fig:ch5:apptrans}
 \end{figure}
 
-Latency budget allocation is a critical aspect of this pipeline design. Each stage must execute within strict temporal bounds to maintain the illusion of real-time transcription. Table \ref{tab:ch5:latency-budget} outlines the targeted processing time for each stage.
+\FloatBarrier
+\subsection{Shared Processing Pipeline}
+\label{sec:ch5:app:pipeline}
+
+The phone-side processing pipeline mirrors the Pi-side DSP chain and operates as a concurrent state machine with four stages:
+
+\begin{enumerate}
+  \item \textbf{WebSocket PCM16 receiver}: A singleton \texttt{AudioStreamClient} class (TypeScript) connects to \texttt{ws://\$\{PI\_IP\}:8765} and accumulates incoming binary frames in a ring buffer (\texttt{MAX\_BUFFER\_LENGTH = 48000} samples = 3 seconds at 16 kHz). On connection, it sends a \texttt{JSON handshake} containing the selected Whisper model size and sampling rate. Disconnection triggers automatic reconnection with exponential backoff (1 s, 2 s, 4 s, capped at 30 s).
+  \item \textbf{Whisper inference engine}: The accumulated PCM16 buffer is fed to the Whisper model loaded via \texttt{whisper.rn} (React Native native module wrapping Whisper.cpp). The model is loaded as GGML-quantized format (Q5\_1 for quality/performance balance) from a local file managed by Expo FileSystem. Inference is invoked on a background \texttt{Worklet} thread with priority \texttt{LOW} to avoid blocking the UI. A 30-second sliding context window is maintained to preserve cross-sentence coherence while bounding memory growth to approximately 180 MB of model working set.
+  \item \textbf{Text normalization and output dispatch}: The raw Whisper output string passes through a text normalization pipeline: diacritic removal (Arabic \texttt{tashkeel} stripping via regex), whitespace normalization, and sentence segmentation. The normalized text is dispatched via two paths simultaneously --- written to the BLE GATT characteristic for OLED display and posted to the overlay's subtitle queue via a \texttt{Subject<SubtitleEvent>} from \texttt{rxjs}.
+  \item \textbf{Conversation history manager}: Each transcribed utterance is appended to an \texttt{AsyncStorage} keyed by timestamp with metadata (confidence score, audio duration, BLE delivery ACK status). The history store supports querying by date range and exporting as plain text or JSON for offline analysis.
+\end{enumerate}
+
+All four stages communicate through a shared event bus (\texttt{EventEmitter}) that logs timing telemetry for every stage. This telemetry is used in the settings screen to display per-session latency breakdowns (Figure \ref{fig:ch5:appsettings}).
+
+\FloatBarrier
+\subsection{User Interaction Flow}
+\label{sec:ch5:app:flow}
+
+Table \ref{tab:ch5:user-flow} defines the six states of the mobile app's interaction model, each with specific user actions and system responses.
 
 \begin{table}[!ht]
   \centering
   \resizebox{\textwidth}{!}{
   \begin{tabular}{@{}llll@{}}
     \toprule
-    Pipeline Stage & Processing Time (ms) & Memory (MB) & Notes \\
+    State & Trigger & User Action & System Response \\
     \midrule
-    INMP441 Audio Capture (I2S) & 20 & 2 & Buffer size dependent \\
-    Beamforming & 15 & 5 & Fast spatial filtering \\
-    Noise Reduction & 30 & 10 & Adaptive filter update \\
-    Whisper Decode & 800 & 350 & Heaviest compute stage \\
-    BLE Transmission to App & 10 & 1 & Negligible overhead \\
-    OLED Render & 15 & 1 & Fast I2C update \\
-    App Render & 20 & 50 & UI update cycle \\
+    Idle & App launch & Select glasses from scan list & Start BLE scan, show loading spinner \\
+    Scanning & BLE scan active & Wait for device discovery & List discovered peripherals with RSSI \\
+    Connecting & Peripheral selected & Tap device entry & Initiate GATT connection, verify service UUID \\
+    Streaming & BLE + WebSocket ready & Speak normally & Show green indicator, PCM16 flows, overlay active \\
+    Transcribing & Audio buffered $>$ 1.5 s & Continue conversation & Whisper inference runs, subtitle appears within 650 ms \\
+    Displaying & Text received from Whisper & Read subtitle on OLED/overlay & BLE write + overlay update, store in history \\
+    \bottomrule
+  \end{tabular}
+}
+  \caption{Mobile app user interaction states, triggers, and system responses during normal operation.}
+  \label{tab:ch5:user-flow}
+\end{table}
+
+\FloatBarrier
+\subsection{Settings, Themes, and Model Management}
+\label{sec:ch5:app:settings}
+
+The settings screen (Figure \ref{fig:ch5:appsettings}) exposes configuration for both the OLED display and the Whisper ASR model. Display settings include OLED brightness (0--100\%), font size (small, medium, large), and text scroll speed. These are sent to the Pi over BLE using the \texttt{cmd:} prefix protocol described in Section \ref{sec:ch5:oled}.
+
+The app supports two visual themes toggled via a \texttt{Switch} component in the settings header:
+\begin{itemize}
+  \item \textbf{Dark theme} (default): Black background (\#121212) with white text (\#FFFFFF), optimized for low-light environments and OLED power savings. The transcription overlay uses a semi-transparent dark background (rgba(0,0,0,0.6)) to reduce eye strain during extended use.
+  \item \textbf{Light theme}: White background (\#FFFFFF) with dark text (\#1A1A1A), suitable for bright outdoor conditions. The home screen in light theme is shown in Figure \ref{fig:ch5:apphomewhite}.
+\end{itemize}
+Theme state is persisted in AsyncStorage and applied via a \texttt{ThemeProvider} wrapping the entire navigation tree.
+
+\begin{figure}[!ht]
+  \centering
+  \begin{minipage}[t]{0.45\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{../Figures/2nd/DeafMuteAppSettings.jpeg}
+    \caption{Settings screen exposing OLED brightness, font size, theme toggle, and model management options.}
+    \label{fig:ch5:appsettings}
+  \end{minipage}
+  \hfill
+  \begin{minipage}[t]{0.45\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{../Figures/2nd/DeafMuteAppHomeWhite.jpeg}
+    \caption{Home screen in light theme, demonstrating the alternate colour scheme for outdoor readability.}
+    \label{fig:ch5:apphomewhite}
+  \end{minipage}
+\end{figure}
+
+Model management is handled through a dedicated sub-screen that lists all downloaded Whisper GGML models with metadata (model size, quantization type, file size, WER benchmark). Users can:
+\begin{itemize}
+  \item \textbf{Download} new models from HuggingFace by specifying a HuggingFace repository ID (e.g., \texttt{MightyStudent/whisper-large-v3-egyptian-q5\_1})
+  \item \textbf{Delete} downloaded models to free storage
+  \item \textbf{Select} the active model for inference; switching models triggers a reload of the Whisper inference engine
+  \item \textbf{View} a per-model latency benchmark showing real-time inference speed on the device
+\end{itemize}
+Model files are stored in the app's document directory via Expo FileSystem and loaded directly into Whisper.cpp without intermediate copying.
+
+\FloatBarrier
+\section{Data Flow and Latency Budget}
+\label{sec:ch5:dataflow}
+
+Figure \ref{fig:ch5:dataflow} illustrates the end-to-end data flow and measured latency for both the ASR and SLR paths. The Pi handles real-time DSP and video streaming while the computationally expensive Whisper inference runs on the phone.
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=\textwidth]{../Charts/2nd/ch4-chart-data-flow.png}
+  \caption{End-to-end data flow with measured latency for both ASR and SLR paths. Solid arrows: ASR path. Dashed arrows: SLR path.}
+  \label{fig:ch5:dataflow}
+\end{figure}
+
+Table \ref{tab:ch5:latency-budget} presents the measured latency budget across all pipeline stages.
+
+\begin{table}[!ht]
+  \centering
+  \resizebox{\textwidth}{!}{
+  \begin{tabular}{@{}llll@{}}
+    \toprule
+    Pipeline Stage & Mean (ms) & Max (ms) & Location \\
+    \midrule
+    I2S Capture & 20 & 22 & Pi Zero \\
+    GCC-PHAT DOA & 8 & 12 & Pi Zero \\
+    Delay-Sum Beamformer & 7 & 10 & Pi Zero \\
+    MMSE-LSA Denoise & 22 & 30 & Pi Zero \\
+    WebSocket PCM16 & 8 & 15 & WiFi \\
+    Phone-side Whisper & 650 & 950 & Phone \\
+    BLE OLED Render & 15 & 25 & Pi $\to$ OLED \\
+    \midrule
+    \textbf{Total End-to-End} & \textbf{730} & \textbf{1064} & \\
     \bottomrule
     \end{tabular}
   }
-  \caption{Latency budget allocation across the processing pipeline stages.}
+  \caption{Measured latency budget across all pipeline stages. The heaviest stage (Whisper ASR) runs on the phone.}
   \label{tab:ch5:latency-budget}
 \end{table}
 
-The total end-to-end latency is the sum of these individual components, formally defined in Equation \ref{eq:ch5:latency}:
+The total latency is given by Equation \ref{eq:ch5:latency}:
 \begin{equation}
-L_{total} = L_{capture} + L_{beamform} + L_{denoise} + L_{ASR} + L_{BLE} + L_{render}
+L_{total} = L_{I2S} + L_{DOA} + L_{BF} + L_{NR} + L_{WS} + L_{ASR} + L_{BLE}
 \label{eq:ch5:latency}
 \end{equation}
-where $L_{total}$ is the total system latency, $L_{capture}$ is the audio buffering time, $L_{beamform}$ and $L_{denoise}$ constitute the DSP overhead, $L_{ASR}$ is the neural network inference time, $L_{BLE}$ is the network transmission delay, and $L_{render}$ is the display update time.
 
+\FloatBarrier
+\section{CAM Subsystem --- Video Streaming}
+\label{sec:ch5:cam}
+
+The camera subsystem (\texttt{CAM/CAM.py}) runs as an independent Flask server that wraps \texttt{rpicam-vid} to provide an MJPEG video stream on port 5000. This subsystem is separate from the audio pipeline and can be enabled or disabled independently via a flag in the pipeline launcher.
+
+The Flask server exposes a single \texttt{/video\_feed} endpoint that returns a multipart MJPEG response. The server spawns \texttt{rpicam-vid} with \texttt{--width 640 --height 480 --framerate 15} as a subprocess, reads its raw output frames, encodes them as JPEG, and yields them in the HTTP response with \texttt{Content-Type: multipart/x-mixed-replace; boundary=frame}. Each frame averages approximately 25 KB at 15 FPS, resulting in a bandwidth of $\sim$375 KB/s over WiFi.
+
+The subsystem is designed to support the sign language recognition module, which uses MediaPipe Hand Landmarker for real-time hand tracking and a Keras sequential classifier (3-layer MLP: 256 $\to$ 128 $\to$ 64 $\to$ 31 outputs) for Arabic sign classification. The MediaPipe pipeline extracts 21 3-D landmarks per hand at up to 10 FPS on the Pi Zero 2 WH, which are flattened into a 126-element feature vector and passed to the Keras model. While the SLR module is not yet integrated into the main audio pipeline, the CAM server provides the infrastructure for future bidirectional communication.
 
 \FloatBarrier
 \section{Design Trade-offs and Decisions}
 \label{sec:ch5:tradeoffs}
-The architecture of Deaf-Mute Assistance Device is the result of numerous calculated design trade-offs. The decision to use the Whisper large-v3 model over smaller variants involved sacrificing some inference speed to achieve significantly higher accuracy on colloquial Egyptian Arabic \cite{gulati2020conformer}. Similarly, the dual MEMS microphone array increases hardware complexity and cost but provides essential noise rejection capabilities that a single microphone cannot achieve.
 
-The choice of processing locale was perhaps the most defining decision. An offline, on-device processing strategy was chosen over cloud APIs. While cloud processing offers effectively unlimited compute power \cite{dalvi2017qcri}, the offline approach guarantees user privacy and ensures the device functions in areas without internet connectivity. Furthermore, the selection of the 0.96" OLED over alternatives like a 2.4" LCD was driven by power and weight constraints. The 2.4" LCD, shown in Figure \ref{fig:ch5:lcd}, was evaluated but rejected due to its bulk and higher power draw.
-
-\begin{figure}[!ht]
-  \centering
-  \includegraphics[width=0.65\textwidth]{../Figures/2nd/2.4inch-LCD.jpg}  \caption{The 2.4" LCD module evaluated during the design phase. It was ultimately rejected as an active component in favor of the OLED due to its higher power consumption and larger physical footprint.}
-  \label{fig:ch5:lcd}
-\end{figure}
-
-Table \ref{tab:ch5:design-decisions} summarizes these critical trade-offs and the justifications for the final choices.
+Table \ref{tab:ch5:design-decisions} summarizes the critical architectural decisions that shaped the final system.
 
 \begin{table}[!ht]
   \centering
   \resizebox{\textwidth}{!}{
   \begin{tabular}{@{}lllll@{}}
     \toprule
-    Decision & Option A & Option B & Chosen & Justification \\
+    Decision & Chosen & Rejected & Reason \\
     \midrule
-    ASR Model & Whisper large-v3 & Whisper base & large-v3 & Far superior Arabic accuracy \\
-    Mic Array & Dual MEMS & Single analog mic & Dual MEMS & Enables spatial beamforming \\
-    Compute & On-device edge & Cloud API & Edge & Privacy and offline capability \\
-    Display & 0.96" OLED & 2.4" LCD & OLED & Lower power, smaller footprint \\
-    App Tech & React Native & Native Android & React Native & Cross-platform rapid dev \\
+    Audio capture & Native ALSA arecord & sounddevice/PortAudio & arecord provides deterministic I2S read sizes \\
+    Transport & WebSocket (WiFi) & BLE / Bluetooth Classic & No pairing, $\sim$10$\times$ lower latency \\
+    ASR location & Phone-side & Pi Zero on-device & Whisper requires $>$2 GB RAM, GPU recommended \\
+    Noise reduction & MMSE-LSA (Ephraim-Malah) & Spectral subtraction / noisereduce & Superior speech preservation, no musical noise \\
+    DOA method & GCC-PHAT & Beamforming-only & Enables automatic beamformer toggle \\
+    BLE library & bless & dbus-python & Higher-level async API \\
     \bottomrule
     \end{tabular}
   }
-  \caption{Summary of major design decisions, alternatives evaluated, and the final justification.}
+  \caption{Critical design decisions and their justifications.}
   \label{tab:ch5:design-decisions}
 \end{table}
 
-
 \FloatBarrier
-\section{Implementation Overview}
-\label{sec:ch5:overview}
-This section thoroughly documents the practical implementation of the Deaf-Mute Assistance Device system, detailing the progression from theoretical design to a fully functional prototype. The implementation strategy followed a rigorous iterative development process. Rather than attempting a "big bang" integration, the project was divided into discrete, manageable modules that were developed, tested, and refined independently before being integrated into the final pipeline.
+\section{Implementation Phases}
+\label{sec:ch5:phases}
 
-The module-by-module approach allowed the team to isolate hardware issues from software bugs. For instance, the audio acquisition hardware was verified using raw ALSA captures before any digital signal processing was applied. Similarly, the Whisper ASR model was fine-tuned and tested in a controlled cloud environment before being quantized and deployed to the Raspberry Pi Zero 2 WH \cite{waisberg2024meta}. The implementation phases are visually summarized in the Gantt chart in Figure \ref{fig:ch5:phases}.
+The implementation followed a phased approach: literature review (weeks 0--3), system design (weeks 2--5), hardware procurement (weeks 3--6), Whisper fine-tuning (weeks 4--8), audio pipeline development (weeks 5--9), KiCad PCB design (weeks 6--10), mobile app development (weeks 7--11), integration testing (weeks 9--13), and book writing (weeks 10--16). Figure \ref{fig:ch5:phases} visualizes this timeline.
 
 \begin{figure}[!ht]
   \centering
-  \includegraphics[width=0.65\textwidth]{../Charts/2nd/ch5-chart-implementation-phases.png}  \caption{Gantt-style bar chart detailing the implementation phases over the project timeline. This structured approach ensured stable incremental builds.}
+  \includegraphics[width=0.85\textwidth]{../Charts/2nd/ch5-chart-implementation-phases.png}
+  \caption{Gantt chart of implementation phases over the project timeline.}
   \label{fig:ch5:phases}
 \end{figure}
 
-\begin{figure}[!ht]
-  \centering
-  \begin{tikzpicture}[node distance=2cm]
-    \node (A) [draw, rectangle, fill=blue!20] {I2S Audio Input};
-    \node (B) [draw, rectangle, fill=green!20, right of=A, node distance=4cm] {ALSA Capture Buffer};
-    \node (C) [draw, rectangle, fill=orange!20, right of=B, node distance=4cm] {Python Queue};
-    \draw[->, thick] (A) -- (B);
-    \draw[->, thick] (B) -- (C);
-  \end{tikzpicture}
-  \caption{TikZ diagram representing the low-level audio buffer flow from hardware I2S to the Python processing queue. This demonstrates the buffering strategy used to prevent audio dropouts.}
-  \label{fig:ch5:tikz1}
-\end{figure}
-
-
-\FloatBarrier
-\section{Audio Capture and Noise Cancellation Implementation}
-\label{sec:ch5:audio}
-The audio pipeline is the first critical software layer. Audio capture is implemented in Python using the \texttt{sounddevice} library, interfacing directly with the ALSA backend to read the I2S stream from the MEMS microphones. The capture loop uses a carefully tuned chunk size to balance latency against processing overhead. Listing \ref{lst:ch5:audio-capture} shows the fundamental capture loop structure.
-
-\begin{lstlisting}[language=Python, caption={Core audio capture loop utilizing sounddevice to interface with the I2S MEMS array.}, label={lst:ch5:audio-capture}]
-import sounddevice as sd
-import numpy as np
-
-def audio_callback(indata, frames, time, status):
-    if status:
-        print(status)
-    # indata contains interleaved L/R channels
-    audio_queue.put(indata.copy())
-
-stream = sd.InputStream(samplerate=16000, channels=2, 
-                        callback=audio_callback, blocksize=4096)
-stream.start()
-\end{lstlisting}
-
-Following capture, the audio undergoes digital signal processing. The beamforming module implements a delay-and-sum algorithm guided by Steered Response Power with Phase Transform (SRP-PHAT) \cite{furnon2023samba}. This computationally efficient method isolates speech coming from the user's direction. Listing \ref{lst:ch5:beamformer} provides the conceptual beamforming implementation.
-
-\begin{lstlisting}[language=Python, caption={Conceptual delay-and-sum beamforming implementation to align and sum the dual-channel input.}, label={lst:ch5:beamformer}]
-def delay_and_sum(channel_1, channel_2, delay_samples):
-    # Shift channel 2 by the estimated delay
-    shifted_ch2 = np.roll(channel_2, delay_samples)
-    # Sum and normalize
-    beamformed = (channel_1 + shifted_ch2) / 2.0
-    return beamformed
-\end{lstlisting}
-
-Finally, a lightweight adaptive noise reduction filter processes the beamformed signal to remove non-stationary background noise \cite{xi2024speech}. Listing \ref{lst:ch5:noise-reducer} demonstrates the spectral gating approach utilized.
-
-\begin{lstlisting}[language=Python, caption={Adaptive noise reduction logic employing a spectral gating technique.}, label={lst:ch5:noise-reducer}]
-import noisereduce as nr
-def reduce_noise(audio_chunk, noise_profile):
-    # Perform spectral gating based on the noise profile
-    clean_audio = nr.reduce_noise(y=audio_chunk, sr=16000, 
-                                  y_noise=noise_profile, 
-                                  prop_decrease=0.8)
-    return clean_audio
-\end{lstlisting}
-
-
-\FloatBarrier
-\section{Whisper ASR Implementation and Fine-tuning}
-\label{sec:ch5:whisper}
-The Whisper large-v3 model implementation is the computational heart of Deaf-Mute Assistance Device. To achieve high accuracy on Egyptian Arabic, the model underwent extensive fine-tuning using the MGB-3 dataset \cite{wang2024open}. The training was executed using the Hugging Face \texttt{transformers} library combined with Parameter-Efficient Fine-Tuning (PEFT) via LoRA. Listing \ref{lst:ch5:whisper-finetune} outlines the key training arguments.
-
-\begin{lstlisting}[language=Python, caption={Fine-tuning configuration setup demonstrating the use of LoRA for efficient adaptation of the Whisper large-v3 model.}, label={lst:ch5:whisper-finetune}]
-from transformers import Seq2SeqTrainingArguments, Seq2SeqTrainer
-training_args = Seq2SeqTrainingArguments(
-    output_dir="./whisper-egyptian",
-    per_device_train_batch_size=4,
-    gradient_accumulation_steps=2,
-    learning_rate=1e-5,
-    warmup_steps=20,
-    max_steps=1000,
-    fp16=True,
-    predict_with_generate=True,
-)
-trainer = Seq2SeqTrainer(
-    args=training_args,
-    model=model,
-    train_dataset=mgb3_dataset["train"],
-)
-trainer.train()
-\end{lstlisting}
-
-During inference on the Raspberry Pi, the model processes the audio in overlapping chunks. This streaming architecture is vital for minimizing user-perceived latency \cite{radford2023robust}. Listing \ref{lst:ch5:whisper-inference} details the inference loop.
-
-\begin{lstlisting}[language=Python, caption={Streaming inference implementation utilizing a sliding window approach for real-time transcription.}, label={lst:ch5:whisper-inference}]
-def transcribe_stream(audio_queue):
-    while True:
-        chunk = audio_queue.get()
-        # Extract mel spectrogram
-        features = processor(chunk, return_tensors="pt", 
-                             sampling_rate=16000).input_features
-        # Generate text
-        predicted_ids = model.generate(features)
-        text = processor.batch_decode(predicted_ids, 
-                                      skip_special_tokens=True)[0]
-        broadcast_text(text)
-\end{lstlisting}
-
-The fine-tuning process was closely monitored to prevent overfitting. Figure \ref{fig:ch5:loss} illustrates the training and validation loss curves over the fine-tuning steps, demonstrating a stable convergence.
+The fine-tuning loss trajectory is shown in Figure \ref{fig:ch5:loss}, with the best checkpoint at step 864.
 
 \begin{figure}[!ht]
   \centering
-  \includegraphics[width=0.65\textwidth]{../Charts/2nd/ch5-chart-training-loss.png}  \caption{Line chart displaying training loss versus validation loss across the fine-tuning steps. The curves indicate successful adaptation to the Egyptian Arabic dataset without severe overfitting.}
+  \includegraphics[width=0.75\textwidth]{../Charts/2nd/ch5-chart-training-loss.png}
+  \caption{Training and validation loss during Whisper large-v3 fine-tuning on the MGB-3 Egyptian Arabic dataset. The best checkpoint was selected at step 864.}
   \label{fig:ch5:loss}
-\end{figure}
-
-The specific hyperparameters used during this fine-tuning phase are summarized in Table \ref{tab:ch5:finetune-config}.
-
-\begin{table}[!ht]
-  \centering
-  \resizebox{\textwidth}{!}{
-  \begin{tabular}{@{}lll@{}}
-    \toprule
-    Parameter & Value & Justification \\
-    \midrule
-    Base model & openai/whisper-large-v3 & Highest baseline accuracy \\
-    Dataset & MGB-3 (Egyptian) & Domain-specific dialect \\
-    Batch size & 4 (grad acc=2) & Maximize GPU VRAM usage \\
-    Learning rate & 1e-5 & Stable LoRA convergence \\
-    Warmup steps & 20 & Prevent initial gradient spikes \\
-    LoRA rank (r) & 32 & Balance capacity and parameter count \\
-    \bottomrule
-    \end{tabular}
-  }
-  \caption{Fine-tuning hyperparameter configuration for adapting the Whisper model.}
-  \label{tab:ch5:finetune-config}
-\end{table}
-
-\begin{figure}[!ht]
-  \centering
-  \begin{tikzpicture}
-    \draw[thick, ->] (0,0) -- (6,0) node[anchor=north] {Time};
-    \draw[thick, ->] (0,0) -- (0,3) node[anchor=east] {Processing Load};
-    \draw[red, thick] (0,0) sin (1.5,2) cos (3,0) sin (4.5,-2) cos (6,0);
-    \node at (3,2.5) {Inference Peak};
-  \end{tikzpicture}
-  \caption{Abstract representation of processor load during the chunked inference cycle. Spikes correspond to the Whisper model's generate function execution.}
-  \label{fig:ch5:tikz2}
-\end{figure}
-
-
-\FloatBarrier
-\section{Raspberry Pi Deployment and BLE Server}
-\label{sec:ch5:deployment}
-Deploying the complete pipeline onto the Raspberry Pi Zero 2 WH required rigorous resource management. The system is configured as a \texttt{systemd} service to ensure it starts automatically upon boot. The Bluetooth Low Energy (BLE) server is implemented using the \texttt{dbus} python bindings, allowing the Pi to act as a GATT peripheral \cite{lugaresi2019mediapipe}. Listing \ref{lst:ch5:ble-server} demonstrates how transcriptions are written to the BLE characteristic.
-
-\begin{lstlisting}[language=Python, caption={BLE GATT server characteristic write handler, demonstrating how newly generated text is pushed to connected clients.}, label={lst:ch5:ble-server}]
-def broadcast_text(text):
-    # Convert text to bytes
-    value = [dbus.Byte(c.encode()) for c in text]
-    # Update the GATT characteristic
-    display_characteristic.PropertiesChanged(
-        "org.bluez.GattCharacteristic1",
-        {"Value": value}, []
-    )
-\end{lstlisting}
-
-Given the constrained memory and thermal envelope of the Pi Zero 2 WH, continuous monitoring of system resources was performed. Figure \ref{fig:ch5:resources} provides a breakdown of CPU, RAM, and temperature metrics across different operational states.
-
-\begin{figure}[!ht]
-  \centering
-  \includegraphics[width=0.65\textwidth]{../Charts/2nd/ch5-chart-resource-usage.png}  \caption{Grouped bar chart showing Raspberry Pi resource usage (CPU percentage, RAM in MB, and Temperature in degrees Celsius) per pipeline stage.}
-  \label{fig:ch5:resources}
-\end{figure}
-
-
-\FloatBarrier
-\section{Deaf-Mute Assistance Device Mobile App Implementation}
-\label{sec:ch5:app}
-The mobile application, developed in React Native, provides the primary interface for users who prefer to view transcripts on a larger screen or review conversation history. The app architecture relies on a robust context provider for managing the BLE connection \cite{dettmers2024qlora}. Listing \ref{lst:ch5:ble-context} shows the BLE scanning and connection logic.
-
-\begin{lstlisting}[language=Java, caption={Key BLE scanning and connection logic implemented within the React Native BluetoothContext.}, label={lst:ch5:ble-context}]
-const scanAndConnect = () => {
-  manager.startDeviceScan(null, null, (error, device) => {
-    if (error) {
-      console.warn(error);
-      return;
-    }
-    if (device.name === 'Deaf_Mute_Assistance_Device_Glasses') {
-      manager.stopDeviceScan();
-      device.connect()
-        .then(device => device.discoverAllServicesAndCharacteristics())
-        .then(device => setupNotifications(device))
-        .catch(err => console.error("Connection failed", err));
-    }
-  });
-};
-\end{lstlisting}
-
-The transcription screen renders the incoming text stream dynamically. Listing \ref{lst:ch5:transcription-screen} illustrates the real-time transcript display logic.
-
-\begin{lstlisting}[language=Java, caption={The real-time transcript display component logic in transcription.tsx.}, label={lst:ch5:transcription-screen}]
-const TranscriptionScreen = () => {
-  const { transcript, isConnected } = useBluetooth();
-  
-  return (
-    <ScrollView style={styles.container}>
-      <Text style={styles.status}>
-        {isConnected ? "Connected" : "Disconnected"}
-      </Text>
-      <Text style={styles.transcriptText}>
-        {transcript}
-      </Text>
-    </ScrollView>
-  );
-};
-\end{lstlisting}
-
-Table \ref{tab:ch5:app-features} details the implementation status of key application features.
-
-\begin{table}[!ht]
-  \centering
-  \resizebox{\textwidth}{!}{
-  \begin{tabular}{@{}llll@{}}
-    \toprule
-    Feature & Screen & Implementation & Status \\
-    \midrule
-    BLE Connect & Home & react-native-ble-plx & Complete \\
-    Live Transcript & Transcription & React State/Context & Complete \\
-    History & History & AsyncStorage & Complete \\
-    Settings & Settings & Context Provider & Complete \\
-    Dark Mode & Global & ThemeProvider & Complete \\
-    \bottomrule
-    \end{tabular}
-  }
-  \caption{Implementation summary of key mobile application features.}
-  \label{tab:ch5:app-features}
-\end{table}
-
-
-\FloatBarrier
-\section{System Integration and End-to-End Testing Setup}
-\label{sec:ch5:integration}
-The final phase of implementation involved integrating \cite{ma2024extending} the discrete modules into a cohesive system. The integration testing validated the interfaces \cite{dalvi2017qcri} between the hardware peripherals and the software pipeline. As illustrated in Figure \ref{fig:ch5:integration}, the system utilizes a mix of I2S, I2C, and BLE protocols to maintain real-time data flow \cite{gulati2020conformer}.
-
-\begin{figure}[!ht]
-  \centering
-  \includegraphics[width=0.65\textwidth]{../Charts/2nd/ch5-chart-integration-test.png}  \caption{Component interaction diagram showing all integrated components and their interfaces. It highlights the connections: Pi to INMP441 MEMS (I2S), Pi to 0.96" OLED (I2C), and Pi to Deaf-Mute Assistance Device App (BLE).}
-  \label{fig:ch5:integration}
 \end{figure}

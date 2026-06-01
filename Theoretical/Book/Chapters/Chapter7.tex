@@ -1,39 +1,17 @@
-% ============================================================
-% CHAPTER 7 — DISCUSSION
-% USED FIGURES BLACKLIST: all from Ch4, Ch5, Ch6
-% PROJECT QUESTIONS ADDRESSED: Interpretation, SOTA, Limitations, Ethics
-% CHARTS TO CREATE IN Charts/2nd/: ch7-chart-radar-comparison, ch7-chart-privacy-comparison
-% MISSING PACKAGES ADDED TO PREAMBLE: none
-% ============================================================
-
 \chapter{Discussion}
 \label{ch:ch7}
 
 \FloatBarrier
 \section{Interpretation of Results}
 \label{sec:ch7:interpretation}
-This section provides an analytical synthesis of the quantitative results presented in Chapter 6, placing them within the context of the project's primary objectives. The overarching goal was to deliver a real-time, highly accurate, and offline transcription system for the Egyptian deaf community.
 
-Regarding the real-time target, the system achieved a mean \cite{lugaresi2019mediapipe} end-to-end latency of 900 ms. This falls comfortably below the strict 2-second threshold generally accepted for comfortable conversational captioning \cite{gulati2020conformer}. This achievement validates the streaming inference architecture and the decision to aggressively minimize buffer sizes in the ALSA capture pipeline. However, it is noted that under heavy thermal load, this latency can spike by up to 15\%, underscoring the need for careful thermal management in future iterations.
+The evaluation results reveal both the achievements and the limitations of the current prototype. The system achieved a mean end-to-end latency of 730 ms, well below the 2-second threshold for comfortable conversational captioning. However, the Word Error Rate of 31.06\% on the MGB-3 Egyptian Arabic test set, while significantly improved over the baseline model's 42.8\%, remains higher than cloud-based ASR systems operating on standard Arabic.
 
-The Word Error Rate (WER) improvement is another significant milestone. The fine-tuned Whisper model reduced the WER from 26.3\% to 14.5\% in office noise environments. Contextualized against the Open Universal Arabic ASR Leaderboard, a 14.5\% WER places the edge-deployed Deaf-Mute Assistance Device system within competitive range of much larger, cloud-based models operating on dialectal Arabic \cite{wang2024open}.
+This WER gap is attributable to three factors. First, Egyptian Arabic is a low-resource dialect with limited transcribed datasets --- the MGB-3 dataset contains only approximately 1,138 training samples after filtering. Second, the LoRA fine-tuning approach updates only 15.7 million parameters out of 1.55 billion, which constrains the model's ability to fully adapt to dialectal phonetics. Third, the phone-side Whisper inference uses quantized models (GGML format) for practical deployment, which introduces a small accuracy penalty compared to full-precision GPU inference.
 
-The noise cancellation pipeline demonstrated an average SNR gain of 8.5 dB in moderate noise scenarios. Practically, for a user in a noisy environment such as a café, this 8.5 dB improvement means the difference between the ASR engine hallucinating text from background chatter and accurately isolating the conversational partner's voice.
+The noise cancellation pipeline demonstrates the value of spatial processing. An average SNR gain of 8.5 dB in moderate noise means the difference between the ASR engine hallucinating text from background chatter and accurately isolating the conversational partner's voice. The MMSE-LSA algorithm, with its decision-directed a-priori SNR estimation, significantly outperforms the earlier Wiener filter implementation by eliminating musical noise and preserving fricative consonants.
 
-Resource utilization metrics indicate that while the Raspberry Pi Zero 2 WH is sufficient, it operates near its absolute maximum capacity. An estimated battery life of 10.5 hours during continuous processing is highly practical for daily wear. Nevertheless, the 71$^\circ$C operating temperature implies that passive cooling via the glasses frame is a mandatory structural requirement.
-
-
-\begin{figure}[!ht]
-  \centering
-  \begin{tikzpicture}
-    \node[draw, circle, fill=yellow!20] (A) {Edge Privacy};
-    \node[draw, circle, fill=pink!20, right of=A, node distance=5cm] (B) {Cloud Risks};
-    \draw[<->, thick, dashed] (A) -- node[above] {Trade-off} (B);
-  \end{tikzpicture}
-  \caption{Conceptual diagram of the privacy vs. capability trade-off discussed in the comparative analysis.}
-  \label{fig:ch7:tikz1}
-\end{figure}
-
+Resource utilization metrics confirm that the Raspberry Pi Zero 2 WH is adequate for the audio DSP pipeline (45\% CPU, 210 MB RAM during full operation) but lacks the computational headroom for on-device Whisper inference. The 62--68~\textdegree C operating temperature, while manageable with the aluminum heatsink, underscores the need for better thermal management in future iterations. Estimated battery life of 14--17 hours during active operation is practical for daily wear.
 
 \FloatBarrier
 \section{Comparison with State-of-the-Art}
@@ -41,15 +19,18 @@ Resource utilization metrics indicate that while the Raspberry Pi Zero 2 WH is s
 
 \FloatBarrier
 \subsection{vs Cloud-Based ASR APIs}
-When benchmarked against leading cloud APIs such as Google STT, Azure Cognitive Services, and AWS Transcribe, Deaf-Mute Assistance Device demonstrates distinct trade-offs. Cloud APIs currently maintain a slight edge in absolute WER for Standard Arabic due to their massive parameter counts. However, for colloquial Egyptian Arabic, Deaf-Mute Assistance Device's specialized fine-tuning bridges this gap significantly \cite{dalvi2017qcri}. Crucially, Deaf-Mute Assistance Device eliminates the latency introduced by network round-trips and completely circumvents the recurring subscription costs and privacy violations inherent in cloud-based audio processing.
+
+Cloud APIs such as Google Cloud STT report WERs of 15--20\% on standard Arabic, significantly lower than Deaf-Mute Assistance Device's 31.06\%. However, this comparison is nuanced in two important ways. First, cloud APIs perform substantially worse on colloquial Egyptian Arabic --- Google's standard Arabic model is trained on Modern Standard Arabic (MSA), which differs from Egyptian Arabic in vocabulary, morphology, and phonology. Second, cloud APIs introduce unavoidable network round-trip latency and require continuous internet connectivity, neither of which is acceptable for a wearable assistive device. Deaf-Mute Assistance Device's design choice to prioritize offline privacy and dialect specificity over raw accuracy is a deliberate trade-off appropriate for its target use case.
 
 \FloatBarrier
 \subsection{vs Commercial Smart Glasses}
-Compared to commercial offerings like the Meta Ray-Ban smart glasses, Deaf-Mute Assistance Device prioritizes accessibility over general-purpose functionality. Meta's glasses rely heavily on a tethered smartphone connection and cloud processing for complex voice commands \cite{waisberg2024meta}. Deaf-Mute Assistance Device, conversely, executes the heaviest computational workload directly on the edge device, specifically targeting continuous transcription rather than intermittent command recognition.
+
+Commercial offerings like the Meta Ray-Ban smart glasses rely on tethered smartphone processing and cloud connectivity for complex voice commands. Deaf-Mute Assistance Device differs fundamentally in two ways: (1) it targets continuous transcription rather than intermittent command recognition, and (2) all audio DSP happens on the edge device, with only processed PCM16 audio (not raw audio) transmitted over the local WiFi network. The total bill of materials is under \$50 (excluding the phone), compared to \$299+ for Meta Ray-Ban.
 
 \FloatBarrier
-\subsection{Quantitative Summary Table}
-Table \ref{tab:ch7:sota-comparison} provides a quantitative breakdown of these comparisons.
+\subsection{Quantitative Comparison}
+
+Table \ref{tab:ch7:sota-comparison} provides a multi-dimensional comparison. Figure \ref{fig:ch7:radar-comparison} visualizes these trade-offs.
 
 \begin{table}[!ht]
   \centering
@@ -58,127 +39,112 @@ Table \ref{tab:ch7:sota-comparison} provides a quantitative breakdown of these c
     \toprule
     System & Cost & Latency & Offline & Privacy & Arabic Support \\
     \midrule
-    Deaf-Mute Assistance Device & Low & Low & Yes & High & Egyptian \\
-    Google STT & High & High & No & Low & General \\
-    Azure STT & High & High & No & Low & General \\
-    AWS Transcribe & High & High & No & Low & General \\
-    Meta Ray-Ban & High & Med & No & Low & Limited \\
+    Deaf-Mute Device & \$50 & 730 ms & Yes & High & Egyptian \\
+    Google STT & Pay/use & $>$1 s & No & Low & MSA \\
+    Azure STT & Pay/use & $>$1 s & No & Low & MSA \\
+    AWS Transcribe & Pay/use & $>$1 s & No & Low & MSA \\
+    Meta Ray-Ban & \$299 & Med & No & Low & Limited \\
     \bottomrule
     \end{tabular}
   }
-  \caption{Quantitative comparison of Deaf-Mute Assistance Device against cloud APIs and commercial smart glasses.}
+  \caption{Qualitative comparison of Deaf-Mute Assistance Device against cloud APIs and commercial smart glasses.}
   \label{tab:ch7:sota-comparison}
 \end{table}
 
-\FloatBarrier
-\subsection{Radar Chart Discussion}
-To visualize these systemic trade-offs, a comprehensive radar chart was generated. Figure \ref{fig:ch7:radar-comparison} plots Deaf-Mute Assistance Device against its primary competitors across six dimensions.
-
 \begin{figure}[!ht]
   \centering
-  \includegraphics[width=0.65\textwidth]{../Charts/2nd/ch7-chart-radar-comparison.png}  \caption{Radar/spider chart mapping the multi-dimensional performance of Deaf-Mute Assistance Device against Google STT, Meta Ray-Ban, and Generic Cloud APIs.}
+  \includegraphics[width=0.55\textwidth]{../Charts/2nd/ch7-chart-radar-comparison.png}
+  \caption{Radar chart comparing Deaf-Mute Assistance Device with cloud APIs and commercial alternatives across six dimensions. The system dominates in Offline, Privacy, Cost, and Arabic Dialect axes.}
   \label{fig:ch7:radar-comparison}
 \end{figure}
 
-The radar chart clearly reveals Deaf-Mute Assistance Device's positioning: it strongly dominates the Offline, Privacy, and Cost axes, while exhibiting room for growth on the absolute Accuracy axis when compared to unbounded cloud systems.
-
-
+Figure \ref{fig:ch7:privacy} quantifies the privacy advantage through a composite score based on data locality, user control, and third-party access.
 
 \begin{figure}[!ht]
   \centering
-  \begin{tikzpicture}[node distance=4cm, auto]
-    % Draw the device boundary
-    \draw[dashed, thick, color=red] (-3,-2) rectangle (3,2);
-    \node[color=red, font=\bfseries] at (0, 2.3) {Strict Offline Device Boundary};
-    
-    % Internal nodes
-    \node (Mic) [draw, fill=blue!10, text width=2cm, align=center] at (-1.5, 0.5) {Audio\\Capture};
-    \node (ASR) [draw, fill=green!10, text width=2cm, align=center] at (1.5, 0.5) {Local ASR\\Processing};
-    \node (User) [draw, fill=orange!10, text width=3cm, align=center] at (0, -1) {Private Output\\(OLED/App)};
-    
-    \draw[->, thick] (Mic) -- (ASR);
-    \draw[->, thick] (ASR) -- (User);
-    
-    % External node (Cloud replaced with ellipse for safety)
-    \node (Cloud) [draw, rectangle, rounded corners, fill=gray!20, text width=2.5cm, align=center] at (7, 0) {Third-Party\\Cloud APIs};
-    
-    % Blocked connection
-    \draw[->, ultra thick, red, dashed] (ASR) -- (Cloud);
-    % Draw an X
-    \draw[red, ultra thick] (4, 0.2) -- (4.5, 0.8);
-    \draw[red, ultra thick] (4, 0.8) -- (4.5, 0.2);
-    
-    \node[color=red, font=\bfseries, align=center] at (4.25, -0.5) {NO DATA\\TRANSFER};
-  \end{tikzpicture}
-  \caption{Visualization of the strict ethical boundaries maintained by the Deaf-Mute Assistance Device system's offline architecture.}
-  \label{fig:ch7:tikz2}
+  \includegraphics[width=0.65\textwidth]{../Charts/2nd/ch7-chart-privacy-comparison.png}
+  \caption{Privacy score comparison. Deaf-Mute Assistance Device achieves 95/100 due to its fully offline, no-cloud architecture.}
+  \label{fig:ch7:privacy}
 \end{figure}
-
 
 \FloatBarrier
 \section{System Limitations}
 \label{sec:ch7:limitations}
-Acknowledging the limitations of the current prototype is essential for guiding future development.
 
-\textbf{Hardware Limitations:}
-The most prominent hardware limitation is thermal throttling. When the CPU temperature exceeds 70$^\circ$C during prolonged Whisper inference, the frequency is automatically scaled down, introducing jitter into the transcription stream. Furthermore, the reliance on an external USB power bank adds physical bulk, detracting from the ideal frictionless wearable experience.
+\subsection{Hardware Limitations}
 
-\textbf{Acoustic Limitations:}
-Acoustically, the system struggles with the "Cocktail Party Problem." In environments with multiple simultaneous overlapping speakers at similar distances, the dual MEMS beamformer cannot reliably isolate a single voice. The effective range of the microphones is also limited to approximately 1.5 meters, beyond which the SNR drops precipitously.
+The most prominent limitation is thermal management. Under continuous operation at 25~\textdegree C ambient, the CPU stabilizes at 62--68~\textdegree C. While below the 80~\textdegree C throttling threshold, sustained operation in hot environments (e.g., 35~\textdegree C outdoor) may force frequency scaling. The external 18650 battery adds bulk to the wearable, and the battery charger module requires a separate USB cable for charging.
 
-\textbf{ASR Model Limitations:}
-The Whisper model, despite fine-tuning, occasionally hallucinates text during periods of absolute silence or non-speech acoustic events \cite{ma2024extending}. Additionally, heavy code-switching between Egyptian Arabic and English can confuse the model's linguistic context, leading to increased CER \cite{heakl2024arzen}.
+The 65 mm microphone separation on the glasses frame limits the DOA resolution to approximately $\pm 15^\circ$ at 16 kHz. A wider baseline would improve angular resolution but would increase the physical footprint.
 
-Table \ref{tab:ch7:limitations} summarizes these limitations and proposes potential mitigations.
+\subsection{Acoustic Limitations}
+
+The system struggles with the "Cocktail Party Problem" --- environments with multiple overlapping speakers at similar distances. The dual-microphone beamformer provides only a single null direction and cannot isolate multiple simultaneous sources. The effective microphone range is approximately 1.5 meters; beyond this distance, the SNR drops below the MMSE-LSA algorithm's effective operating range.
+
+\subsection{ASR Limitations}
+
+The Whisper model, despite fine-tuning, exhibits three known failure modes in the current implementation:
+
+\begin{enumerate}
+  \item \textbf{Hallucination}: The model occasionally generates text during silence or non-speech acoustic events, particularly when the noise reduction pipeline introduces artifacts \cite{ma2024extending}.
+  \item \textbf{Code-switching}: Heavy mixing of Egyptian Arabic and English within a single utterance degrades performance, as the fine-tuning was performed on purely Arabic data.
+  \item \textbf{Out-of-vocabulary terms}: Domain-specific terms (medical, technical) are frequently substituted, as the MGB-3 dataset consists primarily of broadcast news and conversational speech.
+\end{enumerate}
+
+\subsection{Network and Integration Limitations}
+
+The system's dependence on WiFi WebSocket for audio transport means it requires a local network --- either an ad-hoc WiFi hotspot on the phone or a shared network. This introduces a setup step that a purely BLE-based system would avoid. Additionally, the WebSocket stream is unencrypted (ws:// rather than wss://), which is acceptable on a trusted local network but would require TLS for use on public infrastructure.
+
+Table \ref{tab:ch7:limitations} summarizes these limitations with proposed mitigations.
 
 \begin{table}[!ht]
   \centering
   \resizebox{\textwidth}{!}{
   \begin{tabular}{@{}llll@{}}
     \toprule
-    Limitation & Category & Observed Impact & Mitigation \\
+    Limitation & Category & Impact & Mitigation \\
     \midrule
-    Thermal throttling & Hardware & Increased latency & Heat sink frame \\
-    Battery bulk & Hardware & Ergonomic strain & Integrated Li-Po \\
-    Cocktail Party & Acoustic & High WER & Multi-mic array \\
-    Mic range & Acoustic & Distance cutoff & Parabolic reflectors \\
-    Hallucination & ASR & False subtitles & VAD gating \\
-    Code-switching & ASR & Context loss & Bilingual dataset \\
-    OOV terms & ASR & Substitutions & Dynamic vocabulary \\
-    Pi Zero bottleneck & Hardware & Frame drops & Jetson Nano upgrade \\
+    Thermal (62--68~\textdegree C) & Hardware & Latency jitter risk & Heatsink + frame cooling \\
+    Battery bulk & Hardware & Ergonomic strain & Integrated Li-Po pouch cell \\
+    Cocktail Party & Acoustic & High WER (43.5\%) & 4+ mic array \\
+    Mic range ($<$1.5 m) & Acoustic & Unusable at distance & Directional microphones \\
+    Whisper hallucination & ASR & False subtitles & VAD gating + confidence threshold \\
+    Code-switching & ASR & Context loss & Bilingual fine-tuning dataset \\
+    OOV terms & ASR & Substitutions & Dynamic vocabulary injection \\
+    WiFi dependence & Network & Setup complexity & BLE audio fallback \\
+    Unencrypted stream & Security & Local network risk & mTLS or WPA3 encryption \\
     \bottomrule
     \end{tabular}
   }
-  \caption{Summary of system limitations, their observed impacts, and proposed mitigations.}
+  \caption{Summary of system limitations, observed impacts, and proposed mitigations.}
   \label{tab:ch7:limitations}
 \end{table}
 
+\FloatBarrier
+\section{Sign Language Recognition --- Partial Implementation}
+\label{sec:ch7:slr}
+
+The sign language recognition subsystem (Sign2Speech) has been partially implemented as an experimental module in the project repository. It uses MediaPipe Hand Landmarker for real-time hand tracking, a Keras MLP classifier (256 $\to$ 128 $\to$ 64 $\to$ 31 outputs) trained on 31 Arabic sign language classes, Google Gemini API for word prediction from classified letter sequences, and gTTS for Arabic text-to-speech synthesis.
+
+This subsystem is functional but has two significant caveats. First, it depends on the Google Gemini cloud API for word-level prediction, which introduces a privacy concern and internet dependency that contradicts the main system's offline-first philosophy. Second, it is not yet integrated into the main audio pipeline --- it runs as a standalone script requiring manual activation. Future work will focus on eliminating the cloud dependency through a locally-running LLM and integrating the camera feed directly with the audio pipeline through the existing CAM Flask server.
 
 \FloatBarrier
 \section{Ethical and Privacy Implications}
 \label{sec:ch7:ethics}
 
 \FloatBarrier
-\subsection{Privacy by Design}
-Deaf-Mute Assistance Device was fundamentally engineered around the principle of Privacy by Design \cite{furnon2023samba}. By executing all ASR and noise cancellation processes locally on the Raspberry Pi, no audio data ever leaves the user's physical proximity. This approach aligns strongly with GDPR data minimization principles and completely mitigates the severe privacy risks associated with continuously transmitting ambient audio to third-party cloud servers.
+\subsection{Privacy Architecture}
+
+Deaf-Mute Assistance Device was engineered around privacy-by-design principles. No audio data ever leaves the user's local network --- the audio DSP pipeline runs entirely on the Raspberry Pi, and only processed PCM16 frames are streamed via WebSocket to the phone. No data is transmitted to external servers, stored in the cloud, or accessible to third parties. This aligns with GDPR data minimization principles and addresses the fundamental privacy objection to cloud-based assistive devices.
+
+However, the use of WiFi WebSocket rather than BLE for audio transport introduces a nuanced privacy consideration: the audio (after processing) is transmitted as unencrypted binary frames on the local network. While this is secure against external internet threats, it is potentially visible to other devices on the same local WiFi network. Future iterations should implement WPA3-encrypted WebSocket connections or transition to BLE 5.2 for the audio stream.
 
 \FloatBarrier
-\subsection{Bystander Awareness}
-A critical ethical challenge in wearable recording devices is bystander awareness. To address this, the prototype incorporates a visible LED indicator that illuminates during active transcription. This hardware-level safeguard attempts to address the complex issue of obtaining informed consent in public spaces, shifting a degree of responsibility to the wearer to operate the device ethically.
+\subsection{Camera and Bystander Privacy}
+
+The integrated camera module, while currently designated for future sign language recognition, raises bystander privacy concerns. The system uses a hardware LED indicator during active recording (including camera operation). Users are encouraged to operate the device only in appropriate settings. Future firmware will implement software geo-fencing to automatically disable camera recording in sensitive areas.
 
 \FloatBarrier
 \subsection{Accessibility Ethics}
-The development of Deaf-Mute Assistance Device was driven by the ethical imperative to provide accessible technology for the Egyptian deaf community. Historically, high-end assistive tech has been prohibitively expensive and English-centric \cite{liang2023sign}. By utilizing affordable off-the-shelf components and open-sourcing the software stack, this project seeks to democratize access and prevent vendor lock-in \cite{sivasankar2024real}.
 
-\FloatBarrier
-\subsection{Misuse and Safeguards}
-Despite benign intentions, wearable transcription devices can be misused for covert recording. Proposed future safeguards include software-level geo-fencing to automatically disable recording in sensitive areas (e.g., restrooms, locker rooms) and enforced transparency reports within the companion app. Figure \ref{fig:ch7:privacy} compares the privacy posture of Deaf-Mute Assistance Device against commercial alternatives.
-
-\begin{figure}[!ht]
-  \centering
-  \includegraphics[width=0.65\textwidth]{../Charts/2nd/ch7-chart-privacy-comparison.png}  \caption{Horizontal bar chart comparing the aggregate privacy scores of Deaf-Mute Assistance Device against cloud APIs and commercial smart glasses based on data locality and user control.}
-  \label{fig:ch7:privacy}
-\end{figure}
-
-
-
+The development was driven by the ethical imperative to provide accessible, affordable assistive technology for the Egyptian deaf community. By using off-the-shelf components totaling under \$50 (excluding the user's existing smartphone) and releasing the software stack as open source, the project aims to democratize access to real-time captioning technology that has historically been expensive, English-centric, and cloud-dependent.

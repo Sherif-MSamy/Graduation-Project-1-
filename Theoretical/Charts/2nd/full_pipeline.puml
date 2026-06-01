@@ -1,0 +1,75 @@
+@startuml
+skinparam backgroundColor #FEFEFE
+skinparam defaultTextAlignment center
+skinparam rectangle {
+  FontSize 13
+  BorderThickness 1
+}
+skinparam actor {
+  FontSize 14
+}
+skinparam actor<<DeafMute>> {
+  BackgroundColor #D5A6E0
+  BorderColor #7030A0
+}
+skinparam arrow {
+  FontSize 11
+}
+skinparam titleFontSize 16
+
+title **Deaf-Mute Assistance Device** — Full System Pipeline
+
+together {
+  actor "Conversational\nPartner" as partner
+  actor "Deaf-Mute\nUser" as user <<DeafMute>>
+}
+
+rectangle "INMP441 MEMS\nMicrophone Array" as mic1
+rectangle "ALSA arecord\nAudio Capture" as alsa
+rectangle "GCC-PHAT\nDirection of Arrival" as doa
+rectangle "Delay-Sum\nBeamformer" as beam
+rectangle "MMSE-LSA\nNoise Reducer" as nr
+rectangle "WebSocket Server\nPCM16 Stream" as ws
+rectangle "Whisper large-v3\nASR Engine" as whisper
+rectangle "Mobile App\nFloating Overlay" as app
+rectangle "BLE GATT\nDisplay Interface" as ble
+rectangle "SSD1306 OLED\n128x64 Display" as oled
+
+rectangle "Pi Camera V2\nVideo Capture" as cam
+rectangle "Flask MJPEG\nVideo Stream" as flask
+rectangle "MediaPipe Hands\n21 Landmarks" as mp
+rectangle "Keras MLP\nSign Classifier" as keras
+rectangle "Gemini\nWord Predictor" as gemini
+
+partner --> mic1 : speaks
+mic1 --> alsa : I2S
+alsa --> doa : 16 kHz PCM
+doa --> beam : TDOA
+beam --> nr : mono PCM
+nr --> ws : clean mono
+ws --> whisper : WiFi PCM16
+whisper --> app : text
+app --> ble : display cmd
+ble --> oled : GATT write
+
+user <-- app : reads ASR text
+user <-- oled : reads ASR text
+
+user ..> cam : signs
+cam ..> flask : CSI-2
+flask ..> mp : MJPEG stream
+mp ..> keras : 126-D features
+keras ..> gemini : letter seq
+gemini ..> app : predicted word
+partner <.. app : reads SLR text
+
+legend right
+  <b>Arrow Key</b>
+  |===
+  | <b>Style</b> | <b>Path</b> |
+  | --> | ASR (solid arrows) |
+  | ..> | SLR (dashed arrows) |
+  |===
+end legend
+
+@enduml

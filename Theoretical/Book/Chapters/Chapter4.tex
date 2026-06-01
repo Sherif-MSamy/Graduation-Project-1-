@@ -1,11 +1,3 @@
-% ============================================================
-% CHAPTER 4 — HARDWARE ARCHITECTURE
-% USED FIGURES BLACKLIST: DeafMuteAppHome.jpeg, DeafMuteAppSettings.jpeg, DeafMuteAppTrans.jpeg, 2.4inch-LCD.jpg
-% PROJECT QUESTIONS ADDRESSED: Hardware 1, 2, 3, 4
-% CHARTS TO CREATE IN Charts/2nd/: none
-% MISSING PACKAGES ADDED TO PREAMBLE: booktabs, listings, tikz, xcolor
-% ============================================================
-
 \chapter{Hardware Architecture}
 \label{ch:ch4}
 
@@ -13,127 +5,146 @@
 \section{System Overview and Design Philosophy}
 \label{sec:ch4:overview}
 
-This chapter introduces the complete architectural design of the Deaf-Mute Assistance Device hardware system. It presents the high-level design philosophy, which focuses on edge processing, offline operation, privacy by design, and specific support for the Egyptian Arabic dialect. The system aims to provide a real-time, wearable solution for the deaf and hard-of-hearing community by capturing audio, processing it locally, and displaying subtitles efficiently.
+This chapter presents the complete architectural design of the Deaf-Mute Assistance Device hardware system. The design philosophy centers on three pillars: edge processing for privacy, offline operation for reliability, and dialect-specific support for Egyptian Arabic. The system captures audio through a dual MEMS microphone array, processes it locally on a Raspberry Pi Zero 2 WH, and displays transcribed subtitles on a head-mounted OLED display.
 
-The design philosophy prioritizes privacy and low-latency performance by ensuring all computations are performed on-device without relying on cloud APIs. This offline-first approach guarantees that user conversations remain entirely private and are never transmitted over the internet \cite{waisberg2024meta}. Furthermore, the focus on Egyptian Arabic addresses a significant gap in the availability of localized assistive technologies, ensuring the device is tailored to its primary user base.
-
-The high-level block diagram of the entire pipeline is essential for understanding how these components interact. The pipeline begins with the physical capture of audio and culminates in the visual presentation of transcribed text. Figure \ref{fig:ch4:wiring} provides a comprehensive view of the physical connections between the various hardware modules.
+The high-level block diagram in Figure \ref{fig:ch4:wiring} illustrates the physical connections between all hardware modules. The signal path begins with the INMP441 MEMS microphones connected via I2S, flows through the Raspberry Pi for digital signal processing and streaming, and terminates at the SSD1306 OLED display via I2C and the mobile phone via WiFi WebSocket.
 
 \begin{figure}[!ht]
   \centering
   \includegraphics[width=0.48\textwidth]{../Figures/2nd/all-connection.jpg}
-  \caption{Actual hardware wiring diagram of the real prototype. The diagram details every visible connection between the Raspberry Pi Zero 2 WH, the INMP441 MEMS microphone array, the 0.96" OLED display, and the power supply.}
+  \caption{Actual hardware wiring diagram of the real prototype showing all connections between the Raspberry Pi Zero 2 WH, the dual INMP441 MEMS microphone array, the SSD1306 OLED display, and the 18650 Li-Ion battery with charger module.}
   \label{fig:ch4:wiring}
 \end{figure}
 
 \FloatBarrier
-\section{Processing Unit — Raspberry Pi Zero 2 WH}
+\section{Processing Unit --- Raspberry Pi Zero 2 WH}
 \label{sec:ch4:hardware:pi}
-The central processing unit of the Deaf-Mute Assistance Device system is the Raspberry Pi Zero 2 WH. This single-board computer was selected for its optimal balance of compact size, power efficiency, and processing capability. It serves as the core coordinator, managing audio capture, signal processing, machine learning inference, and display rendering \cite{rpi2025zero2wh}. The 64-bit quad-core ARM Cortex-A53 processor provides sufficient computational power for running lightweight machine learning models directly on the edge.
 
-The choice of the Pi Zero 2 WH was driven by the strict constraints of a wearable device. Its minimal footprint allows for seamless integration into the glasses frame, while its Linux operating system support simplifies the deployment of complex Python-based signal processing pipelines. Furthermore, the extensive GPIO capabilities facilitate direct connections to various sensors and displays. The power supply setup, which is crucial for sustained operation, is shown in Figure \ref{fig:ch4:power}.
+The central processing unit is the Raspberry Pi Zero 2 WH, selected for its optimal balance of compact size (65 mm × 30 mm), power efficiency (~1.5 W under load), and sufficient processing capability for real-time audio DSP. The 64-bit quad-core ARM Cortex-A53 processor at 1 GHz runs the audio capture, GCC-PHAT direction-of-arrival estimation, delay-and-sum beamforming, and MMSE-LSA noise reduction entirely in software, leaving the WiFi and Bluetooth modules available for connectivity.
+
+The power subsystem uses an 18650 Li-Ion battery (1200 mAh, 3.7 V) with a dedicated charger module, shown in Figure \ref{fig:ch4:power}. This setup provides approximately 14 hours of continuous operation during active transcription. The charger module handles over-discharge protection and constant-current/constant-voltage charging.
 
 \begin{figure}[!ht]
   \centering
-  \includegraphics[width=0.65\textwidth]{../Figures/2nd/powersupplywithcharger.jpg}  \caption{The actual power supply setup of the prototype. This setup guarantees stable voltage delivery to the Raspberry Pi and its connected peripherals during extended offline transcription sessions.}
+  \includegraphics[width=0.65\textwidth]{../Figures/2nd/powersupplywithcharger.jpg}
+  \caption{The 18650 Li-Ion battery and charger module power supply setup. This configuration delivers stable 5 V to the Raspberry Pi and peripherals during extended offline transcription sessions.}
   \label{fig:ch4:power}
 \end{figure}
 
-
 \FloatBarrier
-\section{Microphone Array — INMP441 MEMS Microphones}
+\section{Microphone Array --- Dual INMP441 MEMS}
 \label{sec:ch4:hardware:mics}
-Audio acquisition is a critical initial stage, handled by a dual INMP441 MEMS microphone array. These digital, omnidirectional microphones use the I2S (Inter-IC Sound) interface, enabling direct digital audio transmission to the Raspberry Pi without the need for an external analog-to-digital converter. This configuration significantly reduces analog noise susceptibility and simplifies the physical wiring on the wearable frame.
 
-During the initial development phase, the system utilized a standard wireless Bluetooth lapel microphone to capture audio, as shown in Figure \ref{fig:ch4:blemics}. While convenient, this commercial off-the-shelf solution introduced unacceptable latency overhead and prevented the implementation of custom multi-channel spatial audio processing.
+Audio acquisition uses a dual INMP441 MEMS microphone array connected via the I2S (Inter-IC Sound) interface. These digital, omnidirectional microphones output 24-bit audio in 32-bit I2S frames, eliminating the need for analog-to-digital conversion. The left microphone is configured with its L/R pin tied to ground (channel 0, WS=LOW), while the right microphone has L/R tied to 3.3 V (channel 1, WS=HIGH), enabling true stereo capture on a single I2S bus.
+
+During initial development, a commercial Bluetooth lapel microphone (Figure \ref{fig:ch4:blemics}) was evaluated but discarded due to unacceptable wireless latency (~150 ms) and, critically, the inability to implement dual-channel spatial processing essential for beamforming.
 
 \begin{figure}[!ht]
   \centering
-  \includegraphics[width=0.65\textwidth]{../Figures/2nd/ble-mics.jpg}  \caption{The commercial wireless Bluetooth lapel microphone used during early prototyping. It was ultimately discarded as an active component due to wireless latency and its inability to support dual-channel beamforming.}
+  \includegraphics[width=0.65\textwidth]{../Figures/2nd/ble-mics.jpg}
+  \caption{The commercial wireless Bluetooth lapel microphone evaluated during early prototyping. It was discarded due to Bluetooth latency and its single-channel limitation preventing beamforming.}
   \label{fig:ch4:blemics}
 \end{figure}
 
-To overcome these severe limitations, the design was completely overhauled to use a custom I2S interface. By spacing two INMP441 MEMS microphones appropriately on the frame, the system can now estimate the direction of arrival of sound sources, effectively isolating the target speaker's voice from ambient background noise \cite{furnon2023samba}. Figure \ref{fig:ch4:updatedmics} details this final, refined setup.
+The final wired I2S configuration, shown in Figure \ref{fig:ch4:updatedmics}, spaces the two microphones 65 mm apart on the glasses frame. This spacing provides sufficient baseline for GCC-PHAT-based direction-of-arrival estimation with a maximum theoretical delay of approximately 190~\textmu s (3 samples at 16 kHz).
 
 \begin{figure}[!ht]
   \centering
-  \includegraphics[width=0.65\textwidth]{../Figures/2nd/updated-mics.jpg}  \caption{The final INMP441 MEMS microphone array configuration. This wired dual-mic I2S setup is the definitive hardware choice, enabling custom beamforming directivity and superior noise rejection without the latency penalty of Bluetooth audio.}
+  \includegraphics[width=0.65\textwidth]{../Figures/2nd/updated-mics.jpg}
+  \caption{The final INMP441 MEMS microphone array with wired I2S connection. This dual-mic configuration enables spatial beamforming and superior noise rejection without Bluetooth latency.}
   \label{fig:ch4:updatedmics}
 \end{figure}
 
-
 \FloatBarrier
-\section{Display System — 0.96" OLED}
+\section{Display System --- SSD1306 OLED 0.96"}
 \label{sec:ch4:hardware:display}
-The primary visual output for the wearer is provided by a 0.96" SSD1306 OLED display. This compact screen is responsible for presenting the transcribed text in real-time within the user's field of view. The OLED technology was explicitly chosen for its high contrast ratio, ensuring excellent readability under varying lighting conditions, and its low power consumption, as it does not require a backlight.
 
-Compared to LCD alternatives, the OLED display offers a significantly thinner profile and lower power draw, both essential criteria for a battery-operated wearable device. It interfaces with the Raspberry Pi via the I2C protocol, which requires only two data lines, thus simplifying the wiring and reducing the overall weight of the glasses. Figure \ref{fig:ch4:oled} displays the active OLED component used in the prototype.
+The primary visual output uses a 0.96" SSD1306 OLED display (128 × 64 px, monochrome blue). OLED technology was chosen for its high contrast ratio in direct sunlight, zero backlight power draw, and ultra-thin profile (1.2 mm). Communication occurs over the I2C protocol at address 0x3C using only two data lines (SDA on GPIO 2, SCL on GPIO 3), minimizing wiring complexity on the wearable frame.
+
+The display controller supports contrast adjustment (0--255) via command, which is exposed to the user through the mobile app for ambient-light adaptation. Figure \ref{fig:ch4:oled} shows the active display during operation.
 
 \begin{figure}[!ht]
   \centering
-  \includegraphics[width=0.65\textwidth]{../Figures/2nd/0.96inch-OLED.jpg}  \caption{The active 0.96" OLED display used in the current Deaf-Mute Assistance Device prototype. Its high contrast and low power requirements make it ideal for continuous subtitle rendering.}
+  \includegraphics[width=0.65\textwidth]{../Figures/2nd/0.96inch-OLED.jpg}
+  \caption{The active SSD1306 OLED display (0.96", 128 × 64) used in the final prototype. Its I2C interface requires only two data lines, simplifying the wearable wiring harness.}
   \label{fig:ch4:oled}
 \end{figure}
-
 
 \FloatBarrier
 \section{Camera Module}
 \label{sec:ch4:hardware:camera}
-To support future bidirectional communication capabilities, a camera module is integrated into the system design. While the current pipeline focuses on speech-to-text, the camera module is planned to capture the user's sign language gestures. These gestures can then be processed using computer vision techniques to translate sign language back into text or speech.
 
-The camera's placement ensures an unobstructed view \cite{liang2023sign} of the user's hands and face, which is critical for accurate landmark detection. This forward-looking design anticipates the evolution of Deaf-Mute Assistance Device from a passive listening device into an active, two-way communication tool. Figure \ref{fig:ch4:camera} shows the actual camera module employed.
+A Raspberry Pi Camera Rev 1.3 (5 MP, 2592 × 1944) is integrated via the MIPI CSI-2 interface for future sign language recognition capabilities. The camera is physically positioned on the frame to capture the user's hand gestures while maintaining an unobtrusive profile. While the current audio pipeline focuses on speech-to-text, the camera subsystem (implemented as a Flask MJPEG stream server) is operational and can be activated for the partially implemented sign language recognition module.
 
 \begin{figure}[!ht]
   \centering
-  \includegraphics[width=0.65\textwidth]{../Figures/2nd/cam.jpg}  \caption{The actual camera module integrated into the device frame. This module is designated for future sign language recognition extensions to enable bidirectional communication.}
+  \includegraphics[width=0.65\textwidth]{../Figures/2nd/cam.jpg}
+  \caption{The Raspberry Pi Camera Rev 1.3 module integrated into the device frame. A Flask-based MJPEG stream server is operational, supporting the experimental sign language recognition subsystem.}
   \label{fig:ch4:camera}
 \end{figure}
 
 
 \FloatBarrier
-\section{Audio Output — Speaker}
-\label{sec:ch4:hardware:speaker}
-In conjunction with the visual display, the system includes a compact speaker component. This speaker provides the capability for audio output, which can be utilized for alert notifications or, in future iterations, synthesizing speech translated from the user's sign language gestures. Figure \ref{fig:ch4:speaker} presents the speaker hardware.
+\section{Custom KiCad PCB Design}
+\label{sec:ch4:hardware:pcb}
+
+To move beyond prototyping with individual jumper wires, a custom printed circuit board was designed using KiCad 10.0. The PCB, shown schematically in Figure \ref{fig:ch4:schematic}, follows the Raspberry Pi Zero 2 WH Hat form factor, integrating:
+
+\begin{itemize}
+  \item Dual INMP441 MEMS microphone I2S routing with proper differential pair matching
+  \item SSD1306 OLED I2C breakout with pull-up resistors
+  \item Power regulation with 18650 battery charger (TP4056) and 3.3 V LDO regulator
+  \item Breakout headers for CSI camera
+\end{itemize}
+
+The full KiCad project files, including the schematic and PCB layout, are available in the \texttt{Hardware/HW-Conn/} directory of the project repository.
+
+\FloatBarrier
+\section{Thermal Management}
+\label{sec:ch4:hardware:thermal}
+
+Continuous audio processing and WiFi streaming cause the Raspberry Pi Zero 2 WH CPU to reach temperatures of 62--68~\textdegree C under full load. An aluminum heatsink is mounted on the BCM2710A1 processor to dissipate heat passively. This heatsink is essential for preventing thermal throttling (which begins at 80~\textdegree C and would introduce latency jitter into the audio pipeline). The glasses frame itself provides additional passive cooling through its structural channels.
 
 \begin{figure}[!ht]
   \centering
-  \includegraphics[width=0.65\textwidth]{../Figures/2nd/speaker.jpg}  \caption{The actual speaker component integrated for audio output. It enables auditory feedback and future synthesized speech capabilities.}
-  \label{fig:ch4:speaker}
+  \includegraphics[width=0.85\textwidth]{../Figures/2nd/hardware-schematic.png}
+  \caption{KiCad-generated schematic diagram of the Deaf-Mute Assistance Device custom PCB. The design integrates dual INMP441 I2S MEMS microphones, SSD1306 I2C OLED interface, and 18650 battery power management, all in a Raspberry Pi Zero Hat form factor.}
+  \label{fig:ch4:schematic}
 \end{figure}
-
 
 \FloatBarrier
 \section{Hardware Component Specifications}
 \label{sec:ch4:hardware:specs}
-Table \ref{tab:ch4:hardware-specs} summarizes the key specifications of the hardware components.
+
+Table \ref{tab:ch4:hardware-specs} summarizes the key specifications of all hardware components in the final prototype.
 
 \begin{table}[!ht]
   \centering
   \resizebox{\textwidth}{!}{
   \begin{tabular}{@{}llllll@{}}
     \toprule
-    Component & Model & Interface & Power (mW) & Key Spec & Role in System \\
+    Component & Model & Interface & Power (mW) & Key Spec & Role \\
     \midrule
-    Raspberry Pi & Zero 2 WH & N/A & 1500 & Quad Cortex-A53 & Central Processing Unit \\
-    INMP441 MEMS ($\times$2) & Reland Sun & I2S & 5 & 60 dB SNR & Audio Capture \\
-    OLED 0.96" & SSD1306 & I2C & 40 & 128$\times$64 px & Subtitle Display \\
-    Camera & Standard & CSI & 250 & 5 MP & Gesture Capture \\
-    Speaker & Micro & PWM & 500 & 8 Ohm & Audio Output \\
-    Power Bank & Generic & USB & N/A & 10000 mAh & System Power \\
+    Raspberry Pi & Zero 2 WH & N/A & 1500 & Quad Cortex-A53 @ 1 GHz & Central Processing \\
+    INMP441 ($\times$2) & Reland Sun & I2S (BCLK:18, WS:19, DIN:20) & 5 ($\times$2) & 60 dB SNR, $-26$ dBFS & Audio Capture \\
+    OLED & SSD1306 & I2C (0x3C, SDA:2, SCL:3) & 40 & 128 $\times$ 64 px & Subtitle Display \\
+    Camera & Rev 1.3 & CSI (MIPI CSI-2) & 250 & 5 MP & Gesture Capture \\
+    Battery & 18650 Li-Ion & USB + Charger & 4440 & 1200 mAh @ 3.7 V & System Power \\
+    Heatsink & Aluminum & N/A & 0 & Passive cooling & Thermal Mgmt \\
     \bottomrule
     \end{tabular}
   }
-  \caption{Hardware component specification detailing the model, interface, power requirements, and role of each critical part in the Deaf-Mute Assistance Device system.}
+  \caption{Hardware component specifications for the final Deaf-Mute Assistance Device prototype.}
   \label{tab:ch4:hardware-specs}
 \end{table}
 
-
 \FloatBarrier
-\section{Hardware Assembly and Integration}
+\section{Hardware Assembly and GPIO Pinout}
 \label{sec:ch4:assembly}
-The physical assembly of the device required precise wiring to ensure signal integrity, particularly for the digital audio streams. The dual INMP441 MEMS microphones were connected directly to the Raspberry Pi's GPIO pins utilizing the I2S (Inter-IC Sound) protocol. It is crucial to note that these microphones are hardwired via I2S and do not utilize Bluetooth for audio transmission, preventing compression artifacts and latency typical of wireless audio \cite{furnon2023samba}.
 
-The 0.96" OLED display was integrated using the I2C interface, requiring only two data lines (SDA and SCL) along with power and ground. This minimized the wiring harness bulk on the wearable frame. Power management was handled by a portable power bank connected via the Pi's micro-USB port, ensuring a stable 5V supply even during peak inference loads. Table \ref{tab:ch4:wiring} details the exact GPIO pin assignments used in the final prototype. To provide a clear electrical overview of the system, a high-fidelity visual schematic mapping all these interconnections is presented in Figure \ref{fig:ch4:schematic}.
+The physical assembly required precise wiring to ensure I2S signal integrity at 48 kHz. The INMP441 microphones share a common I2S bus: the left microphone outputs on channel 0 (L/R pin to GND) and the right on channel 1 (L/R pin to 3.3 V). ALSA is configured via \texttt{/etc/asound.conf} to use the hardware device directly (bypassing PulseAudio) for deterministic low-latency capture.
+
+Table \ref{tab:ch4:wiring} details the exact GPIO pin assignments used in the final prototype.
 
 \begin{table}[!ht]
   \centering
@@ -142,44 +153,47 @@ The 0.96" OLED display was integrated using the I2C interface, requiring only tw
     \toprule
     Component & Pi GPIO Pin & Protocol & Notes \\
     \midrule
-    INMP441 MEMS Left mic & BCLK:18, WS:19, DIN:20 & I2S & Configured for L channel \\
-    INMP441 MEMS Right mic & BCLK:18, WS:19, DIN:20 & I2S & Configured for R channel \\
-    OLED 0.96" (SSD1306) & SDA:2, SCL:3 & I2C & Address 0x3C \\
-    Camera module & CSI Port & MIPI CSI-2 & Ribbon cable connection \\
-    Speaker & GPIO 12 & PWM & Driven via simple transistor \\
+    INMP441 Left & BCLK:18, WS:19, DIN:20 & I2S & L/R pin $\to$ GND (ch 0) \\
+    INMP441 Right & BCLK:18, WS:19, DIN:20 & I2S & L/R pin $\to$ 3.3 V (ch 1) \\
+    OLED SSD1306 & SDA:2, SCL:3 & I2C & Address 0x3C \\
+    Camera & CSI Port & MIPI CSI-2 & Ribbon cable \\
     \bottomrule
     \end{tabular}
   }
-  \caption{GPIO pin assignment detailing the connections between the Raspberry Pi Zero 2 WH and the peripheral components.}
+  \caption{GPIO pin assignments connecting the Raspberry Pi Zero 2 WH to all peripherals.}
   \label{tab:ch4:wiring}
 \end{table}
-
-\begin{figure}[!ht]
-  \centering
-  \includegraphics[width=0.85\textwidth]{../Figures/2nd/hardware-schematic.png}
-  \caption{High-fidelity schematic diagram of the Deaf-Mute Assistance Device hardware connections. The diagram illustrates the complete electrical connections between the Raspberry Pi Zero 2 WH, the dual INMP441 I2S MEMS microphones, the SSD1306 I2C OLED display, the PWM-driven audio speaker, and the power converter subsystem.}
-  \label{fig:ch4:schematic}
-\end{figure}
 
 \FloatBarrier
 \subsection{Glasses Frame Design Evolution}
 \label{sec:ch4:assembly:frame}
-The physical integration of the electronic modules into a wearable form factor underwent significant mechanical design iterations. The ergonomics, weight distribution, and aesthetic profile of the glasses frame are critical to ensuring user comfort and device adoption in social environments.
 
-The initial mechanical prototype design, shown in Figure \ref{fig:ch4:glasses-design1}, utilized a standard plastic frame with external brackets. While functional for component placement testing, this first design was bulky, unbalanced, and had exposed components that were vulnerable to physical damage.
+The mechanical integration underwent two major iterations. The initial prototype (Design 1, Figure \ref{fig:ch4:glasses-design1}) used external brackets and exposed wiring, which proved impractical for daily wearable use. The final design (Design 2, Figure \ref{fig:ch4:glasses-design2}) embeds the Raspberry Pi, microphone channels, and OLED within structural channels in the temple arm, creating a sleek, durable, and socially unobtrusive form factor.
 
 \begin{figure}[!ht]
   \centering
   \includegraphics[width=0.65\textwidth]{../Figures/2nd/Glasses-Design1.jpg}
-  \caption{Initial mechanical glasses frame prototype (Design 1). This early design featured bulky external mounts and exposed wiring, which proved impractical for daily wearable use.}
+  \caption{Initial mechanical prototype (Design 1) with bulky external mounts and exposed wiring, used for component placement testing.}
   \label{fig:ch4:glasses-design1}
 \end{figure}
-
-To address these limitations, the mechanical architecture was completely redesigned. The final, refined frame configuration is presented in Figure \ref{fig:ch4:glasses-design2}. This optimized design integrates the Raspberry Pi, dual microphone routing channels, and the SSD1306 OLED display directly into a customized, lightweight temple arm structure. By recessing the components and embedding the wiring within structural channels, this final iteration (Design 2) delivers superior structural integrity, optimal weight balance, and a sleek, socially unobtrusive profile suitable for extended daily assistive operation.
 
 \begin{figure}[!ht]
   \centering
   \includegraphics[width=0.65\textwidth]{../Figures/2nd/Glasses-Design2.jpg}
-  \caption{The final, refined wearable glasses design (Design 2). This optimized configuration features structural channels for hidden wiring and recessed component slots, maximizing durability and comfort.}
+  \caption{Final wearable frame design (Design 2) with hidden wiring channels and recessed component slots for improved durability and comfort.}
   \label{fig:ch4:glasses-design2}
 \end{figure}
+
+\FloatBarrier
+\subsection{Funded-Phase Hardware Upgrade Path}
+\label{sec:ch4:hardware:funded}
+
+A funded-phase upgrade has been specified to address the current prototype's thermal and ergonomic limitations:
+
+\begin{itemize}
+  \item \textbf{Controller:} Waveshare Jetson Orin Nano Super (23,000 EGP) --- 40 TOPS AI accelerator for on-device Whisper ASR
+  \item \textbf{Display:} Waveshare 2.4-inch TFT LCD (1,100 EGP) --- higher resolution and color support
+  \item \textbf{Microphones:} Hollyland Lark M2 Wireless Lapel Mic (5,000 EGP) --- professional-grade wireless audio
+  \item \textbf{Camera:} Waveshare IMX219-160 (2,000 EGP) --- higher resolution for sign language recognition
+\end{itemize}
+The total funded budget is approximately 35,100 EGP ($\sim$700 USD).

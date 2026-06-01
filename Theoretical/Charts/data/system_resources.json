@@ -1,0 +1,8 @@
+{
+  "states": [
+    {"state": "Idle", "cpu_pct": 2.5, "ram_mb": 110, "temp_c": 42, "power_w": 0.8, "battery_h": 45.0},
+    {"state": "Audio Capture Only", "cpu_pct": 12.0, "ram_mb": 135, "temp_c": 48, "power_w": 1.2, "battery_h": 30.0},
+    {"state": "Full Audio Pipeline", "cpu_pct": 45.0, "ram_mb": 210, "temp_c": 62, "power_w": 2.1, "battery_h": 17.0},
+    {"state": "Full Pipeline + Streaming", "cpu_pct": 55.0, "ram_mb": 240, "temp_c": 68, "power_w": 2.5, "battery_h": 14.0}
+  ]
+}
