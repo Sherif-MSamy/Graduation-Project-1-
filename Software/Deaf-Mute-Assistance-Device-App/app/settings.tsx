@@ -1,5 +1,5 @@
-import React, { useState, useEffect, useMemo } from "react";
-import { StyleSheet, View, Text, Pressable, ActivityIndicator, Alert, ScrollView, Switch, TextInput } from "react-native";
+import React, { useState, useEffect, useMemo, useRef } from "react";
+import { StyleSheet, View, Text, Pressable, ActivityIndicator, Alert, ScrollView, Switch, TextInput, Keyboard } from "react-native";
 import { useRouter } from "expo-router";
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Slider from '@react-native-community/slider';
@@ -55,8 +55,6 @@ export default function Settings() {
     piWsUrl,
     setMicSource,
     setPiWsUrl,
-    connectPiWs,
-    disconnectPiWs,
   } = useAudioSource();
   const {
     downloadState, downloadModel, pauseDownload, resumeDownload, cancelDownload, downloadedModels, deleteModel: deleteModelFromStore
@@ -79,6 +77,19 @@ export default function Settings() {
   const currentValue = isBrightness ? brightness : fontSize;
   const minVal = isBrightness ? 0 : 12;
   const maxVal = isBrightness ? 100 : 40;
+
+  const scrollRef = useRef<ScrollView>(null);
+  const [addressY, setAddressY] = useState(0);
+
+  useEffect(() => {
+    const show = Keyboard.addListener('keyboardDidShow', () => {
+      if (addressY > 0) {
+        scrollRef.current?.scrollTo({ y: addressY - 60, animated: true });
+      }
+    });
+    const hide = Keyboard.addListener('keyboardDidHide', () => {});
+    return () => { show.remove(); hide.remove(); };
+  }, [addressY]);
 
   useEffect(() => {
     loadSettings();
@@ -151,7 +162,13 @@ export default function Settings() {
         </Pressable>
       </View>
 
-      <ScrollView style={{ flex: 1 }} contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        ref={scrollRef}
+        style={{ flex: 1 }}
+        contentContainerStyle={styles.scrollContent}
+        showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+      >
 
         {/* --- 1. DEVICE CONNECTION --- */}
         <View style={styles.section}>
@@ -243,37 +260,21 @@ export default function Settings() {
               )}
             </Pressable>
 
-            <View style={styles.piWsConfigBox}>
+            <View
+              style={styles.piWsConfigBox}
+              onLayout={(e) => setAddressY(e.nativeEvent.layout.y)}
+            >
               <Text style={styles.inputLabel}>Server Address</Text>
-              <View style={styles.addressInputRow}>
-                <TextInput
-                  style={styles.addressInput}
-                  value={piWsUrl}
-                  onChangeText={setPiWsUrl}
-                  placeholder="ws://192.168.1.100:8765"
-                  placeholderTextColor={colors.textTertiary}
-                  autoCapitalize="none"
-                  autoCorrect={false}
-                  keyboardType="url"
-                />
-                <Pressable
-                  onPress={piWsStatus === 'connected' ? disconnectPiWs : connectPiWs}
-                  style={[
-                    styles.checkServerBtn,
-                    piWsStatus === 'connected' && styles.connectedBtn,
-                    piWsStatus === 'connecting' && { opacity: 0.7 },
-                  ]}
-                  disabled={piWsStatus === 'connecting'}
-                >
-                  {piWsStatus === 'connecting' ? (
-                    <ActivityIndicator size="small" color={colors.card} />
-                  ) : (
-                    <Text style={[styles.checkBtnText, piWsStatus === 'connected' && styles.disconnectBtnText]}>
-                      {piWsStatus === 'connected' ? 'Disconnect' : 'Connect'}
-                    </Text>
-                  )}
-                </Pressable>
-              </View>
+              <TextInput
+                style={styles.addressInput}
+                value={piWsUrl}
+                onChangeText={setPiWsUrl}
+                placeholder="ws://192.168.1.100:8765"
+                placeholderTextColor={colors.textTertiary}
+                autoCapitalize="none"
+                autoCorrect={false}
+                keyboardType="url"
+              />
               <View style={styles.serverStatusInfo}>
                 <View style={[styles.statusDot, {
                   backgroundColor:
@@ -670,64 +671,39 @@ const getStyles = (colors: ReturnType<typeof useTheme>['colors']) => StyleSheet.
     marginTop: 2,
   },
   piWsConfigBox: {
-    marginTop: 12,
-    paddingTop: 16,
-    borderTopWidth: 1,
-    borderTopColor: colors.divider,
+    backgroundColor: colors.shade,
+    borderRadius: 16,
+    padding: 16,
+    marginTop: 10,
+    gap: 12,
+    borderWidth: 1,
+    borderColor: colors.borderLight,
   },
   inputLabel: {
-    fontSize: 12,
-    fontWeight: '800',
-    color: colors.textSecondary,
-    marginBottom: 8,
-    marginLeft: 2,
-    textTransform: 'uppercase',
+    fontSize: 11,
+    fontWeight: '700',
+    color: colors.textTertiary,
     letterSpacing: 0.5,
-  },
-  addressInputRow: {
-    flexDirection: 'row',
-    gap: 12,
-    alignItems: 'center',
+    textTransform: 'uppercase',
   },
   addressInput: {
-    backgroundColor: colors.shade,
-    borderRadius: 14,
+    backgroundColor: colors.card,
+    borderRadius: 12,
     paddingHorizontal: 16,
-    height: 54,
-    fontSize: 12,
-    color: colors.text,
-    fontWeight: '600',
-    borderWidth: 1.5,
-    borderColor: colors.borderLight,
-    flex: 1,
-  },
-  checkServerBtn: {
-    backgroundColor: colors.accent,
-    paddingHorizontal: 20,
-    height: 54,
-    borderRadius: 14,
-    justifyContent: 'center',
-    alignItems: 'center',
-    minWidth: 100,
-  },
-  connectedBtn: {
-    backgroundColor: colors.deleteBg,
-    borderColor: colors.error,
-    borderWidth: 1.5,
-  },
-  checkBtnText: {
-    color: colors.card,
-    fontWeight: '800',
+    height: 50,
     fontSize: 14,
-  },
-  disconnectBtnText: {
-    color: colors.error,
+    color: colors.text,
+    fontWeight: '500',
+    fontFamily: 'monospace',
+    borderWidth: 1.5,
+    borderColor: colors.border,
+    flex: 1,
   },
   serverStatusInfo: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginTop: 14,
-    marginLeft: 4,
+    gap: 8,
+    paddingTop: 4,
   },
   serverStatusText: {
     fontSize: 13,

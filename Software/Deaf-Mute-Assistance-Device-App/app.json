@@ -79,6 +79,7 @@
         {
           "android": {
             "usesCleartextTraffic": true,
+            "softwareKeyboardLayoutMode": "adjustResize",
             "extraGradleProps": {
               "org.gradle.daemon": "true",
               "org.gradle.parallel": "true",
