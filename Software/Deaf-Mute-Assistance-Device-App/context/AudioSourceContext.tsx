@@ -146,11 +146,22 @@ export const AudioSourceProvider: React.FC<{ children: React.ReactNode }> = ({ c
 
         const pcm16 = new Int16Array(data);
         audioDiagRef.current.samples += pcm16.length;
+        let peak = 0;
         for (let i = 0; i < pcm16.length; i++) {
           const v = pcm16[i];
           audioDiagRef.current.sumSq += v * v;
           const a = v < 0 ? -v : v;
+          if (a > peak) peak = a;
           if (a > audioDiagRef.current.peak) audioDiagRef.current.peak = a;
+        }
+
+        // Amplify quiet audio (2.5x gain, clamped to Int16 range)
+        const gain = 2.5;
+        if (peak > 0 && peak < 12000) {
+          for (let i = 0; i < pcm16.length; i++) {
+            const v = Math.round(pcm16[i] * gain);
+            pcm16[i] = v > 32767 ? 32767 : v < -32768 ? -32768 : v;
+          }
         }
 
         subscribersRef.current.forEach((cb) => {

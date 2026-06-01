@@ -56,7 +56,7 @@ const langLabel = (code: string) => code === 'ar' ? 'Arabic' : 'English';
 const micLabel = (source: string, status: string, url: string) => {
   if (source === 'pi_ws' && status === 'connected') {
     const host = url.replace(/^ws:\/\//, '').replace(/\/.*$/, '');
-    return `PI-MICs (${host})`;
+    return `PI-MICs (WS)`;
   }
   return 'Phone Mic';
 };
@@ -123,6 +123,10 @@ export default function Transcription() {
       Speech.stop();
     };
   }, []);
+
+  useEffect(() => {
+    if (isRemote) checkServerReady();
+  }, [isRemote, serverUrl]);
 
   useEffect(() => {
     if (modelReady && !isRecording && messages.length === 0 && currentText === "") {
@@ -324,8 +328,7 @@ export default function Transcription() {
       else setSelectedModel(defaultModel);
       
       if (remote === 'true') {
-        setModelReady(true);
-        setStatus("Ready");
+        setStatus("Connecting...");
       } else {
         await setupModel(model || 'tiny.en');
       }
@@ -359,6 +362,32 @@ export default function Transcription() {
         setStatus("Ready");
       }
     } catch (error) { setStatus("Error loading model"); }
+  };
+
+  const checkServerReady = () => {
+    const url = serverUrl.trim();
+    if (!url) { setStatus("No server URL"); return; }
+
+    setStatus("Connecting...");
+    setModelReady(false);
+
+    const ws = new WebSocket(url);
+    const timeout = setTimeout(() => {
+      ws.close();
+      setStatus("Server unreachable");
+    }, 5000);
+
+    ws.onopen = () => {
+      clearTimeout(timeout);
+      ws.close();
+      setModelReady(true);
+      setStatus("Ready");
+    };
+
+    ws.onerror = () => {
+      clearTimeout(timeout);
+      setStatus("Server unreachable");
+    };
   };
 
   const handleNewTranscription = (text: string) => {
@@ -594,8 +623,8 @@ export default function Transcription() {
           {isRemote && (
             <InfoChip
               label="Server"
-              value="Online"
-              color={colors.accent}
+              value={status === "Ready" ? "Online" : status === "Server unreachable" ? "Unreachable" : status === "Connecting..." ? "Connecting..." : status === "No server URL" ? "No URL" : status}
+              color={status === "Ready" ? colors.success : status === "Connecting..." ? colors.warning : colors.error}
               colors={colors}
             />
           )}

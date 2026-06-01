@@ -294,7 +294,8 @@ export default function Index() {
 
         <Pressable 
           onPress={() => router.push('/transcription' as any)}
-          style={styles.primaryButton}
+          style={[styles.primaryButton, (isRemote && serverStatus !== 'connected' || !isRemote && (!activeModel || downloadedModels.length === 0)) && styles.primaryButtonDisabled]}
+          disabled={isRemote && serverStatus !== 'connected' || !isRemote && (!activeModel || downloadedModels.length === 0)}
         >
           <Text style={styles.primaryButtonText}>Start Transcription</Text>
         </Pressable>
