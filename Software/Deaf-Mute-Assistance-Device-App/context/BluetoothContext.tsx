@@ -101,6 +101,17 @@ export const BluetoothProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       const discovered = await connected.discoverAllServicesAndCharacteristics();
       setConnectedDevice(discovered);
       setError(null);
+
+      // Signal the OLED that the phone connected
+      try {
+        const sig = Buffer.from("Connected", 'utf-8').toString('base64');
+        await discovered.writeCharacteristicWithResponseForService(
+          SERVICE_UUID,
+          CHARACTERISTIC_UUID,
+          sig
+        );
+      } catch (_) {}
+
       return discovered;
     } catch (e: any) {
       console.error('Connection error:', e);

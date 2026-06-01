@@ -122,6 +122,10 @@ export default function Transcription() {
   }, []);
 
   useEffect(() => {
+    if (isRemote) checkServerConnection();
+  }, [isRemote, serverUrl]);
+
+  useEffect(() => {
     if (modelReady && !isRecording && messages.length === 0 && currentText === "") {
       toggleRecording();
     }
@@ -321,8 +325,7 @@ export default function Transcription() {
       else setSelectedModel(defaultModel);
       
       if (remote === 'true') {
-        setModelReady(true);
-        setStatus("Remote Ready");
+        setStatus("Connecting...");
       } else {
         await setupModel(model || 'tiny.en');
       }
@@ -356,6 +359,31 @@ export default function Transcription() {
         setStatus("Ready");
       }
     } catch (error) { setStatus("Error loading model"); }
+  };
+
+  const checkServerConnection = async () => {
+    setModelReady(false);
+    const url = serverUrl.trim();
+    if (!url) { setStatus("No server URL configured"); return; }
+
+    setStatus("Connecting...");
+    const probe = new WebSocket(url);
+    const timeout = setTimeout(() => {
+      probe.close();
+      setStatus("Server unreachable");
+    }, 5000);
+
+    probe.onopen = () => {
+      clearTimeout(timeout);
+      probe.close();
+      setModelReady(true);
+      setStatus("Ready");
+    };
+
+    probe.onerror = () => {
+      clearTimeout(timeout);
+      setStatus("Server unreachable");
+    };
   };
 
   const handleNewTranscription = (text: string) => {
@@ -785,17 +813,6 @@ const getStyles = (colors: ReturnType<typeof useTheme>['colors']) => StyleSheet.
     color: colors.text,
     flex: 1,
   },
-  settingsButton: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: colors.card,
-    justifyContent: 'center',
-    alignItems: 'center',
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-
   // Settings info bar
   infoBar: {
     paddingHorizontal: 20,
@@ -804,6 +821,7 @@ const getStyles = (colors: ReturnType<typeof useTheme>['colors']) => StyleSheet.
   },
   infoRow: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     gap: 6,
   },
 

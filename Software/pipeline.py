@@ -49,6 +49,8 @@ def start_all():
         try:
             procs[name] = subprocess.Popen(
                 [sys.executable, path],
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
             )
             print(f"  ✓  {name}  (PID {procs[name].pid})")
         except Exception as e:

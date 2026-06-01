@@ -78,6 +78,10 @@ class BLEOLEDServer:
         # Track client connections to clear display on connect
         self.client_connected = False
 
+        # Brightness (0–100), applied via SSD1306 contrast (0–255)
+        self._brightness = 60
+        self.device.contrast(round(self._brightness * 2.55))
+
         # Horizontal flip for display mirroring
         self.h_flip = False
 
@@ -164,11 +168,11 @@ class BLEOLEDServer:
         self.device.display(image)
 
     def on_connect(self):
-        """Called when a BLE client connects — clear the display."""
+        """Called when a BLE client connects."""
         self.client_connected = True
-        self.current_text = ""
-        self.update_display("")
-        print("Client connected — display cleared")
+        self.current_text = "Connected"
+        self.update_display()
+        print("Client connected")
 
     def on_disconnect(self):
         """Called when a BLE client disconnects — show ready message."""
@@ -189,9 +193,11 @@ class BLEOLEDServer:
 
             print(f"Received: {incoming}")
 
-            # On first write after disconnect, clear the display
+            # On first write after disconnect, show "Connected"
             if not self.client_connected:
                 self.on_connect()
+                if incoming == "Connected":
+                    return
 
             # Commands
             if incoming.startswith("cmd:"):
@@ -203,6 +209,12 @@ class BLEOLEDServer:
 
                 elif parts[1] == "font":
                     self.font_size = int(parts[2])
+
+                elif parts[1] == "brightness":
+                    val = max(0, min(100, int(parts[2])))
+                    self._brightness = val
+                    self.device.contrast(round(val * 2.55))
+                    print(f"Brightness set to {val}%")
 
             else:
 
