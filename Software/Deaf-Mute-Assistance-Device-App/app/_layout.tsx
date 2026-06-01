@@ -20,7 +20,7 @@ export default function Layout() {
     async function prepare() {
       try {
         // Pre-load any required resources here if needed
-        await new Promise((resolve) => setTimeout(resolve, 4000)); // Show credits for 4s
+        await new Promise((resolve) => setTimeout(resolve, 5000)); // Show credits for 5s
       } catch (e) {
         console.warn(e);
       } finally {
@@ -58,13 +58,19 @@ export default function Layout() {
           exiting={FadeOut.duration(400)}
           style={styles.splashOverlay}
         >
-          <View style={styles.content}>
-            <Text style={styles.brand}>DEAF MUTE ASSISTANCE DEVICE</Text>
+          <View style={styles.centerContent}>
+            <Text style={styles.brandFirst}>DEAF MUTE</Text>
+            <Text style={styles.brandSecond}>ASSISTANCE DEVICE</Text>
+          </View>
+          <View style={styles.bottomContent}>
             <View style={styles.divider} />
-            <Text style={styles.credit}>Created by Deaf Mute Assistance Device Team</Text>
-            <Text style={styles.supervisor}>
-              Supervised by Prof. Sabah Saad
-            </Text>
+            <Text style={styles.credit}>Created by</Text>
+            <Text style={styles.creditStrong}>Deaf Mute Assistance Device Team</Text>
+            <View style={styles.supervisorBlock}>
+              <Text style={styles.supervisorLabel}>Supervised by</Text>
+              <Text style={styles.supervisorName}>Prof. Sabah Saad</Text>
+              <Text style={styles.supervisorName}>Prof. Essam Aloleimi</Text>
+            </View>
           </View>
         </Animated.View>
       )}
@@ -80,34 +86,67 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
   },
-  content: {
+  centerContent: {
+    flex: 1,
+    justifyContent: "center",
     alignItems: "center",
     paddingHorizontal: 40,
   },
-  brand: {
-    fontSize: 32,
+  bottomContent: {
+    alignItems: "center",
+    paddingHorizontal: 40,
+    paddingBottom: 80,
+  },
+  brandFirst: {
+    fontSize: 34,
     fontWeight: "900",
     color: "#FFFFFF",
-    letterSpacing: 4,
-    marginBottom: 20,
-  },
-  divider: {
-    width: 40,
-    height: 2,
-    backgroundColor: "#007AFF",
-    marginBottom: 20,
-  },
-  credit: {
-    fontSize: 16,
-    fontWeight: "600",
-    color: "#E5E5E5",
-    marginBottom: 8,
+    letterSpacing: 6,
     textAlign: "center",
   },
-  supervisor: {
+  brandSecond: {
+    fontSize: 28,
+    fontWeight: "700",
+    color: "#007AFF",
+    letterSpacing: 4,
+    textAlign: "center",
+    marginTop: 6,
+  },
+  divider: {
+    width: 50,
+    height: 2,
+    backgroundColor: "#007AFF",
+    marginBottom: 24,
+  },
+  credit: {
+    fontSize: 15,
+    fontWeight: "500",
+    color: "#9E9E9E",
+    textAlign: "center",
+    marginBottom: 4,
+  },
+  creditStrong: {
+    fontSize: 16,
+    fontWeight: "700",
+    color: "#E5E5E5",
+    textAlign: "center",
+    marginBottom: 24,
+  },
+  supervisorBlock: {
+    alignItems: "center",
+    gap: 6,
+  },
+  supervisorLabel: {
     fontSize: 14,
     fontWeight: "500",
-    color: "#8E8E93",
+    color: "#9E9E9E",
+    textAlign: "center",
+    marginBottom: 2,
+  },
+  supervisorName: {
+    fontSize: 15,
+    fontWeight: "700",
+    color: "#E5E5E5",
     textAlign: "center",
   },
 });
