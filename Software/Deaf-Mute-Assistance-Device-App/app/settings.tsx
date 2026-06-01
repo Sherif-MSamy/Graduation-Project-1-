@@ -243,55 +243,53 @@ export default function Settings() {
               )}
             </Pressable>
 
-            {micSource === 'pi_ws' && (
-              <View style={styles.piWsConfigBox}>
-                <Text style={styles.inputLabel}>Server Address</Text>
-                <View style={styles.addressInputRow}>
-                  <TextInput
-                    style={styles.addressInput}
-                    value={piWsUrl}
-                    onChangeText={setPiWsUrl}
-                    placeholder="ws://192.168.1.100:8765"
-                    placeholderTextColor={colors.textTertiary}
-                    autoCapitalize="none"
-                    autoCorrect={false}
-                    keyboardType="url"
-                  />
-                  <Pressable
-                    onPress={piWsStatus === 'connected' ? disconnectPiWs : connectPiWs}
-                    style={[
-                      styles.checkServerBtn,
-                      piWsStatus === 'connected' && styles.connectedBtn,
-                      piWsStatus === 'connecting' && { opacity: 0.7 },
-                    ]}
-                    disabled={piWsStatus === 'connecting'}
-                  >
-                    {piWsStatus === 'connecting' ? (
-                      <ActivityIndicator size="small" color={colors.card} />
-                    ) : (
-                      <Text style={styles.checkBtnText}>
-                        {piWsStatus === 'connected' ? 'Disconnect' : 'Connect'}
-                      </Text>
-                    )}
-                  </Pressable>
-                </View>
-                <View style={styles.serverStatusInfo}>
-                  <View style={[styles.statusDot, {
-                    backgroundColor:
-                      piWsStatus === 'connected' ? colors.success :
-                      piWsStatus === 'connecting' ? colors.warning :
-                      piWsStatus === 'failed' ? colors.error :
-                      colors.textSecondary
-                  }]} />
-                  <Text style={styles.serverStatusText}>
-                    {piWsStatus === 'connected' ? 'Connected' :
-                     piWsStatus === 'connecting' ? 'Connecting...' :
-                     piWsStatus === 'failed' ? 'Connection failed' :
-                     'Not connected'}
-                  </Text>
-                </View>
+            <View style={styles.piWsConfigBox}>
+              <Text style={styles.inputLabel}>Server Address</Text>
+              <View style={styles.addressInputRow}>
+                <TextInput
+                  style={styles.addressInput}
+                  value={piWsUrl}
+                  onChangeText={setPiWsUrl}
+                  placeholder="ws://192.168.1.100:8765"
+                  placeholderTextColor={colors.textTertiary}
+                  autoCapitalize="none"
+                  autoCorrect={false}
+                  keyboardType="url"
+                />
+                <Pressable
+                  onPress={piWsStatus === 'connected' ? disconnectPiWs : connectPiWs}
+                  style={[
+                    styles.checkServerBtn,
+                    piWsStatus === 'connected' && styles.connectedBtn,
+                    piWsStatus === 'connecting' && { opacity: 0.7 },
+                  ]}
+                  disabled={piWsStatus === 'connecting'}
+                >
+                  {piWsStatus === 'connecting' ? (
+                    <ActivityIndicator size="small" color={colors.card} />
+                  ) : (
+                    <Text style={[styles.checkBtnText, piWsStatus === 'connected' && styles.disconnectBtnText]}>
+                      {piWsStatus === 'connected' ? 'Disconnect' : 'Connect'}
+                    </Text>
+                  )}
+                </Pressable>
               </View>
-            )}
+              <View style={styles.serverStatusInfo}>
+                <View style={[styles.statusDot, {
+                  backgroundColor:
+                    piWsStatus === 'connected' ? colors.success :
+                    piWsStatus === 'connecting' ? colors.warning :
+                    piWsStatus === 'failed' ? colors.error :
+                    colors.textSecondary
+                }]} />
+                <Text style={styles.serverStatusText}>
+                  {piWsStatus === 'connected' ? 'Connected' :
+                   piWsStatus === 'connecting' ? 'Connecting...' :
+                   piWsStatus === 'failed' ? 'Connection failed' :
+                   'Not connected'}
+                </Text>
+              </View>
+            </View>
 
             {error && <Text style={styles.errorText}>{error}</Text>}
           </View>
@@ -713,14 +711,17 @@ const getStyles = (colors: ReturnType<typeof useTheme>['colors']) => StyleSheet.
     minWidth: 100,
   },
   connectedBtn: {
-    backgroundColor: colors.shade,
-    borderColor: colors.borderLight,
+    backgroundColor: colors.deleteBg,
+    borderColor: colors.error,
     borderWidth: 1.5,
   },
   checkBtnText: {
     color: colors.card,
     fontWeight: '800',
     fontSize: 14,
+  },
+  disconnectBtnText: {
+    color: colors.error,
   },
   serverStatusInfo: {
     flexDirection: 'row',

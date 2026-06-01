@@ -46,6 +46,7 @@ export const AudioSourceProvider: React.FC<{ children: React.ReactNode }> = ({ c
   const wsRef = useRef<WebSocket | null>(null);
   const subscribersRef = useRef<Set<AudioDataCallback>>(new Set());
   const autoReconnectRef = useRef(false);
+  const prevStatusRef = useRef<PiWsStatus>('disconnected');
 
   // --- DIAGNOSTIC: aggregate ~1s of inbound-stream stats ---
   const audioDiagRef = useRef({ rawBytes: 0, samples: 0, sumSq: 0, peak: 0, events: 0 });
@@ -190,6 +191,17 @@ export const AudioSourceProvider: React.FC<{ children: React.ReactNode }> = ({ c
       disconnectPiWs();
     };
   }, [micSource]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // ── Fallback to internal mic when PI-WS fails or disconnects ────
+  useEffect(() => {
+    if (micSource !== 'pi_ws') return;
+    const prev = prevStatusRef.current;
+    prevStatusRef.current = piWsStatus;
+    if (piWsStatus === 'failed' ||
+        (piWsStatus === 'disconnected' && (prev === 'connected' || prev === 'connecting'))) {
+      setMicSource('internal');
+    }
+  }, [piWsStatus, micSource, setMicSource]);
 
   // ── Cleanup on unmount ──────────────────────────────────────────────
   useEffect(() => {

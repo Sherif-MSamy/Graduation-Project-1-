@@ -53,8 +53,11 @@ const METER_BARS = 16;
 
 const langLabel = (code: string) => code === 'ar' ? 'Arabic' : 'English';
 
-const micLabel = (source: string, status: string) => {
-  if (source === 'pi_ws' && status === 'connected') return 'PI-MICs (WiFi)';
+const micLabel = (source: string, status: string, url: string) => {
+  if (source === 'pi_ws' && status === 'connected') {
+    const host = url.replace(/^ws:\/\//, '').replace(/\/.*$/, '');
+    return `PI-MICs (${host})`;
+  }
   return 'Phone Mic';
 };
 
@@ -72,7 +75,7 @@ export default function Transcription() {
   const { colors } = useTheme();
   const styles = useMemo(() => getStyles(colors), [colors]);
   const { connectedDevice, sendData } = useBluetooth();
-  const { micSource, piWsStatus, onAudioData } = useAudioSource();
+  const { micSource, piWsStatus, piWsUrl, onAudioData } = useAudioSource();
   const [modelReady, setModelReady] = useState(false);
   const [modelPath, setModelPath] = useState<string | null>(null);
   const [selectedLanguage, setSelectedLanguage] = useState('en');
@@ -120,10 +123,6 @@ export default function Transcription() {
       Speech.stop();
     };
   }, []);
-
-  useEffect(() => {
-    if (isRemote) checkServerConnection();
-  }, [isRemote, serverUrl]);
 
   useEffect(() => {
     if (modelReady && !isRecording && messages.length === 0 && currentText === "") {
@@ -325,7 +324,8 @@ export default function Transcription() {
       else setSelectedModel(defaultModel);
       
       if (remote === 'true') {
-        setStatus("Connecting...");
+        setModelReady(true);
+        setStatus("Ready");
       } else {
         await setupModel(model || 'tiny.en');
       }
@@ -359,31 +359,6 @@ export default function Transcription() {
         setStatus("Ready");
       }
     } catch (error) { setStatus("Error loading model"); }
-  };
-
-  const checkServerConnection = async () => {
-    setModelReady(false);
-    const url = serverUrl.trim();
-    if (!url) { setStatus("No server URL configured"); return; }
-
-    setStatus("Connecting...");
-    const probe = new WebSocket(url);
-    const timeout = setTimeout(() => {
-      probe.close();
-      setStatus("Server unreachable");
-    }, 5000);
-
-    probe.onopen = () => {
-      clearTimeout(timeout);
-      probe.close();
-      setModelReady(true);
-      setStatus("Ready");
-    };
-
-    probe.onerror = () => {
-      clearTimeout(timeout);
-      setStatus("Server unreachable");
-    };
   };
 
   const handleNewTranscription = (text: string) => {
@@ -586,7 +561,7 @@ export default function Transcription() {
         <View style={styles.infoRow}>
           <InfoChip
             label="Mic"
-            value={micLabel(micSource, piWsStatus)}
+            value={micLabel(micSource, piWsStatus, piWsUrl)}
             color={piMicConnected ? colors.orange : colors.textSecondary}
             colors={colors}
           />
