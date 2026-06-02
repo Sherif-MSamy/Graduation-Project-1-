@@ -15,6 +15,9 @@ import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../context/ThemeContext';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { Audio } from 'expo-av';
+import * as FileSystem from 'expo-file-system/legacy';
+import { forceSpeaker } from '../modules/force-speaker/src/ForceSpeaker';
 
 type Prediction = {
   type: 'prediction';
@@ -31,6 +34,7 @@ type WordSuggestion = {
   letters: string[];
   arabic: string;
   english: string;
+  audio_base64?: string;
 };
 
 type NoHand = {
@@ -40,7 +44,14 @@ type NoHand = {
   buffer_size: number;
 };
 
-type WsMessage = Prediction | WordSuggestion | NoHand | { type: string };
+type SentenceUpdated = {
+  type: 'sentence_updated';
+  sentence: string[];
+};
+
+type BufferCleared = { type: 'buffer_cleared' };
+
+type WsMessage = Prediction | WordSuggestion | NoHand | SentenceUpdated | BufferCleared;
 
 const ASL_IP_KEY = 'aslServerIp';
 const ASL_PORT_KEY = 'aslServerPort';
@@ -66,10 +77,74 @@ export default function AslScreen() {
   const [currentConfidence, setCurrentConfidence] = useState(0);
   const [buffer, setBuffer] = useState<string[]>([]);
   const [wordSuggestion, setWordSuggestion] = useState<WordSuggestion | null>(null);
+  const [sentence, setSentence] = useState<string[]>([]);
   const [noHand, setNoHand] = useState<NoHand | null>(null);
+  const [isSpeaking, setIsSpeaking] = useState(false);
 
   const wsRef = useRef<WebSocket | null>(null);
   const mjpegUrlRef = useRef('');
+  const retryDelayRef = useRef(1000);
+  const retryTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const soundRef = useRef<Audio.Sound | null>(null);
+
+  const playBase64Audio = useCallback(async (base64: string) => {
+    if (!base64) return;
+    try {
+      setIsSpeaking(true);
+      await Audio.setAudioModeAsync({
+        allowsRecordingIOS: false,
+        playsInSilentModeIOS: true,
+        staysActiveInBackground: false,
+        shouldDuckAndroid: false,
+        playThroughEarpieceAndroid: false,
+      });
+      if (soundRef.current) {
+        await soundRef.current.unloadAsync();
+        soundRef.current = null;
+      }
+      const fileUri = FileSystem.cacheDirectory + 'speak_' + Date.now() + '.mp3';
+      await FileSystem.writeAsStringAsync(fileUri, base64, {
+        encoding: FileSystem.EncodingType.Base64,
+      });
+      const { sound } = await Audio.Sound.createAsync(
+        { uri: fileUri },
+        { shouldPlay: false }
+      );
+      soundRef.current = sound;
+      sound.setOnPlaybackStatusUpdate((status) => {
+        if (status.isLoaded && status.didJustFinish) {
+          setIsSpeaking(false);
+          sound.unloadAsync();
+          FileSystem.deleteAsync(fileUri, { idempotent: true }).catch(() => {});
+          soundRef.current = null;
+        }
+      });
+      await forceSpeaker();
+      await sound.playAsync();
+    } catch {
+      setIsSpeaking(false);
+    }
+  }, []);
+
+  const speakServer = useCallback(async (text: string) => {
+    if (!text || !serverIp) return;
+    try {
+      setIsSpeaking(true);
+      const res = await fetch(`http://${serverIp}:${port}/speak`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text }),
+      });
+      const data = await res.json();
+      if (data.audio_base64) {
+        await playBase64Audio(data.audio_base64);
+        return;
+      }
+      setIsSpeaking(false);
+    } catch {
+      setIsSpeaking(false);
+    }
+  }, [serverIp, port, playBase64Audio]);
 
   const loadSettings = useCallback(async () => {
     try {
@@ -89,9 +164,14 @@ export default function AslScreen() {
   useEffect(() => {
     loadSettings();
     return () => {
+      if (retryTimeoutRef.current) clearTimeout(retryTimeoutRef.current);
       if (wsRef.current) {
         wsRef.current.close();
         wsRef.current = null;
+      }
+      if (soundRef.current) {
+        soundRef.current.unloadAsync();
+        soundRef.current = null;
       }
     };
   }, [loadSettings]);
@@ -117,6 +197,10 @@ export default function AslScreen() {
   }, []);
 
   const connectWs = useCallback(() => {
+    if (retryTimeoutRef.current) {
+      clearTimeout(retryTimeoutRef.current);
+      retryTimeoutRef.current = null;
+    }
     if (wsRef.current) {
       wsRef.current.close();
       wsRef.current = null;
@@ -128,6 +212,7 @@ export default function AslScreen() {
 
     ws.onopen = () => {
       setConnected(true);
+      retryDelayRef.current = 1000;
     };
 
     ws.onmessage = (event) => {
@@ -146,7 +231,12 @@ export default function AslScreen() {
             break;
           case 'word_suggestion':
             setWordSuggestion(msg);
-            setBuffer([]);
+            if ('audio_base64' in msg && msg.audio_base64) {
+              playBase64Audio(msg.audio_base64);
+            }
+            break;
+          case 'sentence_updated':
+            setSentence(msg.sentence);
             break;
           case 'no_hand':
             setNoHand(msg);
@@ -154,8 +244,10 @@ export default function AslScreen() {
           case 'buffer_cleared':
             setBuffer([]);
             setCurrentLetter('');
+            setCurrentLetterEn('');
             setCurrentConfidence(0);
             setWordSuggestion(null);
+            setSentence([]);
             break;
         }
       } catch {}
@@ -164,11 +256,13 @@ export default function AslScreen() {
     ws.onerror = () => setConnected(false);
     ws.onclose = () => {
       setConnected(false);
-      setTimeout(connectWs, 3000);
+      const delay = retryDelayRef.current;
+      retryDelayRef.current = Math.min(delay * 2, 30000);
+      retryTimeoutRef.current = setTimeout(connectWs, delay);
     };
 
     wsRef.current = ws;
-  }, [serverIp, port]);
+  }, [serverIp, port, playBase64Audio]);
 
   useEffect(() => {
     if (serverIp && !loading) {
@@ -195,7 +289,6 @@ export default function AslScreen() {
         <img src="${mjpegUrlRef.current}"
              style="width:100%;height:100%;object-fit:contain"
              onerror="this.style.display='none'"/>
-        <p style="color:#666;font-family:sans-serif;position:absolute">Loading stream...</p>
       </body>
       </html>
     `;
@@ -333,41 +426,49 @@ export default function AslScreen() {
           </View>
         )}
 
-        {/* Buffer + Word suggestion row */}
-        {buffer.length > 0 || wordSuggestion ? (
+        {/* Buffer + Word suggestion + Sentence */}
+        {buffer.length > 0 || wordSuggestion || sentence.length > 0 ? (
           <View style={styles.bufferCard}>
             <View style={styles.bufferHeader}>
               <Text style={styles.bufferLabel}>
-                {wordSuggestion ? 'Recognized' : `${buffer.length} letter${buffer.length !== 1 ? 's' : ''}`}
+                {wordSuggestion ? 'Word' : buffer.length > 0 ? 'Signing...' : 'Sentence'}
               </Text>
-              {buffer.length > 0 ? (
-                <Pressable
-                  onPress={() => {
-                    fetch(`http://${serverIp}:${port}/clear`, { method: 'POST' }).catch(() => {});
-                    setBuffer([]);
-                    setCurrentLetter('');
-                    setCurrentLetterEn('');
-                    setCurrentConfidence(0);
-                    setWordSuggestion(null);
-                  }}
-                  style={styles.clearBtn}
-                >
-                  <Ionicons name="close-circle" size={18} color={colors.textSecondary} />
-                  <Text style={styles.clearBtnText}>Clear</Text>
-                </Pressable>
-              ) : null}
-            </View>
-            <View style={styles.bufferRow}>
-              {buffer.map((letter, i) => (
-                <View key={i} style={styles.bufferChip}>
-                  <Text style={styles.bufferChipText}>{letter}</Text>
-                </View>
-              ))}
-              {buffer.length === 0 && wordSuggestion ? (
-                <View style={styles.bufferChip}>
-                  <Text style={styles.bufferChipText}>{wordSuggestion.arabic}</Text>
-                </View>
-              ) : null}
+              <View style={styles.bufferActions}>
+                {(sentence.length > 0 || wordSuggestion) ? (
+                  <Pressable
+                    onPress={() => {
+                      const text = sentence.length > 0
+                        ? sentence.join(' ')
+                        : (wordSuggestion?.arabic || '');
+                      speakServer(text);
+                    }}
+                    style={[styles.speakBtn, isSpeaking && styles.speakBtnActive]}
+                    disabled={isSpeaking}
+                  >
+                    <Ionicons
+                      name={isSpeaking ? 'volume-medium' : 'volume-high'}
+                      size={18}
+                      color={isSpeaking ? colors.textSecondary : colors.accent}
+                    />
+                    <Text style={[styles.speakBtnText, isSpeaking && { color: colors.textSecondary }]}>
+                      {isSpeaking ? 'Playing...' : sentence.length > 0 ? 'Speak All' : 'Speak'}
+                    </Text>
+                  </Pressable>
+                ) : null}
+                {sentence.length > 0 || buffer.length > 0 ? (
+                  <Pressable
+                    onPress={() => {
+                      if (wsRef.current?.readyState === WebSocket.OPEN) {
+                        wsRef.current.send(JSON.stringify({ cmd: 'clear' }));
+                      }
+                    }}
+                    style={styles.clearBtn}
+                  >
+                    <Ionicons name="close-circle" size={18} color={colors.textSecondary} />
+                    <Text style={styles.clearBtnText}>Clear</Text>
+                  </Pressable>
+                ) : null}
+              </View>
             </View>
             {wordSuggestion ? (
               <View style={styles.wordSuggestionRow}>
@@ -376,7 +477,24 @@ export default function AslScreen() {
                   <Text style={styles.wordSuggestionEn}>{wordSuggestion.english}</Text>
                 ) : null}
               </View>
+            ) : buffer.length > 0 ? (
+              <View style={styles.bufferRow}>
+                {buffer.map((letter, i) => (
+                  <View key={i} style={styles.bufferChip}>
+                    <Text style={styles.bufferChipText}>{letter}</Text>
+                  </View>
+                ))}
+              </View>
             ) : null}
+            {sentence.length > 0 && (
+              <ScrollView style={styles.sentenceScroll} horizontal showsHorizontalScrollIndicator={false}>
+                {sentence.map((word, i) => (
+                  <View key={i} style={styles.sentenceChip}>
+                    <Text style={styles.sentenceChipText}>{word}</Text>
+                  </View>
+                ))}
+              </ScrollView>
+            )}
           </View>
         ) : streaming ? (
           <View style={styles.bufferCard}>
@@ -392,7 +510,7 @@ export default function AslScreen() {
 
         {!streaming && !connected && (
           <Text style={styles.hint}>
-            Enter the laptop IP for ASL predictions and Pi IP for the camera stream, then tap Start Stream.
+            Enter the Server IP for ASL predictions and Pi IP for the camera stream, then tap Start Stream.
           </Text>
         )}
       </ScrollView>
@@ -618,6 +736,28 @@ function getStyles(colors: any) {
       textTransform: 'uppercase',
       letterSpacing: 0.5,
     },
+    bufferActions: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 6,
+    },
+    speakBtn: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 4,
+      paddingHorizontal: 10,
+      paddingVertical: 4,
+      borderRadius: 6,
+      backgroundColor: colors.shade,
+    },
+    speakBtnActive: {
+      opacity: 0.7,
+    },
+    speakBtnText: {
+      fontSize: 12,
+      fontWeight: '700',
+      color: colors.accent,
+    },
     clearBtn: {
       flexDirection: 'row',
       alignItems: 'center',
@@ -649,6 +789,24 @@ function getStyles(colors: any) {
       fontSize: 20,
       fontWeight: '700',
       color: colors.text,
+    },
+    sentenceScroll: {
+      marginTop: 10,
+      paddingTop: 10,
+      borderTopWidth: 1,
+      borderTopColor: colors.divider || colors.borderLight,
+    },
+    sentenceChip: {
+      backgroundColor: colors.cardAlt || colors.surface,
+      borderRadius: 12,
+      paddingHorizontal: 14,
+      paddingVertical: 8,
+      marginRight: 8,
+    },
+    sentenceChipText: {
+      fontSize: 18,
+      fontWeight: '600',
+      color: colors.accent,
     },
     bufferEmpty: {
       fontSize: 14,
