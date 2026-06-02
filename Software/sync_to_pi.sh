@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# sync_to_pi.sh — Send all Smart Glasses code to the Pi in one command
+# sync_to_pi.sh — Send Pi-needed code (pipeline.py, OLED, MICs, pi_cam_client)
 #
 # Usage:
 #   ./sync_to_pi.sh
@@ -29,7 +29,6 @@ echo "  Syncing to ${PI} ..."
 ssh "${SSH_OPTS[@]}" "${PI}" "mkdir -p '${REMOTE}/NoiseCancelling'"
 
 for item in \
-    "CAM" \
     "OLED" \
     "pipeline.py" \
     "requirements.txt"; do
@@ -39,5 +38,9 @@ done
 
 echo "  ▶ NoiseCancelling/Reducer-Connector"
 scp "${SSH_OPTS[@]}" -rq "${BASE}/NoiseCancelling/Reducer-Connector" "${PI}:${REMOTE}/NoiseCancelling/"
+
+echo "  ▶ ASL-Server/pi_cam_client.py"
+ssh "${SSH_OPTS[@]}" "${PI}" "mkdir -p '${REMOTE}/ASL-Server'"
+scp "${SSH_OPTS[@]}" -q "${BASE}/ASL-Server/pi_cam_client.py" "${PI}:${REMOTE}/ASL-Server/pi_cam_client.py"
 
 echo "  ✓  Done."

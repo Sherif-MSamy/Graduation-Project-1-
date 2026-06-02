@@ -300,6 +300,17 @@ export default function Index() {
           <Text style={styles.primaryButtonText}>Start Transcription</Text>
         </Pressable>
 
+        <Pressable
+          onPress={() => router.push('/asl' as any)}
+          style={({ pressed }) => [
+            styles.primaryButton,
+            styles.aslButton,
+            pressed && { opacity: 0.8 },
+          ]}
+        >
+          <Text style={styles.primaryButtonText}>Sign Language</Text>
+        </Pressable>
+
       </ScrollView>
     </KeyboardAvoidingView>
   );
@@ -603,5 +614,9 @@ const getStyles = (colors: ReturnType<typeof useTheme>['colors']) => StyleSheet.
     color: colors.accent,
     fontWeight: '700',
     marginLeft: 8,
+  },
+  aslButton: {
+    backgroundColor: '#9c27b0',
+    marginTop: 8,
   },
 });

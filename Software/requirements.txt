@@ -1,4 +1,4 @@
-# ── Smart Glasses — Python Dependencies ────────────────────────────────
+# ── Smart Glasses — Pi-side Dependencies ───────────────────────────────
 # Install:  python3 -m venv venv && source venv/bin/activate && pip install -r requirements.txt
 
 # ── Core — needed by all components ────────────────────────────────────
@@ -16,14 +16,5 @@ luma.oled
 arabic-reshaper
 python-bidi
 
-# ── CAM — Video Stream Server (CAM/CAM.py) ─────────────────────────────
+# ── PiCam — Camera bridge (ASL-Server/pi_cam_client.py) ────────────────
 opencv-python
-flask
-Flask-BasicAuth
-
-# ── Sign2Speech — Sign Language Recognition (optional) ─────────────────
-# mediapipe
-# tensorflow
-# google-genai
-# gtts
-# pygame
