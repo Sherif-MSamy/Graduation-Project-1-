@@ -35,6 +35,7 @@ from mediapipe.tasks import python as mp_python
 from mediapipe.tasks.python import vision
 from google import genai
 from google.genai import types
+from google.genai import errors as genai_errors
 from gtts import gTTS
 import pygame
 
@@ -146,26 +147,35 @@ def predict_letter(vec):
 
 
 def ask_gemini(arabic_str):
-    if not arabic_str or not genai_client:
+    global current_model
+    if not arabic_str or not genai_client or current_model == 'disabled':
         return {"arabic": arabic_str, "english": ""}
     prompt = f"""Given these Arabic letters: {arabic_str}
 Suggest the single most likely Arabic word. Account for repeated letters.
 Reply in JSON only: {{"arabic": "...", "english": "..."}}"""
     try:
         response = genai_client.models.generate_content(
-            model='gemini-2.5-flash',
+            model=current_model,
             contents=prompt,
             config=types.GenerateContentConfig(
                 temperature=0.1,
-                max_output_tokens=30
+                max_output_tokens=1000
             )
         )
         if not response or not response.text:
             return {"arabic": arabic_str, "english": ""}
         raw = response.text.strip()
-        if raw.startswith('```'):
-            raw = raw.split('\n', 1)[1].rsplit('```', 1)[0].strip()
+        raw = raw.removeprefix('```json').removeprefix('```')
+        idx = raw.rfind('```')
+        if idx != -1:
+            raw = raw[:idx].strip()
         return json.loads(raw)
+    except json.JSONDecodeError as e:
+        log(f'Gemini JSON parse error: {e} | raw: {raw!r}')
+        return {"arabic": arabic_str, "english": ""}
+    except genai_errors.ServerError as e:
+        log(f'Gemini 429/server error: {e}')
+        return {"arabic": arabic_str, "english": ""}
     except Exception as e:
         log(f'Gemini error: {e}')
         return {"arabic": arabic_str, "english": ""}
@@ -189,6 +199,7 @@ app = FastAPI()
 
 viewer_connections: set[WebSocket] = set()
 clear_requested = False
+current_model = 'gemini-2.5-flash'
 
 async def broadcast_event(event: dict):
     for v in list(viewer_connections):
@@ -230,6 +241,12 @@ async def ws_events(ws: WebSocket):
                     clear_requested = True
                     await broadcast_event({'type': 'buffer_cleared'})
                     await broadcast_event({'type': 'sentence_updated', 'sentence': []})
+                elif msg.get('cmd') == 'set_model':
+                    global current_model
+                    model = msg.get('model', 'gemini-2.5-flash')
+                    if model in ('gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-1.5-flash', 'disabled'):
+                        current_model = model
+                        log(f'Gemini model set to: {model}')
             except json.JSONDecodeError:
                 pass
     except WebSocketDisconnect:

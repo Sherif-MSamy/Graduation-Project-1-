@@ -128,3 +128,9 @@ python3 CAM/CAM.py & python3 OLED/OLED.py
 ```bash
 arecord -D hw:0,0 -c 2 -r 16000 -f S32_LE -d 5 stereo_test.wav
 ```
+
+## Kill server
+
+```bash
+lsof -ti:8001 | xargs kill 
+```

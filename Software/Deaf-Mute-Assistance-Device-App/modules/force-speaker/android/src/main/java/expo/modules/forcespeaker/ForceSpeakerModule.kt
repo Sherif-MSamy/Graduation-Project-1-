@@ -15,6 +15,9 @@ class ForceSpeakerModule : Module() {
       val context = appContext.reactContext ?: return@AsyncFunction false
       val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
 
+      audioManager.mode = AudioManager.MODE_IN_COMMUNICATION
+      audioManager.isSpeakerphoneOn = true
+
       if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
         val devices = audioManager.availableCommunicationDevices
         for (device in devices) {
@@ -23,14 +26,12 @@ class ForceSpeakerModule : Module() {
             break
           }
         }
-      } else {
-        audioManager.mode = AudioManager.MODE_IN_COMMUNICATION
-        audioManager.isSpeakerphoneOn = true
-        try {
-          val setA2dp = AudioManager::class.java.getMethod("setBluetoothA2dpOn", Boolean::class.java)
-          setA2dp.invoke(audioManager, false)
-        } catch (_: Exception) {}
       }
+
+      try {
+        val setA2dp = AudioManager::class.java.getMethod("setBluetoothA2dpOn", Boolean::class.java)
+        setA2dp.invoke(audioManager, false)
+      } catch (_: Exception) {}
 
       return@AsyncFunction true
     }

@@ -57,6 +57,14 @@ const ASL_IP_KEY = 'aslServerIp';
 const ASL_PORT_KEY = 'aslServerPort';
 const ASL_CAM_IP_KEY = 'aslCamIp';
 const ASL_CAM_PORT_KEY = 'aslCamPort';
+const ASL_MODEL_KEY = 'aslGeminiModel';
+
+const GEMINI_MODELS = [
+  { id: 'gemini-2.5-flash', label: '2.5 Flash' },
+  { id: 'gemini-2.0-flash', label: '2.0 Flash' },
+  { id: 'gemini-1.5-flash', label: '1.5 Flash' },
+  { id: 'disabled', label: 'Disabled' },
+] as const;
 
 export default function AslScreen() {
   const router = useRouter();
@@ -80,12 +88,15 @@ export default function AslScreen() {
   const [sentence, setSentence] = useState<string[]>([]);
   const [noHand, setNoHand] = useState<NoHand | null>(null);
   const [isSpeaking, setIsSpeaking] = useState(false);
+  const [geminiModel, setGeminiModel] = useState('gemini-2.5-flash');
 
   const wsRef = useRef<WebSocket | null>(null);
   const mjpegUrlRef = useRef('');
   const retryDelayRef = useRef(1000);
   const retryTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const soundRef = useRef<Audio.Sound | null>(null);
+  const geminiModelRef = useRef(geminiModel);
+  useEffect(() => { geminiModelRef.current = geminiModel; }, [geminiModel]);
 
   const playBase64Audio = useCallback(async (base64: string) => {
     if (!base64) return;
@@ -152,10 +163,13 @@ export default function AslScreen() {
       const p = (await AsyncStorage.getItem(ASL_PORT_KEY)) || '8001';
       const ci = (await AsyncStorage.getItem(ASL_CAM_IP_KEY)) || '';
       const cp = (await AsyncStorage.getItem(ASL_CAM_PORT_KEY)) || '5000';
+      const model = (await AsyncStorage.getItem(ASL_MODEL_KEY)) || 'gemini-2.5-flash';
       setServerIp(ip);
       setPort(p);
       setCamIp(ci);
       setCamPort(cp);
+      setGeminiModel(model);
+      geminiModelRef.current = model;
     } catch {} finally {
       setLoading(false);
     }
@@ -196,6 +210,15 @@ export default function AslScreen() {
     await AsyncStorage.setItem(ASL_CAM_PORT_KEY, cp);
   }, []);
 
+  const changeModel = useCallback(async (model: string) => {
+    setGeminiModel(model);
+    geminiModelRef.current = model;
+    await AsyncStorage.setItem(ASL_MODEL_KEY, model);
+    if (wsRef.current?.readyState === WebSocket.OPEN) {
+      wsRef.current.send(JSON.stringify({ cmd: 'set_model', model }));
+    }
+  }, []);
+
   const connectWs = useCallback(() => {
     if (retryTimeoutRef.current) {
       clearTimeout(retryTimeoutRef.current);
@@ -213,6 +236,7 @@ export default function AslScreen() {
     ws.onopen = () => {
       setConnected(true);
       retryDelayRef.current = 1000;
+      ws.send(JSON.stringify({ cmd: 'set_model', model: geminiModelRef.current }));
     };
 
     ws.onmessage = (event) => {
@@ -356,17 +380,40 @@ export default function AslScreen() {
             autoCorrect={false}
             keyboardType="numbers-and-punctuation"
           />
-          <Text style={styles.inputLabel}>Port</Text>
-          <TextInput
-            style={styles.input}
-            value={camPort}
-            onChangeText={saveCamPort}
-            placeholder="5000"
-            placeholderTextColor={colors.textTertiary}
-            keyboardType="number-pad"
-          />
+            <Text style={styles.inputLabel}>Port</Text>
+            <TextInput
+              style={styles.input}
+              value={camPort}
+              onChangeText={saveCamPort}
+              placeholder="5000"
+              placeholderTextColor={colors.textTertiary}
+              keyboardType="number-pad"
+            />
 
-          <View style={styles.configButtons}>
+            <View style={styles.divider} />
+
+            <Text style={styles.sectionSubtitle}>Word Suggestion (Gemini)</Text>
+            <View style={styles.modelRow}>
+              {GEMINI_MODELS.map((m) => (
+                <Pressable
+                  key={m.id}
+                  onPress={() => changeModel(m.id)}
+                  style={[
+                    styles.modelOption,
+                    geminiModel === m.id && styles.modelOptionActive,
+                  ]}
+                >
+                  <Text style={[
+                    styles.modelOptionText,
+                    geminiModel === m.id && styles.modelOptionTextActive,
+                  ]}>
+                    {m.label}
+                  </Text>
+                </Pressable>
+              ))}
+            </View>
+
+            <View style={styles.configButtons}>
             <Pressable
               onPress={streaming ? stopStream : startStream}
               style={[styles.configBtn, streaming ? styles.stopBtn : styles.startBtn]}
@@ -475,6 +522,8 @@ export default function AslScreen() {
                 <Text style={styles.wordSuggestionText}>{wordSuggestion.arabic}</Text>
                 {wordSuggestion.english ? (
                   <Text style={styles.wordSuggestionEn}>{wordSuggestion.english}</Text>
+                ) : geminiModel === 'disabled' ? (
+                  <Text style={styles.wordSuggestionEn}>raw</Text>
                 ) : null}
               </View>
             ) : buffer.length > 0 ? (
@@ -610,6 +659,32 @@ function getStyles(colors: any) {
     },
     portField: {
       flex: 1,
+    },
+    modelRow: {
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      gap: 6,
+      marginBottom: 12,
+    },
+    modelOption: {
+      paddingHorizontal: 14,
+      paddingVertical: 8,
+      borderRadius: 8,
+      backgroundColor: colors.shade,
+      borderWidth: 1.5,
+      borderColor: colors.borderLight,
+    },
+    modelOptionActive: {
+      backgroundColor: colors.accent,
+      borderColor: colors.accent,
+    },
+    modelOptionText: {
+      fontSize: 13,
+      fontWeight: '700',
+      color: colors.textSecondary,
+    },
+    modelOptionTextActive: {
+      color: '#fff',
     },
     configButtons: {
       flexDirection: 'row',
