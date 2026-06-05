@@ -191,8 +191,8 @@ The entry point renders a branded splash screen for 5 seconds, then fades into t
 
 <table>
   <tr>
-    <td><img src="Screenshots/wteMain.jpeg" alt="Home Screen — Light Mode" width="280"/></td>
-    <td><img src="Screenshots/blkMain.jpeg" alt="Home Screen — Dark Mode" width="280"/></td>
+    <td><img src="../assets/wteMain.jpeg" alt="Home Screen — Light Mode" width="280"/></td>
+    <td><img src="../assets/blkMain.jpeg" alt="Home Screen — Dark Mode" width="280"/></td>
   </tr>
   <tr>
     <td align="center">Light Mode</td>
@@ -290,8 +290,8 @@ const loadSettings = async () => {
 
 <table>
   <tr>
-    <td><img src="Screenshots/wteSettings.jpeg" alt="Settings — Light Mode" width="280"/></td>
-    <td><img src="Screenshots/blkSettings.jpeg" alt="Settings — Dark Mode" width="280"/></td>
+    <td><img src="../assets/wteSettings.jpeg" alt="Settings — Light Mode" width="280"/></td>
+    <td><img src="../assets/blkSettings.jpeg" alt="Settings — Dark Mode" width="280"/></td>
   </tr>
   <tr>
     <td align="center">Light Mode</td>
@@ -474,8 +474,8 @@ const deleteModel = async (modelId: string) => {
 
 <table>
   <tr>
-    <td><img src="Screenshots/wteTranscription.jpeg" alt="Transcription — Light Mode" width="280"/></td>
-    <td><img src="Screenshots/blkTranscription.jpeg" alt="Transcription — Dark Mode" width="280"/></td>
+    <td><img src="../assets/wteTranscription.jpeg" alt="Transcription — Light Mode" width="280"/></td>
+    <td><img src="../assets/blkTranscription.jpeg" alt="Transcription — Dark Mode" width="280"/></td>
   </tr>
   <tr>
     <td align="center">Light Mode</td>
@@ -870,8 +870,8 @@ const stopRecordingSession = async () => {
 
 <table>
   <tr>
-    <td><img src="Screenshots/wteUserGuideEn.jpeg" alt="Sign Language — Light Mode" width="280"/></td>
-    <td><img src="Screenshots/blkUserGuideAR.jpeg" alt="Sign Language — Dark Mode" width="280"/></td>
+    <td><img src="../assets/wteUserGuideEn.jpeg" alt="Sign Language — Light Mode" width="280"/></td>
+    <td><img src="../assets/blkUserGuideAR.jpeg" alt="Sign Language — Dark Mode" width="280"/></td>
   </tr>
   <tr>
     <td align="center">Light Mode</td>
@@ -1120,8 +1120,8 @@ The buffer and word suggestion area adapts based on what's available:
 
 <table>
   <tr>
-    <td><img src="Screenshots/wteUserGuideEn.jpeg" alt="User Guide — English (Light)" width="280"/></td>
-    <td><img src="Screenshots/blkUserGuideAR.jpeg" alt="User Guide — Arabic (Dark)" width="280"/></td>
+    <td><img src="../assets/wteUserGuideEn.jpeg" alt="User Guide — English (Light)" width="280"/></td>
+    <td><img src="../assets/blkUserGuideAR.jpeg" alt="User Guide — Arabic (Dark)" width="280"/></td>
   </tr>
   <tr>
     <td align="center">English — Light</td>
@@ -2135,12 +2135,12 @@ Settings can be inspected (and cleared) in development by navigating to the app'
 
 | Screen | Light Mode | Dark Mode |
 |--------|-----------|-----------|
-| Home | `Screenshots/wteMain.jpeg` | `Screenshots/blkMain.jpeg` |
-| Settings | `Screenshots/wteSettings.jpeg` | `Screenshots/blkSettings.jpeg` |
-| Transcription | `Screenshots/wteTranscription.jpeg` | `Screenshots/blkTranscription.jpeg` |
-| User Guide (EN) | `Screenshots/wteUserGuideEn.jpeg` | `Screenshots/blkUserGuideEn.jpeg` |
-| User Guide (AR) | `Screenshots/wteUserGuideAR.jpeg` | `Screenshots/blkUserGuideAR.jpeg` |
-| Splash | `Screenshots/Splash.jpeg` | — |
+| Home | `../assets/wteMain.jpeg` | `../assets/blkMain.jpeg` |
+| Settings | `../assets/wteSettings.jpeg` | `../assets/blkSettings.jpeg` |
+| Transcription | `../assets/wteTranscription.jpeg` | `../assets/blkTranscription.jpeg` |
+| User Guide (EN) | `../assets/wteUserGuideEn.jpeg` | `../assets/blkUserGuideEn.jpeg` |
+| User Guide (AR) | `../assets/wteUserGuideAR.jpeg` | `../assets/blkUserGuideAR.jpeg` |
+| Splash | `../assets/Splash.jpeg` | — |
 
 ---
 
@@ -2180,7 +2180,7 @@ scripts/
 ├── reset-project.js      → Interactive project reset
 └── diagram/generate.py   → Architecture SVG generator
 
-Screenshots/
+Documentation/assets/
 ├── architecture.svg      → System architecture diagram
 ├── wteMain.jpeg          → Home screen (light mode)
 ├── blkMain.jpeg          → Home screen (dark mode)
