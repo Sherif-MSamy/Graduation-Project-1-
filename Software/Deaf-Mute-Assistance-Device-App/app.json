@@ -78,6 +78,8 @@
         "expo-build-properties",
         {
           "android": {
+            "compileSdk": 35,
+            "targetSdk": 35,
             "usesCleartextTraffic": true,
             "softwareKeyboardLayoutMode": "adjustResize",
             "extraGradleProps": {

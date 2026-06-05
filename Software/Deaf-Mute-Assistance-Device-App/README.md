@@ -1,116 +1,412 @@
-# Deaf Mute Assistance Device 🎙️
+# Deaf Mute Assistance Device
 
-Deaf Mute Assistance Device is a powerful, privacy-focused React Native application that brings **local, on-device audio transcription** to your mobile device using OpenAI's Whisper model. It also supports **Cloud Processing** via WebSockets for extended capabilities.
+**v0.5.2** — Built with Expo SDK 54 + Raspberry Pi Zero 2W
 
-Built with **Expo** and **whisper.rn**, this app performs inference directly on your phone or bridges it to a server. Your audio, your choice.
+A full-duplex assistive system that **transcribes speech in real-time**, **translates sign language to text**, and **streams output to smart glasses** over BLE — with privacy-focused on-device AI or cloud-backed processing.
 
-## 📸 Screenshots
+---
 
-| Home | Settings | Transcription |
-|:---:|:---:|:---:|
-| <img src="Screenshots/Home.jpeg" width="250"> | <img src="Screenshots/Setting.jpeg" width="250"> | <img src="Screenshots/Transcript_page.jpeg" width="250"> |
+## Screenshots
 
-### Screen Breakdown
+| | Light | Dark |
+|---|---|---|
+| **Home** | ![Home Light](Screenshots/wteMain.jpeg) | ![Home Dark](Screenshots/blkMain.jpeg) |
+| **Settings** | ![Settings Light](Screenshots/wteSettings.jpeg) | ![Settings Dark](Screenshots/blkSettings.jpeg) |
+| **Transcription** | ![Transcript Light](Screenshots/wteTranscription.jpeg) | ![Transcript Dark](Screenshots/blkTranscription.jpeg) |
+| **User Guide (EN)** | ![Guide EN Light](Screenshots/wteUserGuideEn.jpeg) | ![Guide EN Dark](Screenshots/blkUserGuideEn.jpeg) |
 
-**1. Home Screen (Dashboard)**
-- **Connect to Glasses**: Control center for Bluetooth (BLE) devices. Tap **Search** to scan for and connect to external hardware (e.g., Smart Glasses or Linux receiver).
-- **Transcription Engine Options**:
-  - **Local Mode (Cloud Processing OFF)**: Select from downloaded Whisper models to process audio offline directly on your device.
-  - **Cloud Mode (Cloud Processing ON)**: Connect to a remote WebSocket server (Local IP or Cloud API) to offload transcription processing.
-- **Start Transcription**: Launches the active recording interface based on your chosen engine and connection status.
+---
 
-**2. Settings Screen (Control & Storage)**
-- **Screen Control**: Features Brightness and Font Size sliders that act as a remote control. Changes instantly send BLE commands to connected Smart Glasses.
-- **Language**: Choose between English and Arabic to configure both the AI model expectations and the Text-to-Speech engine.
-- **Offline Model Setup**: Select model sizes (Tiny, Base, Small) and types (English-only or Multilingual) to download directly from HuggingFace to your device.
-- **Storage Management**: Track active downloads with live progress bars (pause/resume supported) or delete downloaded models to free up phone storage.
+## What It Is
 
-**3. Transcription Screen (Live Feed)**
-- **Live Chat Interface**: As you speak, partial/unfinished sentences appear with a loading spinner. Once the AI finalizes the sentence, it becomes a solid text bubble.
-- **Text-to-Speech**: Tap the small speaker icon on any finalized message to have the phone read it aloud.
-- **Action Footer**:
-  - **Clear (Left)**: Wipes the screen history and sends a command to clear the connected glasses display.
-  - **Waveform (Center)**: Turns red indicating the microphone is actively listening.
-  - **Record/Stop (Right)**: Starts and stops the audio capture pipeline.
+A **React Native + Raspberry Pi** hybrid system that bridges the deaf and mute community with the speaking world through:
 
-## ✨ Key Features
+- **Speech-to-text** via on-device Whisper (local, private) or remote WebSocket (cloud)
+- **Sign language-to-text-and-speech** via MediaPipe + TensorFlow + Gemini
+- **BLE streaming** of all text to smart glasses or an OLED display
+- **Noise-cancelling microphone array** with direction-of-arrival and beamforming on a Pi Zero 2W
 
-- **On-Device Transcription:** No internet connection required. Fast, accurate, and private (via `whisper.rn`).
-- **Cloud Bridge Processing:** Connect to a custom cloud API or local server via WebSockets for remote transcription.
-- **Bluetooth Real-time Streaming:** Stream transcriptions live to your Linux system or Smart Glasses via Bluetooth Low Energy (BLE).
-- **Offline Model Management:** Download, pause, resume, and delete Whisper models directly within the app (Tiny, Base, Small, English/Multilingual).
-- **Arabic Script Support:** Full support for Arabic transcription.
-- **Remote Controls:** Control font size and screen brightness for connected BLE devices (Smart Glasses) directly from the mobile app.
-- **Modern UI:** A beautiful "Glassmorphism" design using `expo-blur` and linear gradients.
-- **Hands-Free Mode:** Integrated silence detection and auto-start for seamless recording.
-- **Background Downloads:** Model downloads continue with notifications even when minimized.
+---
 
-## 🛠️ Tech Stack & Architecture
+## Highlights & Features
 
-### Mobile App (React Native / Expo)
-- **Framework:** [Expo](https://expo.dev/) (SDK 54) / React Native
-- **Transcription Engine:** [whisper.rn](https://github.com/mrousavy/whisper.rn) for local inference.
-- **Audio Processing:** `expo-audio`, `react-native-live-audio-stream` for capturing raw audio chunks.
-- **Bluetooth:** `react-native-ble-plx` to send transcription text and commands (brightness, font size) to external hardware.
-- **State Management:** React Context (`BluetoothContext`, `DownloadContext`) and `AsyncStorage` for persistence.
-- **Networking:** WebSockets for remote cloud transcription.
+### On-Device Intelligence
+- **Whisper.cpp** via `whisper.rn` — Tiny / Base / Small models, English-only or Multilingual
+- Fully offline inference — no internet required
+- **4 quantization levels**: Standard, Q5, Q8 for size/accuracy trade-off
+- Model downloads from HuggingFace with pause/resume/cancel and background notifications
 
-### Linux Receiver (If using BLE)
-- Deaf Mute Assistance Device can connect to a Python-based BLE receiver (e.g., using `bless`, `Tkinter`, `blessed` for Terminal or GUI on smart glasses).
+### Smart Glasses Connectivity (BLE)
+- **Bluetooth Low Energy** via `react-native-ble-plx` (HM-10 serial profile: UUID `ffe0`/`ffe1`)
+- Transcriptions stream live to any BLE-compatible display
+- **Remote commands**: `cmd:brightness:X`, `cmd:font:X`, `cmd:clear` sent over BLE
+- Raspberry Pi **OLED BLE server** (Python / `bless`) drives SSD1306 0.96" display with Arabic text support
 
-## 🚀 Getting Started
+### Processing Modes
+- **English** and **Arabic** transcription + Text-to-Speech (`expo-speech`)
+- **Local Engine**: Runs entirely offline via `whisper.rn` — audio never leaves the device
+- **Cloud Bridge**: Streams PCM16 audio over WebSocket to a remote server
+- **Connection types**: Cloud API (WSS) or Local IP (WS) with live verification
+
+### Hands-Free & UX
+- **Silence detection** auto-finalizes sentences after 1s of inactivity
+- **Audio sensitivity slider** adjusts VAD thresholds live
+- **Dark/Light theme** — system-aware with manual override, 27-color token palette
+- **Force Speaker** — Android native module routes TTS to built-in speaker, bypasses A2DP
+
+### Audio Capture Modes
+
+| Source | Hardware | Pipeline |
+|--------|----------|----------|
+| **Internal Mic** | Phone microphone | Direct input to Whisper / WebSocket |
+| **Pi Mic Array** | 2 x INMP441 (I2S stereo) | DOA -> Beamforming -> Wiener/MMSE-LSA noise reduction -> WebSocket -> Phone |
+
+### Sign Language Recognition
+- Real-time hand tracking via **MediaPipe Hand Landmarker**
+- Letter prediction via **TensorFlow Keras model** (trained on 35+ signs)
+- **Gemini LLM** word suggestion from accumulated letter buffer
+- Camera feed via **Pi Camera** MJPEG stream viewed in WebView
+- TTS via server-generated MP3 audio played through `expo-av` + Force Speaker
+
+### Visual Feedback
+- Chat-style transcript with partial text spinner, finalized as solid bubble
+- Audio equalizer bars for the Pi microphone array
+- ASL camera overlay showing recognized letter, confidence, word chips, and sentence
+- BLE connection status indicator on every screen
+
+---
+
+## Architecture Overview
+
+```
+┌──────────────────────────────────────────────────────────────────┐
+│                    MOBILE APP (Expo / RN)                        │
+│                                                                  │
+│  ┌──────────────┐  ┌──────────┐  ┌──────────────┐               │
+│  │ Home Screen  │  │ Settings │  │ Transcription │               │
+│  │  (index.tsx) │  │(settings)│  │ (transcript)  │               │
+│  └──────┬───────┘  └────┬─────┘  └──────┬───────┘               │
+│         │               │               │                        │
+│  ┌──────┴───────────────┴───────────────┴──────────────────┐     │
+│  │              Context Provider Layer                      │     │
+│  │   Theme ──► Download ──► Bluetooth ──► AudioSource      │     │
+│  │                                │          │              │     │
+│  │                         sendData    PCM16 audio          │     │
+│  └──────────────────────────────────────────────────────────┘     │
+│                                                                  │
+│  ┌──────────────────────────────────────────────────────────┐    │
+│  │  ASL Screen (asl.tsx) ──► ASL Server (WS + MJPEG)       │    │
+│  └──────────────────────────────────────────────────────────┘    │
+└──────────────────────────┬───────────────────────────────────────┘
+                           │
+          ┌────────────────┼───────────────┐
+          ▼                ▼              ▼
+┌─────────────────┐ ┌──────────┐ ┌──────────────────┐
+│  BLE Glasses    │ │ Cloud WS │ │  Pi Zero 2W      │
+│  (OLED / LCD)   │ │ Server   │ │  (local network) │
+└─────────────────┘ └──────────┘ └──────┬───────────┘
+                                        │
+                    ┌───────────────────┼──────────────┐
+                    ▼                   ▼              ▼
+          ┌──────────────┐  ┌──────────────┐  ┌──────────────┐
+          │ OLED/BLE     │  │ MIC Array    │  │ ASL Server   │
+          │ Display      │  │ Audio WS     │  │ + PiCam      │
+          │ (OLED.py)    │  │ (main.py)    │  │ (asl_server) │
+          └──────────────┘  └──────────────┘  └──────────────┘
+```
+
+### Mobile App Structure
+
+**5 screens** using expo-router file-based routing:
+
+| Screen | File | Purpose |
+|--------|------|---------|
+| **Home** | `app/index.tsx` | Dashboard: engine selection, BLE status, navigation |
+| **Settings** | `app/settings.tsx` | BLE config, model downloads, display control, theme, language |
+| **Transcription** | `app/transcription.tsx` | Live recording, real-time transcript, TTS, silence detection |
+| **Sign Language** | `app/asl.tsx` | ASL prediction server, camera view, Gemini word suggestions |
+| **User Guide** | `app/user_guide.tsx` | Bilingual help (English / Arabic) |
+
+#### Core Context Providers
+
+```typescript
+// app/_layout.tsx — Provider hierarchy wrapping all screens
+export default function Layout() {
+  return (
+    <ThemeProvider>
+      <DownloadProvider>
+        <BluetoothProvider>
+          <AudioSourceProvider>
+            <Stack screenOptions={{ headerShown: false, animation: "fade" }} />
+          </AudioSourceProvider>
+        </BluetoothProvider>
+      </DownloadProvider>
+    </ThemeProvider>
+  );
+}
+```
+
+```typescript
+// context/BluetoothContext.tsx — BLE connectivity (HM-10 serial profile)
+const SERVICE_UUID = '0000ffe0-0000-1000-8000-00805f9b34fb';
+const CHARACTERISTIC_UUID = '0000ffe1-0000-1000-8000-00805f9b34fb';
+
+interface BluetoothContextType {
+  isScanning: boolean;
+  devices: Device[];
+  connectedDevice: Device | null;
+  scanDevices: () => Promise<void>;
+  connectToDevice: (device: Device) => Promise<Device | null>;
+  disconnect: () => Promise<void>;
+  sendData: (data: string) => Promise<void>;  // UTF-8 text sent to glasses
+}
+```
+
+```typescript
+// context/AudioSourceContext.tsx — Publisher/subscriber audio pipeline
+type MicSource = 'internal' | 'pi_ws';
+type PiWsStatus = 'disconnected' | 'connecting' | 'connected' | 'failed';
+type AudioDataCallback = (pcm: Int16Array) => void;
+
+interface AudioSourceContextType {
+  micSource: MicSource;
+  piWsStatus: PiWsStatus;
+  piWsUrl: string;
+  setMicSource: (source: MicSource) => Promise<void>;
+  setPiWsUrl: (url: string) => Promise<void>;
+  connectPiWs: () => Promise<void>;
+  disconnectPiWs: () => Promise<void>;
+  onAudioData: (cb: AudioDataCallback) => () => void;  // subscribe to PCM16 chunks
+}
+```
+
+The provider amplifies quiet audio (2.5x gain with Int16 clamping) and falls back to the internal mic when the Pi WebSocket disconnects.
+
+#### Transcription Engine
+
+```typescript
+// app/transcription.tsx — Whisper realtime transcription
+const { initWhisper, RealtimeTranscriber } = WhisperRN;
+
+// Four recording modes (detected at runtime):
+// 1. Remote (Cloud) — WebSocket PCM16 -> JSON partial/final messages
+// 2. Local + Pi mic — Accumulate PCM16 -> transcribe WAV chunks
+// 3. Local + RealtimeTranscriber — VAD-enabled realtime transcription
+// 4. Local + transcribeRealtime — Fallback legacy realtime
+```
+
+#### ASL WebSocket Protocol (Typed)
+
+```typescript
+// app/asl.tsx — WebSocket message types from the ASL prediction server
+type Prediction = {
+  type: 'prediction';
+  letter: string;       // Recognized letter
+  letter_en: string;    // English transliteration
+  confidence: number;
+};
+
+type WordSuggestion = {
+  type: 'word_suggestion';
+  letters: string[];
+  arabic: string;       // Suggested word in Arabic
+  english: string;      // English translation
+  audio_base64?: string;  // gTTS MP3 for playback
+};
+
+type NoHand = { type: 'no_hand'; elapsed: number; remaining: number };
+type SentenceUpdated = { type: 'sentence_updated'; sentence: string[] };
+type BufferCleared = { type: 'buffer_cleared' };
+```
+
+### Raspberry Pi / Embedded Subsystems
+
+The Pi Zero 2W runs **4 concurrent Python services** managed by a unified launcher:
+
+```python
+# Software/pipeline.py — Unified Pi launcher
+SERVICES = {
+    "OLED":  {"path": "OLED/OLED.py",           "desc": "BLE display server"},
+    "MICs":  {"path": "NoiseCancelling/.../main.py", "desc": "Audio pipeline + WS stream"},
+    "ASL":   {"path": "ASL-Server/asl_server.py","desc": "ASL prediction on :8001"},
+    "PiCam": {"path": "ASL-Server/pi_cam_client.py","desc": "Camera -> ASL + MJPEG :5000"},
+}
+```
+
+**Audio Pipeline** (`NoiseCancelling/Reducer-Connector/`):
+```
+2x INMP441 (I2S stereo)
+  -> sounddevice capture
+  -> SRP-PHAT Direction-of-Arrival
+  -> Delay-and-Sum Beamformer
+  -> Wiener Filter / MMSE-LSA Noise Reducer
+  -> WebSocket streamer (PCM16 mono 16 kHz)
+```
+
+**BLE OLED Server** (`OLED/OLED.py`):
+```python
+# BLE GATT server for SSD1306 0.96" OLED (bless + luma)
+class BLEOLEDServer:
+    SERVICE_UUID = "0000ffe0-0000-1000-8000-00805f9b34fb"
+    CHARACTERISTIC_UUID = "0000ffe1-0000-1000-8000-00805f9b34fb"
+
+    def __init__(self):
+        serial = i2c(port=1, address=0x3C)
+        self.device = ssd1306(serial)
+        self.width = 128
+        self.height = 64
+
+    # Handles: cmd:clear, cmd:font:X, cmd:brightness:X
+    # Arabic text via arabic_reshaper + python-bidi (or Pillow raqm)
+```
+
+---
+
+## Getting Started
 
 ### Prerequisites
 
-- [Node.js](https://nodejs.org/) (LTS recommended)
-- [Bun](https://bun.sh/) (Recommended)
-- Android/iOS device for testing (Bluetooth functionality requires a physical device)
+- **Node.js** 20+ and **Bun** (or npm/yarn)
+- **Android/iOS device** for testing (BLE requires physical hardware)
+- **Raspberry Pi Zero 2W** (optional, for mic array + OLED + ASL)
 
-### Installation
+### Quick Start
 
-1.  **Clone the repository:**
-    ```bash
-    git clone https://github.com/your-username/deaf-mute-assistance-device.git
-    cd deaf-mute-assistance-device
-    ```
+```bash
+# 1. Clone and install
+git clone https://github.com/ahmed5emad/Deaf-Mute-Assistance-Device.git
+cd Deaf-Mute-Assistance-Device/Software/Deaf-Mute-Assistance-Device-App
+bun install
 
-2.  **Install dependencies:**
-    ```bash
-    bun install
-    ```
+# 2. Run the mobile app
+npx expo run:android    # or: run:ios
 
-3.  **Run the app:**
-    ```bash
-    npx expo run:android # or run:ios
-    ```
+# 3. (Optional) On your Pi, start all subsystems
+cd Software
+python3 pipeline.py
+```
 
-## 📖 Usage Guide
+---
 
-### 1. Local Transcription
-1. Go to **Settings**.
-2. Select your desired model family (Tiny, Base, Small) and language.
-3. Tap **Start Download**. The app will fetch the `ggml` model from HuggingFace.
-4. Once downloaded, return to **Home**, ensure "Cloud Processing" is OFF, and tap **Start Transcription**.
+## How to Use It
 
-### 2. Cloud Processing
-1. On the **Home** screen, toggle **Cloud Processing** ON.
-2. Select **Cloud API** or **Local IP**.
-3. Enter your WebSocket API Endpoint (e.g., `https://your-api.ngrok-free.dev` which auto-converts to `wss://`) or Local Server IP (`192.168.1.100:3000`).
-4. Tap **Check** to verify the connection.
-5. Tap **Start Transcription**. Audio chunks will be streamed to the server via WebSockets.
+### 1. Download Whisper Models
+1. Go to **Settings > MODELS**
+2. Choose **family** (Tiny / Base / Small), **language** (English / Multilingual), **quantization** (Standard / Q5 / Q8)
+3. Tap **Download** — the app fetches ggml models from HuggingFace with live progress bars
+4. Pause/resume/cancel anytime; downloads continue in the background via Android notifications
 
-### 3. Bluetooth Streaming to Glasses
-1. On the **Home** screen, tap **Search** to scan for BLE devices.
-2. Select your receiver device (e.g., Smart Glasses or Linux Receiver) to connect.
-3. Once connected, transcriptions will be automatically streamed to the device.
-4. Go to **Settings** to adjust the **Brightness** and **Font Size** of the connected device's display.
+### 2. Start Transcription
+1. On **Home**, toggle **Cloud Processing** OFF for local or ON for remote
+2. Select a downloaded model (local) or enter a WebSocket URL + tap **Check** (remote)
+3. Tap **Start Transcription** to enter the live recording interface
 
-## ⚙️ Model Configuration
+### 3. Connect Smart Glasses (BLE)
+1. On **Home**, tap **Search** to scan for BLE devices (10-second timeout)
+2. Select your receiver (smart glasses, Linux OLED, or HM-10 module)
+3. Once connected, all transcriptions stream automatically to the device
+4. In **Settings > DISPLAY CONTROL**, adjust brightness and font size over BLE
 
-- **Tiny / Base:** Recommended for fastest response on mobile devices.
-- **Small:** Better accuracy but requires more RAM and processing power.
-- **Multilingual:** Required for non-English languages (e.g., Arabic).
+### 4. Recording & Playback
+- **Waveform button** (center): turns red when actively listening
+- **Record/Stop** (right): starts and stops the audio pipeline
+- **Clear** (left): wipes the transcript and sends `cmd:clear` to connected glasses
+- **Speaker icon** on any finalized message: reads it aloud via `expo-speech`
+- Partial sentences show a spinner; finalized sentences become solid text bubbles
+- Silence detection auto-finalizes after 1 second of quiet
 
-## 📄 License
+### 5. Sign Language Recognition
+1. On **Home**, tap **Sign Language** to enter the ASL screen
+2. Configure the ASL server IP:port (default `:8001`) and camera stream IP:port
+3. Select a **Gemini model** for word prediction (2.5 Flash / 2.0 Flash / 1.5 Flash / Disabled)
+4. Tap **Start Stream** to see the camera feed with live prediction overlay
+5. Recognized letters accumulate as chips; Gemini suggests full words
+6. Tap **Speak** to hear the sentence via server-generated TTS
+
+---
+
+## Model Configuration Guide
+
+### Whisper Size Recommendations
+
+| Model | Size  | RAM     | Speed    | Accuracy |
+|-------|-------|---------|----------|----------|
+| Tiny  | 75 MB | Low     | Fastest  | Basic    |
+| Base  | 145MB | Medium  | Fast     | Good     |
+| Small | 480MB | High    | Moderate | Best     |
+
+### Quantization Options
+
+| Type         | Description |
+|--------------|-------------|
+| **Standard** (Q4_0) | Default — balanced size and speed |
+| **Q5**       | Higher accuracy, slightly larger |
+| **Q8**       | Near-lossless, largest file |
+| **Multilingual** | Required for non-English languages |
+
+---
+
+## WebSocket API Reference
+
+### Audio Transcription Protocol (Cloud Bridge)
+
+**Connection:** `ws://<host>:<port>` or `wss://<host>/path`
+
+**Client -> Server:** Raw PCM16 mono 16 kHz audio chunks (binary frames)
+
+**Server -> Client:** JSON messages:
+```json
+{"type": "partial", "text": "..."}          // In-progress transcription
+{"type": "final", "text": "..."}            // Finalized sentence
+{"type": "download_start", "size": 12345}
+{"type": "download_progress", "downloaded": 6000, "total": 12345}
+{"type": "download_complete"}
+{"type": "switching_model"}
+{"type": "switched_model", "model": "base"}
+{"type": "error", "message": "..."}
+```
+
+### ASL Prediction Protocol
+
+**Connection:** `ws://<server_ip>:8001/ws/events`
+
+**Server -> Client:** JSON messages:
+```json
+{"type": "prediction", "letter": "alif", "letter_en": "alif", "confidence": 0.95}
+{"type": "word_suggestion", "letters": ["a", "n"], "arabic": "...", "english": "that", "audio_base64": "..."}
+{"type": "no_hand", "elapsed": 2.5, "remaining": 0.5, "buffer_size": 3}
+{"type": "sentence_updated", "sentence": ["I am", "fine"]}
+```
+
+**Client -> Server:**
+```json
+{"cmd": "clear"}
+{"cmd": "speak", "text": "I am fine"}
+```
+
+---
+
+## Supported Hardware & BLE Devices
+
+### Smart Glasses / Display Receivers
+- Any BLE device with HM-10 serial profile (UUID `ffe0`/`ffe1`)
+- Raspberry Pi + SSD1306 OLED — Python BLE server included (`OLED/OLED.py`)
+- Custom Linux receiver using `bless`, Tkinter, or `blessed` terminal
+
+### Pi Zero 2W Subsystems
+
+| Component | Purpose |
+|-----------|---------|
+| **2 x INMP441** I2S mic array | Audio capture with DOA + beamforming |
+| **SSD1306 0.96" OLED** | BLE-connected text display |
+| **Pi Camera** | MJPEG stream for ASL hand tracking |
+| **Speaker** | TTS audio output from ASL server |
+
+### Cloud Bridge Server
+Any server that accepts WebSocket binary PCM16 audio and returns the JSON protocol above can act as a remote transcription backend.
+
+---
+
+## License
 
 This project is open-source and available under the [MIT License](LICENSE).
