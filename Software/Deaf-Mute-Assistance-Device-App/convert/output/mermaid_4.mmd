@@ -1,0 +1,8 @@
+stateDiagram-v2
+    Idle --> Downloading: downloadModel()
+    Downloading --> Paused: pauseDownload()
+    Paused --> Downloading: resumeDownload()
+    Downloading --> Completed: downloadAsync() OK
+    Downloading --> Cancelled: cancelDownload()
+    Downloading --> Failed: network error
+    Paused --> Cancelled: cancelDownload()

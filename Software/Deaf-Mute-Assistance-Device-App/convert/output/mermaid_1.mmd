@@ -1,0 +1,18 @@
+flowchart TD
+    subgraph MobileApp[Mobile App]
+        Home[Home Screen] --> Providers
+        Settings[Settings Screen] --> Providers
+        Trans[Transcription Screen] --> Providers
+        ASL[ASL Screen] --> Providers
+        subgraph Providers[Context Providers]
+            Theme[Theme]
+            Download[Download]
+            Bluetooth[Bluetooth]
+            AudioSource[AudioSource]
+        end
+    end
+
+    Bluetooth -->|BLE / HM-10 / OLED| OLED[OLED Display 0.96"]
+    AudioSource -->|WebSocket / PCM16| AudioPipe[Audio Pipeline / 2 mics]
+    ASL -->|HTTP / MJPEG| PiCam[Pi Camera Stream]
+    ASL -->|WebSocket| ASLServer[ASL Server / TF+MediaPipe+Gemini]

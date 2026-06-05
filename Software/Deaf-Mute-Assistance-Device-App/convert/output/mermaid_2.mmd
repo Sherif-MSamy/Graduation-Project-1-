@@ -1,0 +1,18 @@
+graph TD
+    Layout[app/_layout.tsx] --> ThemeCtx[ThemeContext]
+    Layout --> DownloadCtx[DownloadContext]
+    Layout --> BluetoothCtx[BluetoothContext]
+    BluetoothCtx --> BLE[react-native-ble-plx]
+    BluetoothCtx --> Location[expo-location]
+    DownloadCtx --> FS[expo-file-system]
+    DownloadCtx --> Notif[expo-notifications]
+    DownloadCtx --> Async[AsyncStorage]
+    ThemeCtx --> AudioCtx[AudioSourceContext]
+    AudioCtx --> Async2[AsyncStorage]
+
+    subgraph Screens[Screen Hooks]
+        useTheme[useTheme] -.-> ThemeCtx
+        useDownload[useDownload] -.-> DownloadCtx
+        useBluetooth[useBluetooth] -.-> BluetoothCtx
+        useAudioSource[useAudioSource] -.-> AudioCtx
+    end

@@ -1,0 +1,6 @@
+stateDiagram-v2
+    [*] --> Disconnected
+    Disconnected --> Connecting: connectWs()
+    Connecting --> Connected: ws.onopen
+    Connected --> Disconnected: ws.onclose / ws.onerror
+    Disconnected --> Connecting: exponential backoff<br/>(1s → 2s → 4s → ... → 30s)
