@@ -5,7 +5,7 @@ import { AVAILABLE_MODELS, isModelDownloaded, downloadModel, listLocalModels, ty
 const transcriber = new Transcriber();
 
 // Initialize with default model
-await transcriber.init("large-v3-turbo");
+await transcriber.init("large-v3-egyptian");
 
 type WSData = { 
   audioBuffer: Int16Array; 

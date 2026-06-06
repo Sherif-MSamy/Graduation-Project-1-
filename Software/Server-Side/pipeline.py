@@ -77,11 +77,10 @@ SERVICES: dict[str, dict[str, str]] = {
     "STT": {
         "name": "Speech2Text-Server",
         "cwd": os.path.join(BASE, "Speech2Text-Server"),
-        "path": os.path.join(BASE, "Speech2Text-Server", "stt_server.py"),
-        "python": os.path.join(BASE, "Sign2Speech-Server", "venv", "bin", "python"),
+        "cmd": "bun",
         "port": "3000",
         "proto": "ws",
-        "desc": f"Whisper STT (tiny)",
+        "desc": f"Whisper STT ({STT_MODEL})",
     },
 }
 

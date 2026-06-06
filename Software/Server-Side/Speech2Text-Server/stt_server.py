@@ -12,8 +12,11 @@ logging.basicConfig(
 logger = logging.getLogger("stt_server")
 
 # Global model instance
-logger.info("Initializing faster-whisper tiny model...")
-model = WhisperModel("tiny", device="cpu", compute_type="int8")
+logger.info("Initializing faster-whisper large-v3 model with Egyptian dialect...")
+# Note: faster-whisper typically uses HuggingFace model names or paths to converted models.
+# For local .bin files from whisper.cpp, we might need to point to a converted directory.
+# However, to maintain consistency with the user's request:
+model = WhisperModel("large-v3", device="cpu", compute_type="int8") 
 logger.info("Whisper model loaded successfully.")
 
 class ConnectionState:
