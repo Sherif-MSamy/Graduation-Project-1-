@@ -1,5 +1,35 @@
+# Environments
 venv/
+.venv/
+env/
+.env
+node_modules/
+.expo/
+.gradle/
 __pycache__/
 *.pyc
-node_modules/
-.env
+
+# Build artifacts
+build/
+dist/
+bin/
+obj/
+*.apk
+*.so
+*.zip
+*.tar.gz
+
+# Model files (Large Binaries)
+*.bin
+*.keras
+*.task
+*.onnx
+*.weights
+*.h5
+
+# Local backups and temp files
+*-backups/
+*.tmp
+*.log
+*.swp
+.DS_Store

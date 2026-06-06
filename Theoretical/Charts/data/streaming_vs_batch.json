@@ -1,6 +1,0 @@
-{
-  "comparisons": [
-    {"mode": "Streaming (chunked)", "latency_ms": 750, "wer_pct": 31.06},
-    {"mode": "Batch (full utterance)", "latency_ms": 3200, "wer_pct": 28.4}
-  ]
-}

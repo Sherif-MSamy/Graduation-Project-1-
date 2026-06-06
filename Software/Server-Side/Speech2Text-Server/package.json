@@ -1,0 +1,20 @@
+{
+  "name": "speech2text-server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "bun --hot server/src/index.ts",
+    "start": "NODE_ENV=production bun server/src/index.ts"
+  },
+  "dependencies": {
+    "@fugood/node-whisper-linux-x64-cuda": "^1.0.16",
+    "@fugood/whisper.node": "^1.0.16"
+  },
+  "devDependencies": {
+    "@types/bun": "latest"
+  },
+  "trustedDependencies": [
+    "@fugood/whisper.node"
+  ]
+}

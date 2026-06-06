@@ -1,9 +1,0 @@
-{
-  "measurements": [
-    {"input_snr_db": 0, "raw_mic_db": 0.5, "beamformed_db": 4.2, "full_pipeline_db": 8.5, "gain_db": 8.5},
-    {"input_snr_db": 5, "raw_mic_db": 5.2, "beamformed_db": 9.8, "full_pipeline_db": 14.1, "gain_db": 9.1},
-    {"input_snr_db": 10, "raw_mic_db": 10.1, "beamformed_db": 14.5, "full_pipeline_db": 19.2, "gain_db": 9.2},
-    {"input_snr_db": 15, "raw_mic_db": 15.0, "beamformed_db": 18.9, "full_pipeline_db": 22.8, "gain_db": 7.8},
-    {"input_snr_db": 20, "raw_mic_db": 19.8, "beamformed_db": 22.5, "full_pipeline_db": 25.1, "gain_db": 5.1}
-  ]
-}

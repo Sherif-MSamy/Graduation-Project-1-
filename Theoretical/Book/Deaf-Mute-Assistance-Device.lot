@@ -1,37 +1,18 @@
 \babel@toc {english}{}\relax 
-\contentsline {table}{\numberline {1}{\ignorespaces List of Abbreviations (Part 1).}}{12}{table.caption.8}%
-\contentsline {table}{\numberline {2}{\ignorespaces List of Abbreviations (Part 2).}}{13}{table.caption.9}%
+\contentsline {table}{\numberline {1}{\ignorespaces List of Abbreviations (Part 1).}}{8}{table.caption.8}%
+\contentsline {table}{\numberline {2}{\ignorespaces List of Abbreviations (Part 2).}}{9}{table.caption.9}%
 \addvspace {10\p@ }
 \addvspace {10\p@ }
-\contentsline {table}{\numberline {2.1}{\ignorespaces Comparison of Whisper Benchmarking and Adaptation approaches.}}{25}{table.caption.16}%
-\contentsline {table}{\numberline {2.2}{\ignorespaces Approaches to ASR Error Analysis and Mitigation.}}{26}{table.caption.18}%
-\contentsline {table}{\numberline {2.3}{\ignorespaces Comparison of Streaming and Long-form ASR Architectures.}}{27}{table.caption.20}%
-\contentsline {table}{\numberline {2.4}{\ignorespaces Comparison of Hardware-based Signal Enhancement Techniques.}}{29}{table.caption.22}%
-\contentsline {table}{\numberline {2.5}{\ignorespaces Comparison of ASR Model Features.}}{30}{table.caption.23}%
+\contentsline {table}{\numberline {2.1}{\ignorespaces Comparison of Whisper Benchmarking and Adaptation approaches.}}{21}{table.caption.16}%
+\contentsline {table}{\numberline {2.2}{\ignorespaces Approaches to ASR Error Analysis and Mitigation.}}{22}{table.caption.18}%
+\contentsline {table}{\numberline {2.3}{\ignorespaces Comparison of Streaming and Long-form ASR Architectures.}}{23}{table.caption.20}%
+\contentsline {table}{\numberline {2.4}{\ignorespaces Comparison of Hardware-based Signal Enhancement Techniques.}}{25}{table.caption.22}%
+\contentsline {table}{\numberline {2.5}{\ignorespaces Comparison of ASR Model Features.}}{26}{table.caption.23}%
 \addvspace {10\p@ }
 \addvspace {10\p@ }
-\contentsline {table}{\numberline {4.1}{\ignorespaces Hardware component specifications for the final Deaf-Mute Assistance Device prototype.}}{49}{table.caption.40}%
-\contentsline {table}{\numberline {4.2}{\ignorespaces GPIO pin assignments connecting the Raspberry Pi Zero 2 WH to all peripherals.}}{50}{table.caption.41}%
+\contentsline {table}{\numberline {4.1}{\ignorespaces Hardware component specifications for the final Deaf-Mute Assistance Device prototype.}}{45}{table.caption.39}%
+\contentsline {table}{\numberline {4.2}{\ignorespaces GPIO pin assignments connecting the Raspberry Pi Zero 2 WH to all peripherals.}}{46}{table.caption.40}%
 \addvspace {10\p@ }
-\contentsline {table}{\numberline {5.1}{\ignorespaces Mobile app user interaction states, triggers, and system responses during normal operation.}}{64}{table.caption.48}%
-\contentsline {table}{\numberline {5.2}{\ignorespaces Measured latency budget across all pipeline stages. The heaviest stage (Whisper ASR) runs on the phone.}}{67}{table.caption.51}%
-\contentsline {table}{\numberline {5.3}{\ignorespaces Critical design decisions and their justifications.}}{68}{table.caption.52}%
+\contentsline {table}{\numberline {A.1}{\ignorespaces Consolidated Project Timeline.}}{51}{table.caption.44}%
 \addvspace {10\p@ }
-\contentsline {table}{\numberline {6.1}{\ignorespaces Test scenarios and acoustic conditions.}}{69}{table.caption.55}%
-\contentsline {table}{\numberline {6.2}{\ignorespaces Detailed WER and CER results comparing baseline and fine-tuned Whisper models on Egyptian Arabic.}}{70}{table.caption.57}%
-\contentsline {table}{\numberline {6.3}{\ignorespaces Statistical latency measurements per pipeline stage over 100 utterances.}}{71}{table.caption.59}%
-\contentsline {table}{\numberline {6.4}{\ignorespaces SNR improvement across noise cancellation pipeline stages.}}{72}{table.caption.62}%
-\contentsline {table}{\numberline {6.5}{\ignorespaces System resource utilization across operational states.}}{72}{table.caption.63}%
-\contentsline {table}{\numberline {6.6}{\ignorespaces Mobile application functional evaluation results.}}{73}{table.caption.65}%
-\contentsline {table}{\numberline {6.7}{\ignorespaces Comparison with related work. Deaf-Mute Assistance Device is the only system combining offline operation, Egyptian Arabic support, and low cost.}}{73}{table.caption.66}%
-\addvspace {10\p@ }
-\contentsline {table}{\numberline {7.1}{\ignorespaces Qualitative comparison of Deaf-Mute Assistance Device against cloud APIs and commercial smart glasses.}}{76}{table.caption.68}%
-\contentsline {table}{\numberline {7.2}{\ignorespaces Summary of system limitations, observed impacts, and proposed mitigations.}}{78}{table.caption.71}%
-\addvspace {10\p@ }
-\contentsline {table}{\numberline {8.1}{\ignorespaces Summary of project objectives, targeted metrics, and achieved outcomes.}}{81}{table.caption.72}%
-\contentsline {table}{\numberline {8.2}{\ignorespaces Original contributions of the project, their novelty, and related literature.}}{82}{table.caption.73}%
-\contentsline {table}{\numberline {8.3}{\ignorespaces Summary of future work directions, prioritized by expected impact and required effort.}}{84}{table.caption.76}%
-\addvspace {10\p@ }
-\contentsline {table}{\numberline {A.1}{\ignorespaces Consolidated Project Timeline.}}{88}{table.caption.79}%
-\addvspace {10\p@ }
-\contentsline {table}{\numberline {B.1}{\ignorespaces Detailed Hardware Specifications of the Deaf-Mute Assistance Device Prototype.}}{90}{table.caption.81}%
+\contentsline {table}{\numberline {B.1}{\ignorespaces Detailed Hardware Specifications of the Prototype.}}{52}{table.caption.45}%

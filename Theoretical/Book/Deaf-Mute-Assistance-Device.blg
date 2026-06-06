@@ -5,16 +5,12 @@ A level-1 auxiliary file: Chapters/Chapter1.aux
 A level-1 auxiliary file: Chapters/Chapter2.aux
 A level-1 auxiliary file: Chapters/Chapter3.aux
 A level-1 auxiliary file: Chapters/Chapter4.aux
-A level-1 auxiliary file: Chapters/Chapter5.aux
-A level-1 auxiliary file: Chapters/Chapter6.aux
-A level-1 auxiliary file: Chapters/Chapter7.aux
-A level-1 auxiliary file: Chapters/Chapter8.aux
 The style file: ieeetr.bst
 A level-1 auxiliary file: Chapters/Appendices.aux
 Database file #1: references.bib
 You've used 35 entries,
             1876 wiz_defined-function locations,
-            659 strings with 10180 characters,
+            655 strings with 10096 characters,
 and the built_in function-call counts, 8606 in all, are:
 = -- 746
 > -- 512

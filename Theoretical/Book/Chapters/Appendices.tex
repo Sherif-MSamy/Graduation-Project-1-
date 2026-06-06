@@ -1,67 +1,53 @@
 \appendix
 \chapter{Project Timeline and Management}
-\section{Consolidated Gantt Chart}
-The following table details the execution timeline for the project phases. This schedule was strictly followed to ensure the synchronization of hardware assembly and software training.
+\section{Gantt Chart}
+The following table details the execution timeline for the project phases.
 
-\begin{table}[htbp]
+\begin{table}[H]
 \centering
-\resizebox{\textwidth}{!}{%
 \begin{tabular}{|p{3cm}|p{9cm}|p{3cm}|}
 \hline
 \textbf{Phase} & \textbf{Main Activities} & \textbf{Timeline} \\
 \hline
-\textbf{Planning} & Brainstorming sessions, GitHub setup, Papers discussions & Sep 2025 - Nov 2025 \\
+\textbf{Planning} & Brainstorming sessions, Github setup, Papers discussions & Sep 23 - Nov 30 \\
 \hline
-\textbf{Research} & Extensive Scientific Papers Review (Literature Survey) & Oct 2025 - Dec 2025 \\
+\textbf{Research} & Extensive Scientific Papers Review (Literature Survey) & Oct 01 - Dec 15 \\
 \hline
-\textbf{Design \& Hardware} & System design, Hardware component selection, Purchasing, and Assembly & Oct 2025 - Nov 2025 \\
+\textbf{Design \& Hardware} & System design, Hardware component selection, Purchasing, and Assembly & Oct 15 - Nov 20 \\
 \hline
-\textbf{Development - AI Model} & Whisper model fine-tuning, Noise canceling algorithm development & Dec 2025 - Feb 2026 \\
+\textbf{Development} & Whisper model fine-tuning, Noise canceling algorithm development, Mobile application development & Dec 01 - Dec 15 \\
 \hline
-\textbf{Development - Mobile App} & Mobile application development & Jan 2026 - Mar 2026 \\
-\hline
-\textbf{Integration \& Testing} & System integration and testing & Mar 2026 - Apr 2026 \\
-\hline
-\textbf{Documentation} & Writing and finalizing the Graduation Project Book & Apr 2026 - May 2026 \\
+\textbf{Documentation} & Writing and finalizing the Graduation Project Book & Dec 01 - Jan 10 \\
 \hline
 \end{tabular}
-}
 \caption{Consolidated Project Timeline.}
 \label{tab:gantt_table}
 \end{table}
 
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=\textwidth]{../Charts/2nd/updated_gantt_chart.png}
-\caption{Updated project execution timeline spanning from concept to final documentation.}
-\label{fig:app:gantt_chart}
-\end{figure}
-
 \chapter{Technical Specifications}
-\section{Hardware Components (Detailed)}
-This section provides the low-level specifications of the components utilized in the final Deaf-Mute Assistance Device prototype.
-
-\begin{table}[htbp]
+\section{Hardware Components}
+\begin{table}[H]
 \centering
-\resizebox{\textwidth}{!}{%
 \begin{tabular}{|p{4cm}|p{10cm}|}
 \hline
 \textbf{Component} & \textbf{Specification} \\
 \hline
-\textbf{Processing Unit} & \textbf{Raspberry Pi Zero 2 WH}: Broadcom BCM2710A1 (1GHz), 512MB RAM, 2.4GHz Wi-Fi, Bluetooth 4.2. \\
-& \textit{Target (Future)}: \textbf{NVIDIA Jetson Orin Nano}: 40 TOPS AI performance for on-device inference. \\
+Processing Unit & \textbf{Raspberry Pi Zero 2 WH}: Quad-core 64-bit Arm Cortex-A53 (1GHz), 512MB LPDDR2 SDRAM, 2.4GHz Wi-Fi, Bluetooth 4.2. \\
+& \textit{Target (Future)}: \textbf{Jetson Orin Nano Super AI}: High-performance AI processing with integrated heatsink for advanced ASR. \\
 \hline
-\textbf{Display} & \textbf{SSD1306 OLED}: 0.96-inch, 128x64 resolution, I2C interface, Emissive display (no backlight needed). \\
+Display & \textbf{Waveshare 2.4inch LCD Display Module TFT}: Small form-factor, 240x320 resolution, suitable for smart glasses integration. \\
 \hline
-\textbf{Microphone} & \textbf{INMP441 MEMS}: 24-bit I2S interface, -26 dBFS sensitivity, 61 dBA SNR, Bottom port layout. \\
-& \textit{Target (Future)}: \textbf{Hollyland Lark M2}: 48kHz/24-bit wireless capture. \\
+Microphone & \textbf{Reland Sun INMP441 MEMS Microphone Array}: 4x Omnidirectional I2S microphones for beamforming and noise cancellation (Prototype). \\
+& \textit{Target (Future)}: \textbf{Hollyland Lark M2 Wireless}: High-fidelity wireless audio capture. \\
 \hline
-\textbf{Camera} & \textbf{Raspberry Pi Camera V2}: Sony IMX219 sensor, 8MP resolution, 3280 x 2464 px still, 1080p30 video. \\
+Camera & \textbf{Raspberry Pi Camera Module V2}: 8-Megapixel Sony IMX219 sensor (Prototype). \\
+& \textit{Target (Future)}: \textbf{Waveshare Camera}: Optimized for Jetson Nano. \\
 \hline
-\textbf{Power} & \textbf{Li-Po Battery}: 3.7V 2000mAh, with TP4056 charge controller and MT3608 boost converter. \\
+Speaker & \textbf{Mini Speaker}: 3 Watt 8 Ohm Full-Range Portable Speaker for audio feedback. \\
+\hline
+Power Supply & \textbf{Portable Power Supply}: Ensures extended operation for wearable device. \\
 \hline
 \end{tabular}
-}
-\caption{Detailed Hardware Specifications of the Deaf-Mute Assistance Device Prototype.}
+\caption{Detailed Hardware Specifications of the Prototype.}
 \label{tab:hardware_specs}
 \end{table}

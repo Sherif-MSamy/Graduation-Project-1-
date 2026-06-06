@@ -1,4 +1,99 @@
-# Raspberry Pi Notes
+# Deaf-Mute Assistance Device — Software
+
+# Prerequisites
+```bash
+# copy codes to PI side
+cd /Deaf-Mute-Assistance-Device/Software
+
+./sync_to_pi.sh
+# password: <pi password>
+
+---------------------------------
+
+# PI Side
+cd PI-Side/
+
+python3 -m venv venv                # create venv
+
+source venv/bin/activate            # active venv
+
+pip install -r requirements.txt     # install requirements 
+
+---------------------------------
+
+# Server Side
+curl https://pyenv.run | bash       # Simple Python Version Management: pyenv
+
+echo 'set -gx PATH "$HOME/.pyenv/bin" $PATH' >> ~/.config/fish/config.fish
+
+echo 'pyenv init - | source' >> ~/.config/fish/config.fish
+
+exec fish
+
+pyenv install 3.12.9
+
+pyenv local 3.12.9
+
+python3 -m venv venv                # create venv
+
+source venv/bin/activate.fish       # active venv
+
+pip install -r requirements.txt     # install requirements
+
+nano ~/.config/fish/config.fish     # remove the pyenv from fish if u need
+```
+
+# Run Project
+
+### Server Side
+```bash
+cd Server-Side
+
+cp Sign2Speech-Server/.env.example Sign2Speech-Server/.env
+# Edit .env and add your GEMINI_API_KEY
+
+python3 pipeline.py
+```
+
+| Service | Port | URL |
+|---|---|---|
+| ASL (sign language) | 8001 | `ws://0.0.0.0:8001/ws` |
+| STT (speech-to-text) | 3000 | `ws://0.0.0.0:3000` |
+| MJPEG stream | 5000 | `http://0.0.0.0:5000/video_feed` |
+
+### Pi Side (Raspberry Pi)
+```bash
+# Sync code to Pi first (run from your laptop)
+cd PI-Side
+PI=smartglass-pi@192.168.1.65 ./sync_to_pi.sh
+
+# Then SSH into Pi
+ssh smartglass-pi@192.168.1.65
+# password: <pi password>
+
+cd ~/PI-Side
+source venv/bin/activate
+
+# Run all Pi services locally (ASL runs on Pi too)
+python3 pipeline.py
+
+# Or run PiCam pointing to a remote ASL server
+python3 pipeline.py --asl-remote 192.168.1.12
+```
+
+### Mobile APP
+```bash
+cd MobileApp
+
+# run preview on mobile
+bun install
+npx expo run:android
+
+# build the apk
+bun install
+npx expo prebuild
+cd android && ./gradlew assembleRelease -x lint -x lintVitalAnalyzeRelease -PreactNativeArchitectures=arm64-v8a
+```
 
 ## Useful Links
 
@@ -10,8 +105,7 @@
 - Cam as live stream [LINK](https://github.com/shashank-shark/rasp-live-feed-flask) [Video](https://www.youtube.com/watch?v=j8AsTq0R2yg)
 
 ---
-
-## System Info & Configuration
+# Raspberry Pi Notes
 
 ### Forgotten Username on Pi:
 ```bash
@@ -60,29 +154,6 @@ scp /path/to/local/file.txt smartglass-pi@192.168.1.65:/home/smartglass-pi/
 ```bash
 scp -r /path/to/local/folder smartglass-pi@192.168.1.65:/home/smartglass-pi/
 ```
-
----
-
-## Virtual Environment Setup on Pi
-
-1. **Create the virtual environment:**
-   ```bash
-   python3 -m venv ~/gp_env
-   ```
-2. **Activate it** (you'll need to do this every time you open a new terminal):
-   ```bash
-   source ~/gp_env/bin/activate
-   ```
-3. **Install packages:**
-   ```bash
-   pip install bless arabic-reshaper python-bidi
-   ```
-4. **To run your script later:**
-   ```bash
-   ~/gp_env/bin/python Software/MobileApp/receiver/gui_receiver.py
-   ```
-
----
 
 ## Pi Camera
 

@@ -1,119 +1,31 @@
 \relax 
 \providecommand\hyper@newdestlabel[2]{}
-\@writefile{toc}{\contentsline {chapter}{\numberline {5}Speech-to-Text Implementation}{52}{chapter.5}\protected@file@percent }
-\@writefile{lof}{\addvspace {10\p@ }}
-\@writefile{lot}{\addvspace {10\p@ }}
-\newlabel{ch:ch5}{{5}{52}{Speech-to-Text Implementation}{chapter.5}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {5.1}System Architecture: Three Subsystems}{52}{section.5.1}\protected@file@percent }
-\newlabel{sec:ch5:architecture}{{5.1}{52}{System Architecture: Three Subsystems}{section.5.1}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {5.1}{\ignorespaces Complete system pipeline. Solid arrows: ASR path (Conversational Partner $\to $ OLED). Dashed arrows: SLR path (Deaf-Mute User $\to $ Phone).}}{53}{figure.caption.44}\protected@file@percent }
-\newlabel{fig:ch5:full-pipeline}{{5.1}{53}{Complete system pipeline. Solid arrows: ASR path (Conversational Partner $\to $ OLED). Dashed arrows: SLR path (Deaf-Mute User $\to $ Phone)}{figure.caption.44}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {5.1.1}Unified Pipeline Launcher}{54}{subsection.5.1.1}\protected@file@percent }
-\newlabel{sec:ch5:launcher}{{5.1.1}{54}{Unified Pipeline Launcher}{subsection.5.1.1}{}}
-\newlabel{lst:ch5:pipeline}{{5.1}{54}{Unified pipeline launcher spawning the three independent subsystems}{lstlisting.5.1}{}}
-\@writefile{lol}{\contentsline {lstlisting}{\numberline {5.1}{\ignorespaces Unified pipeline launcher spawning the three independent subsystems.}}{54}{lstlisting.5.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {5.2}Audio Capture --- Native ALSA arecord}{54}{section.5.2}\protected@file@percent }
-\newlabel{sec:ch5:audio-capture}{{5.2}{54}{Audio Capture --- Native ALSA arecord}{section.5.2}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {5.2}{\ignorespaces Layered architecture of the MIC audio subsystem, from hardware abstraction through DSP up to the WebSocket communication layer.}}{54}{figure.caption.45}\protected@file@percent }
-\newlabel{fig:ch5:software-modules}{{5.2}{54}{Layered architecture of the MIC audio subsystem, from hardware abstraction through DSP up to the WebSocket communication layer}{figure.caption.45}{}}
-\newlabel{lst:ch5:audio-capture}{{5.2}{54}{Native ALSA arecord subprocess for dual INMP441 I2S stereo capture}{lstlisting.5.2}{}}
-\@writefile{lol}{\contentsline {lstlisting}{\numberline {5.2}{\ignorespaces Native ALSA arecord subprocess for dual INMP441 I2S stereo capture.}}{54}{lstlisting.5.2}\protected@file@percent }
-\citation{furnon2023samba}
-\@writefile{toc}{\contentsline {section}{\numberline {5.3}Direction of Arrival Estimation --- GCC-PHAT}{55}{section.5.3}\protected@file@percent }
-\newlabel{sec:ch5:doa}{{5.3}{55}{Direction of Arrival Estimation --- GCC-PHAT}{section.5.3}{}}
-\newlabel{lst:ch5:gccphat}{{5.3}{55}{GCC-PHAT cross-correlation for time difference of arrival estimation between the two INMP441 microphones}{lstlisting.5.3}{}}
-\@writefile{lol}{\contentsline {lstlisting}{\numberline {5.3}{\ignorespaces GCC-PHAT cross-correlation for time difference of arrival estimation between the two INMP441 microphones.}}{55}{lstlisting.5.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {5.4}Delay-and-Sum Beamforming}{56}{section.5.4}\protected@file@percent }
-\newlabel{sec:ch5:beamforming}{{5.4}{56}{Delay-and-Sum Beamforming}{section.5.4}{}}
-\newlabel{lst:ch5:beamformer}{{5.4}{56}{Fractional delay-and-sum beamformer using linear interpolation between samples for sub-sample TDOA alignment}{lstlisting.5.4}{}}
-\@writefile{lol}{\contentsline {lstlisting}{\numberline {5.4}{\ignorespaces Fractional delay-and-sum beamformer using linear interpolation between samples for sub-sample TDOA alignment.}}{56}{lstlisting.5.4}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {5.5}MMSE-LSA Speech Enhancement}{56}{section.5.5}\protected@file@percent }
-\newlabel{sec:ch5:noise-reduction}{{5.5}{56}{MMSE-LSA Speech Enhancement}{section.5.5}{}}
-\newlabel{lst:ch5:noise-reducer}{{5.5}{57}{Core MMSE-LSA frame processing: STFT, a-posteriori SNR, SPP, decision-directed a-priori SNR, gain computation, and ISTFT}{lstlisting.5.5}{}}
-\@writefile{lol}{\contentsline {lstlisting}{\numberline {5.5}{\ignorespaces Core MMSE-LSA frame processing: STFT, a-posteriori SNR, SPP, decision-directed a-priori SNR, gain computation, and ISTFT.}}{57}{lstlisting.5.5}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {5.6}Noise Calibration}{58}{section.5.6}\protected@file@percent }
-\newlabel{sec:ch5:calibration}{{5.6}{58}{Noise Calibration}{section.5.6}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {5.7}WebSocket Audio Streaming}{58}{section.5.7}\protected@file@percent }
-\newlabel{sec:ch5:transport}{{5.7}{58}{WebSocket Audio Streaming}{section.5.7}{}}
-\newlabel{lst:ch5:websocket}{{5.6}{58}{WebSocket audio streaming server broadcasting raw PCM16 binary frames to connected phone clients}{lstlisting.5.6}{}}
-\@writefile{lol}{\contentsline {lstlisting}{\numberline {5.6}{\ignorespaces WebSocket audio streaming server broadcasting raw PCM16 binary frames to connected phone clients.}}{58}{lstlisting.5.6}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {5.8}Whisper ASR --- Phone-Side Inference}{59}{section.5.8}\protected@file@percent }
-\newlabel{sec:ch5:whisper}{{5.8}{59}{Whisper ASR --- Phone-Side Inference}{section.5.8}{}}
-\newlabel{lst:ch5:whisper-finetune}{{5.7}{59}{LoRA fine-tuning configuration for adapting Whisper large-v3 to Egyptian Arabic on the MGB-3 dataset}{lstlisting.5.7}{}}
-\@writefile{lol}{\contentsline {lstlisting}{\numberline {5.7}{\ignorespaces LoRA fine-tuning configuration for adapting Whisper large-v3 to Egyptian Arabic on the MGB-3 dataset.}}{59}{lstlisting.5.7}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {5.9}OLED Display --- BLE GATT Server}{60}{section.5.9}\protected@file@percent }
-\newlabel{sec:ch5:oled}{{5.9}{60}{OLED Display --- BLE GATT Server}{section.5.9}{}}
-\newlabel{lst:ch5:ble}{{5.8}{60}{BLE GATT server for the SSD1306 OLED display using the bless library, with Arabic text reshaping and word-wrapping}{lstlisting.5.8}{}}
-\@writefile{lol}{\contentsline {lstlisting}{\numberline {5.8}{\ignorespaces BLE GATT server for the SSD1306 OLED display using the bless library, with Arabic text reshaping and word-wrapping.}}{60}{lstlisting.5.8}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {5.10}Mobile Application}{61}{section.5.10}\protected@file@percent }
-\newlabel{sec:ch5:app}{{5.10}{61}{Mobile Application}{section.5.10}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {5.3}{\ignorespaces Splash screen displayed on first app launch.}}{62}{figure.caption.46}\protected@file@percent }
-\newlabel{fig:ch5:appsplash}{{5.3}{62}{Splash screen displayed on first app launch}{figure.caption.46}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {5.4}{\ignorespaces Home screen (dark theme) showing BLE scan results with discovered peripherals.}}{62}{figure.caption.46}\protected@file@percent }
-\newlabel{fig:ch5:apphome}{{5.4}{62}{Home screen (dark theme) showing BLE scan results with discovered peripherals}{figure.caption.46}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {5.5}{\ignorespaces In-app user guide providing usage instructions in English and Arabic.}}{62}{figure.caption.46}\protected@file@percent }
-\newlabel{fig:ch5:appguide}{{5.5}{62}{In-app user guide providing usage instructions in English and Arabic}{figure.caption.46}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {5.10.1}Overlay UI Layout}{62}{subsection.5.10.1}\protected@file@percent }
-\newlabel{sec:ch5:app:overlay}{{5.10.1}{62}{Overlay UI Layout}{subsection.5.10.1}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {5.6}{\ignorespaces Live transcription screen with subtitle overlay visible during active Whisper ASR inference. The floating panel renders Arabic text with configurable font size and background opacity.}}{63}{figure.caption.47}\protected@file@percent }
-\newlabel{fig:ch5:apptrans}{{5.6}{63}{Live transcription screen with subtitle overlay visible during active Whisper ASR inference. The floating panel renders Arabic text with configurable font size and background opacity}{figure.caption.47}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {5.10.2}Shared Processing Pipeline}{63}{subsection.5.10.2}\protected@file@percent }
-\newlabel{sec:ch5:app:pipeline}{{5.10.2}{63}{Shared Processing Pipeline}{subsection.5.10.2}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {5.10.3}User Interaction Flow}{64}{subsection.5.10.3}\protected@file@percent }
-\newlabel{sec:ch5:app:flow}{{5.10.3}{64}{User Interaction Flow}{subsection.5.10.3}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {5.1}{\ignorespaces Mobile app user interaction states, triggers, and system responses during normal operation.}}{64}{table.caption.48}\protected@file@percent }
-\newlabel{tab:ch5:user-flow}{{5.1}{64}{Mobile app user interaction states, triggers, and system responses during normal operation}{table.caption.48}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {5.10.4}Settings, Themes, and Model Management}{64}{subsection.5.10.4}\protected@file@percent }
-\newlabel{sec:ch5:app:settings}{{5.10.4}{64}{Settings, Themes, and Model Management}{subsection.5.10.4}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {5.7}{\ignorespaces Settings screen exposing OLED brightness, font size, theme toggle, and model management options.}}{65}{figure.caption.49}\protected@file@percent }
-\newlabel{fig:ch5:appsettings}{{5.7}{65}{Settings screen exposing OLED brightness, font size, theme toggle, and model management options}{figure.caption.49}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {5.8}{\ignorespaces Home screen in light theme, demonstrating the alternate colour scheme for outdoor readability.}}{65}{figure.caption.49}\protected@file@percent }
-\newlabel{fig:ch5:apphomewhite}{{5.8}{65}{Home screen in light theme, demonstrating the alternate colour scheme for outdoor readability}{figure.caption.49}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {5.11}Data Flow and Latency Budget}{66}{section.5.11}\protected@file@percent }
-\newlabel{sec:ch5:dataflow}{{5.11}{66}{Data Flow and Latency Budget}{section.5.11}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {5.9}{\ignorespaces End-to-end data flow with measured latency for both ASR and SLR paths. Solid arrows: ASR path. Dashed arrows: SLR path.}}{66}{figure.caption.50}\protected@file@percent }
-\newlabel{fig:ch5:dataflow}{{5.9}{66}{End-to-end data flow with measured latency for both ASR and SLR paths. Solid arrows: ASR path. Dashed arrows: SLR path}{figure.caption.50}{}}
-\newlabel{eq:ch5:latency}{{5.1}{66}{Data Flow and Latency Budget}{equation.5.1}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {5.2}{\ignorespaces Measured latency budget across all pipeline stages. The heaviest stage (Whisper ASR) runs on the phone.}}{67}{table.caption.51}\protected@file@percent }
-\newlabel{tab:ch5:latency-budget}{{5.2}{67}{Measured latency budget across all pipeline stages. The heaviest stage (Whisper ASR) runs on the phone}{table.caption.51}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {5.12}CAM Subsystem --- Video Streaming}{67}{section.5.12}\protected@file@percent }
-\newlabel{sec:ch5:cam}{{5.12}{67}{CAM Subsystem --- Video Streaming}{section.5.12}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {5.13}Design Trade-offs and Decisions}{67}{section.5.13}\protected@file@percent }
-\newlabel{sec:ch5:tradeoffs}{{5.13}{67}{Design Trade-offs and Decisions}{section.5.13}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {5.3}{\ignorespaces Critical design decisions and their justifications.}}{68}{table.caption.52}\protected@file@percent }
-\newlabel{tab:ch5:design-decisions}{{5.3}{68}{Critical design decisions and their justifications}{table.caption.52}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {5.14}Implementation Phases}{68}{section.5.14}\protected@file@percent }
-\newlabel{sec:ch5:phases}{{5.14}{68}{Implementation Phases}{section.5.14}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {5.10}{\ignorespaces Gantt chart of implementation phases over the project timeline.}}{68}{figure.caption.53}\protected@file@percent }
-\newlabel{fig:ch5:phases}{{5.10}{68}{Gantt chart of implementation phases over the project timeline}{figure.caption.53}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {5.11}{\ignorespaces Training and validation loss during Whisper large-v3 fine-tuning on the MGB-3 Egyptian Arabic dataset. The best checkpoint was selected at step 864.}}{68}{figure.caption.54}\protected@file@percent }
-\newlabel{fig:ch5:loss}{{5.11}{68}{Training and validation loss during Whisper large-v3 fine-tuning on the MGB-3 Egyptian Arabic dataset. The best checkpoint was selected at step 864}{figure.caption.54}{}}
 \@setckpt{Chapters/Chapter5}{
-\setcounter{page}{69}
-\setcounter{equation}{1}
-\setcounter{enumi}{4}
+\setcounter{page}{51}
+\setcounter{equation}{0}
+\setcounter{enumi}{5}
 \setcounter{enumii}{0}
 \setcounter{enumiii}{0}
 \setcounter{enumiv}{0}
 \setcounter{footnote}{0}
 \setcounter{mpfootnote}{0}
 \setcounter{part}{0}
-\setcounter{chapter}{5}
-\setcounter{section}{14}
-\setcounter{subsection}{0}
+\setcounter{chapter}{4}
+\setcounter{section}{9}
+\setcounter{subsection}{2}
 \setcounter{subsubsection}{0}
 \setcounter{paragraph}{0}
 \setcounter{subparagraph}{0}
-\setcounter{figure}{11}
-\setcounter{table}{3}
+\setcounter{figure}{9}
+\setcounter{table}{2}
 \setcounter{section@level}{0}
-\setcounter{Item}{47}
+\setcounter{Item}{22}
 \setcounter{Hfootnote}{0}
-\setcounter{bookmark@seq@number}{79}
+\setcounter{bookmark@seq@number}{59}
 \setcounter{parentequation}{0}
 \setcounter{float@type}{8}
-\setcounter{lstnumber}{14}
+\setcounter{lstnumber}{1}
 \setcounter{caption@flags}{2}
 \setcounter{continuedfloat}{0}
-\setcounter{lstlisting}{8}
+\setcounter{lstlisting}{0}
 }

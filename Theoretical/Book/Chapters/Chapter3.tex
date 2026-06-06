@@ -1,3 +1,4 @@
+% --- Chapter 3: Methodology / Research Design ---
 \chapter{Methodology and Research Design}
 
 \section{Research Approach}
@@ -10,9 +11,9 @@ The DSR cycle employed herein consists of three iterative cycles:
     \item \textbf{The Rigor Cycle:} To ensure scientific validity, we draw upon the knowledge base of ASR, DSP, and Edge Computing. We ensure that our design choices (e.g., using MEMS arrays for ANC) are grounded in established theories \cite{tao2022sound} and that our evaluation contributes back to the scientific body of knowledge regarding dialectal ASR.
 \end{enumerate}
 
-\begin{figure}[!ht]
+\begin{figure}[H]
     \centering
-    \includegraphics[width=0.8\textwidth]{../Figures/1nd/Paper03_page03.png}
+    \includegraphics[width=0.8\textwidth]{../assets/ch3/Paper03_page03.png}
     \caption{Contextualizing the smart glasses artifact within the broader ecosystem of digital health and assistive technologies \cite{wang2025systematic}.}
     \label{fig:research_context}
 \end{figure}
@@ -23,9 +24,9 @@ The system is architected as a modular, real-time processing pipeline designed t
 \subsection{Architecture Design}
 The high-level architecture is visualized in Figure \ref{fig:system_flowchart}. The flow initiates with the \textbf{Power On} sequence, initializing the hardware peripherals (Microphone Array, Display Unit) and loading the software modules (ASR Engine, VAD).
 
-\begin{figure}[!ht]
+\begin{figure}[H]
     \centering
-    \includegraphics[width=0.9\textwidth]{../Charts/1nd/plantuml_flowchart_for_the_whole_project.png}
+    \includegraphics[width=0.9\textwidth]{../assets/ch3/plantuml_flowchart_for_the_whole_project.png}
     \caption{Flowchart of Mode 1: Speech-to-Text functionality, illustrating the sequential control flow from initialization to real-time transcription.}
     \label{fig:system_flowchart}
 \end{figure}
@@ -41,16 +42,16 @@ The \textbf{Processing Layer} is the computational brain, hosted on an embedded 
 
 The \textbf{Interaction Layer} serves as the primary gateway for user feedback and system management. It is responsible for rendering real-time, high-contrast subtitles onto the smart glasses' optical unit, tailored to the user's visual requirements. This layer is augmented by a \textbf{Mobile Companion Application} built with React Native and Expo (see Figure \ref{fig:app_interaction_screens}), which facilitates device configuration and secondary monitoring. The app integrates an offline ASR engine using \textbf{whisper.rn} and quantized \textbf{ggml} models, allowing for private, on-device transcription with Voice Activity Detection (VAD) even in disconnected environments. Beyond configuration—such as granular brightness and font size adjustments via a slider interface—the application provides a comprehensive transcription log and a \textbf{Text-to-Speech (TTS)} module for multi-modal verification of captured speech.
 
-\begin{figure}[!ht]
+\begin{figure}[H]
     \centering
     \begin{minipage}{0.45\textwidth}
         \centering
-        \includegraphics[width=0.85\textwidth]{../Figures/2nd/DeafMuteAppHome.jpeg}
+        \includegraphics[width=0.85\textwidth]{../assets/ch3/wteMain.jpeg}
         \caption{Home Screen}
     \end{minipage}\hfill
     \begin{minipage}{0.45\textwidth}
         \centering
-        \includegraphics[width=0.85\textwidth]{../Figures/2nd/DeafMuteAppTrans.jpeg}
+        \includegraphics[width=0.85\textwidth]{../assets/ch3/wteTranscription.jpeg}
         \caption{Transcription View}
     \end{minipage}
     \caption{Visual interfaces of the Mobile Companion Application for the Home page and transcription screens.}
@@ -74,16 +75,16 @@ model, WhisperX aligns generated text with audio timestamps, improving the accur
 display. Figure \ref{fig:streaming_arch} illustrates the streaming architecture, and Figure \ref{fig:whisperx_align} demonstrates WhisperX forced 
 alignment.
 
-\begin{figure}[!ht]
+\begin{figure}[H]
     \centering
-    \includegraphics[width=0.8\textwidth]{../Figures/1nd/Paper20_page02.jpg}
+    \includegraphics[width=0.8\textwidth]{../assets/ch3/Paper20_page02.jpg}
     \caption{Schematic of the streaming ASR architecture, highlighting the chunk processing mechanism required to reduce latency below 500ms \cite{zhou2025adapting}.}
     \label{fig:streaming_arch}
 \end{figure}
 
-\begin{figure}[!ht]
+\begin{figure}[H]
     \centering
-    \includegraphics[width=0.8\textwidth]{../Figures/1nd/Paper12_page01.jpg}
+    \includegraphics[width=0.8\textwidth]{../assets/ch3/Paper12_page01.jpg}
     \caption{WhisperX pipeline illustrating the VAD, Segmentation, Transcription, and Forced Alignment stages \cite{bain2023whisperx}.}
     \label{fig:whisperx_align}
 \end{figure}
@@ -138,9 +139,9 @@ While Whisper exhibits strong zero-shot performance on standard benchmarks, its 
 limitation motivates future work for \textbf{dialect-specific adaptation or fine-tuning}, particularly for low
 resource dialects like Egyptian Arabic. 
 
-\begin{figure}[!ht]
+\begin{figure}[H]
     \centering
-    \includegraphics[width=1.0\textwidth]{../Charts/1nd/GanttChart.png}
+    \includegraphics[width=1.0\textwidth]{../assets/ch3/GanttChart.png}
     \caption{Gantt Chart illustrating the project timeline, major phases, and key milestones from September 2025 to Final Delivery.}
     \label{fig:gantt_chart}
 \end{figure}

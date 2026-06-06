@@ -11,7 +11,7 @@ The high-level block diagram in Figure \ref{fig:ch4:wiring} illustrates the phys
 
 \begin{figure}[!ht]
   \centering
-  \includegraphics[width=0.48\textwidth]{../Figures/2nd/all-connection.jpg}
+  \includegraphics[width=0.48\textwidth]{../assets/ch4/all-connection.jpg}
   \caption{Actual hardware wiring diagram of the real prototype showing all connections between the Raspberry Pi Zero 2 WH, the dual INMP441 MEMS microphone array, the SSD1306 OLED display, and the 18650 Li-Ion battery with charger module.}
   \label{fig:ch4:wiring}
 \end{figure}
@@ -26,7 +26,7 @@ The power subsystem uses an 18650 Li-Ion battery (1200 mAh, 3.7 V) with a dedica
 
 \begin{figure}[!ht]
   \centering
-  \includegraphics[width=0.65\textwidth]{../Figures/2nd/powersupplywithcharger.jpg}
+  \includegraphics[width=0.65\textwidth]{../assets/ch4/powersupplywithcharger.jpg}
   \caption{The 18650 Li-Ion battery and charger module power supply setup. This configuration delivers stable 5 V to the Raspberry Pi and peripherals during extended offline transcription sessions.}
   \label{fig:ch4:power}
 \end{figure}
@@ -39,18 +39,11 @@ Audio acquisition uses a dual INMP441 MEMS microphone array connected via the I2
 
 During initial development, a commercial Bluetooth lapel microphone (Figure \ref{fig:ch4:blemics}) was evaluated but discarded due to unacceptable wireless latency (~150 ms) and, critically, the inability to implement dual-channel spatial processing essential for beamforming.
 
-\begin{figure}[!ht]
-  \centering
-  \includegraphics[width=0.65\textwidth]{../Figures/2nd/ble-mics.jpg}
-  \caption{The commercial wireless Bluetooth lapel microphone evaluated during early prototyping. It was discarded due to Bluetooth latency and its single-channel limitation preventing beamforming.}
-  \label{fig:ch4:blemics}
-\end{figure}
-
 The final wired I2S configuration, shown in Figure \ref{fig:ch4:updatedmics}, spaces the two microphones 65 mm apart on the glasses frame. This spacing provides sufficient baseline for GCC-PHAT-based direction-of-arrival estimation with a maximum theoretical delay of approximately 190~\textmu s (3 samples at 16 kHz).
 
 \begin{figure}[!ht]
   \centering
-  \includegraphics[width=0.65\textwidth]{../Figures/2nd/updated-mics.jpg}
+  \includegraphics[width=0.65\textwidth]{../assets/ch4/mics.jpg}
   \caption{The final INMP441 MEMS microphone array with wired I2S connection. This dual-mic configuration enables spatial beamforming and superior noise rejection without Bluetooth latency.}
   \label{fig:ch4:updatedmics}
 \end{figure}
@@ -65,7 +58,7 @@ The display controller supports contrast adjustment (0--255) via command, which 
 
 \begin{figure}[!ht]
   \centering
-  \includegraphics[width=0.65\textwidth]{../Figures/2nd/0.96inch-OLED.jpg}
+  \includegraphics[width=0.65\textwidth]{../assets/ch4/0.96inch-OLED.jpg}
   \caption{The active SSD1306 OLED display (0.96", 128 × 64) used in the final prototype. Its I2C interface requires only two data lines, simplifying the wearable wiring harness.}
   \label{fig:ch4:oled}
 \end{figure}
@@ -78,7 +71,7 @@ A Raspberry Pi Camera Rev 1.3 (5 MP, 2592 × 1944) is integrated via the MIPI CS
 
 \begin{figure}[!ht]
   \centering
-  \includegraphics[width=0.65\textwidth]{../Figures/2nd/cam.jpg}
+  \includegraphics[width=0.65\textwidth]{../assets/ch4/cam.jpg}
   \caption{The Raspberry Pi Camera Rev 1.3 module integrated into the device frame. A Flask-based MJPEG stream server is operational, supporting the experimental sign language recognition subsystem.}
   \label{fig:ch4:camera}
 \end{figure}
@@ -107,7 +100,7 @@ Continuous audio processing and WiFi streaming cause the Raspberry Pi Zero 2 WH 
 
 \begin{figure}[!ht]
   \centering
-  \includegraphics[width=0.85\textwidth]{../Figures/2nd/hardware-schematic.png}
+  \includegraphics[width=0.85\textwidth]{../assets/ch4/hardware-schematic.png}
   \caption{KiCad-generated schematic diagram of the Deaf-Mute Assistance Device custom PCB. The design integrates dual INMP441 I2S MEMS microphones, SSD1306 I2C OLED interface, and 18650 battery power management, all in a Raspberry Pi Zero Hat form factor.}
   \label{fig:ch4:schematic}
 \end{figure}
@@ -172,14 +165,14 @@ The mechanical integration underwent two major iterations. The initial prototype
 
 \begin{figure}[!ht]
   \centering
-  \includegraphics[width=0.65\textwidth]{../Figures/2nd/Glasses-Design1.jpg}
+  \includegraphics[width=0.65\textwidth]{../assets/ch4/Glasses-Design1.jpg}
   \caption{Initial mechanical prototype (Design 1) with bulky external mounts and exposed wiring, used for component placement testing.}
   \label{fig:ch4:glasses-design1}
 \end{figure}
 
 \begin{figure}[!ht]
   \centering
-  \includegraphics[width=0.65\textwidth]{../Figures/2nd/Glasses-Design2.jpg}
+  \includegraphics[width=0.65\textwidth]{../assets/ch4/Glasses-Design2.jpg}
   \caption{Final wearable frame design (Design 2) with hidden wiring channels and recessed component slots for improved durability and comfort.}
   \label{fig:ch4:glasses-design2}
 \end{figure}

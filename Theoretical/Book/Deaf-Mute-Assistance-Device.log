@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026/Arch Linux) (preloaded format=pdflatex 2026.5.31)  1 JUN 2026 07:00
+This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026/Arch Linux) (preloaded format=pdflatex 2026.5.31)  6 JUN 2026 19:48
 entering extended mode
  restricted \write18 enabled.
  file:line:error style messages enabled.
@@ -604,27 +604,27 @@ Package: placeins 2005/04/18  v 2.2
 ) (/usr/share/texmf-dist/tex/latex/l3backend/l3backend-pdftex.def
 File: l3backend-pdftex.def 2025-10-09 L3 backend support: PDF output (pdfTeX)
 \l__color_backend_stack_int=\count352
-) (./Deaf-Mute-Assistance-Device.aux (./Chapters/Chapter1.aux) (./Chapters/Chapter2.aux) (./Chapters/Chapter3.aux) (./Chapters/Chapter4.aux) (./Chapters/Chapter5.aux) (./Chapters/Chapter6.aux) (./Chapters/Chapter7.aux) (./Chapters/Chapter8.aux) (./Chapters/Appendices.aux))
+) (./Deaf-Mute-Assistance-Device.aux (./Chapters/Chapter1.aux) (./Chapters/Chapter2.aux) (./Chapters/Chapter3.aux) (./Chapters/Chapter4.aux) (./Chapters/Appendices.aux))
 \openout1 = `Deaf-Mute-Assistance-Device.aux'.
 
-LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 83.
-LaTeX Font Info:    ... okay on input line 83.
-LaTeX Font Info:    Checking defaults for OMS/cmsy/m/n on input line 83.
-LaTeX Font Info:    ... okay on input line 83.
-LaTeX Font Info:    Checking defaults for OT1/cmr/m/n on input line 83.
-LaTeX Font Info:    ... okay on input line 83.
-LaTeX Font Info:    Checking defaults for T1/cmr/m/n on input line 83.
-LaTeX Font Info:    ... okay on input line 83.
-LaTeX Font Info:    Checking defaults for TS1/cmr/m/n on input line 83.
-LaTeX Font Info:    ... okay on input line 83.
-LaTeX Font Info:    Checking defaults for OMX/cmex/m/n on input line 83.
-LaTeX Font Info:    ... okay on input line 83.
-LaTeX Font Info:    Checking defaults for U/cmr/m/n on input line 83.
-LaTeX Font Info:    ... okay on input line 83.
-LaTeX Font Info:    Checking defaults for PD1/pdf/m/n on input line 83.
-LaTeX Font Info:    ... okay on input line 83.
-LaTeX Font Info:    Checking defaults for PU/pdf/m/n on input line 83.
-LaTeX Font Info:    ... okay on input line 83.
+LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 75.
+LaTeX Font Info:    ... okay on input line 75.
+LaTeX Font Info:    Checking defaults for OMS/cmsy/m/n on input line 75.
+LaTeX Font Info:    ... okay on input line 75.
+LaTeX Font Info:    Checking defaults for OT1/cmr/m/n on input line 75.
+LaTeX Font Info:    ... okay on input line 75.
+LaTeX Font Info:    Checking defaults for T1/cmr/m/n on input line 75.
+LaTeX Font Info:    ... okay on input line 75.
+LaTeX Font Info:    Checking defaults for TS1/cmr/m/n on input line 75.
+LaTeX Font Info:    ... okay on input line 75.
+LaTeX Font Info:    Checking defaults for OMX/cmex/m/n on input line 75.
+LaTeX Font Info:    ... okay on input line 75.
+LaTeX Font Info:    Checking defaults for U/cmr/m/n on input line 75.
+LaTeX Font Info:    ... okay on input line 75.
+LaTeX Font Info:    Checking defaults for PD1/pdf/m/n on input line 75.
+LaTeX Font Info:    ... okay on input line 75.
+LaTeX Font Info:    Checking defaults for PU/pdf/m/n on input line 75.
+LaTeX Font Info:    ... okay on input line 75.
  (/usr/share/texmf-dist/tex/context/base/mkii/supp-pdf.mkii
 [Loading MPS to PDF converter (version 2006.09.02).]
 \scratchcounter=\count353
@@ -650,7 +650,7 @@ Package grfext Info: Graphics extension search list:
  (/usr/share/texmf-dist/tex/latex/latexconfig/epstopdf-sys.cfg
 File: epstopdf-sys.cfg 2010/07/13 v1.3 Configuration of (r)epstopdf for TeX Live
 ))
-Package hyperref Info: Link coloring OFF on input line 83.
+Package hyperref Info: Link coloring OFF on input line 75.
  (./Deaf-Mute-Assistance-Device.out) (./Deaf-Mute-Assistance-Device.out)
 \@outlinefile=\write4
 \openout4 = `Deaf-Mute-Assistance-Device.out'.
@@ -690,15 +690,15 @@ Package hyperref Info: Link coloring OFF on input line 83.
 * \@reversemarginfalse
 * (1in=72.27pt=25.4mm, 1cm=28.453pt)
 
-LaTeX Info: Redefining \microtypecontext on input line 83.
-Package microtype Info: Applying patch `item' on input line 83.
-Package microtype Info: Applying patch `toc' on input line 83.
-Package microtype Info: Applying patch `eqnum' on input line 83.
+LaTeX Info: Redefining \microtypecontext on input line 75.
+Package microtype Info: Applying patch `item' on input line 75.
+Package microtype Info: Applying patch `toc' on input line 75.
+Package microtype Info: Applying patch `eqnum' on input line 75.
 
-Package microtype Warning: Unable to apply patch `footnote' on input line 83.
+Package microtype Warning: Unable to apply patch `footnote' on input line 75.
 
-Package microtype Info: Applying patch `verbatim' on input line 83.
-LaTeX Info: Redefining \microtypesetup on input line 83.
+Package microtype Info: Applying patch `verbatim' on input line 75.
+LaTeX Info: Redefining \microtypesetup on input line 75.
 Package microtype Info: Generating PDF output.
 Package microtype Info: Character protrusion enabled (level 2).
 Package microtype Info: Using default protrusion set `alltext'.
@@ -713,19 +713,19 @@ File: mt-cmr.cfg 2013/05/19 v2.2 microtype config. file: Computer Modern Roman (
 \c@lstlisting=\count359
 Package caption Info: Begin \AtBeginDocument code.
 Package caption Info: End \AtBeginDocument code.
-<../Logo/logo_FENG.png, id=489, 853.1875pt x 853.1875pt>
-File: ../Logo/logo_FENG.png Graphic file (type png)
-<use ../Logo/logo_FENG.png>
-Package pdftex.def Info: ../Logo/logo_FENG.png  used on input line 90.
+<../assets/logo/logo_FENG.png, id=264, 853.1875pt x 853.1875pt>
+File: ../assets/logo/logo_FENG.png Graphic file (type png)
+<use ../assets/logo/logo_FENG.png>
+Package pdftex.def Info: ../assets/logo/logo_FENG.png  used on input line 81.
 (pdftex.def)             Requested size: 85.34978pt x 85.35826pt.
-<../Logo/logo_CCEP.jpeg, id=490, 542.025pt x 376.2858pt>
-File: ../Logo/logo_CCEP.jpeg Graphic file (type jpg)
-<use ../Logo/logo_CCEP.jpeg>
-Package pdftex.def Info: ../Logo/logo_CCEP.jpeg  used on input line 92.
+<../assets/logo/logo_CCEP.jpeg, id=265, 542.025pt x 376.2858pt>
+File: ../assets/logo/logo_CCEP.jpeg Graphic file (type jpg)
+<use ../assets/logo/logo_CCEP.jpeg>
+Package pdftex.def Info: ../assets/logo/logo_CCEP.jpeg  used on input line 83.
 (pdftex.def)             Requested size: 122.9511pt x 85.35826pt.
  [1
 
-{/var/lib/texmf/fonts/map/pdftex/updmap/pdftex.map} <../Logo/logo_FENG.png> <../Logo/logo_CCEP.jpeg>] (./Chapters/Acknowledgment.tex) (./Chapters/Abstract.tex
+{/var/lib/texmf/fonts/map/pdftex/updmap/pdftex.map} <../assets/logo/logo_FENG.png> <../assets/logo/logo_CCEP.jpeg>] (./Chapters/Acknowledgment.tex) (./Chapters/Abstract.tex
 pdfTeX warning (ext4): destination with the same identifier (name{page.1}) has been already used, duplicate ignored
 <to be read again> 
                    \relax 
@@ -736,971 +736,744 @@ l.1 \chapter
 
 ] (./Deaf-Mute-Assistance-Device.toc [3
 
-] [4] [5])
+])
 \tf@toc=\write5
 \openout5 = `Deaf-Mute-Assistance-Device.toc'.
 
- [6] (./Deaf-Mute-Assistance-Device.lof [7
+ [4] (./Deaf-Mute-Assistance-Device.lof [5
 
 ]
 Overfull \hbox (2.91014pt too wide) in paragraph at lines 23--23
  [][] [][]\OT1/cmr/m/n/12 WhisperX pipeline il-lus-trat-ing the VAD, Seg-men-ta-tion, Tran-scrip-tion, and Forced 
  []
 
-[8])
+)
 \tf@lof=\write6
 \openout6 = `Deaf-Mute-Assistance-Device.lof'.
 
- [9] [10] (./Deaf-Mute-Assistance-Device.lot)
+ [6] (./Deaf-Mute-Assistance-Device.lot)
 \tf@lot=\write7
 \openout7 = `Deaf-Mute-Assistance-Device.lot'.
 
- (./Chapters/Abbreviations.tex [11
+ (./Chapters/Abbreviations.tex [7
+
+] [8
 
 ]
-Underfull \hbox (badness 10000) in paragraph at lines 98--98
+Underfull \hbox (badness 10000) in paragraph at lines 100--100
 []\OT1/cmr/m/n/12 Micro-Electro-Mechanical Sys-
  []
 
-) [12
-
-] [13]
+) [9]
 \openout2 = `Chapters/Chapter1.aux'.
 
  (./Chapters/Chapter1.tex
 Chapter 1.
-<../Figures/1nd/Paper03_page05.png, id=929, 888.31876pt x 182.6825pt>
-File: ../Figures/1nd/Paper03_page05.png Graphic file (type png)
-<use ../Figures/1nd/Paper03_page05.png>
-Package pdftex.def Info: ../Figures/1nd/Paper03_page05.png  used on input line 14.
+<../assets/ch1/Paper03_page05.png, id=524, 888.31876pt x 182.6825pt>
+File: ../assets/ch1/Paper03_page05.png Graphic file (type png)
+<use ../assets/ch1/Paper03_page05.png>
+Package pdftex.def Info: ../assets/ch1/Paper03_page05.png  used on input line 15.
 (pdftex.def)             Requested size: 435.32419pt x 89.52356pt.
-[14
+[10
 
 
-] [15 <../Figures/1nd/Paper03_page05.png (PNG copy)>]
-<../Figures/1nd/Paper11_page08.jpg, id=944, 342.27875pt x 447.6725pt>
-File: ../Figures/1nd/Paper11_page08.jpg Graphic file (type jpg)
-<use ../Figures/1nd/Paper11_page08.jpg>
-Package pdftex.def Info: ../Figures/1nd/Paper11_page08.jpg  used on input line 41.
+] [11 <../assets/ch1/Paper03_page05.png (PNG copy)>]
+<../assets/ch1/Paper11_page08.jpg, id=539, 342.27875pt x 447.6725pt>
+File: ../assets/ch1/Paper11_page08.jpg Graphic file (type jpg)
+<use ../assets/ch1/Paper11_page08.jpg>
+Package pdftex.def Info: ../assets/ch1/Paper11_page08.jpg  used on input line 42.
 (pdftex.def)             Requested size: 386.95894pt x 506.15092pt.
- [16 <../Figures/1nd/Paper11_page08.jpg>]
-<../Figures/1nd/Paper02_page02.png, id=963, 803.0pt x 297.11pt>
-File: ../Figures/1nd/Paper02_page02.png Graphic file (type png)
-<use ../Figures/1nd/Paper02_page02.png>
-Package pdftex.def Info: ../Figures/1nd/Paper02_page02.png  used on input line 74.
+ [12 <../assets/ch1/Paper11_page08.jpg>]
+<../assets/ch1/Paper02_page02.png, id=558, 803.0pt x 297.11pt>
+File: ../assets/ch1/Paper02_page02.png Graphic file (type png)
+<use ../assets/ch1/Paper02_page02.png>
+Package pdftex.def Info: ../assets/ch1/Paper02_page02.png  used on input line 75.
 (pdftex.def)             Requested size: 386.95894pt x 143.17786pt.
- [17] [18 <../Figures/1nd/Paper02_page02.png (PNG copy)>]) [19]
+ [13] [14 <../assets/ch1/Paper02_page02.png (PNG copy)>]) [15]
 \openout2 = `Chapters/Chapter2.aux'.
 
  (./Chapters/Chapter2.tex
 Chapter 2.
-[20
+[16
 
 
 
 
 ]
-<../Figures/1nd/Paper11_page04.jpg, id=1003, 599.99156pt x 530.73282pt>
-File: ../Figures/1nd/Paper11_page04.jpg Graphic file (type jpg)
-<use ../Figures/1nd/Paper11_page04.jpg>
-Package pdftex.def Info: ../Figures/1nd/Paper11_page04.jpg  used on input line 31.
+<../assets/ch2/Paper11_page04.jpg, id=598, 599.99156pt x 530.73282pt>
+File: ../assets/ch2/Paper11_page04.jpg Graphic file (type jpg)
+<use ../assets/ch2/Paper11_page04.jpg>
+Package pdftex.def Info: ../assets/ch2/Paper11_page04.jpg  used on input line 32.
 (pdftex.def)             Requested size: 386.95894pt x 342.29979pt.
-<../Figures/1nd/Paper13_page15.png, id=1007, 1307.63531pt x 993.7125pt>
-File: ../Figures/1nd/Paper13_page15.png Graphic file (type png)
-<use ../Figures/1nd/Paper13_page15.png>
-Package pdftex.def Info: ../Figures/1nd/Paper13_page15.png  used on input line 45.
+<../assets/ch2/Paper13_page15.png, id=602, 1307.63531pt x 993.7125pt>
+File: ../assets/ch2/Paper13_page15.png Graphic file (type png)
+<use ../assets/ch2/Paper13_page15.png>
+Package pdftex.def Info: ../assets/ch2/Paper13_page15.png  used on input line 46.
 (pdftex.def)             Requested size: 386.95894pt x 294.05241pt.
- [21 <../Figures/1nd/Paper11_page04.jpg>] [22 <../Figures/1nd/Paper13_page15.png>] [23]
-<../Figures/1nd/Paper11_page10.jpg, id=1028, 600.74437pt x 602.25pt>
-File: ../Figures/1nd/Paper11_page10.jpg Graphic file (type jpg)
-<use ../Figures/1nd/Paper11_page10.jpg>
-Package pdftex.def Info: ../Figures/1nd/Paper11_page10.jpg  used on input line 86.
+ [17 <../assets/ch2/Paper11_page04.jpg>] [18 <../assets/ch2/Paper13_page15.png>] [19]
+<../assets/ch2/Paper11_page10.jpg, id=625, 600.74437pt x 602.25pt>
+File: ../assets/ch2/Paper11_page10.jpg Graphic file (type jpg)
+<use ../assets/ch2/Paper11_page10.jpg>
+Package pdftex.def Info: ../assets/ch2/Paper11_page10.jpg  used on input line 87.
 (pdftex.def)             Requested size: 386.95894pt x 387.93825pt.
 
-Underfull \hbox (badness 10000) in paragraph at lines 97--97
+Underfull \hbox (badness 10000) in paragraph at lines 98--98
 []\OT1/cmr/bx/n/12 Robust
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 97--97
+Underfull \hbox (badness 10000) in paragraph at lines 98--98
 \OT1/cmr/bx/n/12 ni-tion via
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 97--97
+Underfull \hbox (badness 10000) in paragraph at lines 98--98
 \OT1/cmr/bx/n/12 Large-Scale
  []
 
 
-Underfull \hbox (badness 1859) in paragraph at lines 97--97
+Underfull \hbox (badness 1859) in paragraph at lines 98--98
 []\OT1/cmr/m/n/12 Large-scale weak su-
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 97--97
+Underfull \hbox (badness 10000) in paragraph at lines 98--98
 \OT1/cmr/m/n/12 of mul-ti-task data.
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 97--98
+Underfull \hbox (badness 10000) in paragraph at lines 98--99
 []\OT1/cmr/m/n/12 State-of-the-art
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 97--98
+Underfull \hbox (badness 10000) in paragraph at lines 98--99
 \OT1/cmr/m/n/12 per-vi-sion gen-er-al-izes
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 97--98
+Underfull \hbox (badness 10000) in paragraph at lines 98--99
 \OT1/cmr/m/n/12 bet-ter than small-
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 99--99
+Underfull \hbox (badness 10000) in paragraph at lines 100--100
 \OT1/cmr/bx/n/12 mark-ing of
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 99--99
+Underfull \hbox (badness 10000) in paragraph at lines 100--100
 \OT1/cmr/bx/n/12 Whis-per on
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 99--99
+Underfull \hbox (badness 10000) in paragraph at lines 100--100
 \OT1/cmr/bx/n/12 Di-verse Ara-
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 99--99
+Underfull \hbox (badness 10000) in paragraph at lines 100--100
 \OT1/cmr/bx/n/12 bic Speech
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 99--99
+Underfull \hbox (badness 10000) in paragraph at lines 100--100
 \OT1/cmr/bx/n/12 Recog-ni-tion
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 99--99
+Underfull \hbox (badness 10000) in paragraph at lines 100--100
 []\OT1/cmr/m/n/12 Zero-shot & fine-
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 99--99
+Underfull \hbox (badness 10000) in paragraph at lines 100--100
 \OT1/cmr/m/n/12 tuning on MGB-2,
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 101--101
+Underfull \hbox (badness 10000) in paragraph at lines 102--102
 []\OT1/cmr/bx/n/12 CAN WHIS-
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 101--101
+Underfull \hbox (badness 10000) in paragraph at lines 102--102
 \OT1/cmr/bx/n/12 PER PER-
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 101--101
+Underfull \hbox (badness 10000) in paragraph at lines 102--102
 \OT1/cmr/bx/n/12 FORM
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 101--101
+Underfull \hbox (badness 10000) in paragraph at lines 102--102
 \OT1/cmr/bx/n/12 SPEECH-
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 101--101
+Underfull \hbox (badness 10000) in paragraph at lines 102--102
 \OT1/cmr/bx/n/12 BASED IN-
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 101--101
+Underfull \hbox (badness 10000) in paragraph at lines 102--102
 \OT1/cmr/bx/n/12 CONTEXT
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 101--101
+Underfull \hbox (badness 10000) in paragraph at lines 102--102
 \OT1/cmr/bx/n/12 LEARN-ING
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 101--101
+Underfull \hbox (badness 10000) in paragraph at lines 102--102
 []\OT1/cmr/m/n/12 Speech-based In-
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 101--102
+Underfull \hbox (badness 10000) in paragraph at lines 102--103
 []\OT1/cmr/m/n/12 Significant WER
  []
 
 
-Underfull \hbox (badness 1668) in paragraph at lines 101--102
+Underfull \hbox (badness 1668) in paragraph at lines 102--103
 \OT1/cmr/m/n/12 re-duc-tion for di-alect
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 101--102
+Underfull \hbox (badness 10000) in paragraph at lines 102--103
 \OT1/cmr/m/n/12 adap-ta-tion with-out
  []
 
-<../Figures/1nd/Paper09_page04.jpg, id=1037, 678.535pt x 339.2675pt>
-File: ../Figures/1nd/Paper09_page04.jpg Graphic file (type jpg)
-<use ../Figures/1nd/Paper09_page04.jpg>
-Package pdftex.def Info: ../Figures/1nd/Paper09_page04.jpg  used on input line 114.
+[20 <../assets/ch2/Paper11_page10.jpg>]
+<../assets/ch2/Paper09_page04.jpg, id=638, 678.535pt x 339.2675pt>
+File: ../assets/ch2/Paper09_page04.jpg Graphic file (type jpg)
+<use ../assets/ch2/Paper09_page04.jpg>
+Package pdftex.def Info: ../assets/ch2/Paper09_page04.jpg  used on input line 115.
 (pdftex.def)             Requested size: 386.95894pt x 193.47766pt.
-
-Underfull \hbox (badness 10000) in paragraph at lines 125--125
+ [21]
+Underfull \hbox (badness 10000) in paragraph at lines 126--126
 []\OT1/cmr/bx/n/12 Investigation
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 125--125
+Underfull \hbox (badness 10000) in paragraph at lines 126--126
 \OT1/cmr/bx/n/12 of Whis-per
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 125--125
+Underfull \hbox (badness 10000) in paragraph at lines 126--126
 \OT1/cmr/bx/n/12 ASR Hal-
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 125--125
+Underfull \hbox (badness 10000) in paragraph at lines 126--126
 \OT1/cmr/bx/n/12 lu-ci-na-tions
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 125--125
+Underfull \hbox (badness 10000) in paragraph at lines 126--126
 \OT1/cmr/bx/n/12 In-duced by
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 125--125
+Underfull \hbox (badness 10000) in paragraph at lines 126--126
 \OT1/cmr/bx/n/12 Non-Speech
  []
 
 
-Underfull \hbox (badness 7888) in paragraph at lines 125--125
+Underfull \hbox (badness 7888) in paragraph at lines 126--126
 []\OT1/cmr/m/n/12 Hallucination Anal-y-
  []
 
 
-Underfull \hbox (badness 2707) in paragraph at lines 125--125
+Underfull \hbox (badness 2707) in paragraph at lines 126--126
 []\OT1/cmr/m/n/12 Analyzed out-put on
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 125--125
+Underfull \hbox (badness 10000) in paragraph at lines 126--126
 \OT1/cmr/m/n/12 non-speech au-dio;
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 125--125
+Underfull \hbox (badness 10000) in paragraph at lines 126--126
 \OT1/cmr/m/n/12 "Bag of Hal-lu-ci-na-
  []
 
 
-Underfull \hbox (badness 3861) in paragraph at lines 125--126
+Underfull \hbox (badness 3861) in paragraph at lines 126--127
 []\OT1/cmr/m/n/12 Post-processing fil-ter
  []
 
 
-Underfull \hbox (badness 5446) in paragraph at lines 125--126
+Underfull \hbox (badness 5446) in paragraph at lines 126--127
 \OT1/cmr/m/n/12 based on rep-e-ti-tion
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 127--127
+Underfull \hbox (badness 10000) in paragraph at lines 128--128
 []\OT1/cmr/bx/n/12 ASR Er-ror
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 127--127
+Underfull \hbox (badness 10000) in paragraph at lines 128--128
 \OT1/cmr/bx/n/12 Cor-rec-tion
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 127--127
+Underfull \hbox (badness 10000) in paragraph at lines 128--128
 \OT1/cmr/bx/n/12 us-ing Large
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 127--127
+Underfull \hbox (badness 10000) in paragraph at lines 128--128
 \OT1/cmr/bx/n/12 Lan-guage
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 127--128
+Underfull \hbox (badness 10000) in paragraph at lines 128--129
 []\OT1/cmr/m/n/12 LLMs cor-rect pho-
  []
 
 
-Underfull \hbox (badness 1655) in paragraph at lines 127--128
+Underfull \hbox (badness 1655) in paragraph at lines 128--129
 \OT1/cmr/m/n/12 netic/semantic er-rors
  []
 
-[24 <../Figures/1nd/Paper11_page10.jpg>] [25 <../Figures/1nd/Paper09_page04.jpg>]
-<../Figures/1nd/Paper22_page02.jpg, id=1053, 831.105pt x 438.63875pt>
-File: ../Figures/1nd/Paper22_page02.jpg Graphic file (type jpg)
-<use ../Figures/1nd/Paper22_page02.jpg>
-Package pdftex.def Info: ../Figures/1nd/Paper22_page02.jpg  used on input line 151.
+[22 <../assets/ch2/Paper09_page04.jpg>]
+<../assets/ch2/Paper22_page02.jpg, id=653, 831.105pt x 438.63875pt>
+File: ../assets/ch2/Paper22_page02.jpg Graphic file (type jpg)
+<use ../assets/ch2/Paper22_page02.jpg>
+Package pdftex.def Info: ../assets/ch2/Paper22_page02.jpg  used on input line 152.
 (pdftex.def)             Requested size: 386.95894pt x 204.22594pt.
 
-Underfull \hbox (badness 10000) in paragraph at lines 163--163
+Underfull \hbox (badness 10000) in paragraph at lines 164--164
 \OT1/cmr/bx/n/12 per into
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 163--163
+Underfull \hbox (badness 10000) in paragraph at lines 164--164
 \OT1/cmr/bx/n/12 Real-Time
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 163--163
+Underfull \hbox (badness 10000) in paragraph at lines 164--164
 \OT1/cmr/bx/n/12 Tran-scrip-tion
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 163--163
+Underfull \hbox (badness 10000) in paragraph at lines 164--164
 []\OT1/cmr/m/n/12 Streaming La-
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 163--163
+Underfull \hbox (badness 10000) in paragraph at lines 164--164
 []\OT1/cmr/m/n/12 "Whisper-Streaming"
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 163--163
+Underfull \hbox (badness 10000) in paragraph at lines 164--164
 \OT1/cmr/m/n/12 with Lo-calA-gree-ment
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 165--165
+Underfull \hbox (badness 10000) in paragraph at lines 166--166
 []\OT1/cmr/bx/n/12 Adapting
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 165--165
+Underfull \hbox (badness 10000) in paragraph at lines 166--166
 \OT1/cmr/bx/n/12 Whis-per for
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 165--165
+Underfull \hbox (badness 10000) in paragraph at lines 166--166
 \OT1/cmr/bx/n/12 Stream-ing
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 165--165
+Underfull \hbox (badness 10000) in paragraph at lines 166--166
 \OT1/cmr/bx/n/12 ni-tion via
  []
 
 
-Underfull \hbox (badness 2409) in paragraph at lines 165--165
+Underfull \hbox (badness 2409) in paragraph at lines 166--166
 \OT1/cmr/bx/n/12 Two-Pass De-
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 165--165
+Underfull \hbox (badness 10000) in paragraph at lines 166--166
 []\OT1/cmr/m/n/12 Native Stream-
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 165--165
+Underfull \hbox (badness 10000) in paragraph at lines 166--166
 \OT1/cmr/m/n/12 CTC/Attention with
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 167--167
+Underfull \hbox (badness 10000) in paragraph at lines 168--168
 []\OT1/cmr/bx/n/12 WhisperX
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 167--167
+Underfull \hbox (badness 10000) in paragraph at lines 168--168
 \OT1/cmr/bx/n/12 Time-
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 167--167
+Underfull \hbox (badness 10000) in paragraph at lines 168--168
 \OT1/cmr/bx/n/12 Accurate
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 167--167
+Underfull \hbox (badness 10000) in paragraph at lines 168--168
 \OT1/cmr/bx/n/12 Speech Tran-
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 167--167
+Underfull \hbox (badness 10000) in paragraph at lines 168--168
 \OT1/cmr/bx/n/12 scrip-tion of
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 167--167
+Underfull \hbox (badness 10000) in paragraph at lines 168--168
 \OT1/cmr/bx/n/12 Long-Form
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 167--167
+Underfull \hbox (badness 10000) in paragraph at lines 168--168
 []\OT1/cmr/m/n/12 Long-form
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 167--167
+Underfull \hbox (badness 10000) in paragraph at lines 168--168
 \OT1/cmr/m/n/12 men-ta-tion + Forced
  []
 
 
-Underfull \hbox (badness 1286) in paragraph at lines 167--168
+Underfull \hbox (badness 1286) in paragraph at lines 168--169
 []\OT1/cmr/m/n/12 SOTA times-tamp ac-cu-
  []
 
-[26 <../Figures/1nd/Paper22_page02.jpg>]
-<../Figures/1nd/Paper13_page07.png, id=1066, 666.99188pt x 650.43pt>
-File: ../Figures/1nd/Paper13_page07.png Graphic file (type png)
-<use ../Figures/1nd/Paper13_page07.png>
-Package pdftex.def Info: ../Figures/1nd/Paper13_page07.png  used on input line 186.
+[23 <../assets/ch2/Paper22_page02.jpg>]
+<../assets/ch2/Paper13_page07.png, id=665, 666.99188pt x 650.43pt>
+File: ../assets/ch2/Paper13_page07.png Graphic file (type png)
+<use ../assets/ch2/Paper13_page07.png>
+Package pdftex.def Info: ../assets/ch2/Paper13_page07.png  used on input line 187.
 (pdftex.def)             Requested size: 338.5863pt x 330.1865pt.
 
-Underfull \hbox (badness 10000) in paragraph at lines 195--195
+Underfull \hbox (badness 10000) in paragraph at lines 196--196
 []\OT1/cmr/bx/n/12 Hardware
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 197--197
+Underfull \hbox (badness 10000) in paragraph at lines 198--198
 []\OT1/cmr/bx/n/12 Enhancing
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 197--197
+Underfull \hbox (badness 10000) in paragraph at lines 198--198
 \OT1/cmr/bx/n/12 Speech Sig-
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 197--197
+Underfull \hbox (badness 10000) in paragraph at lines 198--198
 \OT1/cmr/bx/n/12 nals Based
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 197--197
+Underfull \hbox (badness 10000) in paragraph at lines 198--198
 \OT1/cmr/bx/n/12 Mi-cro-phone
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 197--197
+Underfull \hbox (badness 10000) in paragraph at lines 198--198
 \OT1/cmr/bx/n/12 Ar-ray and
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 197--197
+Underfull \hbox (badness 10000) in paragraph at lines 198--198
 \OT1/cmr/bx/n/12 fer-ences in
  []
 
 
-Underfull \hbox (badness 3579) in paragraph at lines 197--197
+Underfull \hbox (badness 3579) in paragraph at lines 198--198
 \OT1/cmr/bx/n/12 the In-com-ing
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 199--199
+Underfull \hbox (badness 10000) in paragraph at lines 200--200
 []\OT1/cmr/bx/n/12 Active Noise
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 199--199
+Underfull \hbox (badness 10000) in paragraph at lines 200--200
 \OT1/cmr/bx/n/12 Can-cel-la-tion
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 199--199
+Underfull \hbox (badness 10000) in paragraph at lines 200--200
 \OT1/cmr/bx/n/12 with MEMS
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 199--199
+Underfull \hbox (badness 10000) in paragraph at lines 200--200
 \OT1/cmr/bx/n/12 Res-o-nant
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 199--199
+Underfull \hbox (badness 10000) in paragraph at lines 200--200
 \OT1/cmr/bx/n/12 Mi-cro-phone
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 199--199
+Underfull \hbox (badness 10000) in paragraph at lines 200--200
 []\OT1/cmr/m/n/12 MEMS Res-o-
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 201--201
+Underfull \hbox (badness 10000) in paragraph at lines 202--202
 []\OT1/cmr/bx/n/12 Sound Lo-cal-
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 201--201
+Underfull \hbox (badness 10000) in paragraph at lines 202--202
 \OT1/cmr/bx/n/12 iza-tion and
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 201--201
+Underfull \hbox (badness 10000) in paragraph at lines 202--202
 \OT1/cmr/bx/n/12 Speech En-
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 201--201
+Underfull \hbox (badness 10000) in paragraph at lines 202--202
 \OT1/cmr/bx/n/12 on Dual-
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 201--201
+Underfull \hbox (badness 10000) in paragraph at lines 202--202
 \OT1/cmr/bx/n/12 Microphone
  []
 
-[27] [28 <../Figures/1nd/Paper13_page07.png>] [29]
-Underfull \hbox (badness 10000) in paragraph at lines 231--231
+[24 <../assets/ch2/Paper13_page07.png>] [25]
+Underfull \hbox (badness 10000) in paragraph at lines 232--232
 []\OT1/cmr/bx/n/12 Accuracy
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 231--231
+Underfull \hbox (badness 10000) in paragraph at lines 232--232
 []\OT1/cmr/m/n/12 High (State-of-
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 233--233
+Underfull \hbox (badness 10000) in paragraph at lines 234--234
 []\OT1/cmr/m/n/12 Moderate
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 233--233
+Underfull \hbox (badness 10000) in paragraph at lines 234--234
 \OT1/cmr/m/n/12 (Batch in-fer-
  []
 
 
-Underfull \hbox (badness 1648) in paragraph at lines 233--234
+Underfull \hbox (badness 1648) in paragraph at lines 234--235
 []\OT1/cmr/m/n/12 Low (Lo-cal de-
  []
 
 
-Underfull \hbox (badness 7362) in paragraph at lines 235--235
+Underfull \hbox (badness 7362) in paragraph at lines 236--236
 []\OT1/cmr/bx/n/12 Offline Ca-pa-
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 237--237
+Underfull \hbox (badness 10000) in paragraph at lines 238--238
 []\OT1/cmr/m/n/12 Free (Open
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 239--240
+Underfull \hbox (badness 10000) in paragraph at lines 240--241
 []\OT1/cmr/m/n/12 Low (Needs
  []
 
-[30
-
-] [31]
-<../Figures/1nd/Paper17_page23.png, id=1114, 725.71124pt x 545.03625pt>
-File: ../Figures/1nd/Paper17_page23.png Graphic file (type png)
-<use ../Figures/1nd/Paper17_page23.png>
-Package pdftex.def Info: ../Figures/1nd/Paper17_page23.png  used on input line 279.
+[26] [27]
+<../assets/ch2/Paper17_page23.png, id=711, 725.71124pt x 545.03625pt>
+File: ../assets/ch2/Paper17_page23.png Graphic file (type png)
+<use ../assets/ch2/Paper17_page23.png>
+Package pdftex.def Info: ../assets/ch2/Paper17_page23.png  used on input line 280.
 (pdftex.def)             Requested size: 386.95894pt x 290.62263pt.
-<../Figures/1nd/Paper21_page04.jpg, id=1120, 831.105pt x 448.67625pt>
-File: ../Figures/1nd/Paper21_page04.jpg Graphic file (type jpg)
-<use ../Figures/1nd/Paper21_page04.jpg>
-Package pdftex.def Info: ../Figures/1nd/Paper21_page04.jpg  used on input line 288.
+<../assets/ch2/Paper21_page04.jpg, id=717, 831.105pt x 448.67625pt>
+File: ../assets/ch2/Paper21_page04.jpg Graphic file (type jpg)
+<use ../assets/ch2/Paper21_page04.jpg>
+Package pdftex.def Info: ../assets/ch2/Paper21_page04.jpg  used on input line 289.
 (pdftex.def)             Requested size: 386.95894pt x 208.8993pt.
- [32 <../Figures/1nd/Paper17_page23.png>]
-<../Figures/1nd/Paper22_page06.jpg, id=1131, 626.34pt x 1059.96pt>
-File: ../Figures/1nd/Paper22_page06.jpg Graphic file (type jpg)
-<use ../Figures/1nd/Paper22_page06.jpg>
-Package pdftex.def Info: ../Figures/1nd/Paper22_page06.jpg  used on input line 295.
+ [28 <../assets/ch2/Paper17_page23.png>]
+<../assets/ch2/Paper22_page06.jpg, id=727, 626.34pt x 1059.96pt>
+File: ../assets/ch2/Paper22_page06.jpg Graphic file (type jpg)
+<use ../assets/ch2/Paper22_page06.jpg>
+Package pdftex.def Info: ../assets/ch2/Paper22_page06.jpg  used on input line 296.
 (pdftex.def)             Requested size: 386.95894pt x 654.87175pt.
-) [33 <../Figures/1nd/Paper21_page04.jpg>] [34 <../Figures/1nd/Paper22_page06.jpg>]
+ [29 <../assets/ch2/Paper21_page04.jpg>] [30 <../assets/ch2/Paper22_page06.jpg>]) [31]
 \openout2 = `Chapters/Chapter3.aux'.
 
  (./Chapters/Chapter3.tex
 Chapter 3.
-<../Figures/1nd/Paper03_page03.png, id=1148, 479.7925pt x 308.15125pt>
-File: ../Figures/1nd/Paper03_page03.png Graphic file (type png)
-<use ../Figures/1nd/Paper03_page03.png>
-Package pdftex.def Info: ../Figures/1nd/Paper03_page03.png  used on input line 15.
+<../assets/ch3/Paper03_page03.png, id=749, 479.7925pt x 308.15125pt>
+File: ../assets/ch3/Paper03_page03.png Graphic file (type png)
+<use ../assets/ch3/Paper03_page03.png>
+Package pdftex.def Info: ../assets/ch3/Paper03_page03.png  used on input line 16.
 (pdftex.def)             Requested size: 386.95894pt x 248.52907pt.
-[35
+[32
 
 
 
 
 ]
-<../Charts/1nd/plantuml_flowchart_for_the_whole_project.png, id=1159, 692.5875pt x 644.4075pt>
-File: ../Charts/1nd/plantuml_flowchart_for_the_whole_project.png Graphic file (type png)
-<use ../Charts/1nd/plantuml_flowchart_for_the_whole_project.png>
-Package pdftex.def Info: ../Charts/1nd/plantuml_flowchart_for_the_whole_project.png  used on input line 28.
+<../assets/ch3/plantuml_flowchart_for_the_whole_project.png, id=760, 692.5875pt x 644.4075pt>
+File: ../assets/ch3/plantuml_flowchart_for_the_whole_project.png Graphic file (type png)
+<use ../assets/ch3/plantuml_flowchart_for_the_whole_project.png>
+Package pdftex.def Info: ../assets/ch3/plantuml_flowchart_for_the_whole_project.png  used on input line 29.
 (pdftex.def)             Requested size: 435.32419pt x 405.04475pt.
- [36 <../Figures/1nd/Paper03_page03.png (PNG copy)>]
-<../Figures/2nd/DeafMuteAppHome.jpeg, id=1167, 722.7pt x 1606.0pt>
-File: ../Figures/2nd/DeafMuteAppHome.jpeg Graphic file (type jpg)
-<use ../Figures/2nd/DeafMuteAppHome.jpeg>
-Package pdftex.def Info: ../Figures/2nd/DeafMuteAppHome.jpeg  used on input line 48.
+ [33 <../assets/ch3/Paper03_page03.png (PNG copy)>] [34 <../assets/ch3/plantuml_flowchart_for_the_whole_project.png>]
+<../assets/ch3/wteMain.jpeg, id=771, 722.7pt x 1606.0pt>
+File: ../assets/ch3/wteMain.jpeg Graphic file (type jpg)
+<use ../assets/ch3/wteMain.jpeg>
+Package pdftex.def Info: ../assets/ch3/wteMain.jpeg  used on input line 49.
 (pdftex.def)             Requested size: 185.0141pt x 411.1297pt.
-<../Figures/2nd/DeafMuteAppTrans.jpeg, id=1168, 722.7pt x 1606.0pt>
-File: ../Figures/2nd/DeafMuteAppTrans.jpeg Graphic file (type jpg)
-<use ../Figures/2nd/DeafMuteAppTrans.jpeg>
-Package pdftex.def Info: ../Figures/2nd/DeafMuteAppTrans.jpeg  used on input line 53.
+<../assets/ch3/wteTranscription.jpeg, id=772, 722.7pt x 1606.0pt>
+File: ../assets/ch3/wteTranscription.jpeg Graphic file (type jpg)
+<use ../assets/ch3/wteTranscription.jpeg>
+Package pdftex.def Info: ../assets/ch3/wteTranscription.jpeg  used on input line 54.
 (pdftex.def)             Requested size: 185.0141pt x 411.1297pt.
- [37 <../Charts/1nd/plantuml_flowchart_for_the_whole_project.png>]
-<../Figures/1nd/Paper20_page02.jpg, id=1177, 780.9175pt x 619.31375pt>
-File: ../Figures/1nd/Paper20_page02.jpg Graphic file (type jpg)
-<use ../Figures/1nd/Paper20_page02.jpg>
-Package pdftex.def Info: ../Figures/1nd/Paper20_page02.jpg  used on input line 79.
+ [35 <../assets/ch3/wteMain.jpeg> <../assets/ch3/wteTranscription.jpeg>]
+<../assets/ch3/Paper20_page02.jpg, id=780, 780.9175pt x 619.31375pt>
+File: ../assets/ch3/Paper20_page02.jpg Graphic file (type jpg)
+<use ../assets/ch3/Paper20_page02.jpg>
+Package pdftex.def Info: ../assets/ch3/Paper20_page02.jpg  used on input line 80.
 (pdftex.def)             Requested size: 386.95894pt x 306.87782pt.
-<../Figures/1nd/Paper12_page01.jpg, id=1180, 623.32875pt x 203.25937pt>
-File: ../Figures/1nd/Paper12_page01.jpg Graphic file (type jpg)
-<use ../Figures/1nd/Paper12_page01.jpg>
-Package pdftex.def Info: ../Figures/1nd/Paper12_page01.jpg  used on input line 86.
+<../assets/ch3/Paper12_page01.jpg, id=783, 623.32875pt x 203.25937pt>
+File: ../assets/ch3/Paper12_page01.jpg Graphic file (type jpg)
+<use ../assets/ch3/Paper12_page01.jpg>
+Package pdftex.def Info: ../assets/ch3/Paper12_page01.jpg  used on input line 87.
 (pdftex.def)             Requested size: 386.95894pt x 126.18387pt.
- [38 <../Figures/2nd/DeafMuteAppHome.jpeg> <../Figures/2nd/DeafMuteAppTrans.jpeg>] [39 <../Figures/1nd/Paper20_page02.jpg> <../Figures/1nd/Paper12_page01.jpg>] [40]
-<../Charts/1nd/GanttChart.png, id=1201, 867.24pt x 578.16pt>
-File: ../Charts/1nd/GanttChart.png Graphic file (type png)
-<use ../Charts/1nd/GanttChart.png>
-Package pdftex.def Info: ../Charts/1nd/GanttChart.png  used on input line 143.
+ [36 <../assets/ch3/Paper20_page02.jpg> <../assets/ch3/Paper12_page01.jpg>] [37]
+<../assets/ch3/GanttChart.png, id=799, 867.24pt x 578.16pt>
+File: ../assets/ch3/GanttChart.png Graphic file (type png)
+<use ../assets/ch3/GanttChart.png>
+Package pdftex.def Info: ../assets/ch3/GanttChart.png  used on input line 144.
 (pdftex.def)             Requested size: 483.69684pt x 322.47055pt.
- [41]) [42 <../Charts/1nd/GanttChart.png>]
+ [38]) [39 <../assets/ch3/GanttChart.png>]
 \openout2 = `Chapters/Chapter4.aux'.
 
  (./Chapters/Chapter4.tex
 Chapter 4.
-<../Figures/2nd/all-connection.jpg, id=1216, 2063.71pt x 1828.8325pt>
-File: ../Figures/2nd/all-connection.jpg Graphic file (type jpg)
-<use ../Figures/2nd/all-connection.jpg>
-Package pdftex.def Info: ../Figures/2nd/all-connection.jpg  used on input line 14.
+<../assets/ch4/all-connection.jpg, id=816, 2063.71pt x 1828.8325pt>
+File: ../assets/ch4/all-connection.jpg Graphic file (type jpg)
+<use ../assets/ch4/all-connection.jpg>
+Package pdftex.def Info: ../assets/ch4/all-connection.jpg  used on input line 14.
 (pdftex.def)             Requested size: 232.17241pt x 205.72083pt.
-[43
+[40
 
 
 
 
- <../Figures/2nd/all-connection.jpg>]
-<../Figures/2nd/powersupplywithcharger.jpg, id=1222, 2466.21375pt x 2223.30624pt>
-File: ../Figures/2nd/powersupplywithcharger.jpg Graphic file (type jpg)
-<use ../Figures/2nd/powersupplywithcharger.jpg>
-Package pdftex.def Info: ../Figures/2nd/powersupplywithcharger.jpg  used on input line 29.
+ <../assets/ch4/all-connection.jpg>]
+<../assets/ch4/powersupplywithcharger.jpg, id=822, 2466.21375pt x 2223.30624pt>
+File: ../assets/ch4/powersupplywithcharger.jpg Graphic file (type jpg)
+<use ../assets/ch4/powersupplywithcharger.jpg>
+Package pdftex.def Info: ../assets/ch4/powersupplywithcharger.jpg  used on input line 29.
 (pdftex.def)             Requested size: 314.39998pt x 283.40843pt.
-<../Figures/2nd/ble-mics.jpg, id=1224, 1579.9025pt x 1974.37625pt>
-File: ../Figures/2nd/ble-mics.jpg Graphic file (type jpg)
-<use ../Figures/2nd/ble-mics.jpg>
-Package pdftex.def Info: ../Figures/2nd/ble-mics.jpg  used on input line 44.
-(pdftex.def)             Requested size: 314.39998pt x 392.87991pt.
-<../Figures/2nd/updated-mics.jpg, id=1226, 1039.885pt x 2053.6725pt>
-File: ../Figures/2nd/updated-mics.jpg Graphic file (type jpg)
-<use ../Figures/2nd/updated-mics.jpg>
-Package pdftex.def Info: ../Figures/2nd/updated-mics.jpg  used on input line 53.
+
+
+LaTeX Warning: Reference `fig:ch4:blemics' on page 41 undefined on input line 40.
+
+<../assets/ch4/mics.jpg, id=824, 1039.885pt x 2053.6725pt>
+File: ../assets/ch4/mics.jpg Graphic file (type jpg)
+<use ../assets/ch4/mics.jpg>
+Package pdftex.def Info: ../assets/ch4/mics.jpg  used on input line 46.
 (pdftex.def)             Requested size: 314.39998pt x 620.901pt.
- [44 <../Figures/2nd/powersupplywithcharger.jpg>] [45 <../Figures/2nd/ble-mics.jpg>] [46 <../Figures/2nd/updated-mics.jpg>]
-<../Figures/2nd/0.96inch-OLED.jpg, id=1240, 1556.81625pt x 1636.1125pt>
-File: ../Figures/2nd/0.96inch-OLED.jpg Graphic file (type jpg)
-<use ../Figures/2nd/0.96inch-OLED.jpg>
-Package pdftex.def Info: ../Figures/2nd/0.96inch-OLED.jpg  used on input line 68.
+[41 <../assets/ch4/powersupplywithcharger.jpg>] [42 <../assets/ch4/mics.jpg>]
+<../assets/ch4/0.96inch-OLED.jpg, id=835, 1556.81625pt x 1636.1125pt>
+File: ../assets/ch4/0.96inch-OLED.jpg Graphic file (type jpg)
+<use ../assets/ch4/0.96inch-OLED.jpg>
+Package pdftex.def Info: ../assets/ch4/0.96inch-OLED.jpg  used on input line 61.
 (pdftex.def)             Requested size: 314.39998pt x 330.41223pt.
-<../Figures/2nd/cam.jpg, id=1241, 1007.765pt x 1399.2275pt>
-File: ../Figures/2nd/cam.jpg Graphic file (type jpg)
-<use ../Figures/2nd/cam.jpg>
-Package pdftex.def Info: ../Figures/2nd/cam.jpg  used on input line 81.
+<../assets/ch4/cam.jpg, id=836, 1007.765pt x 1399.2275pt>
+File: ../assets/ch4/cam.jpg Graphic file (type jpg)
+<use ../assets/ch4/cam.jpg>
+Package pdftex.def Info: ../assets/ch4/cam.jpg  used on input line 74.
 (pdftex.def)             Requested size: 314.39998pt x 436.5316pt.
- [47
-
- <../Figures/2nd/0.96inch-OLED.jpg>] [48 <../Figures/2nd/cam.jpg>]
-<../Figures/2nd/hardware-schematic.png, id=1253, 1142.2675pt x 786.94pt>
-File: ../Figures/2nd/hardware-schematic.png Graphic file (type png)
-<use ../Figures/2nd/hardware-schematic.png>
-Package pdftex.def Info: ../Figures/2nd/hardware-schematic.png  used on input line 110.
-(pdftex.def)             Requested size: 411.14526pt x 283.25015pt.
- [49 <../Figures/2nd/hardware-schematic.png>]
-<../Figures/2nd/Glasses-Design1.jpg, id=1262, 1606.0pt x 903.375pt>
-File: ../Figures/2nd/Glasses-Design1.jpg Graphic file (type jpg)
-<use ../Figures/2nd/Glasses-Design1.jpg>
-Package pdftex.def Info: ../Figures/2nd/Glasses-Design1.jpg  used on input line 175.
-(pdftex.def)             Requested size: 314.39998pt x 176.83974pt.
-<../Figures/2nd/Glasses-Design2.jpg, id=1263, 904.37875pt x 540.0175pt>
-File: ../Figures/2nd/Glasses-Design2.jpg Graphic file (type jpg)
-<use ../Figures/2nd/Glasses-Design2.jpg>
-Package pdftex.def Info: ../Figures/2nd/Glasses-Design2.jpg  used on input line 182.
+ [43 <../assets/ch4/0.96inch-OLED.jpg>] [44 <../assets/ch4/cam.jpg>]
+<../assets/ch4/hardware-schematic.png, id=847, 1158.3275pt x 809.0225pt>
+File: ../assets/ch4/hardware-schematic.png Graphic file (type png)
+<use ../assets/ch4/hardware-schematic.png>
+Package pdftex.def Info: ../assets/ch4/hardware-schematic.png  used on input line 103.
+(pdftex.def)             Requested size: 411.14526pt x 287.16179pt.
+ [45 <../assets/ch4/hardware-schematic.png>]
+<../assets/ch4/Glasses-Design1.jpg, id=856, 904.37875pt x 540.0175pt>
+File: ../assets/ch4/Glasses-Design1.jpg Graphic file (type jpg)
+<use ../assets/ch4/Glasses-Design1.jpg>
+Package pdftex.def Info: ../assets/ch4/Glasses-Design1.jpg  used on input line 168.
 (pdftex.def)             Requested size: 314.39998pt x 187.73175pt.
- [50 <../Figures/2nd/Glasses-Design1.jpg>]) [51 <../Figures/2nd/Glasses-Design2.jpg>]
-\openout2 = `Chapters/Chapter5.aux'.
-
- (./Chapters/Chapter5.tex
-Chapter 5.
-
-Overfull \hbox (8.05702pt too wide) in paragraph at lines 8--9
-\OT1/cmr/m/n/12 The Deaf-Mute As-sis-tance De-vice soft-ware is or-ga-nized as three in-de-pen-dent sub-sys-tems launched
- []
-
-<../Charts/2nd/full_pipeline.png, id=1274, 728.7225pt x 1549.79pt>
-File: ../Charts/2nd/full_pipeline.png Graphic file (type png)
-<use ../Charts/2nd/full_pipeline.png>
-Package pdftex.def Info: ../Charts/2nd/full_pipeline.png  used on input line 20.
-(pdftex.def)             Requested size: 314.39998pt x 668.61961pt.
-[52
+<../assets/ch4/Glasses-Design2.jpg, id=857, 1606.0pt x 903.375pt>
+File: ../assets/ch4/Glasses-Design2.jpg Graphic file (type jpg)
+<use ../assets/ch4/Glasses-Design2.jpg>
+Package pdftex.def Info: ../assets/ch4/Glasses-Design2.jpg  used on input line 175.
+(pdftex.def)             Requested size: 314.39998pt x 176.83974pt.
+ [46 <../assets/ch4/Glasses-Design1.jpg>]) [47 <../assets/ch4/Glasses-Design2.jpg>] (./Deaf-Mute-Assistance-Device.bbl [48
 
 
 
-
-]
-
-LaTeX Warning: Text page 53 contains only floats.
-
-[53 <../Charts/2nd/full_pipeline.png>]
-Package hyperref Info: bookmark level for unknown lstlisting defaults to 0 on input line 35.
-<../Charts/2nd/ch4-chart-software-modules.png, id=1291, 568.524pt x 351.714pt>
-File: ../Charts/2nd/ch4-chart-software-modules.png Graphic file (type png)
-<use ../Charts/2nd/ch4-chart-software-modules.png>
-Package pdftex.def Info: ../Charts/2nd/ch4-chart-software-modules.png  used on input line 55.
-(pdftex.def)             Requested size: 314.39998pt x 194.5059pt.
-
-Overfull \hbox (12.26804pt too wide) in paragraph at lines 60--61
-[]\OT1/cmr/m/n/12 Audio cap-ture uses a na-tive ALSA \OT1/cmtt/m/n/12 arecord \OT1/cmr/m/n/12 sub-pro-cess rather than the Por-tAu-dio/sounddevice
- []
-
-[54 <../Charts/2nd/ch4-chart-software-modules.png>]
-Overfull \hbox (7.4973pt too wide) in paragraph at lines 83--84
-\OT1/cmr/m/n/12 The sys-tem es-ti-mates the di-rec-tion of ar-rival of sound sources us-ing Gen-er-al-ized Cross-Correlation
- []
-
-[55] [56] [57] [58]
-Overfull \hbox (72.07759pt too wide) in paragraph at lines 228--229
-[]\OT1/cmr/m/n/12 The model was fine-tuned on the MGB-3 Egyp-tian Ara-bic dataset (\OT1/cmtt/m/n/12 MightyStudent/Egyptian-ASR-MGB-3\OT1/cmr/m/n/12 )
- []
-
-[59]
-Overfull \hbox (155.74768pt too wide) in paragraph at lines 247--248
-\OT1/cmr/m/n/12 (\OT1/cmtt/m/n/12 0000ffe0-0000-1000-8000-00805f9b34fb\OT1/cmr/m/n/12 ) and a sin-gle writable char-ac-ter-is-tic (\OT1/cmtt/m/n/12 0000ffe1-0000-1000-8000-00805f9b34fb\OT1/cmr/m/n/12 )
- []
-
-[60]
-<../Figures/2nd/DeafMuteAppSplash.jpeg, id=1466, 1084.05pt x 2409.0pt>
-File: ../Figures/2nd/DeafMuteAppSplash.jpeg Graphic file (type jpg)
-<use ../Figures/2nd/DeafMuteAppSplash.jpeg>
-Package pdftex.def Info: ../Figures/2nd/DeafMuteAppSplash.jpeg  used on input line 293.
-(pdftex.def)             Requested size: 149.94482pt x 333.17754pt.
-File: ../Figures/2nd/DeafMuteAppHome.jpeg Graphic file (type jpg)
-<use ../Figures/2nd/DeafMuteAppHome.jpeg>
-Package pdftex.def Info: ../Figures/2nd/DeafMuteAppHome.jpeg  used on input line 300.
-(pdftex.def)             Requested size: 149.94482pt x 333.20204pt.
-
-Underfull \hbox (badness 3009) in paragraph at lines 301--301
-[]\OT1/cmr/m/n/12 Figure 5.4: |Home screen
- []
-
-<../Figures/2nd/DeafMuteAppUserGuide.jpeg, id=1467, 722.7pt x 1606.0pt>
-File: ../Figures/2nd/DeafMuteAppUserGuide.jpeg Graphic file (type jpg)
-<use ../Figures/2nd/DeafMuteAppUserGuide.jpeg>
-Package pdftex.def Info: ../Figures/2nd/DeafMuteAppUserGuide.jpeg  used on input line 307.
-(pdftex.def)             Requested size: 149.94482pt x 333.20204pt.
-[61]
-Overfull \hbox (15.15184pt too wide) in paragraph at lines 319--320
-\OT1/cmr/m/n/12 The app's pri-mary in-ter-face is a system-level float-ing over-lay ren-dered us-ing Expo's \OT1/cmtt/m/n/12 WindowManager
- []
-
-[62 <../Figures/2nd/DeafMuteAppSplash.jpeg> <../Figures/2nd/DeafMuteAppUserGuide.jpeg>]
-File: ../Figures/2nd/DeafMuteAppTrans.jpeg Graphic file (type jpg)
-<use ../Figures/2nd/DeafMuteAppTrans.jpeg>
-Package pdftex.def Info: ../Figures/2nd/DeafMuteAppTrans.jpeg  used on input line 331.
-(pdftex.def)             Requested size: 149.94482pt x 333.20204pt.
-Package microtype Info: Loading generic protrusion settings for font family
-(microtype)             `cmtt' (encoding: TS1).
-(microtype)             For optimal results, create family-specific settings.
-(microtype)             See the microtype manual for details.
-LaTeX Font Info:    Trying to load font information for OMS+cmtt on input line 343.
-LaTeX Font Info:    No file OMScmtt.fd. on input line 343.
-
-
-LaTeX Font Warning: Font shape `OMS/cmtt/m/n' undefined
-(Font)              using `OMS/cmsy/m/n' instead
-(Font)              for symbol `textbraceleft' on input line 343.
-
-[63]
-Overfull \hbox (32.05048pt too wide) in paragraph at lines 346--347
-[]\OT1/cmr/bx/n/12 Conversation his-tory man-ager\OT1/cmr/m/n/12 : Each tran-scribed ut-ter-ance is ap-pended to an \OT1/cmtt/m/n/12 AsyncStorage
- []
-
-[64]
-<../Figures/2nd/DeafMuteAppSettings.jpeg, id=1499, 722.7pt x 1606.0pt>
-File: ../Figures/2nd/DeafMuteAppSettings.jpeg Graphic file (type jpg)
-<use ../Figures/2nd/DeafMuteAppSettings.jpeg>
-Package pdftex.def Info: ../Figures/2nd/DeafMuteAppSettings.jpeg  used on input line 394.
-(pdftex.def)             Requested size: 217.6621pt x 483.69066pt.
-<../Figures/2nd/DeafMuteAppHomeWhite.jpeg, id=1500, 722.7pt x 1606.0pt>
-File: ../Figures/2nd/DeafMuteAppHomeWhite.jpeg Graphic file (type jpg)
-<use ../Figures/2nd/DeafMuteAppHomeWhite.jpeg>
-Package pdftex.def Info: ../Figures/2nd/DeafMuteAppHomeWhite.jpeg  used on input line 401.
-(pdftex.def)             Requested size: 217.6621pt x 483.69066pt.
- [65 <../Figures/2nd/DeafMuteAppSettings.jpeg> <../Figures/2nd/DeafMuteAppHomeWhite.jpeg>]
-<../Charts/2nd/ch4-chart-data-flow.png, id=1506, 498.663pt x 303.2931pt>
-File: ../Charts/2nd/ch4-chart-data-flow.png Graphic file (type png)
-<use ../Charts/2nd/ch4-chart-data-flow.png>
-Package pdftex.def Info: ../Charts/2nd/ch4-chart-data-flow.png  used on input line 424.
-(pdftex.def)             Requested size: 483.69684pt x 294.18932pt.
- [66 <../Charts/2nd/ch4-chart-data-flow.png>]
-Overfull \hbox (6.59448pt too wide) in paragraph at lines 464--465
-\OT1/cmr/m/n/12 The cam-era sub-sys-tem (\OT1/cmtt/m/n/12 CAM/CAM.py\OT1/cmr/m/n/12 ) runs as an in-de-pen-dent Flask server that wraps \OT1/cmtt/m/n/12 rpicam-vid
- []
-
-[67]
-<../Charts/2nd/ch5-chart-implementation-phases.png, id=1522, 859.65166pt x 353.76164pt>
-File: ../Charts/2nd/ch5-chart-implementation-phases.png Graphic file (type png)
-<use ../Charts/2nd/ch5-chart-implementation-phases.png>
-Package pdftex.def Info: ../Charts/2nd/ch5-chart-implementation-phases.png  used on input line 504.
-(pdftex.def)             Requested size: 411.14526pt x 169.19368pt.
-<../Charts/2nd/ch5-chart-training-loss.png, id=1524, 568.524pt x 279.444pt>
-File: ../Charts/2nd/ch5-chart-training-loss.png Graphic file (type png)
-<use ../Charts/2nd/ch5-chart-training-loss.png>
-Package pdftex.def Info: ../Charts/2nd/ch5-chart-training-loss.png  used on input line 513.
-(pdftex.def)             Requested size: 362.77263pt x 178.3148pt.
-) [68 <../Charts/2nd/ch5-chart-implementation-phases.png> <../Charts/2nd/ch5-chart-training-loss.png>]
-\openout2 = `Chapters/Chapter6.aux'.
-
- (./Chapters/Chapter6.tex
-Chapter 6.
-<../Charts/2nd/ch6-chart-wer-comparison.png, id=1534, 640.794pt x 315.579pt>
-File: ../Charts/2nd/ch6-chart-wer-comparison.png Graphic file (type png)
-<use ../Charts/2nd/ch6-chart-wer-comparison.png>
-Package pdftex.def Info: ../Charts/2nd/ch6-chart-wer-comparison.png  used on input line 52.
-(pdftex.def)             Requested size: 362.77263pt x 178.65878pt.
-[69
-
-
-
-
-]
-<../Charts/2nd/ch6-chart-latency-breakdown.png, id=1542, 713.5458pt x 243.309pt>
-File: ../Charts/2nd/ch6-chart-latency-breakdown.png Graphic file (type png)
-<use ../Charts/2nd/ch6-chart-latency-breakdown.png>
-Package pdftex.def Info: ../Charts/2nd/ch6-chart-latency-breakdown.png  used on input line 86.
-(pdftex.def)             Requested size: 362.77263pt x 123.69983pt.
- [70 <../Charts/2nd/ch6-chart-wer-comparison.png> <../Charts/2nd/ch6-chart-latency-breakdown.png>]
-<../Charts/2nd/ch6-chart-streaming-vs-batch.png, id=1551, 423.984pt x 279.444pt>
-File: ../Charts/2nd/ch6-chart-streaming-vs-batch.png Graphic file (type png)
-<use ../Charts/2nd/ch6-chart-streaming-vs-batch.png>
-Package pdftex.def Info: ../Charts/2nd/ch6-chart-streaming-vs-batch.png  used on input line 123.
-(pdftex.def)             Requested size: 314.39998pt x 207.2245pt.
-<../Charts/2nd/ch6-chart-noise-cancellation.png, id=1553, 496.254pt x 315.579pt>
-File: ../Charts/2nd/ch6-chart-noise-cancellation.png Graphic file (type png)
-<use ../Charts/2nd/ch6-chart-noise-cancellation.png>
-Package pdftex.def Info: ../Charts/2nd/ch6-chart-noise-cancellation.png  used on input line 136.
-(pdftex.def)             Requested size: 338.5863pt x 215.31317pt.
- [71 <../Charts/2nd/ch6-chart-streaming-vs-batch.png>]
-<../Charts/2nd/ch6-chart-system-performance.png, id=1562, 641.7576pt x 315.579pt>
-File: ../Charts/2nd/ch6-chart-system-performance.png Graphic file (type png)
-<use ../Charts/2nd/ch6-chart-system-performance.png>
-Package pdftex.def Info: ../Charts/2nd/ch6-chart-system-performance.png  used on input line 191.
-(pdftex.def)             Requested size: 362.77263pt x 178.38913pt.
- [72 <../Charts/2nd/ch6-chart-noise-cancellation.png>]
-<../Charts/2nd/ch5-chart-resource-usage.png, id=1572, 713.064pt x 279.444pt>
-File: ../Charts/2nd/ch5-chart-resource-usage.png Graphic file (type png)
-<use ../Charts/2nd/ch5-chart-resource-usage.png>
-Package pdftex.def Info: ../Charts/2nd/ch5-chart-resource-usage.png  used on input line 254.
-(pdftex.def)             Requested size: 362.77263pt x 142.17343pt.
- [73 <../Charts/2nd/ch6-chart-system-performance.png>]) [74 <../Charts/2nd/ch5-chart-resource-usage.png>]
-\openout2 = `Chapters/Chapter7.aux'.
-
- (./Chapters/Chapter7.tex
-Chapter 7.
-[75
-
-
-
-
-]
-<../Charts/2nd/ch7-chart-radar-comparison.png, id=1590, 484.6908pt x 385.44pt>
-File: ../Charts/2nd/ch7-chart-radar-comparison.png Graphic file (type png)
-<use ../Charts/2nd/ch7-chart-radar-comparison.png>
-Package pdftex.def Info: ../Charts/2nd/ch7-chart-radar-comparison.png  used on input line 56.
-(pdftex.def)             Requested size: 266.03473pt x 211.55743pt.
-<../Charts/2nd/ch7-chart-privacy-comparison.png, id=1592, 568.524pt x 279.444pt>
-File: ../Charts/2nd/ch7-chart-privacy-comparison.png Graphic file (type png)
-<use ../Charts/2nd/ch7-chart-privacy-comparison.png>
-Package pdftex.def Info: ../Charts/2nd/ch7-chart-privacy-comparison.png  used on input line 65.
-(pdftex.def)             Requested size: 314.39998pt x 154.53894pt.
- [76 <../Charts/2nd/ch7-chart-radar-comparison.png>] [77 <../Charts/2nd/ch7-chart-privacy-comparison.png>] [78]) [79]
-\openout2 = `Chapters/Chapter8.aux'.
-
- (./Chapters/Chapter8.tex
-Chapter 8.
-[80
-
-
-
-
-] [81]
-<../Charts/2nd/ch8-chart-bidirectional-system.png, id=1652, 910.602pt x 496.254pt>
-File: ../Charts/2nd/ch8-chart-bidirectional-system.png Graphic file (type png)
-<use ../Charts/2nd/ch8-chart-bidirectional-system.png>
-Package pdftex.def Info: ../Charts/2nd/ch8-chart-bidirectional-system.png  used on input line 95.
-(pdftex.def)             Requested size: 314.39998pt x 171.33653pt.
- [82 <../Charts/2nd/ch8-chart-bidirectional-system.png>]
-<../Charts/2nd/ch8-chart-future-roadmap.png, id=1664, 689.6967pt x 396.5214pt>
-File: ../Charts/2nd/ch8-chart-future-roadmap.png Graphic file (type png)
-<use ../Charts/2nd/ch8-chart-future-roadmap.png>
-Package pdftex.def Info: ../Charts/2nd/ch8-chart-future-roadmap.png  used on input line 113.
-(pdftex.def)             Requested size: 314.39998pt x 180.75633pt.
- [83 <../Charts/2nd/ch8-chart-future-roadmap.png>]) [84] (./Deaf-Mute-Assistance-Device.bbl [85
-
-
-
-] [86]) [87]
+] [49]) [50]
 \openout2 = `Chapters/Appendices.aux'.
 
  (./Chapters/Appendices.tex
 Appendix A.
 
-Underfull \hbox (badness 10000) in paragraph at lines 28--28
+Underfull \hbox (badness 10000) in paragraph at lines 16--16
 []\OT1/cmr/bx/n/12 Design &
  []
 
 
-Overfull \hbox (5.21118pt too wide) in paragraph at lines 28--28
+Overfull \hbox (5.21118pt too wide) in paragraph at lines 20--20
 []\OT1/cmr/bx/n/12 Documentation| 
  []
 
-<../Charts/2nd/updated_gantt_chart.png, id=1702, 1004.19165pt x 570.57166pt>
-File: ../Charts/2nd/updated_gantt_chart.png Graphic file (type png)
-<use ../Charts/2nd/updated_gantt_chart.png>
-Package pdftex.def Info: ../Charts/2nd/updated_gantt_chart.png  used on input line 35.
-(pdftex.def)             Requested size: 483.69684pt x 274.82896pt.
-[88
+[51
 
 
-] [89 <../Charts/2nd/updated_gantt_chart.png>]
+]
 Appendix B.
-) [90
+) [52
 
-] (./Deaf-Mute-Assistance-Device.aux (./Chapters/Chapter1.aux) (./Chapters/Chapter2.aux) (./Chapters/Chapter3.aux) (./Chapters/Chapter4.aux) (./Chapters/Chapter5.aux) (./Chapters/Chapter6.aux) (./Chapters/Chapter7.aux) (./Chapters/Chapter8.aux) (./Chapters/Appendices.aux))
+] (./Deaf-Mute-Assistance-Device.aux (./Chapters/Chapter1.aux) (./Chapters/Chapter2.aux) (./Chapters/Chapter3.aux) (./Chapters/Chapter4.aux) (./Chapters/Appendices.aux))
  ***********
 LaTeX2e <2025-11-01>
 L3 programming layer <2026-01-19>
  ***********
 
 
-LaTeX Font Warning: Some font shapes were not available, defaults substituted.
+LaTeX Warning: There were undefined references.
 
 Package rerunfilecheck Info: File `Deaf-Mute-Assistance-Device.out' has not changed.
-(rerunfilecheck)             Checksum: 5DF3BCFEF85CC850BE4466EDEDCC72F9;23608.
+(rerunfilecheck)             Checksum: F8F4112968222DC1088E77A5A68A0D76;12135.
  ) 
 Here is how much of TeX's memory you used:
- 29210 strings out of 469515
- 539962 string characters out of 5470807
- 1203887 words of memory out of 5000000
- 56886 multiletter control sequences out of 15000+600000
- 634873 words of font info for 65 fonts, out of 8000000 for 9000
+ 27916 strings out of 469515
+ 516240 string characters out of 5470807
+ 972444 words of memory out of 5000000
+ 55900 multiletter control sequences out of 15000+600000
+ 634108 words of font info for 62 fonts, out of 8000000 for 9000
  14 hyphenation exceptions out of 8191
- 84i,11n,104p,1594b,2075s stack positions out of 10000i,1000n,20000p,200000b,200000s
- </home/sherif/.texlive/texmf-var/fonts/pk/ljfour/jknappen/ec/tctt1200.600pk> </home/sherif/.texlive/texmf-var/fonts/pk/ljfour/jknappen/ec/tcrm1200.600pk></usr/share/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx12.pfb></usr/share/texmf-dist/fonts/type1/public/amsfonts/cm/cmex10.pfb></usr/share/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi12.pfb></usr/share/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi8.pfb></usr/share/texmf-dist/fonts/type1/public/amsfonts/cm/cmr12.pfb></usr/share/texmf-dist/fonts/type1/public/amsfonts/cm/cmr6.pfb></usr/share/texmf-dist/fonts/type1/public/amsfonts/cm/cmr8.pfb></usr/share/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy10.pfb></usr/share/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy8.pfb></usr/share/texmf-dist/fonts/type1/public/amsfonts/cm/cmti12.pfb></usr/share/texmf-dist/fonts/type1/public/amsfonts/cm/cmtt10.pfb></usr/share/texmf-dist/fonts/type1/public/amsfonts/cm/cmtt12.pfb>
-Output written on Deaf-Mute-Assistance-Device.pdf (91 pages, 23688984 bytes).
+ 84i,11n,104p,1594b,625s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ </home/sherif/.texlive/texmf-var/fonts/pk/ljfour/jknappen/ec/tcrm1200.600pk></usr/share/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx12.pfb></usr/share/texmf-dist/fonts/type1/public/amsfonts/cm/cmex10.pfb></usr/share/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi12.pfb></usr/share/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi8.pfb></usr/share/texmf-dist/fonts/type1/public/amsfonts/cm/cmr12.pfb></usr/share/texmf-dist/fonts/type1/public/amsfonts/cm/cmr6.pfb></usr/share/texmf-dist/fonts/type1/public/amsfonts/cm/cmr8.pfb></usr/share/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy10.pfb></usr/share/texmf-dist/fonts/type1/public/amsfonts/cm/cmti12.pfb></usr/share/texmf-dist/fonts/type1/public/amsfonts/cm/cmtt12.pfb>
+Output written on Deaf-Mute-Assistance-Device.pdf (53 pages, 18399101 bytes).
 PDF statistics:
- 1889 PDF objects out of 2073 (max. 8388607)
- 1663 compressed objects within 17 object streams
- 493 named destinations out of 1000 (max. 500000)
- 9415 words of extra memory for PDF output out of 10000 (max. 10000000)
+ 1010 PDF objects out of 1200 (max. 8388607)
+ 873 compressed objects within 9 object streams
+ 215 named destinations out of 1000 (max. 500000)
+ 7326 words of extra memory for PDF output out of 10000 (max. 10000000)
 

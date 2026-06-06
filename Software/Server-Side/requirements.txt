@@ -1,0 +1,15 @@
+# ── Server-Side Dependencies ──────────────────────────────────────────
+
+# Sign2Speech-Server (Python venv)
+opencv-python
+mediapipe
+tensorflow
+google-genai
+gTTS
+numpy
+pygame
+fastapi
+uvicorn
+websockets
+
+# Speech2Text-Server uses Bun — see package.json in its directory

@@ -1,55 +1,53 @@
 \relax 
 \providecommand\hyper@newdestlabel[2]{}
-\@writefile{toc}{\contentsline {chapter}{\numberline {4}Hardware Architecture}{43}{chapter.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {chapter}{\numberline {4}Hardware Architecture}{40}{chapter.4}\protected@file@percent }
 \@writefile{lof}{\addvspace {10\p@ }}
 \@writefile{lot}{\addvspace {10\p@ }}
-\newlabel{ch:ch4}{{4}{43}{Hardware Architecture}{chapter.4}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {4.1}System Overview and Design Philosophy}{43}{section.4.1}\protected@file@percent }
-\newlabel{sec:ch4:overview}{{4.1}{43}{System Overview and Design Philosophy}{section.4.1}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {4.1}{\ignorespaces Actual hardware wiring diagram of the real prototype showing all connections between the Raspberry Pi Zero 2 WH, the dual INMP441 MEMS microphone array, the SSD1306 OLED display, and the 18650 Li-Ion battery with charger module.}}{43}{figure.caption.33}\protected@file@percent }
-\newlabel{fig:ch4:wiring}{{4.1}{43}{Actual hardware wiring diagram of the real prototype showing all connections between the Raspberry Pi Zero 2 WH, the dual INMP441 MEMS microphone array, the SSD1306 OLED display, and the 18650 Li-Ion battery with charger module}{figure.caption.33}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {4.2}Processing Unit --- Raspberry Pi Zero 2 WH}{43}{section.4.2}\protected@file@percent }
-\newlabel{sec:ch4:hardware:pi}{{4.2}{43}{Processing Unit --- Raspberry Pi Zero 2 WH}{section.4.2}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {4.2}{\ignorespaces The 18650 Li-Ion battery and charger module power supply setup. This configuration delivers stable 5 V to the Raspberry Pi and peripherals during extended offline transcription sessions.}}{44}{figure.caption.34}\protected@file@percent }
-\newlabel{fig:ch4:power}{{4.2}{44}{The 18650 Li-Ion battery and charger module power supply setup. This configuration delivers stable 5 V to the Raspberry Pi and peripherals during extended offline transcription sessions}{figure.caption.34}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {4.3}Microphone Array --- Dual INMP441 MEMS}{44}{section.4.3}\protected@file@percent }
-\newlabel{sec:ch4:hardware:mics}{{4.3}{44}{Microphone Array --- Dual INMP441 MEMS}{section.4.3}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {4.3}{\ignorespaces The commercial wireless Bluetooth lapel microphone evaluated during early prototyping. It was discarded due to Bluetooth latency and its single-channel limitation preventing beamforming.}}{45}{figure.caption.35}\protected@file@percent }
-\newlabel{fig:ch4:blemics}{{4.3}{45}{The commercial wireless Bluetooth lapel microphone evaluated during early prototyping. It was discarded due to Bluetooth latency and its single-channel limitation preventing beamforming}{figure.caption.35}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {4.4}{\ignorespaces The final INMP441 MEMS microphone array with wired I2S connection. This dual-mic configuration enables spatial beamforming and superior noise rejection without Bluetooth latency.}}{46}{figure.caption.36}\protected@file@percent }
-\newlabel{fig:ch4:updatedmics}{{4.4}{46}{The final INMP441 MEMS microphone array with wired I2S connection. This dual-mic configuration enables spatial beamforming and superior noise rejection without Bluetooth latency}{figure.caption.36}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {4.4}Display System --- SSD1306 OLED 0.96"}{47}{section.4.4}\protected@file@percent }
-\newlabel{sec:ch4:hardware:display}{{4.4}{47}{Display System --- SSD1306 OLED 0.96"}{section.4.4}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {4.5}{\ignorespaces The active SSD1306 OLED display (0.96", 128 × 64) used in the final prototype. Its I2C interface requires only two data lines, simplifying the wearable wiring harness.}}{47}{figure.caption.37}\protected@file@percent }
-\newlabel{fig:ch4:oled}{{4.5}{47}{The active SSD1306 OLED display (0.96", 128 × 64) used in the final prototype. Its I2C interface requires only two data lines, simplifying the wearable wiring harness}{figure.caption.37}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {4.5}Camera Module}{47}{section.4.5}\protected@file@percent }
-\newlabel{sec:ch4:hardware:camera}{{4.5}{47}{Camera Module}{section.4.5}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {4.6}{\ignorespaces The Raspberry Pi Camera Rev 1.3 module integrated into the device frame. A Flask-based MJPEG stream server is operational, supporting the experimental sign language recognition subsystem.}}{48}{figure.caption.38}\protected@file@percent }
-\newlabel{fig:ch4:camera}{{4.6}{48}{The Raspberry Pi Camera Rev 1.3 module integrated into the device frame. A Flask-based MJPEG stream server is operational, supporting the experimental sign language recognition subsystem}{figure.caption.38}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {4.6}Custom KiCad PCB Design}{48}{section.4.6}\protected@file@percent }
-\newlabel{sec:ch4:hardware:pcb}{{4.6}{48}{Custom KiCad PCB Design}{section.4.6}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {4.7}Thermal Management}{49}{section.4.7}\protected@file@percent }
-\newlabel{sec:ch4:hardware:thermal}{{4.7}{49}{Thermal Management}{section.4.7}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {4.7}{\ignorespaces KiCad-generated schematic diagram of the Deaf-Mute Assistance Device custom PCB. The design integrates dual INMP441 I2S MEMS microphones, SSD1306 I2C OLED interface, and 18650 battery power management, all in a Raspberry Pi Zero Hat form factor.}}{49}{figure.caption.39}\protected@file@percent }
-\newlabel{fig:ch4:schematic}{{4.7}{49}{KiCad-generated schematic diagram of the Deaf-Mute Assistance Device custom PCB. The design integrates dual INMP441 I2S MEMS microphones, SSD1306 I2C OLED interface, and 18650 battery power management, all in a Raspberry Pi Zero Hat form factor}{figure.caption.39}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {4.8}Hardware Component Specifications}{49}{section.4.8}\protected@file@percent }
-\newlabel{sec:ch4:hardware:specs}{{4.8}{49}{Hardware Component Specifications}{section.4.8}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {4.1}{\ignorespaces Hardware component specifications for the final Deaf-Mute Assistance Device prototype.}}{49}{table.caption.40}\protected@file@percent }
-\newlabel{tab:ch4:hardware-specs}{{4.1}{49}{Hardware component specifications for the final Deaf-Mute Assistance Device prototype}{table.caption.40}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {4.9}Hardware Assembly and GPIO Pinout}{50}{section.4.9}\protected@file@percent }
-\newlabel{sec:ch4:assembly}{{4.9}{50}{Hardware Assembly and GPIO Pinout}{section.4.9}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {4.2}{\ignorespaces GPIO pin assignments connecting the Raspberry Pi Zero 2 WH to all peripherals.}}{50}{table.caption.41}\protected@file@percent }
-\newlabel{tab:ch4:wiring}{{4.2}{50}{GPIO pin assignments connecting the Raspberry Pi Zero 2 WH to all peripherals}{table.caption.41}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.9.1}Glasses Frame Design Evolution}{50}{subsection.4.9.1}\protected@file@percent }
-\newlabel{sec:ch4:assembly:frame}{{4.9.1}{50}{Glasses Frame Design Evolution}{subsection.4.9.1}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {4.8}{\ignorespaces Initial mechanical prototype (Design 1) with bulky external mounts and exposed wiring, used for component placement testing.}}{50}{figure.caption.42}\protected@file@percent }
-\newlabel{fig:ch4:glasses-design1}{{4.8}{50}{Initial mechanical prototype (Design 1) with bulky external mounts and exposed wiring, used for component placement testing}{figure.caption.42}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {4.9}{\ignorespaces Final wearable frame design (Design 2) with hidden wiring channels and recessed component slots for improved durability and comfort.}}{51}{figure.caption.43}\protected@file@percent }
-\newlabel{fig:ch4:glasses-design2}{{4.9}{51}{Final wearable frame design (Design 2) with hidden wiring channels and recessed component slots for improved durability and comfort}{figure.caption.43}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.9.2}Funded-Phase Hardware Upgrade Path}{51}{subsection.4.9.2}\protected@file@percent }
-\newlabel{sec:ch4:hardware:funded}{{4.9.2}{51}{Funded-Phase Hardware Upgrade Path}{subsection.4.9.2}{}}
+\newlabel{ch:ch4}{{4}{40}{Hardware Architecture}{chapter.4}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {4.1}System Overview and Design Philosophy}{40}{section.4.1}\protected@file@percent }
+\newlabel{sec:ch4:overview}{{4.1}{40}{System Overview and Design Philosophy}{section.4.1}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {4.1}{\ignorespaces Actual hardware wiring diagram of the real prototype showing all connections between the Raspberry Pi Zero 2 WH, the dual INMP441 MEMS microphone array, the SSD1306 OLED display, and the 18650 Li-Ion battery with charger module.}}{40}{figure.caption.33}\protected@file@percent }
+\newlabel{fig:ch4:wiring}{{4.1}{40}{Actual hardware wiring diagram of the real prototype showing all connections between the Raspberry Pi Zero 2 WH, the dual INMP441 MEMS microphone array, the SSD1306 OLED display, and the 18650 Li-Ion battery with charger module}{figure.caption.33}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {4.2}Processing Unit --- Raspberry Pi Zero 2 WH}{40}{section.4.2}\protected@file@percent }
+\newlabel{sec:ch4:hardware:pi}{{4.2}{40}{Processing Unit --- Raspberry Pi Zero 2 WH}{section.4.2}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {4.2}{\ignorespaces The 18650 Li-Ion battery and charger module power supply setup. This configuration delivers stable 5 V to the Raspberry Pi and peripherals during extended offline transcription sessions.}}{41}{figure.caption.34}\protected@file@percent }
+\newlabel{fig:ch4:power}{{4.2}{41}{The 18650 Li-Ion battery and charger module power supply setup. This configuration delivers stable 5 V to the Raspberry Pi and peripherals during extended offline transcription sessions}{figure.caption.34}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {4.3}Microphone Array --- Dual INMP441 MEMS}{41}{section.4.3}\protected@file@percent }
+\newlabel{sec:ch4:hardware:mics}{{4.3}{41}{Microphone Array --- Dual INMP441 MEMS}{section.4.3}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {4.3}{\ignorespaces The final INMP441 MEMS microphone array with wired I2S connection. This dual-mic configuration enables spatial beamforming and superior noise rejection without Bluetooth latency.}}{42}{figure.caption.35}\protected@file@percent }
+\newlabel{fig:ch4:updatedmics}{{4.3}{42}{The final INMP441 MEMS microphone array with wired I2S connection. This dual-mic configuration enables spatial beamforming and superior noise rejection without Bluetooth latency}{figure.caption.35}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {4.4}Display System --- SSD1306 OLED 0.96"}{43}{section.4.4}\protected@file@percent }
+\newlabel{sec:ch4:hardware:display}{{4.4}{43}{Display System --- SSD1306 OLED 0.96"}{section.4.4}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {4.4}{\ignorespaces The active SSD1306 OLED display (0.96", 128 × 64) used in the final prototype. Its I2C interface requires only two data lines, simplifying the wearable wiring harness.}}{43}{figure.caption.36}\protected@file@percent }
+\newlabel{fig:ch4:oled}{{4.4}{43}{The active SSD1306 OLED display (0.96", 128 × 64) used in the final prototype. Its I2C interface requires only two data lines, simplifying the wearable wiring harness}{figure.caption.36}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {4.5}Camera Module}{43}{section.4.5}\protected@file@percent }
+\newlabel{sec:ch4:hardware:camera}{{4.5}{43}{Camera Module}{section.4.5}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {4.5}{\ignorespaces The Raspberry Pi Camera Rev 1.3 module integrated into the device frame. A Flask-based MJPEG stream server is operational, supporting the experimental sign language recognition subsystem.}}{44}{figure.caption.37}\protected@file@percent }
+\newlabel{fig:ch4:camera}{{4.5}{44}{The Raspberry Pi Camera Rev 1.3 module integrated into the device frame. A Flask-based MJPEG stream server is operational, supporting the experimental sign language recognition subsystem}{figure.caption.37}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {4.6}Custom KiCad PCB Design}{44}{section.4.6}\protected@file@percent }
+\newlabel{sec:ch4:hardware:pcb}{{4.6}{44}{Custom KiCad PCB Design}{section.4.6}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {4.7}Thermal Management}{45}{section.4.7}\protected@file@percent }
+\newlabel{sec:ch4:hardware:thermal}{{4.7}{45}{Thermal Management}{section.4.7}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {4.6}{\ignorespaces KiCad-generated schematic diagram of the Deaf-Mute Assistance Device custom PCB. The design integrates dual INMP441 I2S MEMS microphones, SSD1306 I2C OLED interface, and 18650 battery power management, all in a Raspberry Pi Zero Hat form factor.}}{45}{figure.caption.38}\protected@file@percent }
+\newlabel{fig:ch4:schematic}{{4.6}{45}{KiCad-generated schematic diagram of the Deaf-Mute Assistance Device custom PCB. The design integrates dual INMP441 I2S MEMS microphones, SSD1306 I2C OLED interface, and 18650 battery power management, all in a Raspberry Pi Zero Hat form factor}{figure.caption.38}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {4.8}Hardware Component Specifications}{45}{section.4.8}\protected@file@percent }
+\newlabel{sec:ch4:hardware:specs}{{4.8}{45}{Hardware Component Specifications}{section.4.8}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {4.1}{\ignorespaces Hardware component specifications for the final Deaf-Mute Assistance Device prototype.}}{45}{table.caption.39}\protected@file@percent }
+\newlabel{tab:ch4:hardware-specs}{{4.1}{45}{Hardware component specifications for the final Deaf-Mute Assistance Device prototype}{table.caption.39}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {4.9}Hardware Assembly and GPIO Pinout}{46}{section.4.9}\protected@file@percent }
+\newlabel{sec:ch4:assembly}{{4.9}{46}{Hardware Assembly and GPIO Pinout}{section.4.9}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {4.2}{\ignorespaces GPIO pin assignments connecting the Raspberry Pi Zero 2 WH to all peripherals.}}{46}{table.caption.40}\protected@file@percent }
+\newlabel{tab:ch4:wiring}{{4.2}{46}{GPIO pin assignments connecting the Raspberry Pi Zero 2 WH to all peripherals}{table.caption.40}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.9.1}Glasses Frame Design Evolution}{46}{subsection.4.9.1}\protected@file@percent }
+\newlabel{sec:ch4:assembly:frame}{{4.9.1}{46}{Glasses Frame Design Evolution}{subsection.4.9.1}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {4.7}{\ignorespaces Initial mechanical prototype (Design 1) with bulky external mounts and exposed wiring, used for component placement testing.}}{46}{figure.caption.41}\protected@file@percent }
+\newlabel{fig:ch4:glasses-design1}{{4.7}{46}{Initial mechanical prototype (Design 1) with bulky external mounts and exposed wiring, used for component placement testing}{figure.caption.41}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {4.8}{\ignorespaces Final wearable frame design (Design 2) with hidden wiring channels and recessed component slots for improved durability and comfort.}}{47}{figure.caption.42}\protected@file@percent }
+\newlabel{fig:ch4:glasses-design2}{{4.8}{47}{Final wearable frame design (Design 2) with hidden wiring channels and recessed component slots for improved durability and comfort}{figure.caption.42}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.9.2}Funded-Phase Hardware Upgrade Path}{47}{subsection.4.9.2}\protected@file@percent }
+\newlabel{sec:ch4:hardware:funded}{{4.9.2}{47}{Funded-Phase Hardware Upgrade Path}{subsection.4.9.2}{}}
 \@setckpt{Chapters/Chapter4}{
-\setcounter{page}{52}
+\setcounter{page}{48}
 \setcounter{equation}{0}
 \setcounter{enumi}{5}
 \setcounter{enumii}{0}
@@ -64,7 +62,7 @@
 \setcounter{subsubsection}{0}
 \setcounter{paragraph}{0}
 \setcounter{subparagraph}{0}
-\setcounter{figure}{9}
+\setcounter{figure}{8}
 \setcounter{table}{2}
 \setcounter{section@level}{0}
 \setcounter{Item}{22}

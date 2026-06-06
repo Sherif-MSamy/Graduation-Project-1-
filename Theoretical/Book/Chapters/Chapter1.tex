@@ -1,3 +1,4 @@
+% --- Chapter 1: Introduction ---
 \chapter{Introduction}
 
 \section{Background of the Study}
@@ -9,9 +10,9 @@ Recent breakthroughs, notably OpenAI's Whisper model, have demonstrated state-of
 
 The integration of ASR into wearable devices, such as smart glasses, represents a paradigm shift in assistive technology. By converting spoken language into visual subtitles in real-time, these devices can bridge the communication gap, offering independence and social inclusion. As noted in recent systematic reviews, AI-powered smart glasses are emerging as a "critical interface for proactive health management," offering transformative potential for improving the independence and quality of life for users with sensory impairments \cite{wang2025systematic} (see Figure \ref{fig:glasses_comparison}). This project explores the convergence of advanced ASR, noise cancellation using microphone arrays, and low-latency processing to create a viable Deaf-Mute Assistance Device.
 
-\begin{figure}[!ht]
+\begin{figure}[H]
     \centering
-    \includegraphics[width=0.9\textwidth]{../Figures/1nd/Paper03_page05.png}
+    \includegraphics[width=0.9\textwidth]{../assets/ch1/Paper03_page05.png}
     \caption{Functional comparison of AI-powered smart glasses versus MR/VR/AR headsets, highlighting advantages in fashionability and portability \cite{wang2025systematic}.}
     \label{fig:glasses_comparison}
 \end{figure}
@@ -36,9 +37,9 @@ This "generalization gap" implies that a user speaking natural Egyptian Arabic w
 \subsection{Environmental Robustness: The Noise Problem}
 Real-world environments are rarely silent. Background noise, reverberation, and competing speakers drastically degrade ASR performance. A critical issue with end-to-end models like Whisper is their tendency to "hallucinate" output during periods of silence or non-speech background noise. Recent studies have investigated these "Whisper hallucinations," finding that hallucinations from non-speech audio are frequent and can lead to the generation of coherent but entirely fabricated text \cite{baranski2025investigation}. This phenomenon is particularly dangerous for an assistive device, as the user might believe a conversation is happening when it is not. Furthermore, while Whisper demonstrates superior robustness in low-SNR conditions (see Figure \ref{fig:whisper_noise_robustness}), without robust Speech Enhancement (SE), the input signal quality remains poor. While active noise cancellation (ANC) using MEMS microphone arrays has been shown to be effective for high-frequency noise and improving ASR WER \cite{liu2020active}, integrating these hardware-software solutions into a cohesive, low-power wearable form factor remains a significant engineering challenge.
 
-\begin{figure}[!ht]
+\begin{figure}[H]
     \centering
-    \includegraphics[width=0.8\textwidth]{../Figures/1nd/Paper11_page08.jpg}
+    \includegraphics[width=0.8\textwidth]{../assets/ch1/Paper11_page08.jpg}
     \caption{Robustness of Whisper against additive noise compared to other models. The red star line indicates Whisper's superior performance in low SNR conditions \cite{radford2023robust}.}
     \label{fig:whisper_noise_robustness}
 \end{figure}
@@ -69,9 +70,9 @@ To design, implement, and validate a prototype of smart glasses capable of perfo
     \item \textbf{Contextual Error Correction:} To explore the use of Large Language Models (LLMs) for post-processing ASR output. Recent research suggests that ASR error correction using LLMs can significantly improve transcription accuracy \cite{ma2025asr}.
 \end{enumerate}
 
-\begin{figure}[!ht]
+\begin{figure}[H]
     \centering
-    \includegraphics[width=0.8\textwidth]{../Figures/1nd/Paper02_page02.png}
+    \includegraphics[width=0.8\textwidth]{../assets/ch1/Paper02_page02.png}
     \caption{Schematic comparing traditional text-based In-Context Learning with Speech-based In-Context Learning (SICL), enabling dialect adaptation without weight updates \cite{wang2024can}.}
     \label{fig:sicl_arch}
 \end{figure}
