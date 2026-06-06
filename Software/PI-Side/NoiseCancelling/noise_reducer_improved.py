@@ -325,7 +325,8 @@ class WienerFilter:
     def _process_frame(self, frame: np.ndarray) -> np.ndarray:
         spectrum = np.fft.rfft(frame * self.win)
         mag      = np.abs(spectrum).astype(np.float64)
-        phase    = np.angle(spectrum)
+        # Avoid np.angle and np.exp(1j * phase) by using the unit-norm complex spectrum
+        unit_phase = spectrum / (mag + 1e-12)
         power    = mag * mag
 
         # 1. a-posteriori SNR  γ  (with noise overestimate for STT)
@@ -405,5 +406,5 @@ class WienerFilter:
         if self._global_spp_smooth < self.NOISE_GATE_SPP_THRESH:
             self._prev_clean_amp = np.zeros(self.n_bins, dtype=np.float64)
 
-        clean_spec = (clean_mag * np.exp(1j * phase)).astype(np.complex128)
+        clean_spec = (clean_mag * unit_phase).astype(np.complex128)
         return np.fft.irfft(clean_spec).real.astype(np.float32)

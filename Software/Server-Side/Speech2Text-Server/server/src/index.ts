@@ -5,7 +5,7 @@ import { AVAILABLE_MODELS, isModelDownloaded, downloadModel, listLocalModels, ty
 const transcriber = new Transcriber();
 
 // Initialize with default model
-await transcriber.init("tiny");
+await transcriber.init("large-v3-turbo");
 
 type WSData = { 
   audioBuffer: Int16Array; 
@@ -40,29 +40,33 @@ const server = serve<WSData>({
     },
     async message(ws, message) {
       const data = ws.data;
-      console.log(`Received message: type=${typeof message}, isArrayBuffer=${message instanceof ArrayBuffer}, length=${typeof message === 'string' ? message.length : (message instanceof ArrayBuffer ? message.byteLength : (message as any)?.byteLength)}`);
+      console.log(`[WS] Incoming message: type=${typeof message}, length=${message instanceof ArrayBuffer ? message.byteLength : (typeof message === 'string' ? message.length : 'unknown')}`);
       
       if (typeof message === "string") {
+        console.log(`[WS] Text payload: ${message}`);
         const payload = JSON.parse(message);
         
         if (payload.type === "reset") {
           data.audioBuffer = new Int16Array(0);
-          ws.send(JSON.stringify({ type: "reset" }));
+          const response = JSON.stringify({ type: "reset" });
+          ws.send(response);
+          console.log(`[WS] Sent: ${response}`);
         } 
         else if (payload.type === "set_language") {
           data.language = payload.language || "en";
-          console.log(`Language set to: ${data.language}`);
+          console.log(`[WS] Language set to: ${data.language}`);
         }
         else if (payload.type === "download_model") {
-// ... existing model code ...
           const model = payload.model as WhisperModel;
           try {
+            console.log(`[WS] Starting download for: ${model}`);
             ws.send(JSON.stringify({ type: "download_start", model }));
             await downloadModel(model, (progress) => {
               ws.send(JSON.stringify({ type: "download_progress", model, progress }));
             });
             ws.send(JSON.stringify({ type: "download_complete", model, downloaded: listLocalModels() }));
           } catch (err) {
+            console.error(`[WS] Download error: ${err}`);
             ws.send(JSON.stringify({ type: "error", message: `Download failed: ${err}` }));
           }
         }
@@ -73,10 +77,12 @@ const server = serve<WSData>({
             return;
           }
           try {
+            console.log(`[WS] Switching to model: ${model}`);
             ws.send(JSON.stringify({ type: "switching_model", model }));
             await transcriber.init(model);
             ws.send(JSON.stringify({ type: "switched_model", model }));
           } catch (err) {
+            console.error(`[WS] Switch error: ${err}`);
             ws.send(JSON.stringify({ type: "error", message: `Switch failed: ${err}` }));
           }
         }
@@ -85,15 +91,13 @@ const server = serve<WSData>({
 
       // Audio processing
       try {
-        const chunk = new Int16Array(message.buffer, message.byteOffset, message.byteLength / 2);
-        console.log(`Chunk created: length=${chunk.length}, first few values: ${chunk.slice(0, 5)}`);
+        const chunk = new Int16Array(message);
         const newBuffer = new Int16Array(data.audioBuffer.length + chunk.length);
         newBuffer.set(data.audioBuffer);
         newBuffer.set(chunk, data.audioBuffer.length);
         data.audioBuffer = newBuffer;
-        console.log(`audioBuffer total length: ${data.audioBuffer.length}`);
       } catch (err) {
-        console.error("Error in audio processing:", err);
+        console.error("[WS] Error in audio processing:", err);
       }
 
       const MAX_SAMPLES = 16000 * 30; // 30s rolling window
@@ -104,13 +108,18 @@ const server = serve<WSData>({
       if (!data.isTranscribing && data.audioBuffer.length >= 16000 * 1.5) {
         data.isTranscribing = true;
         try {
+          console.log(`[WS] Transcribing ${data.audioBuffer.length} samples...`);
           const currentBuffer = data.audioBuffer.slice();
           const result = await transcriber.transcribe(currentBuffer.buffer, data.language, (text) => {
-            ws.send(JSON.stringify({ type: "partial", text }));
+            const partial = JSON.stringify({ type: "partial", text });
+            ws.send(partial);
+            console.log(`[WS] Sent Partial: ${text}`);
           });
-          ws.send(JSON.stringify({ type: "final", text: result.result }));
+          const final = JSON.stringify({ type: "final", text: result.result });
+          ws.send(final);
+          console.log(`[WS] Sent Final: ${result.result}`);
         } catch (err) {
-          console.error("Transcription error:", err);
+          console.error("[WS] Transcription error:", err);
         } finally {
           data.isTranscribing = false;
         }

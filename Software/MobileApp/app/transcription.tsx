@@ -1,6 +1,6 @@
-import React, { useState, useEffect, useRef, useMemo } from "react";
+import React, { useState, useEffect, useRef, useMemo, useCallback } from "react";
 import { StyleSheet, View, Text, Pressable, ScrollView, ActivityIndicator, Alert, LogBox } from "react-native";
-import { useRouter } from "expo-router";
+import { useRouter, useFocusEffect } from "expo-router";
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 // --- IMPORTS ---
@@ -114,6 +114,12 @@ export default function Transcription() {
   const piMicConnected = micSource === 'pi_ws' && piWsStatus === 'connected';
   const glassesConnected = !!connectedDevice;
 
+  useFocusEffect(
+    useCallback(() => {
+      setupApp();
+    }, [])
+  );
+
   useEffect(() => {
     setupApp();
     return () => {
@@ -174,7 +180,14 @@ export default function Transcription() {
 
   const speakText = (text: string) => {
     Speech.stop();
-    Speech.speak(text, { language: selectedLanguage === 'ar' ? 'ar-SA' : 'en-US', pitch: 1.0, rate: 0.9 });
+    // Use a small timeout to ensure stop() completes before speak()
+    setTimeout(() => {
+      Speech.speak(text, { 
+        language: selectedLanguage === 'ar' ? 'ar-SA' : 'en-US', 
+        pitch: 1.0, 
+        rate: 0.9 
+      });
+    }, 50);
   };
 
   const handleClear = () => {
@@ -408,8 +421,14 @@ export default function Transcription() {
       /\[BLANK_AUDIO\]/i, /\[music\]/i, /\[silence\]/i, /\[noise\]/i, /\(music\)/i, /\[SOUND]/i,
       /^[a-zA-Z]{1,2}$/, /^[bcdfghjklmnpqrstvwxz]{2,}$/i, /^[aeiou]{2,}$/i,
       /\b(mmm|hmm|uhh|ahh|umm|er|eh)\b/i, /^(OK|ok|Okay|yeah|yes|no)$/i,
-      /^[^a-zA-Z]*$/, /(\S)\1{3,}/,
+      /(\S)\1{3,}/,
     ];
+    if (selectedLanguage === 'en') {
+      noisePatterns.push(/^[^a-zA-Z]*$/);
+    } else if (selectedLanguage === 'ar') {
+      noisePatterns.push(/^[^a-zA-Z\u0600-\u06FF0-9]*$/);
+    }
+    
     if (noisePatterns.some(pattern => pattern.test(cleanText))) return;
     const minTextLen = sensitivityRef.current <= 25 ? 4 : sensitivityRef.current <= 50 ? 3 : sensitivityRef.current <= 75 ? 2 : 1;
     if (cleanText.trim().length < minTextLen) return;
@@ -689,11 +708,14 @@ export default function Transcription() {
             <View key={index} style={styles.messageCard}>
               <Text style={styles.messageText}>{msg}</Text>
               <Pressable
-                style={styles.speakButton}
+                style={({ pressed }) => [
+                  styles.speakButton,
+                  pressed && { opacity: 0.6, transform: [{ scale: 0.95 }] }
+                ]}
                 onPress={() => speakText(msg)}
-                hitSlop={15}
+                hitSlop={20}
               >
-                <MicIcon width={12} height={16} color={colors.accent} />
+                <MicIcon width={14} height={18} color={colors.accent} />
               </Pressable>
             </View>
           ))}
@@ -958,6 +980,7 @@ const getStyles = (colors: ReturnType<typeof useTheme>['colors']) => StyleSheet.
     shadowOpacity: 0.1,
     shadowRadius: 2,
     elevation: 2,
+    zIndex: 10,
   },
   activeIndicator: {
     position: 'absolute',

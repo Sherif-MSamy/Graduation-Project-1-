@@ -82,8 +82,8 @@ class WebSocketStreamServer:
     def stop(self):
         """Shut down the server and event loop."""
         self._running = False
-        if self._loop is not None and self._loop.is_running():
-            self._loop.call_soon_threadsafe(self._loop.stop)
+        # The broadcast loop will exit on self._running = False.
+        # We join the thread to wait for it to finish.
         if self._thread is not None:
             self._thread.join(timeout=3.0)
 
@@ -96,11 +96,13 @@ class WebSocketStreamServer:
         """
         self._diag_pushed += len(audio)
         pcm = _float32_to_pcm16(audio)
-        if self._loop is not None and self._loop.is_running():
+        if self._loop is not None and self._loop.is_running() and self._running:
             self._loop.call_soon_threadsafe(self._async_put, pcm)
 
     def _async_put(self, pcm: bytes):
         """Called on the event loop thread — never blocks."""
+        if not self._running:
+            return
         q = self._send_queue
         if q is None:
             return
@@ -125,7 +127,10 @@ class WebSocketStreamServer:
         # Create the queue on THIS loop so bindings are correct
         self._send_queue = asyncio.Queue(maxsize=128)
         self._ready.set()
-        self._loop.run_until_complete(self._serve())
+        try:
+            self._loop.run_until_complete(self._serve())
+        finally:
+            self._loop.close()
 
     async def _serve(self):
         self._server = await websockets.serve(
@@ -138,7 +143,11 @@ class WebSocketStreamServer:
         )
         log.info("WebSocket server listening on ws://%s:%d", self.host, self.port)
         print(f"\n  WebSocket server: ws://{self.host}:{self.port}")
-        await self._broadcast_loop()
+        try:
+            await self._broadcast_loop()
+        finally:
+            self._server.close()
+            await self._server.wait_closed()
 
     async def _handler(self, websocket: websockets.WebSocketServerProtocol):
         """Handle one phone connection — keep it open until disconnect."""

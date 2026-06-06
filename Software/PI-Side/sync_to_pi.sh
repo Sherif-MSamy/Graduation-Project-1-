@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# sync_to_pi.sh — Send Pi-needed code (pipeline.py, OLED, MICs, pi_cam_client)
+# sync_to_pi.sh — Send Pi-needed code (pipeline.py, OLED, MICs, Sign2Speech)
 #
 # Usage:
 #   ./sync_to_pi.sh
@@ -12,6 +12,7 @@ PI="${PI:-smartglass-pi@192.168.1.65}"
 BASE="$(cd "$(dirname "$0")" && pwd)"
 REMOTE="/home/smartglass-pi/PI-Side"
 
+# SSH connection multiplexing for speed
 CTRL_DIR="$(mktemp -d /tmp/ssh-ctrl-XXXXXX)"
 trap "rm -rf '${CTRL_DIR}'" EXIT
 
@@ -26,41 +27,40 @@ RSYNC_SSH="ssh ${SSH_OPTS[*]}"
 
 echo "  Syncing to ${PI} ..."
 
-# Open the control socket + ensure remote base dir exists (single password prompt)
+# Ensure remote base dir exists
 ssh "${SSH_OPTS[@]}" "${PI}" "mkdir -p '${REMOTE}'"
 
-# --- PI-Side files ---
-for item in \
-  "pipeline.py" \
-  "requirements.txt"; do
-  echo "  ▶ ${item}"
-  rsync -az --no-implied-dirs \
-    -e "${RSYNC_SSH}" \
-    "${BASE}/${item}" \
-    "${PI}:${REMOTE}/${item}"
+# Common rsync flags: 
+#  -a (archive), -z (compress), -v (verbose), --delete (remove stale files)
+RSYNC_CMD=(rsync -az --delete -e "${RSYNC_SSH}")
+
+# 1. Sync PI-Side core files and folders
+echo "  ▶ Core PI-Side (OLED, NoiseCancelling, pipeline.py)"
+# Use a filter/include approach or just sync the folders. 
+# Here we sync specific items to keep the remote clean.
+for item in pipeline.py requirements.txt OLED NoiseCancelling; do
+    echo "    - ${item}"
+    if [ -d "${BASE}/${item}" ]; then
+        # For directories, ensure trailing slash to copy contents into destination
+        "${RSYNC_CMD[@]}" "${BASE}/${item}/" "${PI}:${REMOTE}/${item}/"
+    else
+        "${RSYNC_CMD[@]}" "${BASE}/${item}" "${PI}:${REMOTE}/${item}"
+    fi
 done
 
-# OLED: copy *contents* into remote OLED/ (trailing slash = don't nest the folder)
-echo "  ▶ OLED"
-rsync -az \
-  -e "${RSYNC_SSH}" \
-  "${BASE}/OLED/" \
-  "${PI}:${REMOTE}/OLED/"
+# 2. Sync Sign2Speech-Server (Camera Client + potential deps)
+echo "  ▶ Sign2Speech-Server"
+SERVER_DIR="$(cd "${BASE}/../Server-Side/Sign2Speech-Server" && pwd)"
 
-# NoiseCancelling: copy *contents* into remote NoiseCancelling/
-echo "  ▶ NoiseCancelling"
-rsync -az \
-  -e "${RSYNC_SSH}" \
-  "${BASE}/NoiseCancelling/" \
-  "${PI}:${REMOTE}/NoiseCancelling/"
-
-# --- Server-Side: pi_cam_client.py ---
-echo "  ▶ ../Server-Side/Sign2Speech-Server/pi_cam_client.py"
-SERVER="$(cd "${BASE}/../Server-Side" && pwd)"
-ssh "${SSH_OPTS[@]}" "${PI}" "mkdir -p '${REMOTE}/Sign2Speech-Server'"
-rsync -az \
-  -e "${RSYNC_SSH}" \
-  "${SERVER}/Sign2Speech-Server/pi_cam_client.py" \
-  "${PI}:${REMOTE}/Sign2Speech-Server/pi_cam_client.py"
+# We sync the whole folder contents to ensure any imports (inference.py, etc.) 
+# or local assets are present on the Pi.
+"${RSYNC_CMD[@]}" \
+    --exclude "venv/" \
+    --exclude "__pycache__/" \
+    --exclude "*.keras" \
+    --exclude "*.tflite" \
+    --exclude "*.task" \
+    "${SERVER_DIR}/" \
+    "${PI}:${REMOTE}/Sign2Speech-Server/"
 
 echo "  ✓  Done."

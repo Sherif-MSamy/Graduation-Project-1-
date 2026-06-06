@@ -3,6 +3,7 @@ import { useRouter } from "expo-router";
 import React, { useEffect, useMemo, useState } from "react";
 import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from "react-native";
 import {
+  ClearIcon,
   ServerIcon,
   SettingsIcon
 } from "../components/Icons";
@@ -231,9 +232,12 @@ export default function Index() {
                        {serverStatus === 'connecting' ? (
                          <ActivityIndicator size="small" color={colors.card} />
                        ) : (
-                        <Text style={[styles.checkBtnText, serverStatus === 'connected' && styles.connectedBtnText]}>
-                          {serverStatus === 'connected' ? 'Reset' : 'Check'}
-                        </Text>
+                        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                          {serverStatus === 'connected' && <ClearIcon width={14} height={14} color={colors.warning} />}
+                          <Text style={[styles.checkBtnText, serverStatus === 'connected' && styles.connectedBtnText]}>
+                            {serverStatus === 'connected' ? 'Reset' : 'Check'}
+                          </Text>
+                        </View>
                        )}
                     </Pressable>
                   </View>
@@ -426,14 +430,15 @@ const getStyles = (colors: ReturnType<typeof useTheme>['colors']) => StyleSheet.
     elevation: 4
   },
   connectedBtn: {
-    backgroundColor: colors.shade,
-    borderColor: colors.borderLight,
+    backgroundColor: colors.statusOrange,
+    borderColor: colors.warning,
     borderWidth: 1.5,
-    shadowOpacity: 0,
-    elevation: 0
+    shadowOpacity: 0.05,
+    elevation: 1
   },
   connectedBtnText: {
-    color: colors.text,
+    color: colors.warning,
+    fontWeight: '800',
   },
   checkBtnText: { color: colors.card, fontWeight: '800', fontSize: 14 },
   serverStatusInfo: { flexDirection: 'row', alignItems: 'center', marginTop: 14, marginLeft: 4 },
