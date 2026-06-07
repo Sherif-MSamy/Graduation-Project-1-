@@ -1,207 +1,173 @@
-# Deaf-Mute Assistance Device — Software
+# 🛠️ Deaf-Mute Assistance Device — Software Guide
 
-# Prerequisites
+This document covers the setup, execution, and troubleshooting for the software components of the project, including the Raspberry Pi edge device, the backend server, and the mobile companion application.
+
+---
+
+## ⚙️ Installation & Setup
+
+### 1. Repository Synchronization
+Use this script to deploy code from your development machine to the Raspberry Pi.
 ```bash
-# copy codes to PI side
 cd /Deaf-Mute-Assistance-Device/Software
-
 ./sync_to_pi.sh
 # password: <pi password>
-
----------------------------------
-
-# PI Side
-cd PI-Side/
-
-python3 -m venv venv                # create venv
-
-source venv/bin/activate            # active venv
-
-pip install -r requirements.txt     # install requirements 
-
----------------------------------
-
-# Server Side
-curl https://pyenv.run | bash       # Simple Python Version Management: pyenv
-
-echo 'set -gx PATH "$HOME/.pyenv/bin" $PATH' >> ~/.config/fish/config.fish
-
-echo 'pyenv init - | source' >> ~/.config/fish/config.fish
-
-exec fish
-
-pyenv install 3.12.9
-
-pyenv local 3.12.9
-
-python3 -m venv venv                # create venv
-
-source venv/bin/activate.fish       # active venv
-
-pip install -r requirements.txt     # install requirements
-
-nano ~/.config/fish/config.fish     # remove the pyenv from fish if u need
 ```
 
-# Run Project
+### 2. Pi Side Setup (Edge)
+Run these commands on the Raspberry Pi after syncing the code.
+```bash
+cd PI-Side/
+python3 -m venv venv                # create venv
+source venv/bin/activate            # activate venv
+pip install -r requirements.txt     # install requirements 
+```
 
-### Server Side
+### 3. Server Side Setup (Backend)
+Recommended environment: Python 3.12.9 managed via `pyenv`.
+```bash
+# Install pyenv (Simple Python Version Management)
+curl https://pyenv.run | bash
+
+# Add to fish config (adjust if using bash/zsh)
+echo 'set -gx PATH "$HOME/.pyenv/bin" $PATH' >> ~/.config/fish/config.fish
+echo 'pyenv init - | source' >> ~/.config/fish/config.fish
+exec fish
+
+# Install and set local python version
+pyenv install 3.12.9
+pyenv local 3.12.9
+
+# Setup virtual environment
+python3 -m venv venv                # create venv
+source venv/bin/activate.fish       # activate venv
+pip install -r requirements.txt     # install requirements
+
+# Optional: Remove pyenv from config if needed
+# nano ~/.config/fish/config.fish
+```
+
+### 4. Mobile App Setup
+Ensure you have `bun` and `expo-cli` installed.
+```bash
+cd MobileApp
+bun install
+```
+
+---
+
+## 🚀 Running the Project
+
+### Phase 1: Start the Backend Server
 ```bash
 cd Server-Side
-
-cp Sign2Speech-Server/.env.example Sign2Speech-Server/.env
-# Edit .env and add your GEMINI_API_KEY
-
 python3 pipeline.py
 ```
 
-| Service | Port | URL |
-|---|---|---|
-| ASL (sign language) | 8001 | `ws://0.0.0.0:8001/ws` |
-| STT (speech-to-text) | 3000 | `ws://0.0.0.0:3000` |
-| MJPEG stream | 5000 | `http://0.0.0.0:5000/video_feed` |
-
-### Pi Side (Raspberry Pi)
+### Phase 2: Start the Raspberry Pi Pipeline
+First, sync the latest code and SSH into the Pi.
 ```bash
-# Sync code to Pi first (run from your laptop)
+# Sync from your laptop
 cd PI-Side
 PI=smartglass-pi@192.168.1.65 ./sync_to_pi.sh
 
-# Then SSH into Pi
+# SSH into Pi
 ssh smartglass-pi@192.168.1.65
 # password: <pi password>
 
+# Execute pipeline
 cd ~/PI-Side
 source venv/bin/activate
 
-# Run all Pi services locally (ASL runs on Pi too)
+# Option A: Run all services locally (including ASL)
 python3 pipeline.py
 
-# Or run PiCam pointing to a remote ASL server
+# Option B: Run PiCam pointing to a remote ASL server
 python3 pipeline.py --asl-remote 192.168.1.12
 ```
 
-### Mobile APP
+### Phase 3: Run the Mobile Application
 ```bash
 cd MobileApp
 
-# run preview on mobile
-bun install
+# Option A: Run preview on connected mobile device
 npx expo run:android
 
-# build the apk
-bun install
-npx expo prebuild
+# Option B: Build the production APK
 cd android && ./gradlew assembleRelease -x lint -x lintVitalAnalyzeRelease -PreactNativeArchitectures=arm64-v8a
 ```
 
-## Useful Links
-
-- How to setup pi using imager [LINK](https://www.youtube.com/watch?v=RV0saVGXQ5k)
-- RPI Zero 2W GPIO pinout [LINK](https://www.etechnophiles.com/rpi-zero-2w-board-layout-pinout-specs-price/)
-- The 0.96inch LCD uses 4PIN interface [LINK](https://robu.in/raspberry-pi-zero-2w-how-to-enable-i2c) [Video](https://www.youtube.com/watch?v=3IhnewigIqk)
-- Whisper-large-v3 [LINK](https://huggingface.co/openai/whisper-large-v3?utm_source=chatgpt.com)
-- Connect Pi using LAN [LINK](https://www.youtube.com/watch?v=F5OYpPUJiOw)
-- Cam as live stream [LINK](https://github.com/shashank-shark/rasp-live-feed-flask) [Video](https://www.youtube.com/watch?v=j8AsTq0R2yg)
-
 ---
-# Raspberry Pi Notes
 
-### Forgotten Username on Pi:
-```bash
-whoami
-```
+## 🔧 Raspberry Pi Operations
 
-### Forgotten Password on Pi:
-```bash
-sudo passwd username
-```
+### Access & File Transfer
+*   **SSH Access:** `ssh smartglass-pi@192.168.1.65`
+*   **Transfer File:** `scp /path/to/local/file.txt smartglass-pi@192.168.1.65:/home/smartglass-pi/`
+*   **Transfer Folder:** `scp -r /path/to/local/folder smartglass-pi@192.168.1.65:/home/smartglass-pi/`
 
-### Get IPv4 on Pi:
-```bash
-ip -4 addr
-```
+### System Configuration
+*   **Interface Management:** `sudo raspi-config` (Go to **Interface Options**)
+    *   Enable **VNC** (Remote Desktop)
+    *   Enable **SSH** (Terminal Access)
+    *   Enable **Camera**, **SPI** (for 2.4" OLED), **I2C** (for 0.96" OLED)
+*   **Get IPv4 Address:** `ip -4 addr`
 
-### Enable VNC & Interfaces (Virtual Control):
-```bash
-sudo raspi-config
-```
-You will see a blue menu screen select **Interface Options**. Select what you want to enable, For example:
-- **VNC** → Enable (for remote desktop)
-- **SSH** → Enable (for terminal access)
-- **Camera**
-- **SPI** → Enable for 2.4 inch OLED
-- **I2C** → Enable for 0.96 inch OLED
+### Troubleshooting & Credentials
+*   **Check Username:** `whoami`
+*   **Reset Password:** `sudo passwd username`
 
 ---
 
-## SSH Access
+## 🧪 Hardware Testing & Features
 
-```bash
-ssh smartglass-pi@192.168.1.65
-```
+### Camera
+*   **Capture Photo:** `rpicam-still -o test.jpg`
+*   **Live Stream Video:** `python live-feed/main.py` (Access at `http://192.168.1.65:5000/`)
 
----
+### OLED Display
+*   **Single Device Test:** `python3 OLED/OLED.py`
+*   **Run Clock with Parameters:**
+    ```bash
+    python3 clock.py --display ssd1306 --interface i2c --i2c-port 1 --i2c-address 0x3C
+    ```
+*   **Concurrent Run (Cam + LCD):**
+    ```bash
+    python3 CAM/CAM.py & python3 OLED/OLED.py
+    ```
 
-## File Transfer (SCP)
-
-### Send from local machine to Pi OS:
-```bash
-scp /path/to/local/file.txt smartglass-pi@192.168.1.65:/home/smartglass-pi/
-```
-
-### Send a whole folder:
-```bash
-scp -r /path/to/local/folder smartglass-pi@192.168.1.65:/home/smartglass-pi/
-```
-
-## Pi Camera
-
-### Take a photo:
-```bash
-rpicam-still -o test.jpg
-```
-
-### Take a video (live feed):
-```bash
-python live-feed/main.py
-```
-From local machine open `http://192.168.1.65:5000/`.
+### Audio (Microphone Array)
+*   **Record Stereo (2 mics):**
+    ```bash
+    arecord -D hw:0,0 -c 2 -r 16000 -f S32_LE -d 5 stereo_test.wav
+    ```
 
 ---
 
-## OLED Display
+## 🛠️ Development Utilities
 
-### Run python code on 0.96 inch OLED:
+### Local Servers (Bun)
 ```bash
-python3 clock.py --display ssd1306 --interface i2c --i2c-port 1 --i2c-address 0x3C
-```
-
----
-
-## Local Server
-
-```bash
+# Hot-reload development servers
 bun --hot server/src/index.ts
 bun --hot web/server.ts
 ```
 
----
-
-## Run Camera & LCD Codes Simultaneously
-
+### Process Management
 ```bash
-python3 CAM/CAM.py & python3 OLED/OLED.py
-```
-
-## Record from two mics
-
-```bash
-arecord -D hw:0,0 -c 2 -r 16000 -f S32_LE -d 5 stereo_test.wav
-```
-
-## Kill server
-
-```bash
+# Kill server running on port 8001
 lsof -ti:8001 | xargs kill 
 ```
+
+---
+
+## 🔗 Useful Links
+
+| Topic | Link |
+| :--- | :--- |
+| **Pi Setup** | [How to setup pi using imager](https://www.youtube.com/watch?v=RV0saVGXQ5k) |
+| **Pi Zero 2W Pinout** | [GPIO pinout & specs](https://www.etechnophiles.com/rpi-zero-2w-board-layout-pinout-specs-price/) |
+| **OLED (I2C)** | [Enable I2C Guide](https://robu.in/raspberry-pi-zero-2w-how-to-enable-i2c) \| [Video](https://www.youtube.com/watch?v=3IhnewigIqk) |
+| **ASR Model** | [Whisper-large-v3 (HuggingFace)](https://huggingface.co/openai/whisper-large-v3?utm_source=chatgpt.com) |
+| **Pi Networking** | [Connect Pi using LAN](https://www.youtube.com/watch?v=F5OYpPUJiOw) |
+| **Live Stream** | [Flask Live Feed GitHub](https://github.com/shashank-shark/rasp-live-feed-flask) \| [Video](https://www.youtube.com/watch?v=j8AsTq0R2yg) |

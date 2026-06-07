@@ -7,17 +7,20 @@ node_modules/
 .expo/
 .gradle/
 __pycache__/
-*.pyc
+*.py[cod]
+*$py.class
 
 # Build artifacts
 build/
 dist/
 bin/
 obj/
+out/
 *.apk
 *.so
 *.zip
 *.tar.gz
+*.jsbundle
 
 # Model files (Large Binaries)
 *.bin
@@ -26,10 +29,37 @@ obj/
 *.onnx
 *.weights
 *.h5
+*.pt
+*.pth
+*.tflite
 
 # Local backups and temp files
+un-used/
 *-backups/
+*.bak
 *.tmp
 *.log
 *.swp
 .DS_Store
+
+# Hardware (KiCad)
+*.kicad_prl
+*.kicad_pcb-bak
+*.sch-bak
+fp-info-cache
+
+# LaTeX artifacts
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.lof
+*.lot
+*.out
+*.synctex.gz
+*.toc
+
+# IDEs
+.vscode/
+.idea/

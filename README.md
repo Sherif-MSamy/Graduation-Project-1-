@@ -62,6 +62,7 @@ Date | Topic | Description | With Supervisor
 **March 2026** |
 15 mar | Noise Cancelling | LAB testing for noise reduction (INMP441, beamforming, ANC) | No
 18 mar | Reorganization | File cleanup and reorganization | No
+20 mar | Mobile App | Migration from Flutter to React Native (Expo) | No
 **April 2026** |
 25 apr | BU Preparation | BU (Business) directory created | No
 27 apr | BU Q&A | BU questions and answers added | No
@@ -69,3 +70,9 @@ Date | Topic | Description | With Supervisor
 **May 2026** |
 4 may | File Upload | Additional project files uploaded | No
 8 may | OLED Display | BLE support for OLED 0.96 inch display | No
+15 may | STT Server | Whisper large-v3 integration with WebSocket server | No
+25 may | System Integration | STT pipeline from Pi to Mobile via WebSocket | No
+**June 2026** |
+1 jun | ASL Server | Arabic Sign Language recognition server and dataset | No
+4 jun | Documentation | Finalizing Chapter 5 and results visualization | No
+7 jun | Final Delivery | System-wide testing and final documentation cleanup | No
