@@ -1,0 +1,824 @@
+\chapter{Speech-to-Text Implementation}
+\label{ch:ch5}
+
+\FloatBarrier
+\section{System Overview}
+\label{sec:ch5:overview}
+
+The speech-to-text subsystem is the core function of the Deaf-Mute Assistance Device.
+Its purpose is to take raw audio spoken by a conversational partner, clean it, transcribe
+it accurately in Egyptian Arabic, and deliver the result as readable Arabic text on the
+OLED display mounted on the glasses frame --- all within a latency budget that keeps
+conversation natural.
+
+The pipeline is entirely self-contained. No audio leaves the local network, no cloud API
+is contacted, and no internet connection is required. Everything from microphone capture
+to display rendering runs across two devices that the user already owns: the Raspberry Pi
+Zero~2~WH embedded in the glasses frame, and the user's smartphone. The Pi handles all
+real-time audio capture and signal processing; the phone handles the computationally heavy
+ASR inference.
+
+The full pipeline, in order, is:
+
+\begin{enumerate}
+  \item Dual INMP441 MEMS microphones capture stereo audio via I2S at 48\,kHz.
+  \item The audio is decimated to 16\,kHz and the direction of the speaker is estimated
+        using GCC-PHAT.
+  \item A fractional-sample delay-and-sum beamformer spatially focuses the microphone
+        array toward the speaker.
+  \item MMSE-LSA spectral enhancement suppresses background noise on the beamformed
+        mono signal.
+  \item The cleaned PCM16 audio is streamed over WiFi WebSocket to the phone.
+  \item The phone runs a LoRA fine-tuned Whisper large-v3 model to decode Egyptian
+        Arabic speech into text.
+  \item The transcribed text is sent back to the Pi over BLE GATT and rendered on the
+        SSD1306 OLED display.
+\end{enumerate}
+
+Each stage is described in full detail in the sections that follow.
+
+\FloatBarrier
+\section{Audio Capture --- Dual INMP441 via Native ALSA}
+\label{sec:ch5:capture}
+
+\subsection{Microphone Selection and Configuration}
+\label{sec:ch5:capture:mics}
+
+Audio acquisition is handled by two INMP441 MEMS microphones connected to the Raspberry
+Pi Zero~2~WH via the I2S (Inter-IC Sound) bus. The INMP441 was selected for several
+reasons: it outputs 24-bit audio directly in digital I2S format (eliminating any
+analog-to-digital conversion stage and the noise that comes with it), it has a flat
+frequency response across the speech band, and it draws only 5\,mW per microphone ---
+critical for a battery-powered wearable.
+
+The two microphones share a single I2S bus but output on separate channels. This is
+achieved by tying the L/R pin of the left microphone to GND (which assigns it to
+channel~0, active when the Word Select line is LOW) and the L/R pin of the right
+microphone to 3.3\,V (channel~1, active when WS is HIGH). The two microphones are
+mounted 65\,mm apart on the glasses frame, which provides a sufficient physical baseline
+for direction-of-arrival estimation at 16\,kHz --- giving a maximum theoretical time
+difference of arrival of approximately 190~\textmu s, or 3~samples at 16\,kHz.
+
+During early development we evaluated a commercial Bluetooth lapel microphone as an
+alternative. It was discarded for two reasons: its wireless latency of approximately
+150\,ms was unacceptable for real-time captioning, and being a single-channel device it
+made spatial beamforming impossible.
+
+\subsection{Why We Used Native ALSA Instead of PortAudio}
+\label{sec:ch5:capture:alsa}
+
+The natural choice for audio capture in Python would be the \texttt{sounddevice} or
+\texttt{pyaudio} libraries, both of which wrap PortAudio. In practice, however, neither
+library was reliable on the Pi Zero~2~W for I2S stereo capture. We consistently observed
+intermittent reads of approximately 372~samples per second instead of the expected
+48{,}000 --- a symptom of PortAudio's timer-based scheduling not aligning well with the
+Pi's I2S DMA transfer boundaries.
+
+We resolved this by bypassing PortAudio entirely and spawning \texttt{arecord} --- the
+native ALSA command-line capture tool --- as a subprocess. ALSA interacts directly with
+the I2S hardware driver, and using \texttt{--period-size~1024} forces deterministic chunk
+sizes on every read. This eliminated all intermittent read failures.
+
+\begin{lstlisting}[language=bash, caption={ALSA capture command used by \texttt{DualMicCapture}.}]
+cmd = ["arecord", "-D", "hw:0,0", "-c", "2",
+       "-r", "48000", "-f", "S32_LE", "-t", "raw",
+       "--period-size", "1024", "--buffer-size", "2048"]
+\end{lstlisting}
+
+The \texttt{DualMicCapture} class spawns this subprocess, reads raw bytes from its stdout
+pipe, reshapes them into a stereo array of 32-bit integers, and applies two
+transformations: the INMP441 packs its 24-bit audio left-justified in a 32-bit frame, so
+the samples are right-shifted by 8~bits and normalized to the range $[-1.0,\,1.0]$. The
+48\,kHz stereo stream is then decimated to 16\,kHz by averaging every three consecutive
+samples, which also functions as a simple anti-aliasing low-pass filter before resampling.
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=0.85\textwidth]{../assets/ch5/Fig 5.1.jpeg}
+  \caption{Layered software architecture of the MIC subsystem, from ALSA hardware
+           abstraction through DSP stages up to the WebSocket communication layer.}
+  \label{fig:ch5:mic-arch}
+\end{figure}
+
+\FloatBarrier
+\section{Direction of Arrival Estimation --- GCC-PHAT}
+\label{sec:ch5:doa}
+
+Once we have two synchronized 16\,kHz audio channels, the first processing step is to
+determine where the speaker is relative to the glasses. This is necessary so the
+beamformer in the next stage knows which direction to focus on.
+
+We implemented Generalized Cross-Correlation with Phase Transform (GCC-PHAT) weighting
+for this purpose. The algorithm works by computing the cross-power spectrum of the two
+microphone channels and whitening it by dividing by its magnitude before transforming
+back to the time domain. This whitening step --- the ``PHAT'' part --- sharpens the
+correlation peak dramatically compared to standard cross-correlation, making the time
+difference of arrival (TDOA) estimate robust to colored noise. The TDOA is the sample
+offset at which the two microphone signals best align, corresponding to the extra travel
+time the sound wave takes to reach the farther microphone.
+
+\begin{lstlisting}[language=Python, caption={GCC-PHAT implementation.}]
+def gcc_phat(sig1, sig2, fft_size=2048, max_delay=3):
+    X1 = np.fft.rfft(sig1, n=fft_size)
+    X2 = np.fft.rfft(sig2, n=fft_size)
+    XPS = X1 * np.conj(X2)
+    XPS_phat = XPS / np.maximum(np.abs(XPS), 1e-10)
+    cc_full = np.fft.irfft(XPS_phat, n=fft_size)
+    lags = np.arange(-max_delay, max_delay + 1)
+    return cc_full, lags
+\end{lstlisting}
+
+The estimated TDOA is converted to a physical angle using the arcsin of the ratio of the
+TDOA-implied path difference to the microphone separation (65\,mm). The resulting angle
+is classified into one of seven spatial sectors --- Far Left, Left, Slight Left,
+Front/Behind, Slight Right, Right, Far Right --- which the beamformer uses as its
+steering direction.
+
+To prevent jitter from instantaneous estimates, the DOA is updated every 300\,ms using a
+sliding window of audio and smoothed with an exponential moving average with
+$\alpha = 0.5$. A confidence metric --- the GCC peak value divided by the mean absolute
+cross-correlation --- determines whether the beamformer should be enabled at all. If the
+speaker cannot be reliably localized (e.g., in diffuse ambient noise with no clear
+speech), the beamformer is bypassed and the left channel alone is forwarded.
+
+This DOA estimation also drives the 2-second noise calibration phase on startup: while
+the user is silent, GCC-PHAT confidence is computed across multiple frames to verify
+microphone connectivity and separation, and the resulting silence frames are used to seed
+the noise PSD estimate used by the MMSE-LSA stage.
+
+\FloatBarrier
+\section{Delay-and-Sum Beamforming}
+\label{sec:ch5:beamforming}
+
+With the TDOA estimate from GCC-PHAT, the beamformer aligns the two microphone channels
+and sums them coherently. The intuition is straightforward: a sound coming from a known
+direction arrives at each microphone with a known time offset. If we delay the
+earlier-arriving signal by exactly that offset and then average the two channels, the
+target speaker adds constructively while spatially diffuse noise --- which arrives
+randomly from all directions --- partially cancels.
+
+The key implementation detail is fractional-sample delay interpolation. At 16\,kHz the
+TDOA is typically a non-integer number of samples (e.g., 1.7~samples). A naive
+integer-sample delay would leave a residual phase mismatch at higher speech frequencies,
+degrading the beamforming gain. We use linear interpolation between adjacent samples to
+apply sub-sample precision delays:
+
+\begin{lstlisting}[language=Python, caption={Fractional-sample delay interpolation in the beamformer.}]
+def _fractional_delay(self, early, late, n, delay):
+    int_d = int(delay)
+    frac = delay - int_d
+    early_delayed = early[-(n + int_d): len(early) - int_d]
+    if frac > 0:
+        early_next = early[-(n + int_d - 1): len(early) - int_d + 1]
+        early_delayed = (1 - frac) * early_delayed + frac * early_next
+    return (early_delayed[:n] + late[-n:]) * 0.5
+\end{lstlisting}
+
+The beamformer provides approximately $+3$\,dB SNR improvement against diffuse noise and
+up to $+6$\,dB for coherent on-axis signals. This is a modest but meaningful gain --- it
+brings a speaker at 1.5~metres in a moderately noisy room to a signal quality the
+MMSE-LSA stage can then process effectively.
+
+\FloatBarrier
+\section{MMSE-LSA Speech Enhancement}
+\label{sec:ch5:mmse}
+
+The beamformed mono signal still contains residual background noise. We apply a custom
+implementation of the Ephraim--Malah MMSE Log-Spectral Amplitude (MMSE-LSA) estimator to
+suppress it. This algorithm was chosen over simpler alternatives like spectral subtraction
+because it introduces significantly less musical noise --- the characteristic tonal
+artifacts that make spectrally-subtracted speech sound hollow and robotic, which is
+especially distracting when trying to read subtitles.
+
+The algorithm processes audio frame by frame using a 32\,ms Hann-windowed STFT with 50\%
+overlap. For each frequency bin in each frame, it maintains an estimate of the noise
+power spectral density and uses it to compute two SNR quantities: the a-posteriori SNR
+(the ratio of observed power to estimated noise power) and a smoothed a-priori SNR via
+the decision-directed approach of Ephraim and Malah (1984), with a temporal smoothing
+coefficient $\alpha = 0.96$. This heavy temporal smoothing is the primary mechanism that
+eliminates musical noise --- by making the gain function a slowly-varying quantity rather
+than one that jumps frame-to-frame.
+
+The noise PSD itself is updated using a soft per-bin gating approach based on the
+Gerkmann--Hendriks (2012) speech presence probability estimator. Rather than freezing the
+noise estimate globally whenever speech is detected, this approach updates each frequency
+bin independently based on its own probability of containing speech. Bins likely to
+contain speech are updated slowly; bins likely to contain only noise are updated quickly.
+This per-bin gating makes the noise estimator significantly more accurate in
+non-stationary noise environments (such as an office with occasional background speech)
+than VAD-based global freezing.
+
+The processing chain per frame is as follows:
+
+\begin{enumerate}
+  \item \textbf{STFT analysis:} 32\,ms Hann window, 50\% overlap, 256~samples per
+        frame at 16\,kHz.
+  \item \textbf{A-posteriori SNR:}
+        $\gamma_k = |Y_k|^2 / \lambda_{d,k}$.
+  \item \textbf{Speech presence probability:} per-bin soft probability using fixed
+        $\xi_\mathrm{opt} = 15$\,dB under the speech-present hypothesis, with
+        attack-fast / release-slow IIR smoothing.
+  \item \textbf{Soft noise PSD update:}
+        \[
+            \lambda_d(n) = \bigl[\alpha_d + (1-\alpha_d)\,p_k\bigr]\,\lambda_d(n-1)
+                          + (1-\alpha_d)(1-p_k)\,|Y_k|^2.
+        \]
+  \item \textbf{Decision-directed a-priori SNR:}
+        \[
+            \xi_k = \alpha\,\frac{|\hat{S}_k(n-1)|^2}{\lambda_{d,k}}
+                  + (1-\alpha)\max(\gamma_k - 1,\,0), \quad \alpha = 0.96.
+        \]
+  \item \textbf{MMSE-LSA gain:}
+        \[
+            G_\mathrm{LSA}(\xi,\gamma)
+              = \frac{\xi}{1+\xi}\exp\!\Bigl(0.5\,E_1(\nu)\Bigr),
+        \]
+        where $E_1$ is the exponential integral.
+  \item \textbf{Uncertainty blending:}
+        $G_\mathrm{final} = G_\mathrm{LSA}^p \cdot G_\mathrm{floor}^{1-p}$,
+        blending between the full gain and a spectral floor weighted by speech
+        presence probability.
+  \item \textbf{Gain smoothing:} 3-bin moving average across frequency and
+        first-order IIR across time.
+  \item \textbf{ISTFT overlap-add reconstruction.}
+\end{enumerate}
+
+The noise calibration seeded during the 2-second startup silence initializes the noise
+PSD estimate, so the algorithm begins from an informed state rather than bootstrapping
+from scratch mid-conversation.
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=0.85\textwidth]{../assets/ch5/Fig 5.2.jpeg}
+  \caption{Output SNR vs.\ input SNR comparing the raw microphone signal, after
+           beamforming only, and after the full MMSE-LSA pipeline. The full pipeline
+           provides a consistent 8--9\,dB gain in the 0--15\,dB input SNR range.}
+  \label{fig:ch5:snr-comparison}
+\end{figure}
+
+The combined beamforming and MMSE-LSA pipeline achieves a mean SNR improvement of
+8.5\,dB in moderate noise conditions. This improvement has a direct practical consequence
+for the ASR stage: the baseline Whisper model hallucinates frequently on noisy input, and
+the noise cancellation pipeline significantly reduces these false transcriptions by
+presenting the model with a cleaner signal.
+
+\FloatBarrier
+\section{WebSocket Audio Streaming}
+\label{sec:ch5:websocket}
+
+After noise reduction, the cleaned mono PCM16 audio (16\,kHz, 16-bit signed
+little-endian) is streamed from the Pi to the user's phone over WiFi via a WebSocket
+server running on port~8765. This design decision --- streaming processed audio to the
+phone rather than running Whisper on the Pi --- was driven by hard resource constraints:
+Whisper large-v3 requires more than 2\,GB of RAM and benefits heavily from GPU
+acceleration. The Raspberry Pi Zero~2~WH has 512\,MB of RAM and no GPU. Running even the
+smallest Whisper variant on-device would produce latencies measured in minutes per
+utterance.
+
+We chose WebSocket over Bluetooth Classic for audio transport for three reasons. First,
+there is no pairing step --- the phone connects to \texttt{ws://PI-IP:8765} as soon as it
+is on the same WiFi network, which is always the case since the Pi creates a local
+hotspot if no external network is available. Second, WebSocket binary frames carry raw
+PCM16 bytes directly with no encoding overhead. Third, local WiFi delivers approximately
+3\,ms round-trip latency compared to approximately 100\,ms for Bluetooth SPP.
+
+The server is implemented as an async Python \texttt{websockets} server with a broadcast
+queue:
+
+\begin{lstlisting}[language=Python, caption={WebSocket broadcast server core.}]
+class WebSocketStreamServer:
+    def push(self, audio):
+        pcm = (np.clip(audio, -1.0, 1.0) * 32767).astype(np.int16).tobytes()
+        self._loop.call_soon_threadsafe(self._async_put, pcm)
+
+    async def _broadcast_loop(self):
+        while self._running:
+            pcm = await self._send_queue.get()
+            if self._clients:
+                websockets.broadcast(self._clients, pcm)
+
+    async def handler(self, websocket):
+        self._clients.add(websocket)
+        try:
+            async for _ in websocket:
+                pass
+        finally:
+            self._clients.remove(websocket)
+\end{lstlisting}
+
+The server maintains a set of connected clients. On connection, the phone sends a JSON
+handshake with its selected Whisper model configuration; on disconnection, the client is
+removed. A heartbeat mechanism pings idle clients every 10~seconds and drops unresponsive
+ones after two missed pings, preventing stale connections from accumulating if the phone
+moves out of range.
+
+The measured WebSocket streaming latency is 8\,ms mean on a local network, contributing
+minimally to the overall pipeline budget.
+
+\FloatBarrier
+\section{Whisper Fine-Tuning for Egyptian Arabic}
+\label{sec:ch5:finetuning}
+
+This section describes the most technically significant component of the project: the
+adaptation of OpenAI's Whisper large-v3 model to Egyptian Arabic using LoRA fine-tuning
+on a cloud GPU.
+
+\subsection{Motivation}
+\label{sec:ch5:finetuning:motivation}
+
+The baseline Whisper large-v3 model achieves a WER of 42.8\% on Egyptian Arabic test
+data. This poor performance is not a general weakness of the model --- Whisper performs
+very well on Modern Standard Arabic (MSA) and English --- but a specific consequence of
+the distribution mismatch between Whisper's training data and colloquial Egyptian Arabic.
+Egyptian Arabic has a distinct phonological inventory, uses French and English loanwords
+heavily in daily speech, and differs from MSA in morphology and syntax. The result is
+that the base model frequently mistakes Egyptian Arabic words for phonetically similar MSA
+words, drops unstressed syllables, and completely fails on common colloquial terms.
+
+Fine-tuning on Egyptian Arabic data was therefore not optional --- it was a prerequisite
+for the system to be usable.
+
+\subsection{Dataset --- MGB-3 Egyptian Arabic}
+\label{sec:ch5:finetuning:dataset}
+
+We used the \texttt{MightyStudent/Egyptian-ASR-MGB-3} dataset on Hugging Face, which is
+derived from the MGB-3 challenge corpus of Egyptian Arabic broadcast speech. After
+filtering out audio clips longer than 30~seconds (which Whisper's fixed 30-second context
+window cannot handle without chunking), the usable training set contained approximately
+1{,}138~samples.
+
+We are aware that 1{,}138~samples is a small dataset for ASR fine-tuning. The practical
+constraint was that this is one of the very few publicly available, reasonably clean,
+transcribed Egyptian Arabic speech datasets. We handled the small size by choosing a
+parameter-efficient fine-tuning method (LoRA, described below) to reduce overfitting
+risk, rather than full fine-tuning which would catastrophically overfit on data of this
+size.
+
+Audio preprocessing followed Whisper's standard pipeline: audio was resampled to
+16\,kHz, and log-mel spectrograms were computed using Whisper's feature extractor (80~mel
+bins, 25\,ms windows, 10\,ms hop). Text transcriptions were tokenized using the Whisper
+tokenizer configured explicitly for Arabic transcription by setting the \texttt{language}
+token to \texttt{<|ar|>} and the task token to \texttt{<|transcribe|>}.
+
+\subsection{LoRA Configuration}
+\label{sec:ch5:finetuning:lora}
+
+Rather than fine-tuning all 1.55~billion parameters of Whisper large-v3, we applied LoRA
+adapters to the attention layers. LoRA works by freezing the original model weights and
+injecting small trainable low-rank matrices into the weight update path. If the original
+weight matrix is $W$, the adapted forward pass computes $W + BA$, where $B$ and $A$ are
+low-rank matrices with rank $r \ll d$. Only $B$ and $A$ are updated during training.
+
+We targeted the \texttt{q\_proj} and \texttt{v\_proj} attention projection layers in both
+the encoder and decoder, with the following configuration:
+
+\begin{lstlisting}[language=Python, caption={LoRA adapter configuration.}]
+from peft import LoraConfig, get_peft_model
+
+config = LoraConfig(
+    r=32,
+    lora_alpha=64,
+    target_modules=["q_proj", "v_proj"],
+    lora_dropout=0.05,
+    bias="none"
+)
+model = get_peft_model(
+    WhisperForConditionalGeneration.from_pretrained("openai/whisper-large-v3"),
+    config
+)
+\end{lstlisting}
+
+This configuration resulted in approximately 15.7~million trainable parameters ---
+roughly 1\% of the total model --- while keeping the remaining 1.535~billion parameters
+frozen. Training 1\% of the model's parameters makes the process dramatically faster and
+much less prone to overfitting on a small dataset, while still allowing meaningful
+phonological and lexical adaptation to Egyptian Arabic.
+
+\subsection{Training Infrastructure --- Modal Cloud GPU}
+\label{sec:ch5:finetuning:infra}
+
+Training was run on Modal, a cloud platform that allows defining the entire compute
+environment directly in Python code. We specified an NVIDIA A100 80\,GB GPU, which was
+necessary because Whisper large-v3's encoder alone occupies approximately 10\,GB of GPU
+memory in bfloat16 precision.
+
+Modal was chosen over alternatives such as Google Colab or AWS SageMaker because it
+allows version-pinning all dependencies (\texttt{transformers}, \texttt{peft},
+\texttt{accelerate}) in the function decorator, mounts cloud storage volumes directly as
+filesystem paths, and handles cold-start caching of the base model automatically. Model
+checkpoints were saved to a Modal Volume named \texttt{whisper-lora-checkpoints} for
+persistence across training runs.
+
+The training hyperparameters were:
+
+\begin{itemize}
+  \item \textbf{Epochs:} 20 with early stopping (patience = 5).
+  \item \textbf{Learning rate:} $1 \times 10^{-5}$ with 20 linear warmup steps.
+  \item \textbf{Batch size:} 4, with gradient accumulation over 2 steps (effective
+        batch size~8).
+  \item \textbf{Precision:} bfloat16.
+  \item \textbf{Optimizer:} AdamW.
+  \item \textbf{Evaluation metric:} Word Error Rate on a held-out validation split.
+\end{itemize}
+
+The best checkpoint was selected at step~864, corresponding to the lowest validation WER
+before the model began to overfit on the small training set.
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=0.85\textwidth]{../assets/ch5/Fig 5.3.png}
+  \caption{Training and validation loss curves during Whisper large-v3 fine-tuning on
+           MGB-3 Egyptian Arabic. The best checkpoint was saved at step~864, visible as
+           the inflection point where validation loss begins to rise while training loss
+           continues to decrease.}
+  \label{fig:ch5:training-loss}
+\end{figure}
+
+\subsection{Technical Challenges During Fine-Tuning}
+\label{sec:ch5:finetuning:challenges}
+
+The path to a working training run was significantly more involved than applying LoRA to
+a standard language model. The core difficulty was an incompatibility between the PEFT
+library and Whisper's non-standard forward signature.
+
+Standard language models accept \texttt{input\_ids} as the primary input argument.
+Whisper, however, accepts \texttt{input\_features} --- a log-mel spectrogram tensor. The
+PEFT library's \texttt{PeftModelForSeq2SeqLM} wrapper unconditionally passes
+\texttt{input\_ids} to the base model regardless of what the model actually accepts. This
+caused a persistent \texttt{TypeError} that reappeared at multiple layers of the call
+stack: first at \texttt{PeftModelForSeq2SeqLM.forward}, then again at
+\texttt{BaseTuner.forward} inside \texttt{tuners\_utils.py} after we patched the outer
+wrapper.
+
+We attempted several approaches before finding a reliable fix: subclassing the PEFT
+wrappers to override the forward method, monkey-patching
+\texttt{WhisperForConditionalGeneration.forward} to accept and silently ignore
+\texttt{input\_ids}, and testing multiple version combinations of \texttt{transformers},
+\texttt{peft}, \texttt{accelerate}, and \texttt{bitsandbytes}. The solution that finally
+worked was patching \texttt{BaseTuner.forward} at runtime using Python's
+\texttt{inspect} module to introspect Whisper's actual forward signature and filter the
+kwargs to only those the model accepts before passing them through:
+
+\begin{lstlisting}[language=Python, caption={Runtime patch for PEFT--Whisper forward signature incompatibility.}]
+import inspect
+
+original_forward = BaseTuner.forward
+
+def patched_forward(self, *args, **kwargs):
+    sig = inspect.signature(self.base_model.forward)
+    valid_keys = set(sig.parameters.keys())
+    filtered_kwargs = {k: v for k, v in kwargs.items() if k in valid_keys}
+    return original_forward(self, *args, **filtered_kwargs)
+
+BaseTuner.forward = patched_forward
+\end{lstlisting}
+
+Two additional errors required fixing before the training loop would run cleanly. A
+\texttt{RuntimeError} about gradients not flowing through frozen parameters was resolved
+by calling \texttt{model.enable\_input\_require\_grads()} after applying the LoRA
+adapters. A \texttt{ValueError} about unscaling FP16 gradients was resolved by switching
+from \texttt{fp16=True} to \texttt{bf16=True} in the training arguments --- bfloat16 is
+natively supported on A100 GPUs and does not use a loss scaler, avoiding the gradient
+unscaling error entirely.
+
+\subsection{Fine-Tuning Results}
+\label{sec:ch5:finetuning:results}
+
+The fine-tuned model achieved a final training loss of 0.6899. On the MGB-3 Egyptian
+Arabic test split, it reduced WER from the baseline's 42.8\% to 31.06\% --- a relative
+improvement of 27.4\%. Table~\ref{tab:ch5:wer} shows the breakdown across acoustic
+scenarios.
+
+\begin{table}[!ht]
+  \centering
+  \resizebox{\textwidth}{!}{
+  \begin{tabular}{@{}lccc@{}}
+    \toprule
+    Scenario & Baseline WER (\%) & Fine-tuned WER (\%) & Rel.\ Improvement (\%) \\
+    \midrule
+    Quiet room    & 42.8 & 31.06 & 27.4 \\
+    Office noise  & 48.5 & 36.2  & 25.4 \\
+    Street noise  & 59.3 & 47.8  & 19.4 \\
+    Multi-speaker & 55.1 & 43.5  & 21.1 \\
+    Accented      & 50.7 & 38.9  & 23.3 \\
+    Fast speech   & 45.2 & 34.1  & 24.6 \\
+    \bottomrule
+  \end{tabular}
+  }
+  \caption{WER comparison between baseline and fine-tuned Whisper large-v3 across test
+           scenarios.}
+  \label{tab:ch5:wer}
+\end{table}
+
+The improvement is consistent across all conditions. The largest relative gains are in
+the quiet and moderately noisy scenarios, where the signal quality is high enough that the
+model's linguistic knowledge is the primary bottleneck --- and that is precisely what
+fine-tuning improves. In very noisy conditions (street noise, multi-speaker), the
+absolute WER remains high because the noise cancellation pipeline is operating at its
+limits; the acoustic front-end quality becomes the bottleneck rather than the language
+model.
+
+The model is published on Hugging Face under the repository identifier used during
+training. For on-device inference, the adapter weights are merged into the base model and
+exported to GGML Q5\_1 quantized format for loading via Whisper.cpp on the phone.
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=0.85\textwidth]{../assets/ch5/Fig 5.4.jpeg}
+  \caption{WER comparison bar chart: baseline Whisper large-v3 vs.\ fine-tuned model
+           across all six acoustic test scenarios.}
+  \label{fig:ch5:wer-chart}
+\end{figure}
+
+\FloatBarrier
+\section{Phone-Side ASR Inference}
+\label{sec:ch5:inference}
+
+The fine-tuned model runs on the user's smartphone, not on the Raspberry Pi. This design
+choice is not a workaround --- it is the correct architectural decision. The phone has a
+modern mobile SoC with a dedicated neural processing unit, several gigabytes of RAM, and
+a battery designed for continuous compute workloads. The Raspberry Pi Zero~2~WH has none
+of these. Offloading ASR to the phone produces better accuracy, lower latency, and does
+not drain the glasses battery.
+
+The phone-side inference is handled through the React Native mobile application using
+\texttt{whisper.rn}, a React Native native module that wraps Whisper.cpp. The
+GGML-quantized model (Q5\_1 format) is stored in the phone's local file system and loaded
+at startup. All inference runs entirely on-device --- no audio or text is transmitted to
+any external server.
+
+The inference pipeline operates as follows. Incoming PCM16 frames from the WebSocket
+connection are accumulated in a ring buffer with a maximum length of 48{,}000~samples
+(3~seconds at 16\,kHz). When at least 1.5~seconds of audio has accumulated, a Whisper
+decoding pass is triggered on that segment. A 30-second sliding context window ensures
+that consecutive utterances are decoded with full linguistic context, preventing the model
+from treating each segment as an isolated phrase. Inference runs on a background Worklet
+thread with LOW priority to avoid blocking the UI thread.
+
+The measured phone-side ASR latency is 650\,ms mean (400\,ms minimum, 950\,ms maximum)
+over 100~test utterances. This single stage accounts for 89\% of the total end-to-end
+latency budget.
+
+\FloatBarrier
+\section{OLED Display --- BLE GATT Server}
+\label{sec:ch5:oled}
+
+Transcribed text is delivered from the phone to the OLED display via Bluetooth Low Energy
+(BLE). The Pi runs a GATT server using the \texttt{bless} library, advertising as
+``OLED-PI'' with a custom service UUID. The server exposes a single writable
+characteristic; the phone writes text payloads to this characteristic, and the Pi's
+callback renders them on the SSD1306 display.
+
+The display subsystem supports a small command protocol using the \texttt{cmd:} prefix:
+
+\begin{itemize}
+  \item \texttt{cmd:clear} --- clear the display buffer.
+  \item \texttt{cmd:font:N} --- set font size (12, 16, or 24\,pt).
+  \item \texttt{cmd:brightness:N} --- set OLED contrast to $N$\% (0--100, mapped to the
+        SSD1306 contrast register range of 0--255).
+\end{itemize}
+
+For free-text payloads, a Pillow-based renderer measures the pixel width of each glyph,
+segments the text into lines at word boundaries, and handles Arabic right-to-left text
+directionality using \texttt{arabic\_reshaper} and \texttt{python-bidi}. The rendered
+pixel buffer is flushed to the SSD1306 via the \texttt{luma.oled} library's I2C driver,
+completing the render cycle in under 15\,ms.
+
+The OLED technology itself was chosen deliberately. Unlike LCD panels, OLED pixels emit
+their own light and draw no power when off. This means dark backgrounds are genuinely
+dark, giving the Arabic subtitle text high contrast in both bright and dim environments
+without a backlight that would be visible to others. The 0.96-inch 128 $\times$ 64~pixel
+panel is small enough to mount unobtrusively in the glasses frame while still being
+legible at reading distance.
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=0.65\textwidth]{../assets/ch5/Fig 5.5.jpeg}
+  \caption{The active SSD1306 OLED display showing Arabic transcription output during a
+           live test.}
+  \label{fig:ch5:oled-display}
+\end{figure}
+
+BLE was chosen for the Pi-to-display link (as opposed to using WiFi for this final hop as
+well) because BLE keeps the OLED subsystem architecturally independent. The display can
+receive text from any BLE-capable device --- the phone, a laptop, or in future a
+dedicated controller --- without being coupled to the WiFi audio stream. If the phone
+moves out of WiFi range and the audio stream drops, the OLED can still receive text from
+an alternative source.
+
+\FloatBarrier
+\section{Mobile Application}
+\label{sec:ch5:app}
+
+The companion mobile application, built with React Native and Expo SDK~54, ties together
+the phone-side ASR inference, the WebSocket audio receiver, the BLE GATT client, and the
+user-facing interface. It communicates with the glasses through two independent channels:
+WiFi WebSocket for receiving PCM16 audio from the Pi, and BLE GATT for sending display
+commands and receiving status updates.
+
+\subsection{Application Screens}
+\label{sec:ch5:app:screens}
+
+On first launch, a splash screen introduces the application while the BLE radio
+initialises and the Whisper model is loaded from local storage. The home screen presents
+a real-time scan of nearby Bluetooth peripherals; tapping a discovered ``OLED-PI'' device
+initiates the GATT connection. Once connected, the app transitions to the transcription
+view.
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=0.48\textwidth]{../assets/ch5/Fig 5.6.jpg}
+  \caption{Home screen (dark theme) showing BLE scan results with the discovered
+           OLED-PI peripheral.}
+  \label{fig:ch5:app-home}
+\end{figure}
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=0.48\textwidth]{../assets/ch5/Fig 5.7.jpeg}
+  \caption{Live transcription screen during active Whisper inference, showing the
+           floating subtitle overlay with Arabic text rendered in Noto Naskh Arabic font.}
+  \label{fig:ch5:app-transcription}
+\end{figure}
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=0.4\textwidth]{../assets/ch5/Fig 5.8.1.jpeg}
+  \hfill
+  \includegraphics[width=0.4\textwidth]{../assets/ch5/Fig 5.8.2.jpeg}
+  \caption{In-app user guide, available in both Arabic and English.}
+  \label{fig:ch5:app-guide}
+\end{figure}
+
+\subsection{Subtitle Overlay}
+\label{sec:ch5:app:overlay}
+
+The primary user interface element is a system-level floating overlay rendered using
+Expo's \texttt{WindowManager} API (SDK~54). This overlay is a transparent, always-on-top
+panel that persists across application boundaries --- the user can switch to any other app
+on their phone while subtitles continue to appear. The overlay is registered as a
+\texttt{PresentationWindow} with \texttt{allowsStacking: true}.
+
+Subtitle text is rendered in Noto Naskh Arabic with configurable font size (16--28\,sp)
+and background opacity (0.3--0.8). Text lines are split using right-to-left-aware
+\texttt{lineBreak} logic. Fade-in and fade-out transitions use \texttt{Animated.timing}
+with a 300\,ms duration to avoid abrupt changes that would distract the user
+mid-conversation.
+
+\subsection{Processing Pipeline}
+\label{sec:ch5:app:pipeline}
+
+The phone-side processing operates as a four-stage concurrent state machine:
+
+\begin{enumerate}
+  \item \textbf{WebSocket PCM16 receiver:} A singleton \texttt{AudioStreamClient}
+        connects to \texttt{ws://\$\{PI\_IP\}:8765} and accumulates incoming binary
+        frames in a ring buffer (3~seconds at 16\,kHz). On disconnection it
+        automatically reconnects with exponential backoff (1\,s, 2\,s, 4\,s, capped at
+        30\,s).
+  \item \textbf{Whisper inference engine:} The accumulated PCM16 buffer is decoded by
+        the GGML Q5\_1 model via \texttt{whisper.rn}. Inference runs on a background
+        Worklet thread. A 30-second sliding context window maintains cross-sentence
+        coherence.
+  \item \textbf{Text normalisation and dispatch:} The raw Whisper output passes through
+        diacritic removal (Arabic tashkeel stripping), whitespace normalisation, and
+        sentence segmentation. The normalised text is simultaneously written to the BLE
+        GATT characteristic (for OLED display) and posted to the overlay subtitle queue.
+  \item \textbf{Conversation history:} Each transcribed utterance is appended to
+        \texttt{AsyncStorage} with a timestamp and metadata. The history can be exported
+        as plain text or JSON.
+\end{enumerate}
+
+\subsection{Model Management}
+\label{sec:ch5:app:models}
+
+The settings screen includes a dedicated model management panel. Users can download new
+Whisper GGML models by specifying a Hugging Face repository ID, delete downloaded models
+to free storage, and switch the active model. Switching models triggers a reload of the
+Whisper.cpp inference engine. A per-model latency benchmark showing real-time inference
+speed on the current device is displayed alongside each model entry, helping users make an
+informed trade-off between accuracy and speed.
+
+\FloatBarrier
+\section{Pipeline Orchestration}
+\label{sec:ch5:orchestration}
+
+On the Raspberry Pi, all subsystems are managed by a single orchestrator script
+(\texttt{pipeline.py}) that spawns three independent subprocesses:
+
+\begin{lstlisting}[language=Python, caption={Pipeline orchestrator subprocess management.}]
+SCRIPTS = {
+    "OLED": "OLED/OLED.py",       # BLE GATT display server
+    "CAM":  "CAM/CAM.py",          # MJPEG video stream (future SLR)
+    "MICs": "NoiseCancelling/Reducer-Connector/main.py",
+}
+for name, path in SCRIPTS.items():
+    procs[name] = subprocess.Popen([sys.executable, path],
+                                   stdout=subprocess.DEVNULL,
+                                   stderr=subprocess.DEVNULL)
+\end{lstlisting}
+
+This modular architecture replaced an earlier monolithic script and provides clean
+startup, independent restart of any failed subsystem, and the ability to disable the
+camera subsystem in deployments where it is not needed.
+
+\FloatBarrier
+\section{End-to-End Latency Budget}
+\label{sec:ch5:latency}
+
+Table~\ref{tab:ch5:latency} presents the measured latency contribution of each pipeline
+stage, collected over 100~utterances by native Egyptian Arabic speakers.
+
+\begin{table}[!ht]
+  \centering
+  \resizebox{\textwidth}{!}{
+  \begin{tabular}{@{}lccccc@{}}
+    \toprule
+    Pipeline Stage & Min (ms) & Mean (ms) & Max (ms) & Std Dev & Location \\
+    \midrule
+    I2S Capture            &  18 &  20 &   22 & 1.2  & Pi Zero       \\
+    GCC-PHAT DOA           &   5 &   8 &   12 & 1.5  & Pi Zero       \\
+    Delay-Sum Beamformer   &   4 &   7 &   10 & 1.0  & Pi Zero       \\
+    MMSE-LSA Denoise       &  12 &  22 &   30 & 3.5  & Pi Zero       \\
+    WebSocket Stream       &   3 &   8 &   15 & 2.0  & WiFi          \\
+    Phone-side Whisper ASR & 400 & 650 &  950 & 75.4 & Phone         \\
+    BLE OLED Render        &  10 &  15 &   25 & 3.2  & Pi $\to$ OLED \\
+    \midrule
+    \textbf{Total}         & \textbf{452} & \textbf{730} & \textbf{1064} & & \\
+    \bottomrule
+  \end{tabular}
+  }
+  \caption{Measured end-to-end latency budget across all pipeline stages over
+           100~utterances.}
+  \label{tab:ch5:latency}
+\end{table}
+
+The total mean latency of 730\,ms is well below the 2-second conversational comfort
+threshold. The phone-side Whisper ASR stage dominates at 650\,ms mean, accounting for
+89\% of the total budget. All Pi-side DSP stages combined contribute only 57\,ms ---
+confirming that the decision to offload ASR to the phone was the correct architectural
+choice. The Pi runs its audio processing pipeline with 45\% CPU utilisation and 210\,MB
+RAM usage, leaving comfortable headroom for the BLE and WiFi subsystems.
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=0.85\textwidth]{../assets/ch5/Fig 5.9.png}
+  \caption{End-to-end latency breakdown bar chart showing per-stage contributions.
+           Phone-side Whisper ASR is the dominant contributor at 650\,ms.}
+  \label{fig:ch5:latency-chart}
+\end{figure}
+
+\FloatBarrier
+\section{Design Decisions Summary}
+\label{sec:ch5:decisions}
+
+Table~\ref{tab:ch5:decisions} summarises the key architectural decisions made during
+implementation, the alternatives that were considered, and the reasons for each choice.
+
+\begin{table}[!ht]
+  \centering
+  \resizebox{\textwidth}{!}{
+  \begin{tabular}{@{}llll@{}}
+    \toprule
+    Decision & Chosen & Rejected & Reason \\
+    \midrule
+    Audio capture
+      & Native ALSA \texttt{arecord}
+      & \texttt{sounddevice} / PortAudio
+      & Deterministic I2S read sizes; PortAudio produced intermittent reads \\
+    Audio transport
+      & WebSocket (WiFi)
+      & BLE / Bluetooth Classic
+      & No pairing required; ${\sim}10\times$ lower latency at close range \\
+    ASR location
+      & Phone-side
+      & Pi Zero on-device
+      & Whisper requires $>$2\,GB RAM and GPU; Pi has 512\,MB and no GPU \\
+    Noise reduction
+      & MMSE-LSA (Ephraim--Malah)
+      & Spectral subtraction / \texttt{noisereduce}
+      & Superior speech preservation; no musical noise artifacts \\
+    DOA method
+      & GCC-PHAT
+      & Beamforming without DOA
+      & Enables confidence-based automatic beamformer toggle \\
+    LoRA targets
+      & \texttt{q\_proj} + \texttt{v\_proj}
+      & All linear layers
+      & Covers attention mechanism with minimal parameter overhead \\
+    Training precision
+      & bfloat16
+      & fp16
+      & bfloat16 natively supported on A100; no loss scaler needed \\
+    BLE server library
+      & \texttt{bless}
+      & \texttt{dbus-python}
+      & Higher-level async API; more stable on Pi~OS \\
+    \bottomrule
+  \end{tabular}
+  }
+  \caption{Critical design decisions, rejected alternatives, and justifications.}
+  \label{tab:ch5:decisions}
+\end{table}
+
+\FloatBarrier

@@ -269,6 +269,9 @@ INPUT Chapters/Chapter3.aux
 INPUT ./Chapters/Chapter4.aux
 INPUT ./Chapters/Chapter4.aux
 INPUT Chapters/Chapter4.aux
+INPUT ./Chapters/Chapter5.aux
+INPUT ./Chapters/Chapter5.aux
+INPUT Chapters/Chapter5.aux
 INPUT ./Chapters/Appendices.aux
 INPUT ./Chapters/Appendices.aux
 INPUT Chapters/Appendices.aux
@@ -511,6 +514,71 @@ INPUT ../assets/ch4/Glasses-Design2.jpg
 INPUT ../assets/ch4/Glasses-Design2.jpg
 INPUT ../assets/ch4/Glasses-Design2.jpg
 INPUT ../assets/ch4/Glasses-Design2.jpg
+INPUT ./Chapters/Chapter5.tex
+INPUT ./Chapters/Chapter5.tex
+OUTPUT Chapters/Chapter5.aux
+INPUT ./Chapters/Chapter5.tex
+INPUT ./Chapters/Chapter5.tex
+INPUT Chapters/Chapter5.tex
+INPUT /usr/share/texmf-dist/tex/latex/listings/lstlang1.sty
+INPUT /usr/share/texmf-dist/tex/latex/listings/lstlang1.sty
+INPUT /usr/share/texmf-dist/tex/latex/listings/lstlang1.sty
+INPUT /usr/share/texmf-dist/tex/latex/listings/lstlang1.sty
+INPUT /usr/share/texmf-dist/tex/latex/listings/lstlang1.sty
+INPUT /usr/share/texmf-dist/tex/latex/listings/lstlang1.sty
+INPUT /usr/share/texmf-dist/fonts/tfm/public/cm/cmtt10.tfm
+INPUT /usr/share/texmf-dist/fonts/tfm/public/cm/cmr10.tfm
+INPUT ../assets/ch5/Fig 5.1.jpeg
+INPUT ../assets/ch5/Fig 5.1.jpeg
+INPUT ../assets/ch5/Fig 5.1.jpeg
+INPUT ../assets/ch5/Fig 5.1.jpeg
+INPUT ../assets/ch5/Fig 5.1.jpeg
+INPUT ../assets/ch5/Fig 5.2.jpeg
+INPUT ../assets/ch5/Fig 5.2.jpeg
+INPUT ../assets/ch5/Fig 5.2.jpeg
+INPUT ../assets/ch5/Fig 5.2.jpeg
+INPUT ../assets/ch5/Fig 5.2.jpeg
+INPUT ../assets/ch5/Fig 5.3.png
+INPUT ../assets/ch5/Fig 5.3.png
+INPUT ../assets/ch5/Fig 5.3.png
+INPUT ../assets/ch5/Fig 5.3.png
+INPUT ../assets/ch5/Fig 5.3.png
+INPUT ../assets/ch5/Fig 5.4.jpeg
+INPUT ../assets/ch5/Fig 5.4.jpeg
+INPUT ../assets/ch5/Fig 5.4.jpeg
+INPUT ../assets/ch5/Fig 5.4.jpeg
+INPUT ../assets/ch5/Fig 5.4.jpeg
+INPUT ../assets/ch5/Fig 5.5.jpeg
+INPUT ../assets/ch5/Fig 5.5.jpeg
+INPUT ../assets/ch5/Fig 5.5.jpeg
+INPUT ../assets/ch5/Fig 5.5.jpeg
+INPUT ../assets/ch5/Fig 5.5.jpeg
+INPUT ../assets/ch5/Fig 5.6.jpg
+INPUT ../assets/ch5/Fig 5.6.jpg
+INPUT ../assets/ch5/Fig 5.6.jpg
+INPUT ../assets/ch5/Fig 5.6.jpg
+INPUT ../assets/ch5/Fig 5.6.jpg
+INPUT ../assets/ch5/Fig 5.7.jpeg
+INPUT ../assets/ch5/Fig 5.7.jpeg
+INPUT ../assets/ch5/Fig 5.7.jpeg
+INPUT ../assets/ch5/Fig 5.7.jpeg
+INPUT ../assets/ch5/Fig 5.7.jpeg
+INPUT ../assets/ch5/Fig 5.8.1.jpeg
+INPUT ../assets/ch5/Fig 5.8.1.jpeg
+INPUT ../assets/ch5/Fig 5.8.1.jpeg
+INPUT ../assets/ch5/Fig 5.8.1.jpeg
+INPUT ../assets/ch5/Fig 5.8.1.jpeg
+INPUT ../assets/ch5/Fig 5.8.2.jpeg
+INPUT ../assets/ch5/Fig 5.8.2.jpeg
+INPUT ../assets/ch5/Fig 5.8.2.jpeg
+INPUT ../assets/ch5/Fig 5.8.2.jpeg
+INPUT ../assets/ch5/Fig 5.8.2.jpeg
+INPUT /usr/share/texmf-dist/fonts/tfm/jknappen/ec/tctt1200.tfm
+INPUT ../assets/ch5/Fig 5.9.png
+INPUT ../assets/ch5/Fig 5.9.png
+INPUT ../assets/ch5/Fig 5.9.png
+INPUT ../assets/ch5/Fig 5.9.png
+INPUT ../assets/ch5/Fig 5.9.png
 INPUT ./Deaf-Mute-Assistance-Device.bbl
 INPUT ./Deaf-Mute-Assistance-Device.bbl
 INPUT Deaf-Mute-Assistance-Device.bbl
@@ -534,11 +602,15 @@ INPUT Chapters/Chapter3.aux
 INPUT ./Chapters/Chapter4.aux
 INPUT ./Chapters/Chapter4.aux
 INPUT Chapters/Chapter4.aux
+INPUT ./Chapters/Chapter5.aux
+INPUT ./Chapters/Chapter5.aux
+INPUT Chapters/Chapter5.aux
 INPUT ./Chapters/Appendices.aux
 INPUT ./Chapters/Appendices.aux
 INPUT Chapters/Appendices.aux
 INPUT ./Deaf-Mute-Assistance-Device.out
 INPUT ./Deaf-Mute-Assistance-Device.out
+INPUT /home/sherif/.texlive/texmf-var/fonts/pk/ljfour/jknappen/ec/tctt1200.600pk
 INPUT /home/sherif/.texlive/texmf-var/fonts/pk/ljfour/jknappen/ec/tcrm1200.600pk
 INPUT /usr/share/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx12.pfb
 INPUT /usr/share/texmf-dist/fonts/type1/public/amsfonts/cm/cmex10.pfb
@@ -548,5 +620,7 @@ INPUT /usr/share/texmf-dist/fonts/type1/public/amsfonts/cm/cmr12.pfb
 INPUT /usr/share/texmf-dist/fonts/type1/public/amsfonts/cm/cmr6.pfb
 INPUT /usr/share/texmf-dist/fonts/type1/public/amsfonts/cm/cmr8.pfb
 INPUT /usr/share/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy10.pfb
+INPUT /usr/share/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy8.pfb
 INPUT /usr/share/texmf-dist/fonts/type1/public/amsfonts/cm/cmti12.pfb
+INPUT /usr/share/texmf-dist/fonts/type1/public/amsfonts/cm/cmtt10.pfb
 INPUT /usr/share/texmf-dist/fonts/type1/public/amsfonts/cm/cmtt12.pfb

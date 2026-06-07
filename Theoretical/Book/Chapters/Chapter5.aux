@@ -1,31 +1,116 @@
 \relax 
 \providecommand\hyper@newdestlabel[2]{}
+\@writefile{toc}{\contentsline {chapter}{\numberline {5}Speech-to-Text Implementation}{50}{chapter.5}\protected@file@percent }
+\@writefile{lof}{\addvspace {10\p@ }}
+\@writefile{lot}{\addvspace {10\p@ }}
+\newlabel{ch:ch5}{{5}{50}{Speech-to-Text Implementation}{chapter.5}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {5.1}System Overview}{50}{section.5.1}\protected@file@percent }
+\newlabel{sec:ch5:overview}{{5.1}{50}{System Overview}{section.5.1}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {5.2}Audio Capture --- Dual INMP441 via Native ALSA}{50}{section.5.2}\protected@file@percent }
+\newlabel{sec:ch5:capture}{{5.2}{50}{Audio Capture --- Dual INMP441 via Native ALSA}{section.5.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.2.1}Microphone Selection and Configuration}{50}{subsection.5.2.1}\protected@file@percent }
+\newlabel{sec:ch5:capture:mics}{{5.2.1}{50}{Microphone Selection and Configuration}{subsection.5.2.1}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.2.2}Why We Used Native ALSA Instead of PortAudio}{51}{subsection.5.2.2}\protected@file@percent }
+\newlabel{sec:ch5:capture:alsa}{{5.2.2}{51}{Why We Used Native ALSA Instead of PortAudio}{subsection.5.2.2}{}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {5.1}{\ignorespaces ALSA capture command used by \texttt  {DualMicCapture}.}}{51}{lstlisting.5.1}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {5.1}{\ignorespaces Layered software architecture of the MIC subsystem, from ALSA hardware abstraction through DSP stages up to the WebSocket communication layer.}}{52}{figure.caption.43}\protected@file@percent }
+\newlabel{fig:ch5:mic-arch}{{5.1}{52}{Layered software architecture of the MIC subsystem, from ALSA hardware abstraction through DSP stages up to the WebSocket communication layer}{figure.caption.43}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {5.3}Direction of Arrival Estimation --- GCC-PHAT}{52}{section.5.3}\protected@file@percent }
+\newlabel{sec:ch5:doa}{{5.3}{52}{Direction of Arrival Estimation --- GCC-PHAT}{section.5.3}{}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {5.2}{\ignorespaces GCC-PHAT implementation.}}{52}{lstlisting.5.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {5.4}Delay-and-Sum Beamforming}{53}{section.5.4}\protected@file@percent }
+\newlabel{sec:ch5:beamforming}{{5.4}{53}{Delay-and-Sum Beamforming}{section.5.4}{}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {5.3}{\ignorespaces Fractional-sample delay interpolation in the beamformer.}}{53}{lstlisting.5.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {5.5}MMSE-LSA Speech Enhancement}{54}{section.5.5}\protected@file@percent }
+\newlabel{sec:ch5:mmse}{{5.5}{54}{MMSE-LSA Speech Enhancement}{section.5.5}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {5.2}{\ignorespaces Output SNR vs.\ input SNR comparing the raw microphone signal, after beamforming only, and after the full MMSE-LSA pipeline. The full pipeline provides a consistent 8--9\,dB gain in the 0--15\,dB input SNR range.}}{55}{figure.caption.44}\protected@file@percent }
+\newlabel{fig:ch5:snr-comparison}{{5.2}{55}{Output SNR vs.\ input SNR comparing the raw microphone signal, after beamforming only, and after the full MMSE-LSA pipeline. The full pipeline provides a consistent 8--9\,dB gain in the 0--15\,dB input SNR range}{figure.caption.44}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {5.6}WebSocket Audio Streaming}{55}{section.5.6}\protected@file@percent }
+\newlabel{sec:ch5:websocket}{{5.6}{55}{WebSocket Audio Streaming}{section.5.6}{}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {5.4}{\ignorespaces WebSocket broadcast server core.}}{56}{lstlisting.5.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {5.7}Whisper Fine-Tuning for Egyptian Arabic}{57}{section.5.7}\protected@file@percent }
+\newlabel{sec:ch5:finetuning}{{5.7}{57}{Whisper Fine-Tuning for Egyptian Arabic}{section.5.7}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.7.1}Motivation}{57}{subsection.5.7.1}\protected@file@percent }
+\newlabel{sec:ch5:finetuning:motivation}{{5.7.1}{57}{Motivation}{subsection.5.7.1}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.7.2}Dataset --- MGB-3 Egyptian Arabic}{57}{subsection.5.7.2}\protected@file@percent }
+\newlabel{sec:ch5:finetuning:dataset}{{5.7.2}{57}{Dataset --- MGB-3 Egyptian Arabic}{subsection.5.7.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.7.3}LoRA Configuration}{57}{subsection.5.7.3}\protected@file@percent }
+\newlabel{sec:ch5:finetuning:lora}{{5.7.3}{57}{LoRA Configuration}{subsection.5.7.3}{}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {5.5}{\ignorespaces LoRA adapter configuration.}}{58}{lstlisting.5.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.7.4}Training Infrastructure --- Modal Cloud GPU}{58}{subsection.5.7.4}\protected@file@percent }
+\newlabel{sec:ch5:finetuning:infra}{{5.7.4}{58}{Training Infrastructure --- Modal Cloud GPU}{subsection.5.7.4}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {5.3}{\ignorespaces Training and validation loss curves during Whisper large-v3 fine-tuning on MGB-3 Egyptian Arabic. The best checkpoint was saved at step~864, visible as the inflection point where validation loss begins to rise while training loss continues to decrease.}}{59}{figure.caption.45}\protected@file@percent }
+\newlabel{fig:ch5:training-loss}{{5.3}{59}{Training and validation loss curves during Whisper large-v3 fine-tuning on MGB-3 Egyptian Arabic. The best checkpoint was saved at step~864, visible as the inflection point where validation loss begins to rise while training loss continues to decrease}{figure.caption.45}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.7.5}Technical Challenges During Fine-Tuning}{59}{subsection.5.7.5}\protected@file@percent }
+\newlabel{sec:ch5:finetuning:challenges}{{5.7.5}{59}{Technical Challenges During Fine-Tuning}{subsection.5.7.5}{}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {5.6}{\ignorespaces Runtime patch for PEFT--Whisper forward signature incompatibility.}}{60}{lstlisting.5.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.7.6}Fine-Tuning Results}{60}{subsection.5.7.6}\protected@file@percent }
+\newlabel{sec:ch5:finetuning:results}{{5.7.6}{60}{Fine-Tuning Results}{subsection.5.7.6}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {5.1}{\ignorespaces WER comparison between baseline and fine-tuned Whisper large-v3 across test scenarios.}}{60}{table.caption.46}\protected@file@percent }
+\newlabel{tab:ch5:wer}{{5.1}{60}{WER comparison between baseline and fine-tuned Whisper large-v3 across test scenarios}{table.caption.46}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {5.4}{\ignorespaces WER comparison bar chart: baseline Whisper large-v3 vs.\ fine-tuned model across all six acoustic test scenarios.}}{61}{figure.caption.47}\protected@file@percent }
+\newlabel{fig:ch5:wer-chart}{{5.4}{61}{WER comparison bar chart: baseline Whisper large-v3 vs.\ fine-tuned model across all six acoustic test scenarios}{figure.caption.47}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {5.8}Phone-Side ASR Inference}{61}{section.5.8}\protected@file@percent }
+\newlabel{sec:ch5:inference}{{5.8}{61}{Phone-Side ASR Inference}{section.5.8}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {5.9}OLED Display --- BLE GATT Server}{62}{section.5.9}\protected@file@percent }
+\newlabel{sec:ch5:oled}{{5.9}{62}{OLED Display --- BLE GATT Server}{section.5.9}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {5.5}{\ignorespaces The active SSD1306 OLED display showing Arabic transcription output during a live test.}}{63}{figure.caption.48}\protected@file@percent }
+\newlabel{fig:ch5:oled-display}{{5.5}{63}{The active SSD1306 OLED display showing Arabic transcription output during a live test}{figure.caption.48}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {5.10}Mobile Application}{63}{section.5.10}\protected@file@percent }
+\newlabel{sec:ch5:app}{{5.10}{63}{Mobile Application}{section.5.10}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.10.1}Application Screens}{63}{subsection.5.10.1}\protected@file@percent }
+\newlabel{sec:ch5:app:screens}{{5.10.1}{63}{Application Screens}{subsection.5.10.1}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.10.2}Subtitle Overlay}{63}{subsection.5.10.2}\protected@file@percent }
+\newlabel{sec:ch5:app:overlay}{{5.10.2}{63}{Subtitle Overlay}{subsection.5.10.2}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {5.6}{\ignorespaces Home screen (dark theme) showing BLE scan results with the discovered OLED-PI peripheral.}}{64}{figure.caption.49}\protected@file@percent }
+\newlabel{fig:ch5:app-home}{{5.6}{64}{Home screen (dark theme) showing BLE scan results with the discovered OLED-PI peripheral}{figure.caption.49}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.10.3}Processing Pipeline}{64}{subsection.5.10.3}\protected@file@percent }
+\newlabel{sec:ch5:app:pipeline}{{5.10.3}{64}{Processing Pipeline}{subsection.5.10.3}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {5.7}{\ignorespaces Live transcription screen during active Whisper inference, showing the floating subtitle overlay with Arabic text rendered in Noto Naskh Arabic font.}}{65}{figure.caption.50}\protected@file@percent }
+\newlabel{fig:ch5:app-transcription}{{5.7}{65}{Live transcription screen during active Whisper inference, showing the floating subtitle overlay with Arabic text rendered in Noto Naskh Arabic font}{figure.caption.50}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {5.8}{\ignorespaces In-app user guide, available in both Arabic and English.}}{66}{figure.caption.51}\protected@file@percent }
+\newlabel{fig:ch5:app-guide}{{5.8}{66}{In-app user guide, available in both Arabic and English}{figure.caption.51}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.10.4}Model Management}{66}{subsection.5.10.4}\protected@file@percent }
+\newlabel{sec:ch5:app:models}{{5.10.4}{66}{Model Management}{subsection.5.10.4}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {5.11}Pipeline Orchestration}{66}{section.5.11}\protected@file@percent }
+\newlabel{sec:ch5:orchestration}{{5.11}{66}{Pipeline Orchestration}{section.5.11}{}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {5.7}{\ignorespaces Pipeline orchestrator subprocess management.}}{67}{lstlisting.5.7}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {5.12}End-to-End Latency Budget}{67}{section.5.12}\protected@file@percent }
+\newlabel{sec:ch5:latency}{{5.12}{67}{End-to-End Latency Budget}{section.5.12}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {5.2}{\ignorespaces Measured end-to-end latency budget across all pipeline stages over 100~utterances.}}{67}{table.caption.52}\protected@file@percent }
+\newlabel{tab:ch5:latency}{{5.2}{67}{Measured end-to-end latency budget across all pipeline stages over 100~utterances}{table.caption.52}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {5.9}{\ignorespaces End-to-end latency breakdown bar chart showing per-stage contributions. Phone-side Whisper ASR is the dominant contributor at 650\,ms.}}{68}{figure.caption.53}\protected@file@percent }
+\newlabel{fig:ch5:latency-chart}{{5.9}{68}{End-to-end latency breakdown bar chart showing per-stage contributions. Phone-side Whisper ASR is the dominant contributor at 650\,ms}{figure.caption.53}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {5.13}Design Decisions Summary}{68}{section.5.13}\protected@file@percent }
+\newlabel{sec:ch5:decisions}{{5.13}{68}{Design Decisions Summary}{section.5.13}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {5.3}{\ignorespaces Critical design decisions, rejected alternatives, and justifications.}}{68}{table.caption.54}\protected@file@percent }
+\newlabel{tab:ch5:decisions}{{5.3}{68}{Critical design decisions, rejected alternatives, and justifications}{table.caption.54}{}}
 \@setckpt{Chapters/Chapter5}{
-\setcounter{page}{51}
+\setcounter{page}{69}
 \setcounter{equation}{0}
-\setcounter{enumi}{5}
+\setcounter{enumi}{4}
 \setcounter{enumii}{0}
 \setcounter{enumiii}{0}
 \setcounter{enumiv}{0}
 \setcounter{footnote}{0}
 \setcounter{mpfootnote}{0}
 \setcounter{part}{0}
-\setcounter{chapter}{4}
-\setcounter{section}{9}
-\setcounter{subsection}{2}
+\setcounter{chapter}{5}
+\setcounter{section}{13}
+\setcounter{subsection}{0}
 \setcounter{subsubsection}{0}
 \setcounter{paragraph}{0}
 \setcounter{subparagraph}{0}
 \setcounter{figure}{9}
-\setcounter{table}{2}
+\setcounter{table}{3}
 \setcounter{section@level}{0}
-\setcounter{Item}{22}
+\setcounter{Item}{42}
 \setcounter{Hfootnote}{0}
-\setcounter{bookmark@seq@number}{59}
+\setcounter{bookmark@seq@number}{85}
 \setcounter{parentequation}{0}
 \setcounter{float@type}{8}
-\setcounter{lstnumber}{1}
+\setcounter{lstnumber}{10}
 \setcounter{caption@flags}{2}
 \setcounter{continuedfloat}{0}
-\setcounter{lstlisting}{0}
+\setcounter{lstlisting}{7}
 }
