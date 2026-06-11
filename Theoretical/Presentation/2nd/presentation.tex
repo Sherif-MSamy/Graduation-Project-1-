@@ -1,0 +1,567 @@
+\documentclass{beamer}
+
+% ============================================================
+% THEME
+% ============================================================
+\usetheme{Madrid}
+\usecolortheme{default}
+
+% ============================================================
+% PACKAGES
+% ============================================================
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{fontspec}
+\usepackage{polyglossia}
+\usepackage{tikz}
+\usepackage{bookmark}
+\usepackage{qrcode}
+\usepackage{appendixnumberbeamer}
+
+% ============================================================
+% CUSTOM COLORS -- Benha University palette
+% ============================================================
+\definecolor{bunavy}{HTML}{1A3A5C}
+\definecolor{bublue}{HTML}{2E6B9E}
+\definecolor{bugold}{HTML}{C5A55A}
+
+\setbeamercolor{palette primary}{bg=bunavy, fg=white}
+\setbeamercolor{palette secondary}{bg=bublue, fg=white}
+\setbeamercolor{palette tertiary}{bg=bunavy!80, fg=white}
+\setbeamercolor{palette quaternary}{bg=bublue!80, fg=white}
+\setbeamercolor{titlelike}{parent=palette primary}
+\setbeamercolor{block title}{bg=bublue, fg=white}
+\setbeamercolor{block body}{bg=gray!5, fg=black}
+\setbeamercolor{block title example}{bg=bugold!70!black, fg=white}
+\setbeamercolor{block body example}{bg=bugold!10, fg=black}
+\setbeamercolor{alerted text}{fg=bugold!80!black}
+\setbeamercolor{itemize item}{fg=bublue}
+\setbeamercolor{itemize subitem}{fg=bublue!70}
+\setbeamercolor{enumerate item}{fg=bublue}
+\setbeamercolor{enumerate subitem}{fg=bublue!70}
+
+% ============================================================
+% FONTS
+% ============================================================
+\setsansfont{Noto Sans}
+\setmonofont{Noto Sans Mono}
+\usefonttheme{professionalfonts}
+
+% Language setup
+\setmainlanguage{english}
+\setotherlanguage{arabic}
+\newfontfamily\arabicfont[Script=Arabic]{Noto Naskh Arabic}
+\newfontfamily\arabicfontsf[Script=Arabic]{Noto Sans Arabic}
+\newfontfamily\arabicfonttt[Script=Arabic]{Noto Naskh Arabic}
+
+% ============================================================
+% BEAMER SETTINGS
+% ============================================================
+\setbeamertemplate{navigation symbols}{}
+
+% XeLaTeX hyperlink fix (pzdr font error)
+\hypersetup{pdfencoding=auto, unicode}
+\font\XeTeXLinkDummyFont="FreeSerif" at 1sp\relax
+\makeatletter
+\let\XeTeXLink@font\XeTeXLinkDummyFont
+\makeatother
+
+% Section divider slides
+\AtBeginSection[]{
+    \begin{frame}[plain]
+        \vfill
+        \centering
+        \begin{beamercolorbox}[sep=12pt,center,shadow=true,rounded=true]{title}
+            \usebeamerfont{title}\insertsectionhead\par
+        \end{beamercolorbox}
+        \vfill
+    \end{frame}
+}
+
+% ============================================================
+% METADATA
+% ============================================================
+\title[]{Deaf-Mute Assistance Device}
+\subtitle{Hardware Architecture, STT, SLR, and Future Work}
+\author[]{
+    Sherif M.\,Samy \\
+    Maryam A.\,Menshawi \\
+    Ahmed E.\,El-Sayed \\
+    Salma G.\,Saadon \\
+    Omar M.\,Adel Mostafa
+}
+\institute[]{Benha University \\ Faculty of Engineering}
+\titlegraphic{
+    \includegraphics[height=0.7cm]{logo/logo_FENG.png}\hspace{0.4cm}
+    \includegraphics[height=0.7cm]{logo/logo_CCEP.jpeg}
+}
+\date{\today}
+
+\graphicspath{{../../assets/}}
+
+\begin{document}
+
+% ============================================================
+% TITLE SLIDE
+% ============================================================
+\begin{frame}
+    \titlepage
+\end{frame}
+
+% ============================================================
+% PROBLEM & MOTIVATION
+% ============================================================
+\begin{frame}{Problem \& Motivation}
+    \begin{itemize}
+        \item \alert{Over 5\%} of the world population has disabling hearing loss (WHO)
+        \item Deaf community in Egypt needs \textbf{two-way} communication assistance:
+        \begin{itemize}
+            \item[\textbf{STT}] Convert a partner's spoken Egyptian Arabic into readable text
+            \item[\textbf{SLR}] Convert the user's signing into audible speech
+        \end{itemize}
+        \item Existing ASR systems fail on Egyptian Arabic:
+        \begin{itemize}
+            \item Whisper zero-shot has \alert{high WER} on unseen dialects
+            \item Model \alert{hallucinates} during silence --- a safety risk
+            \item Ambient noise degrades accuracy significantly
+        \end{itemize}
+        \item \textbf{Our approach:} Wearable smart glasses with a dual MEMS mic array,
+              real-time Whisper-based STT, and camera-based SLR pipeline
+    \end{itemize}
+\end{frame}
+
+% ============================================================
+% OUTLINE
+% ============================================================
+\begin{frame}{Outline}
+    \tableofcontents
+\end{frame}
+
+% ============================================================
+% SECTION 1: HARDWARE ARCHITECTURE
+% ============================================================
+\section{Hardware Architecture}
+
+\begin{frame}{System Concept}
+    \begin{columns}
+        \begin{column}{0.5\textwidth}
+            \centering
+            \textbf{Final Design}
+            \vspace{0.2cm}
+            \includegraphics[height=0.4\textheight,keepaspectratio]{ch4/Glasses-Design2.jpg}
+        \end{column}
+        \begin{column}{0.5\textwidth}
+            \centering
+            \textbf{Parts of Design}
+            \vspace{0.2cm}
+            \includegraphics[height=0.45\textheight,keepaspectratio]{ch4/Glasses-Design2-parts.png}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{System Overview}
+    \begin{itemize}
+        \item Three pillars: \textbf{Edge processing}, \textbf{offline operation},
+              \textbf{dialect-specific support}
+        \item Dual MEMS mic array $\to$ Pi Zero 2 WH $\to$ OLED / Mobile App
+        \item Camera (MIPI CSI-2) for SLR + Audio (I2S) for STT
+    \end{itemize}
+    \begin{center}
+        \includegraphics[height=0.55\textheight,keepaspectratio]{ch4/all-connection.jpg}
+    \end{center}
+\end{frame}
+
+\begin{frame}{Core Components (1/2): Processing \& Audio}
+    \begin{columns}[b]
+        \begin{column}{0.5\textwidth}
+            \centering
+            \includegraphics[width=0.55\textwidth,keepaspectratio]{ch4/Pi-Zero-2w.png} \\[0.2cm]
+            \textbf{Raspberry Pi Zero 2 WH} \\[0.3cm]
+            \begin{itemize}
+                \item Quad ARM Cortex-A53 @ 1\,GHz
+                \item Audio DSP + Pipeline orchestrator
+                \item BLE GATT server
+            \end{itemize}
+        \end{column}
+        \begin{column}{0.5\textwidth}
+            \centering
+            \includegraphics[width=0.5\textwidth,keepaspectratio,angle=90]{ch4/mics.jpg} \\[0.2cm]
+            \textbf{Dual INMP441 MEMS} \\[0.3cm]
+            \begin{itemize}
+                \item 65\,mm spatial baseline (I2S)
+                \item Beamforming + GCC-PHAT
+                \item ALSA \texttt{arecord} subprocess
+            \end{itemize}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Core Components (2/2): Display, Camera \& Power}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \centering
+            \textbf{0.96'' SSD1306 OLED} \\
+            \includegraphics[height=0.28\textheight,keepaspectratio]{ch4/0.96inch-OLED.jpg} \\
+            \begin{itemize}
+                \item High-contrast, 128$\times$64
+                \item Arabic subtitle rendering
+                \item 15\,ms render latency
+            \end{itemize}
+        \end{column}
+        \begin{column}{0.5\textwidth}
+            \centering
+            \textbf{Pi Camera Rev 1.3} \\
+            \includegraphics[height=0.28\textheight,keepaspectratio]{ch4/cam.jpg} \\
+            \begin{itemize}
+                \item 5-Megapixel sensor
+                \item MIPI CSI-2 interface
+                \item 15 FPS @ 640$\times$480 (SLR)
+            \end{itemize}
+        \end{column}
+    \end{columns}
+    \vspace{0.3cm}
+    \begin{itemize}
+        \item \textbf{Power:} 18650 Li-Ion (1,200 mAh), $\sim$14 hours continuous operation
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{Custom PCB Design}
+    \begin{columns}
+        \begin{column}{0.4\textwidth}
+            \textbf{KiCad Design (Pi Zero Hat)}
+            \begin{itemize}
+                \item Differential pair matching for I2S
+                \item Integrated TP4056 charging circuit
+                \item Power management (3.3V / 1.8V rails)
+                \item Breakout for OLED, mics, camera
+            \end{itemize}
+        \end{column}
+        \begin{column}{0.6\textwidth}
+            \includegraphics[width=\textwidth]{ch4/hardware-schematic.png}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% ============================================================
+% SECTION 2: SPEECH-TO-TEXT
+% ============================================================
+\section{Speech-to-Text Implementation}
+
+\begin{frame}{STT Pipeline Workflow}
+    \centering
+    \textbf{Operational Mode 1: Speech-to-Text}
+    \vspace{0.2cm}
+    \begin{center}
+        \includegraphics[height=0.7\textheight,keepaspectratio]{ch3/plantuml_flowchart_for_the_whole_project.png}
+    \end{center}
+\end{frame}
+
+\begin{frame}[shrink]{Digital Signal Processing \& Streaming}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \textbf{On-Device DSP (Pi Zero)}
+            \begin{itemize}
+                \item \textbf{GCC-PHAT:} Phase Transform for sharp correlation peaks
+                \item \textbf{Beamforming:} Sub-sample precision via fractional delay
+                \item \textbf{MMSE-LSA:} Ephraim--Malah estimator with decision-directed SNR
+            \end{itemize}
+            \includegraphics[width=0.85\textwidth]{ch5/Fig 5.2.jpeg}
+        \end{column}
+        \begin{column}{0.5\textwidth}
+            \textbf{WebSocket Audio Streaming}
+            \begin{itemize}
+                \item Transport: WiFi WebSocket (port 8765)
+                \item Format: Raw PCM16 (16\,kHz, mono)
+                \item Mean round-trip latency: $\sim$8\,ms
+                \item Lower latency than BLE, no pairing step
+            \end{itemize}
+            \includegraphics[width=0.6\textwidth]{ch5/Fig 5.1.jpeg}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}[shrink]{Whisper Fine-Tuning (LoRA)}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \textbf{Methodology}
+            \begin{itemize}
+                \item Base model: OpenAI Whisper large-v3
+                \item PEFT: LoRA applied to \texttt{q\_proj}, \texttt{v\_proj}
+                \item 15.7M trainable parameters ($\sim$1\% of total)
+                \item Trained on Modal T4 GPU
+                \item Dataset: 1,138 Egyptian Arabic samples
+            \end{itemize}
+        \end{column}
+        \begin{column}{0.5\textwidth}
+            \centering
+            \begin{exampleblock}{Key Result}
+                \centering
+                \textbf{27.4\% Relative WER Improvement} \\
+                \vspace{0.1cm}
+                42.80\% $\to$ \alert{\textbf{31.06\%}} Word Error Rate
+            \end{exampleblock}
+            \vspace{0.2cm}
+            \includegraphics[width=0.8\textwidth]{ch5/Fig 5.3.png}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{STT Latency Budget}
+    \centering
+    {\fontsize{48}{60}\selectfont\color{bublue}\textbf{730\,ms}}
+    \vspace{0.1cm}
+    \hfill {\small Total end-to-end latency}
+
+    \vspace{0.3cm}
+    \begin{columns}
+        \begin{column}{0.55\textwidth}
+            \includegraphics[width=\textwidth]{ch5/Fig 5.9.png}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \begin{block}{Latency Breakdown}
+                \begin{itemize}
+                    \item[\textbf{57\,ms}] \hfill Pi DSP
+                    \item[\textbf{8\,ms}] \hfill WebSocket stream
+                    \item[\textbf{650\,ms}] \hfill Phone ASR (Whisper)
+                    \item[\textbf{15\,ms}] \hfill OLED render
+                \end{itemize}
+            \end{block}
+            \vspace{0.2cm}
+            \centering
+            Well within the $\sim$1\,s threshold for natural conversation
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% ============================================================
+% SECTION 3: SIGN LANGUAGE RECOGNITION
+% ============================================================
+\section{Sign Language Recognition}
+
+\begin{frame}{SLR Pipeline Workflow}
+    \centering
+    \textbf{Operational Mode 2: Sign-to-Speech}
+    \vspace{0.2cm}
+    \begin{center}
+        \includegraphics[height=0.7\textheight,keepaspectratio]{ch6/Fig 6.1.png}
+    \end{center}
+\end{frame}
+
+\begin{frame}[shrink]{Dataset \& MLP Classifier}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \textbf{RGB Arabic Alphabets Dataset}
+            \begin{itemize}
+                \item 7,857 raw images $\to$ 7,292 valid landmarks (92.8\% yield)
+                \item 31 Arabic letter classes
+                \item 200+ participants, varied lighting
+            \end{itemize}
+            \vspace{0.2cm}
+            \textbf{MLP Architecture}
+            \begin{itemize}
+                \item Input: 63D wrist-relative MediaPipe landmarks
+                \item Layers: 256 $\to$ 128 $\to$ 64 $\to$ 31 (softmax)
+                \item Dropout: 0.4 $\to$ 0.3 $\to$ 0.2, BatchNorm
+                \item \textbf{50,591 total parameters}
+                \item Trained on Modal T4 GPU, Adam ($1\times10^{-3}$)
+            \end{itemize}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \centering
+            \includegraphics[height=0.3\textheight,keepaspectratio]{ch6/Fig 6.2.png}
+            \vspace{0.1cm}
+            \begin{exampleblock}{Best Result}
+                \centering
+                \textbf{Test Accuracy: 97.17\%} \\
+                Only 31 / 1,094 misclassified
+            \end{exampleblock}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Recognition, Stability \& Word Prediction}
+    \begin{itemize}
+        \item \textbf{Classification:} 63D wrist-relative $\to$ MLP $\to$ 31 classes
+        \item \textbf{Stability filter:} 12-frame unanimous deque at $\geq$75\% confidence
+              ($\sim$1.2\,s held gesture at 10 FPS)
+        \item \textbf{Word boundary:} 2-second hand absence triggers word formation
+        \item \textbf{Word resolution:} Gemini 1.5 Flash, Arabic prompt + JSON output
+        \item \textbf{Fallback:} Direct letter concatenation if API fails
+    \end{itemize}
+    \begin{center}
+        \includegraphics[height=0.3\textheight,keepaspectratio]{ch6/Fig 6.4.png}
+    \end{center}
+\end{frame}
+
+\begin{frame}{TTS \& SLR Demo -- \textarabic{أهلا}}
+    \begin{columns}[T]
+        \begin{column}{0.4\textwidth}
+            \textbf{Text-to-Speech}
+            \begin{itemize}
+                \item Engine: Google Text-to-Speech (gTTS)
+                \item Arabic voice, \texttt{lang='ar'}
+                \item \texttt{InCallManager} forces phone speaker
+                \item Conversational partner hears the result
+            \end{itemize}
+        \end{column}
+        \begin{column}{0.6\textwidth}
+            \centering
+            \textbf{Real-Time Example: \textarabic{أهلا}}
+            \vspace{0.1cm}
+            \includegraphics[width=0.45\textwidth]{ch6/Fig 6.5.png}
+            \includegraphics[width=0.45\textwidth]{ch6/Fig 6.6.png} \\
+            \includegraphics[width=0.45\textwidth]{ch6/Fig 6.7.png}
+            \includegraphics[width=0.45\textwidth]{ch6/Fig 6.8.png}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{SLR Latency Budget}
+    \centering
+    \resizebox{0.9\textwidth}{!}{
+    \begin{tabular}{@{}lcl@{}}
+        \toprule
+        \textbf{Stage} & \textbf{Mean (ms)} & \textbf{Location} \\
+        \midrule
+        Pi Camera CSI-2 capture              & 66            & Pi Camera \\
+        MJPEG encoding + Flask HTTP          & 5             & Pi (Flask server) \\
+        MediaPipe Hands landmark extraction  & 100           & Phone \\
+        Keras MLP inference                  & $<$1          & Phone \\
+        Stability filter (12-frame accum.)   & $\sim$1,200   & Phone (deliberate) \\
+        Gemini 1.5 Flash API call            & 800--1,500    & Cloud (internet) \\
+        gTTS synthesis + playback            & $\sim$500     & Phone + speaker \\
+        \midrule
+        \textbf{Camera-to-letter (excl.\,stability)} & \textbf{$\sim$201} & \\
+        \textbf{Letter-to-audio (Gemini + gTTS)}     & \textbf{$\sim$1,300--2,000} & \\
+        \bottomrule
+    \end{tabular}
+    }
+\end{frame}
+
+% ============================================================
+% SECTION 4: RESULTS AND FUTURE WORK
+% ============================================================
+\section{Results and Future Work}
+
+\begin{frame}{Key Results Summary}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{block}{STT Pipeline}
+                \centering
+                \textbf{Speech $\to$ Text}
+                \vspace{0.2cm}
+                \begin{itemize}
+                    \item \textbf{WER:} 42.8\% $\to$ \alert{\textbf{31.06\%}}
+                    \item $\uparrow$ 27.4\% relative improvement
+                    \item \textbf{Latency:} \alert{\textbf{730\,ms}} total
+                    \item Whisper large-v3 + LoRA
+                    \item Egyptian Arabic fine-tuned
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.5\textwidth}
+            \begin{block}{SLR Pipeline}
+                \centering
+                \textbf{Sign $\to$ Speech}
+                \vspace{0.2cm}
+                \begin{itemize}
+                    \item \textbf{Accuracy:} \alert{\textbf{97.17\%}} (31 classes)
+                    \item 63D MediaPipe landmarks
+                    \item 12-frame stability filter
+                    \item Gemini 1.5 Flash resolution
+                    \item gTTS Arabic speech output
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+    \vspace{0.2cm}
+    \centering
+    \begin{exampleblock}{}
+        \centering Wearable, $\sim$14-hour battery, real-time,\\ dialect-specific assistive device
+    \end{exampleblock}
+\end{frame}
+
+\begin{frame}{Challenges Overcome}
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \textbf{STT Pipeline}
+            \begin{itemize}
+                \item PEFT forward signature mismatch (patched \texttt{BaseTuner})
+                \item Gradient flow under frozen LoRA layers
+                \item FP16 $\to$ bf16 migration for A100
+                \item ALSA subprocess replaces PortAudio
+                \item Silero VAD prevents Whisper hallucinations
+            \end{itemize}
+        \end{column}
+        \begin{column}{0.5\textwidth}
+            \textbf{SLR Pipeline}
+            \begin{itemize}
+                \item MediaPipe Solutions $\to$ Tasks API migration
+                \item Transitional frame noise: 12-frame unanimous deque
+                \item BLE audio routing conflict (InCallManager)
+                \item Gemini JSON parsing robustness
+            \end{itemize}
+            \vspace{0.2cm}
+            \textbf{Hardware}
+            \begin{itemize}
+                \item BLE advertisement watchdog thread
+                \item I2S stability on Pi Zero
+            \end{itemize}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Future Roadmap}
+    \centering
+    \resizebox{0.95\textwidth}{!}{
+    \begin{tabular}{@{}llll@{}}
+        \toprule
+        \textbf{Direction} & \textbf{Impact} & \textbf{Effort} & \textbf{Timeline} \\
+        \midrule
+        Offline Word Prediction (llama.cpp)  & High      & Low       & 1--3 months \\
+        Offline TTS (Coqui / Piper Arabic)   & High      & Low       & 1--3 months \\
+        On-Device Whisper (Jetson Orin Nano) & High      & Medium    & 6--12 months \\
+        Formal User Study (Deaf Community)   & Very High & Medium    & 3--6 months \\
+        Dynamic ArSL (LSTM / Transformer)    & Very High & Very High & 18--36 months \\
+        Waveguide HUD for AR Subtitles        & Medium    & Very High & 24--36 months \\
+        \bottomrule
+    \end{tabular}
+    }
+\end{frame}
+
+% ============================================================
+% APPENDIX: THANK YOU
+% ============================================================
+\appendix
+
+\begin{frame}{Thank You}
+    \centering
+    \vfill
+    {\Huge\textarabic{شكراً جزيلاً}}
+    \vfill
+    \begin{columns}
+        \begin{column}{0.45\textwidth}
+            \centering
+            \textbf{Questions?}
+            \vspace{0.5cm}
+
+            \small
+            \href{https://github.com/Sherif-MSamy/Deaf-Mute-Assistance-Device}{%
+                \texttt{github.com/Sherif-MSamy/\\Deaf-Mute-Assistance-Device}
+            }
+            \vspace{0.3cm}
+
+            Benha University \\
+            Faculty of Engineering \\
+            Graduation Project 2025--2026
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \centering
+            \qrcode[height=3cm]{https://github.com/Sherif-MSamy/Deaf-Mute-Assistance-Device}
+        \end{column}
+    \end{columns}
+    \vfill
+\end{frame}
+
+\end{document}
