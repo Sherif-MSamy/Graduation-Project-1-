@@ -2,7 +2,7 @@
 venv/
 .venv/
 env/
-.env
+.env*
 node_modules/
 .expo/
 .gradle/
@@ -21,6 +21,7 @@ out/
 *.zip
 *.tar.gz
 *.jsbundle
+.cxx/
 
 # Model files (Large Binaries)
 *.bin
@@ -41,12 +42,14 @@ un-used/
 *.log
 *.swp
 .DS_Store
+Thumbs.db
 
 # Hardware (KiCad)
 *.kicad_prl
 *.kicad_pcb-bak
-*.sch-bak
+*.kicad_sch-bak
 fp-info-cache
+_autosave-*
 
 # LaTeX artifacts
 *.aux
@@ -59,7 +62,12 @@ fp-info-cache
 *.out
 *.synctex.gz
 *.toc
+*.xdv
+*.dvi
+*.tfm
 
 # IDEs
 .vscode/
 .idea/
+*.iml
+local.properties

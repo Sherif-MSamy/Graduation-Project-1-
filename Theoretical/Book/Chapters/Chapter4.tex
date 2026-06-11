@@ -37,7 +37,7 @@ The power subsystem uses an 18650 Li-Ion battery (1200 mAh, 3.7 V) with a dedica
 
 Audio acquisition uses a dual INMP441 MEMS microphone array connected via the I2S (Inter-IC Sound) interface. These digital, omnidirectional microphones output 24-bit audio in 32-bit I2S frames, eliminating the need for analog-to-digital conversion. The left microphone is configured with its L/R pin tied to ground (channel 0, WS=LOW), while the right microphone has L/R tied to 3.3 V (channel 1, WS=HIGH), enabling true stereo capture on a single I2S bus.
 
-During initial development, a commercial Bluetooth lapel microphone (Figure \ref{fig:ch4:blemics}) was evaluated but discarded due to unacceptable wireless latency (~150 ms) and, critically, the inability to implement dual-channel spatial processing essential for beamforming.
+During initial development, a commercial Bluetooth lapel microphone was evaluated but discarded due to unacceptable wireless latency (~150 ms) and, critically, the inability to implement dual-channel spatial processing essential for beamforming.
 
 The final wired I2S configuration, shown in Figure \ref{fig:ch4:updatedmics}, spaces the two microphones 65 mm apart on the glasses frame. This spacing provides sufficient baseline for GCC-PHAT-based direction-of-arrival estimation with a maximum theoretical delay of approximately 190~\textmu s (3 samples at 16 kHz).
 
@@ -177,16 +177,13 @@ The mechanical integration underwent two major iterations. The initial prototype
   \label{fig:ch4:glasses-design2}
 \end{figure}
 
-\FloatBarrier
-\subsection{Funded-Phase Hardware Upgrade Path}
-\label{sec:ch4:hardware:funded}
+To further illustrate the mechanical integration of the system, an exploded view of the final frame design is provided in Figure \ref{fig:ch4:glasses-design2-parts}. This view details the internal layout, showing how the individual components---including the microcontroller, sensors, display module, and power management circuitry---are securely housed within the custom 3D-printed chassis.
 
-A funded-phase upgrade has been specified to address the current prototype's thermal and ergonomic limitations:
+As shown in the exploded diagram, the design prioritizes both ergonomic weight distribution and thermal management. The bulkier components, such as the battery and the Raspberry Pi Zero 2 WH, are strategically positioned along the temple arms to balance the weight across the user's ears and prevent the glasses from slipping forward. The power regulation circuitry is physically separated from the main processing unit to prevent localized thermal buildup during continuous AI inference. Furthermore, the diagram highlights the precision cutouts at the front of the frame for the outward-facing camera module and the inward-facing OLED display. It also reveals the specific mounting points for the dual INMP441 microphones, which are rigidly fixed to ensure the acoustic baseline remains strictly constant for accurate beamforming. Dedicated internal routing channels are utilized to cleanly guide the sensitive I2S audio signals and high-speed MIPI CSI camera lines, physically segregating them from power rails to minimize electromagnetic interference (EMI).
 
-\begin{itemize}
-  \item \textbf{Controller:} Waveshare Jetson Orin Nano Super (23,000 EGP) --- 40 TOPS AI accelerator for on-device Whisper ASR
-  \item \textbf{Display:} Waveshare 2.4-inch TFT LCD (1,100 EGP) --- higher resolution and color support
-  \item \textbf{Microphones:} Hollyland Lark M2 Wireless Lapel Mic (5,000 EGP) --- professional-grade wireless audio
-  \item \textbf{Camera:} Waveshare IMX219-160 (2,000 EGP) --- higher resolution for sign language recognition
-\end{itemize}
-The total funded budget is approximately 35,100 EGP ($\sim$700 USD).
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=0.75\textwidth]{../assets/ch4/Glasses-Design2-parts.png}
+  \caption{Exploded view of the final frame design, detailing the internal placement of the electronic components and structural mounting points.}
+  \label{fig:ch4:glasses-design2-parts}
+\end{figure}

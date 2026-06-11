@@ -1,17 +1,27 @@
+%! TEX program = xelatex
 \documentclass[12pt, a4paper]{report}
-\usepackage[utf8]{inputenc}
-\usepackage[english]{babel}
 \usepackage{graphicx}
 \usepackage{wrapfig}
-\usepackage[hidelinks]{hyperref}
+\makeatletter
+\font\XeTeXLink@font="FreeSerif" at 1sp\relax
+\makeatother
+\usepackage[hidelinks, unicode]{hyperref}
 \usepackage{geometry}
 \usepackage{fancyhdr}
 \usepackage{setspace}
 \usepackage{amsmath}
 \usepackage{float}
-\usepackage[babel,expansion=false]{microtype}
+\usepackage[expansion=false]{microtype}
 \usepackage{titlesec}
 \usepackage{etoolbox}
+\usepackage{fontspec}
+\setmainfont{FreeSerif}
+\setmonofont{Noto Sans Mono}
+\usepackage{polyglossia}
+\setmainlanguage{english}
+\setotherlanguage{arabic}
+\newfontfamily\arabicfont[Script=Arabic]{Noto Naskh Arabic}   % Arabic font
+\newfontfamily\arabicfonttt[Script=Arabic]{Noto Naskh Arabic} % Arabic mono font
 
 \raggedbottom
 
@@ -124,8 +134,8 @@
 
 \include{Chapters/Chapter4}
 \include{Chapters/Chapter5}
-% \include{Chapters/Chapter6}
-% \include{Chapters/Chapter7}
+\include{Chapters/Chapter6}
+\include{Chapters/Chapter7}
 
 \bibliographystyle{ieeetr}
 \nocite{*}

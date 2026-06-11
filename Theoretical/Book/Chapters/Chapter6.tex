@@ -1,0 +1,938 @@
+%! TEX root = ../Deaf-Mute-Assistance-Device.tex
+%! TEX program = xelatex
+\chapter{Sign Language Recognition Pipeline}
+\label{ch:ch6}
+
+\FloatBarrier
+\section{System Overview}
+\label{sec:ch6:overview}
+
+The Sign Language Recognition (SLR) pipeline is the second communication channel of the
+Deaf-Mute Assistance Device. Where the Speech-to-Text pipeline (Chapter~\ref{ch:ch5})
+serves the conversational partner --- converting their spoken Egyptian Arabic into text the
+deaf-mute user can read --- the SLR pipeline serves the deaf-mute user themselves, giving
+them a way to communicate back. The user signs Arabic letters in front of the glasses
+camera; the system recognizes each letter, accumulates them into a word, passes the letter
+sequence to a language model to resolve the intended Arabic word, and speaks it aloud
+through the mobile application so the conversational partner can hear it without needing to
+read anything.
+
+The full pipeline, in order, is:
+
+\begin{enumerate}
+  \item The Raspberry Pi Camera Module captures a continuous video stream via MIPI CSI-2.
+  \item Frames are served as an MJPEG stream over HTTP by a Flask server running on the Pi.
+  \item Each frame is processed by MediaPipe Hands, which extracts 21~3D hand landmarks per
+        frame.
+  \item The 21~landmarks are normalized relative to the wrist and flattened into a
+        63-dimensional feature vector.
+  \item A trained Keras MLP classifier maps the feature vector to one of 31~Arabic sign
+        classes.
+  \item A stability filter accumulates predictions across frames and registers a letter only
+        when the same prediction holds for 12~consecutive frames at $\geq$75\% confidence.
+  \item A 2-second hand-absence timer detects word boundaries and triggers word formation.
+  \item The accumulated letter sequence is sent to the Gemini 1.5 Flash API, which resolves
+        it into the most likely Arabic word with confidence levels and an English translation.
+  \item The predicted word is displayed in the mobile application and spoken aloud via gTTS
+        text-to-speech.
+\end{enumerate}
+
+This chapter describes each stage in detail, from the dataset construction and model
+training through to the real-time inference loop and output delivery.
+
+\FloatBarrier
+\section{Camera Capture and Video Streaming}
+\label{sec:ch6:capture}
+
+\subsection{Hardware Setup}
+\label{sec:ch6:capture:hw}
+
+Video capture uses the Raspberry Pi Camera Module Rev~1.3, a 5\,MP sensor connected to the
+Pi Zero~2~WH via the MIPI CSI-2 ribbon cable interface. For the SLR pipeline the camera
+operates at 640~$\times$~480 resolution and 15~frames per second. This operating point was
+chosen deliberately: it provides sufficient spatial detail for hand gesture recognition at
+close range (30--60\,cm) while keeping the per-frame processing budget within the Pi Zero's
+limits. Higher resolutions would increase the MJPEG payload size and the bandwidth demand on
+the local WiFi network without improving landmark detection accuracy meaningfully, since
+MediaPipe's hand detector operates on a normalized, resolution-independent representation
+internally.
+
+The camera is mounted on the glasses frame facing outward and slightly downward, positioned
+so that the user's dominant signing hand falls naturally in the frame at conversational
+distance. The mounting angle was determined empirically during prototype testing to maximize
+the fraction of frames in which MediaPipe achieves a confident hand detection.
+
+\subsection{Flask MJPEG Stream Server}
+\label{sec:ch6:capture:flask}
+
+Video frames are not processed on the Pi itself. The Pi Zero~2~WH is already running the
+audio DSP pipeline concurrently --- GCC-PHAT, beamforming, and MMSE-LSA together consume
+approximately 45\% of the Pi's CPU. Running MediaPipe on top of that would saturate the
+processor and introduce latency spikes into both the audio and video pipelines
+simultaneously.
+
+Instead, we stream the raw video to the phone and perform all landmark extraction there. The
+Pi runs a lightweight Flask server (\texttt{CAM/CAM.py}) that wraps \texttt{rpicam-vid} as a
+subprocess and exposes the output as an MJPEG HTTP stream on port~5000:
+
+\begin{lstlisting}[language=Python, caption={MJPEG stream capture via \texttt{rpicam-vid}.}]
+proc = subprocess.Popen([
+    'rpicam-vid',
+    '--width',     '640',
+    '--height',    '480',
+    '--framerate', '15',
+    '--codec',     'mjpeg',
+    '--output',    '-',
+    '--timeout',   '0'
+], stdout=subprocess.PIPE)
+\end{lstlisting}
+
+The Flask server exposes a single \texttt{/video\_feed} endpoint returning a
+\texttt{multipart/x-mixed-replace} MJPEG response. Each frame averages approximately 25\,KB at
+this resolution and quality setting, resulting in a stream bandwidth of roughly 375\,KB/s over
+the local WiFi network --- well within the range of a standard 2.4\,GHz connection even when
+the WebSocket audio stream is running simultaneously.
+
+The CAM subsystem is launched as an independent subprocess by the pipeline orchestrator
+(\texttt{pipeline.py}), running completely in parallel with the MIC and OLED subsystems.
+Disabling it at startup has no effect on the STT pipeline, and vice versa. This modularity was
+one of the key reasons for adopting the three-subprocess orchestrator architecture described
+in Chapter~\ref{ch:ch5}.
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=0.85\textwidth]{../assets/ch6/Fig 6.1.png}
+  \caption{Layered architecture of the SLR subsystem, from Pi Camera hardware through Flask
+           MJPEG stream, phone-side MediaPipe landmark extraction, MLP classifier, Gemini word
+           prediction, and gTTS audio output.}
+  \label{fig:ch6:arch}
+\end{figure}
+
+\FloatBarrier
+\section{Dataset --- RGB Arabic Alphabets Sign Language}
+\label{sec:ch6:dataset}
+
+\subsection{Dataset Description}
+\label{sec:ch6:dataset:desc}
+
+The sign classifier was trained on the RGB Arabic Alphabets Sign Language Dataset published on
+Kaggle by Muhammad Al-Brham
+(\texttt{muhammadalbrham/rgb-arabic-alphabets-sign-language-dataset}). The dataset contains
+7{,}857 raw RGB images of hand gestures representing 31~Arabic sign language letter classes. To
+the best of our knowledge this is the first publicly available RGB dataset for Arabic Sign
+Language alphabet recognition, and it was built with diversity in mind --- the images were
+collected from more than 200~participants under varied settings including different lighting
+conditions, backgrounds, image orientations, and resolutions. This diversity makes the dataset
+representative of the range of signing styles and environments the system would encounter in
+real-world deployment.
+
+The 31~classes cover the full Arabic alphabet including letters that have distinct sign
+representations as either isolated or ligated forms:
+
+\begin{quote}
+Ain $\cdot$ Al $\cdot$ Alef $\cdot$ Beh $\cdot$ Dad $\cdot$ Dal $\cdot$ Feh $\cdot$ Ghain
+$\cdot$ Hah $\cdot$ Heh $\cdot$ Jeem $\cdot$ Kaf $\cdot$ Khah $\cdot$ Laa $\cdot$ Lam $\cdot$
+Meem $\cdot$ Noon $\cdot$ Qaf $\cdot$ Reh $\cdot$ Sad $\cdot$ Seen $\cdot$ Sheen $\cdot$ Tah
+$\cdot$ Teh $\cdot$ Teh\_Marbuta $\cdot$ Thal $\cdot$ Theh $\cdot$ Waw $\cdot$ Yeh $\cdot$ Zah
+$\cdot$ Zain
+\end{quote}
+
+The dataset is well-balanced, with approximately 253~raw images per class on average.
+
+\subsection{Landmark Extraction as Preprocessing}
+\label{sec:ch6:dataset:landmarks}
+
+We did not train the classifier on raw pixel data. Instead, we ran MediaPipe Hands on every
+image in the dataset during a preprocessing step and extracted the 21~3D hand landmarks,
+converting each image into a 63-dimensional numerical vector. These vectors --- not the images
+--- became the training data for the MLP.
+
+This decision was the single most important design choice in the SLR pipeline for three
+reasons:
+
+\textbf{Background and lighting invariance.} The 63-dimensional landmark vector encodes only
+the geometry of the hand pose --- the spatial relationships between 21~keypoints. It contains
+no information about the image background, the color of the hand, the lighting conditions, or
+the camera resolution. A classifier trained on these vectors therefore generalizes to any
+background and lighting condition that MediaPipe can successfully detect a hand in, regardless
+of whether those conditions appeared in the training set.
+
+\textbf{Feature space alignment between training and inference.} During real-time inference, we
+extract landmarks from live camera frames using the same MediaPipe model. Because training and
+inference use identical feature extraction, there is no domain gap --- the 63~numbers the
+classifier sees during inference are produced by exactly the same process as the 63~numbers it
+was trained on.
+
+\textbf{Model size and inference speed.} A 63-input MLP is tiny. The trained model occupies
+approximately 200\,KB on disk and produces a prediction in under 1\,ms on any modern smartphone
+CPU, compared to the tens or hundreds of milliseconds a CNN operating on raw video frames would
+require.
+
+The landmark extraction preprocessing was performed in Google Colab:
+
+\begin{lstlisting}[language=Python, caption={MediaPipe landmark extraction during dataset preprocessing.}]
+mp_hands = mp.solutions.hands
+hands    = mp_hands.Hands(static_image_mode=True,
+                           max_num_hands=1,
+                           min_detection_confidence=0.3)
+
+for cls in CLASSES:
+    for img_path in (DATA_ROOT / cls).glob('*.*'):
+        img    = cv2.imread(str(img_path))
+        result = hands.process(cv2.cvtColor(img, cv2.COLOR_BGR2RGB))
+        if result.multi_hand_landmarks:
+            lm    = result.multi_hand_landmarks[0].landmark
+            wrist = lm[0]
+            vec   = []
+            for pt in lm:
+                vec.extend([pt.x - wrist.x,
+                            pt.y - wrist.y,
+                            pt.z - wrist.z])
+            X.append(vec)
+            y.append(label_map[cls])
+\end{lstlisting}
+
+The wrist landmark (index~0, the base of the palm) is used as the coordinate origin --- all
+other landmark coordinates are expressed relative to the wrist position. This makes the feature
+vector invariant to where in the frame the hand appears, so the classifier generalizes to
+different arm positions and camera distances without any data augmentation.
+
+Out of 7{,}857 raw images, MediaPipe successfully detected a hand in 7{,}292, giving a detection
+success rate of 92.8\%. The 565~skipped images were cases where MediaPipe could not find a hand
+confidently at the \texttt{min\_detection\_confidence=0.3} threshold --- typically images with
+severe motion blur, extreme partial occlusion, or very dark lighting. These were silently
+discarded from the training set, leaving 7{,}292 clean landmark vectors. The extracted landmarks
+were saved as a compressed NumPy \texttt{.npz} file and uploaded to Google Drive for use in the
+Modal training step.
+
+\FloatBarrier
+\section{MLP Classifier --- Architecture and Training}
+\label{sec:ch6:mlp}
+
+\subsection{Model Architecture}
+\label{sec:ch6:mlp:arch}
+
+The sign classifier is a four-layer dense MLP implemented in TensorFlow/Keras:
+
+\begin{lstlisting}[escapeinside={(*@}{@*)}, caption={MLP classifier architecture.}]
+Input(shape=(63,))
+  (*@$\to$@*) BatchNormalization(momentum=0.99, epsilon=0.001)
+  (*@$\to$@*) Dense(256, activation='relu')
+  (*@$\to$@*) Dropout(0.4)
+  (*@$\to$@*) Dense(128, activation='relu')
+  (*@$\to$@*) Dropout(0.3)
+  (*@$\to$@*) Dense(64,  activation='relu')
+  (*@$\to$@*) Dropout(0.2)
+  (*@$\to$@*) Dense(31,  activation='softmax')
+\end{lstlisting}
+
+The total parameter count is 50{,}591 --- a deliberately compact model that trades raw capacity
+for fast inference and resistance to overfitting on a dataset of $\sim$235~samples per class.
+
+Each design choice in the architecture has a specific justification. The
+\texttt{BatchNormalization} layer at the input standardizes the landmark coordinate
+distributions before they reach the first Dense layer, preventing any single spatial dimension
+from dominating the early activations regardless of hand size or distance from the camera. The
+momentum of 0.99 and epsilon of 0.001 are slightly more conservative than Keras defaults, giving
+the running statistics more stability across the small batch sizes used during training.
+
+The three Dense layers use a decreasing width pattern (256~$\to$~128~$\to$~64) that progressively
+compresses the landmark representation into a lower-dimensional space before the final
+classification layer. This compression mirrors the intuition that Arabic sign geometry can be
+described by a smaller set of abstract features than the raw 63~coordinates --- the first layer
+learns joint angle proxies, the second learns higher-level finger configuration patterns, and
+the third distils these into 64~class-discriminative features.
+
+The Dropout rates decrease in the same direction (0.4~$\to$~0.3~$\to$~0.2). The strongest
+regularization is applied to the widest layer, where the risk of co-adapting redundant neurons
+is highest. The lightest regularization is applied to the narrowest layer immediately before
+the softmax output, preserving the class-discriminative information that has been distilled
+through the network.
+
+The output layer uses softmax over 31~classes, providing a full probability distribution for
+every input. This is important for the stability filter (Section~\ref{sec:ch6:stability}), which
+uses the maximum softmax probability as a per-frame confidence score.
+
+\subsection{Training Data Split}
+\label{sec:ch6:mlp:split}
+
+The 7{,}292 landmark vectors were divided into three stratified splits using
+\texttt{train\_test\_split} with \texttt{random\_state=42}. Table~\ref{tab:ch6:split} reports
+the resulting split.
+
+\begin{table}[!ht]
+  \centering
+  \resizebox{\textwidth}{!}{
+  \begin{tabular}{@{}lcc@{}}
+    \toprule
+    Split & Samples & Percentage (\%) \\
+    \midrule
+    Training   & 5{,}268 & 72.2 \\
+    Validation &   930   & 12.7 \\
+    Test       & 1{,}094 & 15.0 \\
+    \bottomrule
+  \end{tabular}
+  }
+  \caption{Stratified train/validation/test split of the 7{,}292 landmark vectors.}
+  \label{tab:ch6:split}
+\end{table}
+
+Stratified splitting ensured that all 31~classes were proportionally represented in every split.
+With approximately 235~samples per class in the full dataset, the test set contains roughly
+35~samples per class --- sufficient for reliable per-class performance estimation.
+
+\subsection{Training Infrastructure}
+\label{sec:ch6:mlp:infra}
+
+Training was performed on Modal using an NVIDIA T4 GPU, using the same cloud infrastructure we
+used for Whisper fine-tuning in Chapter~\ref{ch:ch5}. The Modal function downloaded the
+\texttt{landmarks.npz} file from Google Drive via \texttt{gdown}, constructed the model and
+splits, and saved the trained model to a Modal Volume as \texttt{arabic\_asl\_model.keras}
+alongside \texttt{class\_map.json} and \texttt{history.json}.
+
+The training configuration was:
+
+\begin{itemize}
+  \item \textbf{Optimizer:} Adam, initial learning rate $1 \times 10^{-3}$.
+  \item \textbf{Loss:} Sparse categorical cross-entropy.
+  \item \textbf{Batch size:} 32.
+  \item \textbf{Maximum epochs:} 150.
+  \item \textbf{EarlyStopping:} monitor \texttt{val\_accuracy}, patience 15,
+        \texttt{restore\_best\_weights=True}.
+  \item \textbf{ReduceLROnPlateau:} monitor \texttt{val\_loss}, factor 0.5, patience 7, minimum
+        LR $1 \times 10^{-6}$.
+\end{itemize}
+
+\subsection{Training Dynamics}
+\label{sec:ch6:mlp:dynamics}
+
+Training ran for 82~epochs before EarlyStopping fired, well short of the 150-epoch maximum. The
+training dynamics followed three clearly distinct phases driven by \texttt{ReduceLROnPlateau}:
+
+\textbf{Phase 1 (Epochs 1--54, LR $= 1 \times 10^{-3}$).} The model learned rapidly in the first
+ten epochs, reaching 90\% validation accuracy by epoch~7 and 95\% by epoch~20. This fast initial
+convergence is characteristic of landmark-based classifiers --- the feature space is clean and
+well-structured, so the network does not need to learn invariances from scratch. Training loss
+dropped from 2.996 at epoch~1 to approximately 0.27 by epoch~54, while validation loss fell from
+2.923 to around 0.16 over the same period.
+
+\textbf{Phase 2 (Epochs 55--67, LR $= 5 \times 10^{-4}$).} \texttt{ReduceLROnPlateau} halved the
+learning rate after detecting 7~epochs of stagnant validation loss. The reduced learning rate
+allowed the optimizer to navigate a finer region of the loss landscape, producing a step
+improvement in both accuracy and loss. Validation accuracy climbed from 0.9677 at epoch~36 to
+its best value of \textbf{0.9785 at epoch~67}.
+
+\textbf{Phase 3 (Epochs 68--82, LR $= 2.5 \times 10^{-4}$).} The learning rate was halved again
+at epoch~68. Validation accuracy plateaued in the 0.975--0.978 range with no further improvement
+over 15~consecutive epochs, triggering EarlyStopping. The best weights from epoch~67 were
+restored automatically by the callback.
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=0.85\textwidth]{../assets/ch6/Fig 6.2.png}
+  \caption{Training and validation accuracy curves over 82~epochs. Three training phases are
+           visible, separated by the two ReduceLROnPlateau events at epochs 55 and 68. The best
+           checkpoint was saved at epoch~67 with validation accuracy 0.9785.}
+  \label{fig:ch6:acc-curves}
+\end{figure}
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=0.85\textwidth]{../assets/ch6/Fig 6.3.png}
+  \caption{Training and validation loss curves over 82~epochs. Validation loss reaches its
+           minimum of 0.1368 at epoch~67, coinciding with the best validation accuracy
+           checkpoint.}
+  \label{fig:ch6:loss-curves}
+\end{figure}
+
+The learning rate schedule is an important part of the training story. At the initial learning
+rate of $1 \times 10^{-3}$, the optimizer made fast but coarse progress. When validation loss
+stopped improving at epoch~54, the automatic reduction to $5 \times 10^{-4}$ gave the model a
+second wind --- it was still capable of improvement, but needed finer gradient steps to find it.
+The same pattern repeated at epoch~68 with LR $2.5 \times 10^{-4}$, after which the model had
+genuinely converged. This behavior confirms that \texttt{ReduceLROnPlateau} was the right
+callback choice for this dataset size: a fixed learning rate schedule would either have stopped
+improving too early (if set conservatively) or overshot the optimum (if set aggressively).
+
+\subsection{Test Set Results}
+\label{sec:ch6:mlp:results}
+
+The best checkpoint (epoch~67, \texttt{restore\_best\_weights=True}) was evaluated on the
+held-out 1{,}094-sample test set, achieving a \textbf{test accuracy of 97.17\%} --- meaning only
+31 of the 1{,}094 test samples were misclassified.
+
+The per-class results were highly consistent, with the vast majority of letters achieving
+F1-scores above 0.97. The small number of errors were concentrated on visually similar letter
+pairs --- signs that differ only in subtle finger curvature or thumb position that the 3D
+landmark representation can struggle to distinguish reliably. This is an inherent limitation of
+the landmark-based approach: while it handles background and lighting variation excellently, it
+depends entirely on the quality of MediaPipe's depth estimation for the Z coordinate, which is
+less accurate than the X and Y coordinates estimated from 2D projections.
+
+The confusion matrix showed no systematic misclassification patterns --- errors were distributed
+across several pairs rather than concentrated in one problematic region of the class space,
+suggesting the model has learned genuinely discriminative features for all 31~letters rather
+than relying on spurious correlations in the training data.
+
+\FloatBarrier
+\section{Real-Time Landmark Extraction --- MediaPipe Hands}
+\label{sec:ch6:realtime}
+
+During inference, MediaPipe Hands runs on the phone, processing frames received from the Pi's
+MJPEG HTTP stream. The phone fetches frames from \texttt{http://\$\{PI\_IP\}:5000/video\_feed}
+continuously and processes each one through the following steps:
+
+\begin{enumerate}
+  \item Decode the MJPEG frame from the multipart HTTP response.
+  \item Convert the decoded image from BGR to RGB color space (MediaPipe expects RGB input).
+  \item Pass the RGB frame to \texttt{mp.solutions.hands.Hands} configured with:
+    \begin{itemize}
+      \item \texttt{static\_image\_mode=False} (video tracking mode).
+      \item \texttt{max\_num\_hands=1}.
+      \item \texttt{min\_detection\_confidence=0.6}.
+      \item \texttt{min\_tracking\_confidence=0.5}.
+    \end{itemize}
+  \item If a hand is detected, extract all 21~landmarks and apply wrist-relative normalization,
+        producing the same 63-dimensional vector as the training preprocessing pipeline.
+\end{enumerate}
+
+The \texttt{static\_image\_mode=False} setting is critical for real-time performance. In video
+tracking mode, MediaPipe uses the bounding box from the previous frame's detection to initialize
+a lightweight tracker in the current frame, running the full hand detection model only when the
+tracker loses confidence. This makes processing each frame significantly faster than running
+full detection from scratch --- on a modern mid-range smartphone this produces approximately
+10~processed frames per second on the incoming 15\,FPS stream, meaning every other frame is
+processed with minimal latency.
+
+The normalization step applied to the extracted landmarks is identical to the preprocessing
+applied during training:
+
+\begin{lstlisting}[language=Python, caption={Wrist-relative landmark normalization at inference.}]
+def normalize_landmarks(landmarks):
+    wrist = landmarks[0]
+    vec   = []
+    for lm in landmarks:
+        vec.extend([lm.x - wrist.x,
+                    lm.y - wrist.y,
+                    lm.z - wrist.z])
+    return np.array(vec, dtype=np.float32)
+\end{lstlisting}
+
+This alignment between the training and inference normalization is what makes the 97.17\% test
+accuracy transferable to real-world performance --- the model was never shown anything during
+training that it would not also see at inference time.
+
+If no hand is detected in a frame, the frame is discarded, the stability deque is left unchanged,
+and the no-hand timer is updated. The MediaPipe processing latency is approximately 100\,ms per
+frame on the phone, contributing the largest single stage delay in the camera-to-letter portion
+of the pipeline.
+
+\FloatBarrier
+\section{Letter Recognition and Stability Filter}
+\label{sec:ch6:stability}
+
+\subsection{Raw Classification}
+\label{sec:ch6:stability:raw}
+
+For each frame where a hand is detected and landmarks are extracted, the 63-dimensional
+normalized vector is passed to the Keras MLP:
+
+\begin{lstlisting}[language=Python, caption={Per-frame letter classification.}]
+def predict_letter(vec):
+    probs      = model.predict(vec[np.newaxis], verbose=0)[0]
+    idx        = int(np.argmax(probs))
+    confidence = float(probs[idx])
+    letter     = class_map[str(idx)]
+    return letter, confidence
+\end{lstlisting}
+
+The classifier returns in under 1\,ms. The output is the predicted letter name and its softmax
+confidence score. Any prediction below 0.75 confidence is immediately discarded --- the stability
+deque is cleared and no letter is registered for that frame. This threshold was tuned
+empirically: at 0.75, essentially all correct predictions pass through while transitional and
+ambiguous frames are reliably rejected.
+
+\subsection{Stability Filter Design}
+\label{sec:ch6:stability:design}
+
+A single-frame prediction, even a confident one, is not sufficient to register a letter. Consider
+what the camera sees as the user moves their hand between two signs: there is always a
+transitional frame or several where the hand is mid-gesture, potentially resembling a third
+letter that happens to lie between the two intended signs in the gesture space. A naive per-frame
+registration would add this transitional letter to the word buffer, corrupting the word.
+
+We address this with a fixed-length deque that functions as a majority-vote buffer over time:
+
+\begin{lstlisting}[language=Python, caption={Stability filter: 12-frame unanimous deque.}]
+CONFIDENCE_THRESHOLD = 0.75
+STABLE_FRAMES        = 12
+
+stability_queue = deque(maxlen=STABLE_FRAMES)
+
+if confidence >= CONFIDENCE_THRESHOLD:
+    stability_queue.append(letter)
+    if (len(stability_queue) == STABLE_FRAMES
+            and len(set(stability_queue)) == 1
+            and letter != last_added):
+        letter_buffer.append(letter)
+        last_added = letter
+        stability_queue.clear()
+else:
+    stability_queue.clear()
+\end{lstlisting}
+
+Three conditions must all be true simultaneously for a letter to be committed to the word buffer:
+
+\textbf{Condition 1 --- The deque is full (12~frames).} The deque only reaches its maximum length
+of 12 if the last 12~consecutive frames all passed the confidence threshold. Any low-confidence
+frame causes a \texttt{stability\_queue.clear()}, resetting the count to zero. This means
+12~consecutive high-confidence frames must occur without interruption.
+
+\textbf{Condition 2 --- All 12~predictions are identical.}
+\texttt{len(set(stability\_queue)) == 1} checks that every element in the deque is the same
+letter. This rejects cases where confidence is high but the prediction is oscillating between two
+similar letters --- a pattern that indicates the hand is between two signs rather than holding one
+stably.
+
+\textbf{Condition 3 --- The letter differs from the last committed letter.} The
+\texttt{last\_added} guard prevents the same letter from being registered multiple times if the
+user holds a sign for longer than 12~frames. Without this guard, holding a sign for 2~seconds at
+10\,FPS would register the same letter approximately 1--2 times beyond the first registration.
+After a letter is committed, the deque is cleared so the system is immediately ready to accept the
+next sign.
+
+At 10~processed FPS on the phone, 12~frames corresponds to approximately 1.2~seconds. This means
+the user needs to hold each sign stably for about 1.2~seconds for it to register. In practice
+this feels natural --- it is approximately the duration of a deliberate held gesture rather than
+a transitional movement.
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=0.85\textwidth]{../assets/ch6/Fig 6.4.png}
+  \caption{Timing diagram showing the stability filter behavior across a sequence of frames:
+           transitional frames are rejected, a held sign accumulates 12 consecutive identical
+           high-confidence predictions, the letter is committed, and the deque resets.}
+  \label{fig:ch6:stability-timing}
+\end{figure}
+
+\FloatBarrier
+\section{Word Boundary Detection}
+\label{sec:ch6:boundary}
+
+\subsection{Hand Absence as Word Boundary}
+\label{sec:ch6:boundary:absence}
+
+The system needs to know when the user has finished signing a complete word and is ready for word
+formation to begin. We use the natural pause of removing the hand from the camera view as the word
+boundary signal. A timestamp is updated on every frame where a hand is detected. When no hand has
+been detected for 2~continuous seconds and the letter buffer is non-empty, the system treats this
+as a word completion event:
+
+\begin{lstlisting}[language=Python, caption={Hand-absence word boundary detection.}]
+PAUSE_SECONDS = 2.0
+
+elapsed = time.time() - last_hand_time
+
+if letter_buffer and elapsed >= PAUSE_SECONDS:
+    result         = ask_gemini(letter_buffer)
+    letter_buffer.clear()
+    stability_queue.clear()
+    last_added     = None
+\end{lstlisting}
+
+The 2-second threshold was chosen as a comfortable natural pause. It is long enough that the gap
+between signing two consecutive letters --- which involves moving the hand between positions ---
+does not accidentally trigger word formation mid-word. It is short enough that after the user
+intentionally lowers their hand, the Gemini response arrives quickly.
+
+\subsection{Why Not Use a Gesture as the Delimiter}
+\label{sec:ch6:boundary:gesture}
+
+An alternative design would have been to train a specific ``end of word'' gesture that the user
+performs to trigger word formation --- essentially a 32nd class in the classifier. We considered
+this but rejected it for two reasons. First, it requires the user to learn an additional gesture
+that has no meaning in standard Arabic Sign Language, adding cognitive load. Second, it requires
+the classifier to distinguish this deliberate end-gesture from the natural start and stop
+positions of other signs, which is a classification problem that hand absence solves more
+reliably and without any training data.
+
+\FloatBarrier
+\section{Gemini Word Prediction}
+\label{sec:ch6:gemini}
+
+\subsection{Why Not Concatenate Letters Directly}
+\label{sec:ch6:gemini:concat}
+
+The simplest possible word formation strategy would be to concatenate the letters in the buffer
+directly: if the user signs \textarabic{ك} then \textarabic{ت} then \textarabic{ب}, output
+``\textarabic{كتب}''. In some cases this would be correct. But it fails in two common real-world
+scenarios.
+
+First, the stability filter occasionally registers a duplicate when the user holds a sign slightly
+too long or when there is a brief interruption mid-sign that causes the deque to reset and refill
+with the same letter. Naive concatenation would produce ``\textarabic{ككتب}'' instead of
+``\textarabic{كتب}''. Second, Arabic morphology means that the same sequence of letters can
+correspond to multiple valid words depending on context --- \textarabic{كتب} means both ``he
+wrote'' and ``books'' depending on the sentence. A language model can incorporate both of these
+considerations simultaneously.
+
+\subsection{Gemini 1.5 Flash Integration}
+\label{sec:ch6:gemini:integration}
+
+We use Gemini 1.5 Flash as the word prediction component. The choice of Flash over Pro was
+deliberate: Flash is optimized for low-latency responses and handles structured JSON output
+reliably, which is more important for this application than the additional reasoning depth that
+Pro provides.
+
+The prompt is written in Arabic to keep Gemini operating in an Arabic linguistic context:
+
+\begin{lstlisting}[language=Python, escapeinside={(*@}{@*)}, caption={Gemini 1.5 Flash word-prediction prompt.}]
+def ask_gemini(letters):
+    prompt = f"""(*@\textarabic{أنت مساعد متخصص في لغة الإشارة العربية.}@*)
+(*@\textarabic{تم اكتشاف الحروف التالية بالترتيب:}@*) {'(*@\textarabic{،}@*) '.join(letters)}
+(*@\textarabic{الحروف مدمجة:}@*) {''.join(letters)}
+
+(*@\textarabic{اقترح الكلمة أو الكلمات العربية الأكثر احتمالاً.}@*)
+(*@\textarabic{خذ بعين الاعتبار أن بعض الحروف قد تكون مكررة بسبب الاستشعار.}@*)
+(*@\textarabic{أجب بصيغة}@*) JSON (*@\textarabic{فقط:}@*)
+{{"words": [{{"arabic": "...", "english": "...", "confidence": "high/medium/low"}}]}}"""
+
+    raw  = gemini.generate_content(prompt).text.strip()
+    data = json.loads(raw)
+    return data
+\end{lstlisting}
+
+The prompt provides Gemini with both the individual letter sequence and their direct
+concatenation, and explicitly instructs it to account for possible sensor-induced duplicates. The
+model is required to respond in JSON only, with each suggestion containing an Arabic form, an
+English translation, and a three-level confidence rating.
+
+\subsection{Prompt Engineering Decisions}
+\label{sec:ch6:gemini:prompt}
+
+Several decisions in the prompt design were made through iteration during testing:
+
+\textbf{Arabic prompt language.} An earlier version of the prompt was written in English. We found
+that switching to Arabic produced measurably better word suggestions for Egyptian Arabic
+vocabulary --- Gemini's Arabic language model is more familiar with Arabic morphological patterns
+when operating in its native language context.
+
+\textbf{Providing both letter list and concatenation.} Providing only the letter list (e.g.,
+['\textarabic{ك}', '\textarabic{ت}', '\textarabic{ب}']) sometimes led Gemini to treat them as
+initials rather than a word to be formed. Providing the concatenated form ('\textarabic{كتب}')
+alongside the list resolved this ambiguity.
+
+\textbf{Explicit duplicate instruction.} Without the sentence ``some letters may be duplicated due
+to sensing'', Gemini occasionally kept the duplicates in its suggestions rather than resolving
+them. The explicit instruction reliably removes this problem.
+
+\textbf{JSON-only output.} Instructing the model to respond in JSON only prevents it from adding
+conversational preamble (``Sure, here are some suggestions...'') that would break JSON parsing. In
+practice Gemini 1.5 Flash follows this instruction reliably.
+
+\subsection{Example Outputs}
+\label{sec:ch6:gemini:examples}
+
+For the letter sequence ['\textarabic{ك}', '\textarabic{ت}', '\textarabic{ب}'], a typical Gemini
+response is:
+
+\begin{lstlisting}[escapeinside={(*@}{@*)}, caption={Example Gemini response with high-confidence word suggestions.}]
+{
+  "words": [
+    {"arabic": "(*@\textarabic{كتب}@*)", "english": "books",  "confidence": "high"},
+    {"arabic": "(*@\textarabic{كتب}@*)", "english": "wrote",  "confidence": "high"},
+    {"arabic": "(*@\textarabic{كاتب}@*)","english": "writer", "confidence": "medium"}
+  ]
+}
+\end{lstlisting}
+
+For a letter sequence with a sensor duplicate, ['\textarabic{م}', '\textarabic{م}',
+'\textarabic{ا}', '\textarabic{ء}'], Gemini correctly resolves the duplicate and returns:
+
+\begin{lstlisting}[escapeinside={(*@}{@*)}, caption={Example Gemini response resolving a sensor-induced duplicate.}]
+{
+  "words": [
+    {"arabic": "(*@\textarabic{ماء}@*)",  "english": "water", "confidence": "high"},
+    {"arabic": "(*@\textarabic{مساء}@*)", "english": "evening","confidence": "medium"}
+  ]
+}
+\end{lstlisting}
+
+\subsection{Error Handling}
+\label{sec:ch6:gemini:errors}
+
+Gemini API calls can fail for several reasons: network timeout, rate limiting, or malformed JSON
+output. We implement a try-except wrapper around every Gemini call:
+
+\begin{lstlisting}[language=Python, caption={Gemini call with JSON parsing and fallback handling.}]
+try:
+    raw  = gemini.generate_content(prompt).text.strip()
+    # Strip markdown fences if present
+    raw  = re.sub(r'```json|```', '', raw).strip()
+    data = json.loads(raw)
+except Exception as e:
+    # Fallback: display raw letter concatenation
+    data = {"words": [{"arabic": ''.join(letters),
+                        "english": "(direct spelling)",
+                        "confidence": "low"}]}
+\end{lstlisting}
+
+If the Gemini call fails for any reason, the system falls back to displaying the raw concatenated
+letter string with a ``low'' confidence tag and ``(direct spelling)'' as the English gloss. This
+ensures the user's signing is never silently lost --- the conversational partner always sees at
+minimum the letters that were detected, even if word prediction failed.
+
+\subsection{Internet Dependency --- Known Limitation}
+\label{sec:ch6:gemini:internet}
+
+The Gemini API requires an active internet connection. This is inconsistent with the offline-first
+architecture of the STT pipeline in Chapter~\ref{ch:ch5}, where all audio processing and ASR
+inference runs locally with no cloud dependency. We acknowledge this as a current limitation of the
+SLR pipeline. The intended mitigation in future work is to replace the Gemini call with a
+locally-running quantized Arabic language model --- a candidate would be a Q4-quantized version of
+a small Arabic LLM such as AraGPT2 or Jais running via llama.cpp on the phone. This would preserve
+the word-resolution capability while eliminating the internet dependency entirely.
+
+\FloatBarrier
+\section{Text-to-Speech Output --- gTTS}
+\label{sec:ch6:tts}
+
+The predicted Arabic word is converted to speech using the Google Text-to-Speech library
+(\texttt{gTTS}). The highest-confidence word from the Gemini response is selected, passed to gTTS
+which generates an MP3 audio buffer using the Google TTS service, and played back through the
+phone speaker via pygame:
+
+\begin{lstlisting}[language=Python, caption={Arabic text-to-speech playback via \texttt{gTTS} and \texttt{pygame}.}]
+from gtts import gTTS
+import pygame
+import io
+
+def speak_arabic(text):
+    tts = gTTS(text=text, lang='ar', slow=False)
+    buf = io.BytesIO()
+    tts.write_to_fp(buf)
+    buf.seek(0)
+    pygame.mixer.init()
+    pygame.mixer.music.load(buf)
+    pygame.mixer.music.play()
+    while pygame.mixer.music.get_busy():
+        pygame.time.Clock().tick(10)
+\end{lstlisting}
+
+The \texttt{lang='ar'} parameter selects the Arabic voice, which produces natural-sounding Arabic
+pronunciation including correct emphasis patterns for common words. The \texttt{slow=False}
+parameter uses the standard speaking rate, which sounds natural in conversation --- the slow rate
+sounds deliberate and robotic.
+
+The audio playback through the phone speaker means the conversational partner hears the predicted
+word without needing to look at the phone screen. This is the key output modality of the SLR
+pipeline: it converts the deaf-mute user's visual signing into audible speech, creating a
+symmetric communication channel alongside the STT pipeline that converts the partner's speech into
+visible text.
+
+Like Gemini, gTTS requires an active internet connection to generate audio. Offline TTS
+alternatives including Coqui TTS with an Arabic acoustic model and eSpeak-NG with Arabic phoneme
+rules are planned as future replacements.
+
+Figure~\ref{fig:ch6:ahlan-1} through Figure~\ref{fig:ch6:ahlan-4} show the system performing a
+complete end-to-end inference cycle for the Arabic word \textarabic{أهلا}, one of the most common
+greetings in Egyptian Arabic. Each figure captures one frame from the real-time inference window
+during active signing. The green skeleton overlay rendered on the hand is MediaPipe's 21-landmark
+graph --- the white dots are the individual keypoints and the green edges connect them according
+to the hand topology, providing a live visual confirmation that the landmark extraction stage is
+running correctly. The top status bar displays the classifier's prediction for the current frame
+alongside its softmax confidence score. As the user signs each letter in sequence, the stability
+filter accumulates identical high-confidence predictions across 12~consecutive frames before
+committing each letter to the buffer shown in the second status line. After the user lowers their
+hand for 2~seconds, the complete letter sequence is passed to Gemini 1.5 Flash, whose predicted
+word appears in the third status line alongside the buffer. The four figures together illustrate
+every stage of the pipeline --- landmark extraction, per-frame classification, buffer
+accumulation, and word formation --- operating in real time.
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=0.6\textwidth]{../assets/ch6/Fig 6.5.png}
+  \caption{Real-time inference window showing the system detecting the first letter of
+           \textarabic{أهلا}. The MediaPipe 21-landmark skeleton is overlaid on the hand in green.
+           The status bar shows the detected letter, softmax confidence, accumulated letter buffer,
+           and Gemini word prediction.}
+  \label{fig:ch6:ahlan-1}
+\end{figure}
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=0.6\textwidth]{../assets/ch6/Fig 6.6.png}
+  \caption{Second letter of \textarabic{أهلا} detected. The buffer now shows two committed letters
+           after each was held stably for 12 consecutive frames at $\geq$75\% confidence.}
+  \label{fig:ch6:ahlan-2}
+\end{figure}
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=0.6\textwidth]{../assets/ch6/Fig 6.7.png}
+  \caption{Third letter of \textarabic{أهلا} committed to the buffer. The stability filter cleared
+           and reset between each letter, ensuring no transitional frames were registered.}
+  \label{fig:ch6:ahlan-3}
+\end{figure}
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=0.6\textwidth]{../assets/ch6/Fig 6.8.png}
+  \caption{Final letter of \textarabic{أهلا} completed. The full letter sequence is visible in the
+           buffer line. After 2~seconds of hand absence, Gemini 1.5 Flash resolves the sequence to
+           the Arabic word \textarabic{أهلا} and the gTTS engine speaks it aloud.}
+  \label{fig:ch6:ahlan-4}
+\end{figure}
+
+\FloatBarrier
+\section{Mobile Application --- SLR Display}
+\label{sec:ch6:app}
+
+The React Native mobile application displays the Gemini word prediction result in the same overlay
+interface used for ASR subtitles. When a word prediction arrives from the SLR pipeline over
+WebSocket, the app renders the highest-confidence predicted Arabic word
+
+The word is displayed in Noto Naskh Arabic in the overlay. The predicted word is simultaneously
+spoken aloud by gTTS so the conversational partner hears it without needing to read anything at
+all.
+
+A loading indicator appears in the overlay for the duration of the Gemini API call, preventing the
+conversational partner from thinking the system has stopped responding. If the fallback path is
+triggered (Gemini failure), the overlay displays the raw letter string in a distinct color to
+signal that the output is unprocessed.
+
+\FloatBarrier
+\section{End-to-End SLR Latency}
+\label{sec:ch6:latency}
+
+Table~\ref{tab:ch6:latency} presents the measured latency for each stage of the SLR pipeline.
+
+\begin{table}[!ht]
+  \centering
+  \resizebox{\textwidth}{!}{
+  \begin{tabular}{@{}lcl@{}}
+    \toprule
+    Stage & Mean (ms) & Location \\
+    \midrule
+    Pi Camera CSI-2 capture              & 66            & Pi Camera          \\
+    MJPEG encoding + Flask HTTP          & 5             & Pi (Flask server)  \\
+    MediaPipe Hands landmark extraction  & 100           & Phone              \\
+    Keras MLP inference                  & $<$1          & Phone              \\
+    Stability filter (12-frame accumulation) & $\sim$1{,}200 & Phone (deliberate) \\
+    Gemini 1.5 Flash API call            & 800--1{,}500  & Cloud (internet)   \\
+    gTTS synthesis + playback            & $\sim$500     & Phone + speaker    \\
+    \midrule
+    \textbf{Camera-to-letter (excl.\ stability filter)} & \textbf{$\sim$201}            & \\
+    \textbf{Letter-to-audio (Gemini + gTTS)}            & \textbf{$\sim$1{,}300--2{,}000} & \\
+    \bottomrule
+  \end{tabular}
+  }
+  \caption{Measured per-stage latency of the SLR pipeline.}
+  \label{tab:ch6:latency}
+\end{table}
+
+The 201\,ms camera-to-letter latency is fast enough to support responsive real-time letter signing
+at 15\,FPS --- a new landmark prediction is available well within the duration of a single held
+sign gesture. The stability filter adds a fixed 1.2-second accumulation period that is not a
+processing delay but an intentional design decision to filter transitional frames, as described in
+Section~\ref{sec:ch6:stability}.
+
+The dominant latency in the word-to-audio path is the Gemini API call at 800--1{,}500\,ms depending
+on network conditions. This is acceptable because it fires only once per word --- when the user
+lowers their hand --- rather than once per frame. From the conversational partner's perspective,
+they hear the spoken word approximately 1.5--2.5~seconds after the user finishes signing, which is
+within the range of natural conversational turn-taking.
+
+\FloatBarrier
+\section{Current Limitations}
+\label{sec:ch6:limitations}
+
+The SLR pipeline as implemented has four limitations that we acknowledge explicitly:
+
+\textbf{Internet dependency.} Both Gemini 1.5 Flash and gTTS require an active internet connection.
+This is inconsistent with the offline-first architecture of the STT pipeline and will be addressed
+in future work by replacing both with locally-running alternatives --- a quantized Arabic LLM via
+llama.cpp for word prediction, and Coqui TTS with an Arabic model for speech synthesis.
+
+\textbf{Static single-hand signs only.} The current classifier recognizes static single-hand poses
+representing individual Arabic letters. Arabic Sign Language also includes two-handed signs and
+dynamic gestures where meaning is conveyed by movement trajectories over time. These are outside
+the scope of the current MLP architecture and would require a sequence model such as an LSTM or
+Transformer operating on landmark trajectories across multiple frames.
+
+\textbf{Signer-dependent performance.} The dataset was collected from more than 200~participants,
+which provides reasonable signer diversity for a research dataset. However, real-world deployment
+may encounter signers whose style differs systematically from the training distribution. A
+signer-adaptation mechanism --- even a simple few-shot fine-tuning step with the user's own signs
+--- would address this without requiring a full retraining cycle.
+
+\textbf{MediaPipe depth accuracy.} While the landmark-based approach handles background and
+lighting variation excellently, MediaPipe's estimation of the Z (depth) coordinate is less accurate
+than X and Y, which are estimated from 2D projections. The Z coordinate is inferred from a learned
+depth model and can be noisy for static images. For signs that differ primarily in depth --- finger
+curl depth, for instance --- this limits the discriminability of the 63D feature vector. Upgrading
+to a stereo camera module in future hardware iterations would provide more accurate depth
+estimation.
+
+\FloatBarrier
+\section{Design Decisions Summary}
+\label{sec:ch6:decisions}
+
+Table~\ref{tab:ch6:decisions} summarizes the key architectural decisions made during SLR pipeline
+development, the alternatives that were considered, and the justification for each choice.
+
+\begin{table}[!ht]
+  \centering
+  \resizebox{\textwidth}{!}{
+  \begin{tabular}{@{}llll@{}}
+    \toprule
+    Decision & Chosen & Rejected & Reason \\
+    \midrule
+    Feature representation
+      & MediaPipe landmarks (63-dim)
+      & Raw pixels / CNN on frames
+      & Background/lighting invariant; tiny feature space; aligned with inference \\
+    Classifier architecture
+      & Dense MLP
+      & CNN, SVM, Random Forest
+      & Landmarks are structured numerical data; MLP trains in minutes, infers in $<$1\,ms \\
+    Coordinate normalization
+      & Wrist-relative (subtract landmark~0)
+      & Absolute pixel coordinates
+      & Scale and position invariance without data augmentation \\
+    Training GPU
+      & Modal T4
+      & Local CPU / Google Colab
+      & Reproducible environment; persistent model volume; no session timeouts \\
+    Stability mechanism
+      & 12-frame unanimous deque
+      & Single-frame peak / majority vote
+      & Eliminates transitional frames; requires held gesture; no false positives \\
+    Confidence threshold
+      & 0.75
+      & 0.5 / 0.9
+      & Empirically tuned: 0.5 too noisy, 0.9 too strict for real-time video \\
+    Word boundary signal
+      & 2-second hand absence
+      & Explicit delimiter gesture
+      & Natural; no extra learning required; no 32nd training class needed \\
+    Word resolution
+      & Gemini 1.5 Flash
+      & Direct concatenation
+      & Handles duplicate letters and morphological ambiguity; provides English gloss \\
+    TTS engine
+      & gTTS (Arabic)
+      & eSpeak-NG / pyttsx3
+      & Natural Arabic pronunciation; simple API \\
+    Video transport
+      & MJPEG HTTP stream
+      & Direct USB / WebSocket binary
+      & Simple; decoupled from audio pipeline; standard browser-compatible format \\
+    \bottomrule
+  \end{tabular}
+  }
+  \caption{Critical SLR design decisions, rejected alternatives, and justifications.}
+  \label{tab:ch6:decisions}
+\end{table}
+
+\FloatBarrier

@@ -103,8 +103,12 @@ cd android && ./gradlew assembleRelease -x lint -x lintVitalAnalyzeRelease -Prea
 
 ### Access & File Transfer
 *   **SSH Access:** `ssh smartglass-pi@192.168.1.65`
+#### from local machine to pi
 *   **Transfer File:** `scp /path/to/local/file.txt smartglass-pi@192.168.1.65:/home/smartglass-pi/`
 *   **Transfer Folder:** `scp -r /path/to/local/folder smartglass-pi@192.168.1.65:/home/smartglass-pi/`
+#### from pi to local machine
+*   **Transfer File:** `scp smartglass-pi@192.168.1.65:/path/to/remote/file.txt /path/to/local/destination/`
+*   **Transfer Folder:** `scp -r smartglass-pi@192.168.1.65:/path/to/remote/folder /path/to/local/destination/`
 
 ### System Configuration
 *   **Interface Management:** `sudo raspi-config` (Go to **Interface Options**)

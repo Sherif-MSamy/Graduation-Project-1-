@@ -9,18 +9,20 @@ The following table details the execution timeline for the project phases.
 \hline
 \textbf{Phase} & \textbf{Main Activities} & \textbf{Timeline} \\
 \hline
-\textbf{Planning} & Brainstorming sessions, Github setup, Papers discussions & Sep 23 - Nov 30 \\
+\textbf{Planning} & Brainstorming sessions, GitHub setup, Literature survey & Sep 2025 - Nov 2025 \\
 \hline
-\textbf{Research} & Extensive Scientific Papers Review (Literature Survey) & Oct 01 - Dec 15 \\
+\textbf{Hardware Design} & Components selection, PCB schematic design, 3D frame prototyping & Oct 2025 - Dec 2025 \\
 \hline
-\textbf{Design \& Hardware} & System design, Hardware component selection, Purchasing, and Assembly & Oct 15 - Nov 20 \\
+\textbf{STT Pipeline} & Whisper fine-tuning (LoRA), beamforming algorithms, React Native app base & Nov 2025 - Feb 2026 \\
 \hline
-\textbf{Development} & Whisper model fine-tuning, Noise canceling algorithm development, Mobile application development & Dec 01 - Dec 15 \\
+\textbf{SLR Pipeline} & Dataset preparation, MLP training, MediaPipe integration, Flask MJPEG server & Feb 2026 - Apr 2026 \\
 \hline
-\textbf{Documentation} & Writing and finalizing the Graduation Project Book & Dec 01 - Jan 10 \\
+\textbf{Integration} & Subprocess orchestration, edge optimization, hardware assembly (Design 2) & Apr 2026 - May 2026 \\
+\hline
+\textbf{Testing \& Doc.} & Latency evaluation, stability testing, final Graduation Project Book writing & May 2026 - Jun 2026 \\
 \hline
 \end{tabular}
-\caption{Consolidated Project Timeline.}
+\caption{Consolidated Full-Year Project Timeline.}
 \label{tab:gantt_table}
 \end{table}
 
@@ -33,21 +35,20 @@ The following table details the execution timeline for the project phases.
 \textbf{Component} & \textbf{Specification} \\
 \hline
 Processing Unit & \textbf{Raspberry Pi Zero 2 WH}: Quad-core 64-bit Arm Cortex-A53 (1GHz), 512MB LPDDR2 SDRAM, 2.4GHz Wi-Fi, Bluetooth 4.2. \\
-& \textit{Target (Future)}: \textbf{Jetson Orin Nano Super AI}: High-performance AI processing with integrated heatsink for advanced ASR. \\
+& \textit{Target (Future)}: \textbf{Waveshare Jetson Orin Nano Super}: 40 TOPS AI accelerator for on-device Whisper ASR. \\
 \hline
-Display & \textbf{Waveshare 2.4inch LCD Display Module TFT}: Small form-factor, 240x320 resolution, suitable for smart glasses integration. \\
+Display & \textbf{SSD1306 OLED 0.96-inch}: Monochrome blue, 128x64 resolution, high contrast, I2C interface (Prototype). \\
+& \textit{Target (Future)}: \textbf{Waveshare 2.4-inch TFT LCD}: Higher resolution and color support. \\
 \hline
-Microphone & \textbf{Reland Sun INMP441 MEMS Microphone Array}: 4x Omnidirectional I2S microphones for beamforming and noise cancellation (Prototype). \\
-& \textit{Target (Future)}: \textbf{Hollyland Lark M2 Wireless}: High-fidelity wireless audio capture. \\
+Microphone & \textbf{Dual INMP441 MEMS Microphone Array}: Omnidirectional I2S microphones for spatial beamforming and noise cancellation (Prototype). \\
+& \textit{Target (Future)}: \textbf{Hollyland Lark M2 Wireless}: Professional-grade wireless audio capture. \\
 \hline
-Camera & \textbf{Raspberry Pi Camera Module V2}: 8-Megapixel Sony IMX219 sensor (Prototype). \\
-& \textit{Target (Future)}: \textbf{Waveshare Camera}: Optimized for Jetson Nano. \\
+Camera & \textbf{Raspberry Pi Camera Rev 1.3}: 5-Megapixel sensor via MIPI CSI-2 interface for gesture capture (Prototype). \\
+& \textit{Target (Future)}: \textbf{Waveshare IMX219-160}: Higher resolution for advanced sign language recognition. \\
 \hline
-Speaker & \textbf{Mini Speaker}: 3 Watt 8 Ohm Full-Range Portable Speaker for audio feedback. \\
-\hline
-Power Supply & \textbf{Portable Power Supply}: Ensures extended operation for wearable device. \\
+Power Supply & \textbf{18650 Li-Ion Battery}: TP4056 charging module with 3.3V LDO regulator for stable edge computing operation. \\
 \hline
 \end{tabular}
-\caption{Detailed Hardware Specifications of the Prototype.}
+\caption{Detailed Hardware Specifications of the Prototype and Future Upgrade Path.}
 \label{tab:hardware_specs}
 \end{table}

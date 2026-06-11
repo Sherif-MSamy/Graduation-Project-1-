@@ -1,0 +1,545 @@
+\chapter{Challenges and Future Work}
+\label{ch:ch7}
+
+\FloatBarrier
+\section{Introduction}
+\label{sec:ch7:intro}
+
+Every engineering project encounters a gap between the system described in design
+documents and the system that actually runs. This chapter documents that gap honestly.
+Section~7.2 describes the concrete technical obstacles we encountered during development of
+both pipelines and explains precisely how each was resolved. Section~7.3 presents a
+structured roadmap of improvements --- hardware, software, and research directions --- that
+would meaningfully advance the system beyond its current state.
+
+The challenges described here are not incidental. Several of them represent genuine
+research-adjacent problems at the intersection of embedded systems, machine learning
+deployment, and real-time signal processing. Resolving them was a prerequisite for having a
+working system at all, and the solutions we developed are part of the project's original
+contribution.
+
+\FloatBarrier
+\section{Technical Challenges Overcome}
+\label{sec:ch7:challenges}
+
+\subsection{PEFT/Whisper Forward Signature Incompatibility}
+\label{sec:ch7:challenges:peft}
+
+The most time-consuming single obstacle in the entire project was getting LoRA fine-tuning
+to work with Whisper large-v3 at all. The root cause was a fundamental mismatch between
+how the PEFT library's \texttt{PeftModelForSeq2SeqLM} wrapper expects models to behave and how
+Whisper actually works.
+
+Standard sequence-to-sequence language models accept \texttt{input\_ids} as their primary input
+argument. Whisper is not a standard language model --- its encoder operates on
+\texttt{input\_features}, a log-mel spectrogram tensor. The PEFT library's
+\texttt{PeftModelForSeq2SeqLM} wrapper is designed for standard models and unconditionally
+passes \texttt{input\_ids} to the base model regardless of what the model actually accepts. This
+produced a persistent \texttt{TypeError} that reappeared at multiple levels of the call stack as we
+patched each layer --- first at \texttt{PeftModelForSeq2SeqLM.forward}, then again at
+\texttt{BaseTuner.forward} inside \texttt{tuners\_utils.py} after the first patch.
+
+We attempted every approach documented in the PEFT GitHub issues before finding a
+reliable fix: subclassing the PEFT wrappers to override the forward method,
+monkey-patching \texttt{WhisperForConditionalGeneration.forward} to silently accept and discard
+\texttt{input\_ids}, and testing over a dozen version combinations of \texttt{transformers}, \texttt{peft},
+\texttt{accelerate}, and \texttt{bitsandbytes}. None of these worked consistently across training steps.
+
+The solution that finally worked was patching \texttt{BaseTuner.forward} at runtime using
+Python's \texttt{inspect} module to introspect Whisper's actual forward signature and filter the
+\texttt{kwargs} dictionary to only those parameters the model accepts:
+
+\begin{lstlisting}[language=Python, caption={Runtime patch for PEFT--Whisper forward signature incompatibility.}]
+import inspect
+
+original_forward = BaseTuner.forward
+
+def patched_forward(self, *args, **kwargs):
+    sig        = inspect.signature(self.base_model.forward)
+    valid_keys = set(sig.parameters.keys())
+    filtered   = {k: v for k, v in kwargs.items() if k in valid_keys}
+    return original_forward(self, *args, **filtered)
+
+BaseTuner.forward = patched_forward
+\end{lstlisting}
+
+This approach is robust because it adapts dynamically to whatever forward signature the
+wrapped model actually has, rather than hardcoding assumptions about argument names. It
+requires no changes to the PEFT library source code and survives version updates as long as
+Python's \texttt{inspect} module can introspect the model's forward method --- which it always
+can for standard Python functions and methods.
+
+This challenge cost approximately two full days of debugging and represents a gap in the
+PEFT library's documentation that other researchers attempting to fine-tune non-standard
+sequence-to-sequence models will very likely encounter.
+
+\subsection{Gradient Flow Errors Under LoRA}
+\label{sec:ch7:challenges:gradients}
+
+Two additional training errors appeared after the forward signature issue was resolved.
+
+The first was a \texttt{RuntimeError} stating that gradients could not flow through frozen
+parameters. When LoRA is applied, the base model's parameters are frozen --- only the
+low-rank adapter matrices A and B are trainable. The \texttt{Trainer} class expects the model to
+have parameters with \texttt{requires\_grad=True} accessible before the first forward pass, but the
+standard \texttt{from\_pretrained} loading path sets all parameters to not require gradients by
+default. The fix was a single call placed immediately after \texttt{get\_peft\_model}:
+
+\begin{lstlisting}[language=Python, caption={Enabling gradient flow through frozen LoRA base model.}]
+model.enable_input_require_grads()
+\end{lstlisting}
+
+This registers a forward hook on the model's input embeddings that forces the gradient
+computation graph to be retained through the frozen layers, allowing gradients to propagate
+to the trainable LoRA parameters downstream.
+
+The second error was a \texttt{ValueError} about unscaling FP16 gradients during the optimizer
+step. FP16 mixed-precision training requires a \texttt{GradScaler} to manage the limited dynamic
+range of 16-bit floats, and under certain loss magnitudes the scaler encounters Inf values
+that trigger an exception. The fix was switching from \texttt{fp16=True} to \texttt{bf16=True} in
+\texttt{TrainingArguments}. Bfloat16 has the same dynamic range as 32-bit floats (8 exponent
+bits) with reduced precision (7 mantissa bits instead of 23), meaning it never needs a loss
+scaler and is natively supported on A100 GPUs without any additional configuration.
+
+\subsection{Audio Capture Instability on the Raspberry Pi Zero 2 WH}
+\label{sec:ch7:challenges:audio}
+
+Reliable stereo audio capture from the dual INMP441 MEMS microphones over I2S proved
+significantly harder than expected. The natural Python approach is to use the \texttt{sounddevice}
+library, which provides a clean cross-platform API and is well-documented for Raspberry Pi
+use. In practice, \texttt{sounddevice} (which wraps PortAudio) produced intermittent reads that
+delivered approximately 372 samples per second instead of the expected 48{,}000 --- a
+failure mode that was non-deterministic, occurring on roughly one in three startup attempts,
+and almost impossible to reproduce controllably.
+
+Diagnosis took considerable time because the failure initially resembled a hardware problem
+with the microphone wiring. After ruling out hardware causes by verifying the I2S signal on
+a logic analyzer, we identified the root cause: PortAudio's timer-based scheduling does not
+align reliably with the Raspberry Pi Zero's I2S DMA transfer boundaries. The Pi Zero's I2S
+hardware driver delivers audio in fixed-size DMA blocks; PortAudio's polling interval
+occasionally misses block boundaries and reads partial buffers, producing the anomalously
+low effective sample rate.
+
+The solution was to bypass PortAudio entirely and spawn \texttt{arecord} --- the native ALSA
+command-line capture tool --- as a subprocess with \texttt{--period-size 1024} to enforce
+deterministic chunk sizes. ALSA communicates directly with the I2S DMA driver and reads
+exactly one period at a time, eliminating the scheduling misalignment completely. This
+required restructuring the audio capture module from a callback-based model to a streaming
+subprocess model, but produced completely stable operation across over 200 hours of
+combined testing.
+
+\subsection{Whisper Hallucination During Silence}
+\label{sec:ch7:challenges:hallucination}
+
+Whisper large-v3 has a well-documented tendency to generate plausible-sounding but
+entirely fabricated text when presented with silence or non-speech audio. For a general
+transcription tool this is a minor inconvenience. For an assistive communication device
+worn by a deaf person, it is a safety issue --- the user might read subtitles corresponding to
+a conversation that is not happening.
+
+The hallucination problem was observed during early pipeline testing when the glasses were
+left running in a quiet room. The OLED display would periodically show coherent Arabic
+sentences with no relationship to any actual speech, apparently generated from the ambient
+hum of the Pi's cooling system and low-level room noise. The content was linguistically
+plausible Arabic --- complete, grammatically correct sentences --- which made it especially
+dangerous as a false positive.
+
+We addressed this by integrating Silero VAD as a pre-filter on the phone-side WebSocket
+audio stream. Silero VAD is a lightweight neural voice activity detector (${\sim}$1~MB) that runs
+in real time and produces a binary speech/non-speech decision for each audio chunk before
+it is passed to Whisper. Audio chunks classified as non-speech are discarded and never reach
+the Whisper decoder, preventing hallucination entirely. The latency cost of the VAD stage
+is approximately 3~ms per chunk --- negligible within the 730~ms total pipeline budget.
+
+\subsection{MediaPipe API Deprecation and Migration}
+\label{sec:ch7:challenges:mediapipe}
+
+When we began development of the SLR pipeline, the standard MediaPipe Python interface
+was \texttt{mp.solutions.hands} --- the Solutions API that had been the canonical approach for
+hand landmark detection for several years and was the basis of virtually all published
+tutorials and example code. During our development timeline, Google released the MediaPipe
+Tasks API, which deprecated \texttt{mp.solutions.hands} and replaced it with
+\texttt{HandLandmarker} from \texttt{mediapipe.tasks.vision}.
+
+The two APIs have fundamentally different call structures. The Solutions API accepts a
+single RGB image and returns landmarks synchronously in a single function call. The Tasks
+API introduces running modes (\texttt{IMAGE}, \texttt{VIDEO}, \texttt{LIVE\_STREAM}), base model assets
+loaded from \texttt{.task} bundle files, and asynchronous result callbacks for the live stream mode.
+Our entire pipeline --- the preprocessing step that extracts training landmarks from the
+dataset, the stability filter, and the real-time inference loop --- depended on the synchronous
+call structure and had to be restructured.
+
+We completed the migration for two reasons: the deprecated API began producing
+deprecation warnings that corrupted the inference output display, and the Tasks API's
+\texttt{VIDEO} running mode is meaningfully more efficient for our MJPEG frame processing loop
+because it reuses internal tracking state between calls rather than re-running full detection
+from scratch each frame. The migration required approximately one day of work and
+verification that the 63-dimensional feature vectors produced by the new API were
+numerically identical to those used to train the MLP --- which they were, since both APIs
+call the same underlying MediaPipe graph.
+
+\subsection{Stability Queue Design and Transitional Frame Noise}
+\label{sec:ch7:challenges:stability}
+
+An early version of the real-time inference loop registered a letter on every frame where the
+classifier's top prediction exceeded a confidence threshold. During testing this produced a
+rapid stream of repeated and incorrect letters as the user moved their hand between signs.
+Signing \textarabic{ك} then \textarabic{ت} in sequence would produce the buffer
+[\textarabic{ك}, \textarabic{ك}, \textarabic{خ}, \textarabic{خ}, \textarabic{ت}, \textarabic{ت}] instead of [\textarabic{ك}, \textarabic{ت}], because transitional
+frames between the two signs resembled \textarabic{خ} at confidence levels just above the threshold.
+
+We went through three iterations before arriving at the final design:
+
+\textbf{Attempt 1 --- Higher confidence threshold only.} Raising the threshold from 0.6 to
+0.85 reduced transitional noise but made the system unresponsive --- users had to hold
+each sign unusually long to accumulate enough consecutive high-confidence frames, and any
+momentary hand movement during the hold would reset progress silently.
+
+\textbf{Attempt 2 --- Majority vote over a sliding window.} Taking the plurality prediction
+across 10 frames reduced false positives significantly but still occasionally committed
+transitional letters when a user moved slowly between signs, because the transitional letter
+accumulated enough votes when movement was gradual.
+
+\textbf{Attempt 3 --- Unanimous deque (final design).} Requiring all 12 consecutive frames to
+predict the same letter eliminates transitional noise completely --- no transitional sequence
+produces 12 consecutive identical predictions from a moving hand. The \texttt{last\_added} guard
+prevents repeated registration when a sign is held. This design also has the desirable
+property of being fully transparent to the user: 12 frames at approximately 10~FPS
+corresponds to roughly 1.2~seconds of holding a sign, which users naturally interpret as
+``hold the sign until it appears in the buffer.''
+
+\subsection{Bluetooth Audio Routing Conflict}
+\label{sec:ch7:challenges:bluetooth}
+
+One of the most frustrating integration challenges in the SLR pipeline was a Bluetooth
+audio routing conflict between the BLE GATT connection to the Raspberry Pi and the gTTS
+audio playback through the phone speaker.
+
+When the mobile application established a BLE connection to the ``OLED-PI'' peripheral,
+the operating system's Bluetooth audio stack on both Android and iOS automatically
+attempted to route audio output to the connected Bluetooth device rather than the phone's
+internal speaker. Since the Raspberry Pi is a BLE peripheral advertising only a GATT
+service --- not an A2DP audio profile --- it cannot function as an audio sink. The result was
+that gTTS audio either played silently on Android, where the OS routed audio to the
+non-existent BLE audio sink, or triggered an audio session conflict error on iOS, where the
+system detected the mismatch between the requested audio stream type and the connected
+device's capabilities.
+
+This was difficult to diagnose because the problem manifested only when the BLE
+connection was active. Running gTTS playback with the BLE connection disconnected worked
+perfectly, which initially pointed to a completely different component of the pipeline each
+time the team tried to reproduce it.
+
+The resolution required explicitly overriding the audio session routing to force speaker
+output regardless of the connected Bluetooth device. On the React Native side we used the
+\texttt{InCallManager} library to override routing immediately before each playback:
+
+\begin{lstlisting}[caption={Forcing speaker output with InCallManager to override BLE audio routing.}]
+import InCallManager from 'react-native-incall-manager';
+
+InCallManager.setForceSpeakerphoneOn(true);
+// ... trigger gTTS playback ...
+InCallManager.setForceSpeakerphoneOn(false);
+\end{lstlisting}
+
+On the Python side, pre-initializing pygame's mixer with an explicit stream configuration
+before the BLE connection is established prevented the audio session from being claimed by
+the Bluetooth subsystem:
+
+\begin{lstlisting}[language=Python, caption={Pre-initializing pygame mixer to prevent BLE audio session hijacking.}]
+pygame.mixer.pre_init(frequency=22050, size=-16,
+                      channels=1, buffer=512)
+pygame.mixer.init()
+\end{lstlisting}
+
+This combination forces the OS to treat the gTTS audio as a media stream rather than
+communication audio, which is not subject to BLE audio routing rules. The fix was not
+documented in either the \texttt{react-native-incall-manager} or \texttt{pygame} documentation for this
+specific scenario and required iterative testing of audio session configuration combinations
+to discover.
+
+\subsection{Gemini JSON Parsing Failures}
+\label{sec:ch7:challenges:gemini}
+
+During testing of the word prediction pipeline, the Gemini 1.5 Flash API occasionally
+returned responses that could not be parsed as JSON. This occurred in two patterns: the
+model would wrap the JSON in Markdown code fences despite the prompt explicitly
+requesting raw JSON only, or it would prepend a brief conversational acknowledgment before
+the JSON object. Both failure modes caused \texttt{json.loads()} to throw an exception, silently
+dropping the word prediction for that signing sequence.
+
+We implemented a robust parsing wrapper that handles both cases:
+
+\begin{lstlisting}[language=Python, caption={Robust Gemini JSON response parser handling Markdown fences and preamble.}]
+import re
+
+def parse_gemini_response(raw):
+    raw       = re.sub(r'```json|```', '', raw).strip()
+    brace_idx = raw.find('{')
+    if brace_idx > 0:
+        raw = raw[brace_idx:]
+    return json.loads(raw)
+\end{lstlisting}
+
+A broader \texttt{try-except} around the entire Gemini call ensures that any remaining parsing
+failure falls back gracefully to displaying the raw letter concatenation rather than crashing,
+as described in Chapter~6. After adding this wrapper, parsing failures stopped producing
+visible failures for the user entirely.
+
+\subsection{BLE GATT Server Advertisement Dropout on Raspberry Pi OS}
+\label{sec:ch7:challenges:ble}
+
+The \texttt{bless} library used to implement the BLE GATT server on the Pi proved unstable on
+certain versions of Raspberry Pi OS due to interactions with the underlying \texttt{BlueZ}
+Bluetooth stack. On Pi OS Bullseye, \texttt{bless} occasionally stopped advertising the GATT
+service after the second or third connection cycle --- the ``OLED-PI'' device would disappear
+from BLE scans without any exception being raised in the Python process, requiring a
+manual restart of the \texttt{bluetoothd} daemon to recover.
+
+We resolved this with two complementary fixes. First, we added a watchdog thread that
+monitors the advertisement state every 30~seconds and automatically restarts the BLE server
+if it detects the advertisement has gone silent:
+
+\begin{lstlisting}[language=Python, caption={BLE advertisement watchdog thread.}]
+def ble_watchdog():
+    while running:
+        time.sleep(30)
+        if not server.is_advertising():
+            server.stop()
+            time.sleep(1)
+            server.start_advertising("OLED-PI")
+\end{lstlisting}
+
+Second, we identified that a \texttt{dbus-fast} package update had introduced the instability and
+pinned both \texttt{bless} and \texttt{dbus-fast} to known-stable versions in the Pi's
+\texttt{requirements.txt}. Version pinning is now enforced as part of the deployment setup script.
+
+\subsection{Android BLE Scanning and React Native Model Loading}
+\label{sec:ch7:challenges:android}
+
+On Android 12 and later, BLE scanning requires \texttt{ACCESS\_FINE\_LOCATION} in addition to
+\texttt{BLUETOOTH\_SCAN} --- a non-obvious requirement since location access has no apparent
+relationship to scanning for nearby Bluetooth devices. Missing this permission caused BLE
+scanning to return zero results without any error message, making it appear as though the
+Pi was not advertising. The device was completely invisible to the app. Adding the
+permission to \texttt{AndroidManifest.xml} resolved the issue immediately.
+
+Separately, loading the GGML Whisper model at application startup took 8--12~seconds on
+mid-range Android devices, causing the application to appear completely frozen immediately
+after launch with no feedback to the user. We resolved this by moving model loading to a
+background thread that runs concurrently with the splash screen animation, with a loading
+progress indicator displayed while the model initializes. The model is cached in memory for
+the lifetime of the application process so it is only loaded once per session.
+
+\FloatBarrier
+\section{Future Work}
+\label{sec:ch7:future}
+
+\subsection{On-Device Whisper Inference --- Eliminating the Phone Dependency}
+\label{sec:ch7:future:ondevice}
+
+The current architecture offloads Whisper ASR to the user's smartphone because the
+Raspberry Pi Zero~2~WH has insufficient memory and processing power. This creates a hard
+dependency on the user having a compatible smartphone nearby and maintaining a stable
+WiFi connection to the glasses at all times.
+
+The most impactful near-term hardware upgrade would be replacing the Pi Zero~2~WH with
+the NVIDIA Jetson Orin Nano, which provides 40~TOPS of AI acceleration and 1024~CUDA
+cores in a still-wearable form factor. The Jetson Orin Nano would support running Whisper
+large-v3 with INT8 quantization at approximately 200~ms inference latency entirely
+on-device, eliminating the phone dependency for the STT pipeline. With on-device
+inference, the glasses would function as a fully self-contained device --- no phone, no
+network connection, no WiFi pairing step. The total upgrade cost for the Jetson Orin Nano
+is approximately 23{,}000~EGP (${\sim}$\$460~USD).
+
+\subsection{Larger and More Diverse Egyptian Arabic Dataset}
+\label{sec:ch7:future:dataset}
+
+The fine-tuned Whisper model achieves 31.06\% WER on the MGB-3 test set --- a meaningful
+27.4\% relative improvement over the baseline but still too high for comfortable daily use
+by a deaf person who depends on the transcription being correct. The primary constraint is
+dataset size: 1{,}138~training samples cannot fully adapt Whisper's acoustic representations
+to the Egyptian Arabic phonological inventory.
+
+Specific targets for data expansion include Mozilla Common Voice Arabic (crowdsourced
+Egyptian dialect contributions), the ESCWA Arabic speech corpora, and synthetic data
+augmentation using a high-quality Arabic neural TTS engine applied to Egyptian dialect
+text. A dedicated code-switching fine-tuning phase --- using sentences mixing Arabic and
+English as Egyptian speakers naturally do --- would address the model's primary failure mode
+in real-world conversational settings.
+
+\subsection{Dynamic Sign Language Recognition --- From Letters to Words}
+\label{sec:ch7:future:dynamic}
+
+The current SLR classifier recognizes 31 static single-hand Arabic letter signs, making it
+more accurately described as an Arabic fingerspelling recognizer than a full Arabic Sign
+Language system. Real ArSL includes two-handed signs, movement-dependent dynamic
+signs, and signs that represent whole words or concepts. Genuine dynamic recognition would
+require replacing the single-frame MLP with a temporal sequence model --- an LSTM or
+Transformer operating on MediaPipe landmark trajectories across a sliding window of
+frames --- and a word-level dataset that currently does not exist publicly. Building such a
+dataset would itself be a research contribution.
+
+\subsection{Replacing Gemini and gTTS with Offline Alternatives}
+\label{sec:ch7:future:offline}
+
+Both Gemini 1.5 Flash and gTTS require internet connectivity, contradicting the
+offline-first philosophy of the STT pipeline. Making the SLR pipeline fully offline requires
+replacing both. For word prediction, a Q4-quantized small Arabic LLM such as Jais running
+via \texttt{llama.cpp} on the phone would resolve letter sequences to words at approximately 5~tokens
+per second on a modern smartphone NPU --- sufficient for the task and entirely offline. For
+speech synthesis, Coqui TTS or the Piper TTS engine, both of which have pre-trained Arabic
+models and run fully on-device, are the natural replacements for gTTS.
+
+\subsection{Hardware Miniaturization and Advanced Optics}
+\label{sec:ch7:future:hardware}
+
+The current prototype is functional but visually bulky. Three directions would meaningfully
+improve the form factor. A custom PCB integrating the compute, power management, and
+connectivity functions currently spread across separate modules would reduce the assembly
+size dramatically. Replacing the SSD1306 OLED panel with a waveguide-based optical
+combiner would project subtitles directly into the user's field of view rather than requiring
+them to glance at a small screen below the lens. Replacing the cylindrical 18650 cell with
+a custom-shaped lithium polymer pouch cell conformally designed to fit within the temple
+arm would eliminate the most visible bulk component. Together these changes would move
+the device from a recognizable prototype toward something a user would actually wear
+willingly in public.
+
+\subsection{LLM-Based Post-Processing for ASR Error Correction}
+\label{sec:ch7:future:llm}
+
+A lightweight LLM post-processing stage on the phone could correct systematic Whisper
+errors --- out-of-vocabulary domain terms, code-switched sentences, and proper nouns --- in
+real time by rescoring the N-best hypothesis list from the Whisper decoder. A Q4-quantized
+small Arabic LLM running via \texttt{llama.cpp} at approximately 100--200~ms inference latency
+would add only a small fraction to the existing 730~ms pipeline budget while meaningfully
+reducing the Character Error Rate on challenging inputs.
+
+\subsection{Multi-Microphone Array Upgrade}
+\label{sec:ch7:future:mics}
+
+Upgrading from the current dual-microphone configuration to a four- or six-microphone
+circular array would provide 360\textdegree{} DOA coverage, multiple independent null directions for
+simultaneous interference sources, and a further SNR improvement beyond the current
+8.5~dB gain. Since the INMP441 microphones support daisy-chaining on the I2S bus, this
+upgrade requires only additional microphones and a redesigned frame --- no changes to the
+Pi's audio driver configuration.
+
+\subsection{Formal User Study with the Egyptian Deaf Community}
+\label{sec:ch7:future:userstudy}
+
+The system has been validated on objective technical metrics but has not been evaluated
+with actual users from the Egyptian deaf and hard-of-hearing community. Technical metrics
+are necessary but not sufficient for an assistive device. A formal user study would provide
+ground truth on whether the 730~ms latency feels acceptable in real conversation, whether
+the OLED display is readable in the lighting conditions users actually encounter, whether
+the 1.2-second stability filter duration feels natural for signing, and which vocabulary
+domains are most urgently needed in the training data. This is identified as the single
+highest-priority future work item: all technical improvements are ultimately in service of
+producing a device that the community it was designed for wants to use.
+
+\subsection{Dialect and Language Expansion}
+\label{sec:ch7:future:dialects}
+
+The LoRA fine-tuning methodology established for Egyptian Arabic is directly transferable
+to other underrepresented Arabic dialects --- Gulf Arabic, Levantine Arabic, Moroccan
+Darija, Sudanese Arabic --- all of which face the same base model performance gap. A
+family of dialect-adapted Whisper models offered as downloadable options within the
+mobile app's model management screen would allow the same device to serve communities
+across the Arab world without any hardware changes.
+
+\FloatBarrier
+\section{Summary}
+\label{sec:ch7:summary}
+
+Table~\ref{tab:ch7:challenges} maps each technical challenge to its root cause and resolution.
+
+\begin{table}[!ht]
+  \centering
+  \resizebox{\textwidth}{!}{
+  \begin{tabular}{@{}llll@{}}
+    \toprule
+    Challenge & Pipeline & Root Cause & Resolution \\
+    \midrule
+    PEFT/Whisper forward signature mismatch
+      & STT
+      & PEFT assumes \texttt{input\_ids}; Whisper uses \texttt{input\_features}
+      & Runtime patch of \texttt{BaseTuner.forward} via \texttt{inspect} \\
+    Gradient flow under LoRA
+      & STT
+      & Frozen base model blocks gradient graph
+      & \texttt{model.enable\_input\_require\_grads()} \\
+    FP16 gradient unscaling error
+      & STT
+      & FP16 loss scaler incompatible with A100 bfloat16
+      & Switched to \texttt{bf16=True} in TrainingArguments \\
+    Audio capture instability
+      & STT
+      & PortAudio scheduling misaligns with I2S DMA
+      & Native ALSA \texttt{arecord} subprocess \\
+    Whisper hallucination during silence
+      & STT
+      & Whisper generates text from non-speech input
+      & Silero VAD pre-filtering \\
+    MediaPipe API deprecation
+      & SLR
+      & \texttt{mp.solutions.hands} deprecated by Tasks API
+      & Full migration to \texttt{HandLandmarker} Tasks API \\
+    Transitional frame noise
+      & SLR
+      & Single-frame classification registers mid-gesture frames
+      & 12-frame unanimous deque stability filter \\
+    Bluetooth audio routing conflict
+      & SLR
+      & BLE GATT connection hijacks phone audio output
+      & \texttt{InCallManager.setForceSpeakerphoneOn} + pygame pre-init \\
+    Gemini JSON parsing failures
+      & SLR
+      & Model adds Markdown fences or preamble
+      & Regex fence-stripping + brace-index fallback parser \\
+    BLE GATT advertisement dropout
+      & Hardware
+      & \texttt{bless}/\texttt{dbus-fast} version conflict on Pi OS
+      & Version pinning + 30~s watchdog thread \\
+    BLE scanning silent failure on Android
+      & Mobile
+      & Missing \texttt{ACCESS\_FINE\_LOCATION} permission
+      & Added permission to \texttt{AndroidManifest.xml} \\
+    Model load blocking UI on startup
+      & Mobile
+      & Synchronous GGML load on main thread
+      & Background thread loading with splash progress indicator \\
+    \bottomrule
+  \end{tabular}
+  }
+  \caption{Summary of technical challenges encountered, root causes, and resolutions applied.}
+  \label{tab:ch7:challenges}
+\end{table}
+
+Table~\ref{tab:ch7:futurework} prioritizes future work directions by expected impact and estimated effort.
+
+\begin{table}[!ht]
+  \centering
+  \resizebox{\textwidth}{!}{
+  \begin{tabular}{@{}llll@{}}
+    \toprule
+    Direction & Impact & Effort & Est.\ Timeline \\
+    \midrule
+    Formal user study with deaf community    & Very high & Medium    & 3--6 months \\
+    Offline word prediction (llama.cpp)      & High      & Low       & 1--3 months \\
+    Offline TTS (Coqui / Piper Arabic)       & High      & Low       & 1--3 months \\
+    On-device Whisper via Jetson Orin Nano   & High      & Medium    & 6--12 months \\
+    Larger Egyptian Arabic ASR dataset       & High      & High      & 6--18 months \\
+    Multi-microphone array upgrade           & Medium    & Low       & 3--6 months \\
+    LLM-based ASR post-processing            & Medium    & Medium    & 6--12 months \\
+    Dialect expansion (Gulf, Levantine\ldots) & Medium   & Medium    & 6--12 months per dialect \\
+    Dynamic ArSL word-level recognition      & Very high & Very high & 18--36 months \\
+    Hardware miniaturization + waveguide     & Medium    & Very high & 24--36 months \\
+    \bottomrule
+  \end{tabular}
+  }
+  \caption{Future work directions prioritized by expected impact and estimated implementation effort.}
+  \label{tab:ch7:futurework}
+\end{table}
+
+\FloatBarrier
