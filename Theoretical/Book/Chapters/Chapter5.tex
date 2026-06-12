@@ -1,330 +1,283 @@
 % --- Chapter 5: System Implementation: Audio Pipeline ---
 \chapter{System Implementation: Audio Pipeline}
 
-\FloatBarrier
-\section{System Overview}
-\label{sec:ch5:overview}
+\section{Audio Capture --- Native ALSA \texttt{arecord}}
+\label{sec:capture}
 
-The speech-to-text subsystem is the core function of the Deaf-Mute Assistance Device.
-Its purpose is to take raw audio spoken by a conversational partner, clean it, transcribe
-it accurately in Egyptian Arabic, and deliver the result as readable Arabic text on the
-OLED display mounted on the glasses frame --- all within a latency budget that keeps
-conversation natural.
+Figure~\ref{fig:layered-arch} shows the layered architecture of the MIC subsystem. Each layer isolates a single concern of the audio chain --- hardware abstraction, digital signal processing (DSP), and network transport --- so that a change in one layer (for example, swapping the noise reducer) leaves the others untouched.
 
-The pipeline is entirely self-contained. No audio leaves the local network, no cloud API
-is contacted, and no internet connection is required. Everything from microphone capture
-to display rendering runs across two devices that the user already owns: the Raspberry Pi
-Zero~2~WH embedded in the glasses frame, and the user's smartphone. The Pi handles all
-real-time audio capture and signal processing; the phone handles the computationally heavy
-ASR inference.
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.78\linewidth]{./../assets/ch5/Layered-Architecture-Diagram.png}
+  \caption{Layered architecture of the MIC subsystem.}
+  \label{fig:layered-arch}
+\end{figure}
 
-The full pipeline, in order, is:
+\subsection{Why native ALSA instead of PortAudio}
 
-\begin{enumerate}
-  \item Dual INMP441 MEMS microphones capture stereo audio via I2S at 48\,kHz.
-  \item The audio is decimated to 16\,kHz and the direction of the speaker is estimated
-        using GCC-PHAT.
-  \item A fractional-sample delay-and-sum beamformer spatially focuses the microphone
-        array toward the speaker.
-  \item MMSE-LSA spectral enhancement suppresses background noise on the beamformed
-        mono signal.
-  \item The cleaned PCM16 audio is streamed over WiFi WebSocket to the phone.
-  \item The phone runs a LoRA fine-tuned Whisper large-v3 model to decode Egyptian
-        Arabic speech into text.
-  \item The transcribed text is sent back to the Pi over BLE GATT and rendered on the
-        SSD1306 OLED display.
-\end{enumerate}
+The capture stage deliberately bypasses the \texttt{sounddevice}/PortAudio library and instead spawns a native ALSA \texttt{arecord} subprocess, reading the raw binary stream directly from its standard output. PortAudio proved unreliable for I2S capture on the Pi Zero~2~W: it repeatedly failed to negotiate a fixed block size with the I2S kernel driver, collapsing into a stream of tiny reads ($\sim$372 samples/s) instead of the full pipeline rate of 16{,}000 samples/s. Starved of data, every downstream DSP stage stalled. Reading from a native \texttt{arecord} subprocess instead requests an exact number of bytes per read, and the kernel blocks until that many samples have arrived, so the capture rate is deterministic.
 
-Each stage is described in full detail in the sections that follow.
+The INMP441 MEMS microphones emit 24-bit audio samples packed into the upper 24 bits of a 32-bit I2S frame (the lowest 8 bits are always zero). The two microphones are hardware-addressed by tying their L/R select pins to opposite rails: the left microphone (L/R $\rightarrow$ GND) lands on I2S channel~0, the right microphone (L/R $\rightarrow$ 3.3~V) on channel~1.
 
-\FloatBarrier
-\section{Audio Capture --- Dual INMP441 via Native ALSA}
-\label{sec:ch5:capture}
+\subsection{Decimation from 48\,kHz to 16\,kHz}
 
-\subsection{Microphone Selection and Configuration}
-\label{sec:ch5:capture:mics}
+The I2S card only delivers a stable clock at its native \textbf{48\,kHz}. Asking ALSA's software \texttt{plug} layer to resample 48\,kHz to 16\,kHz proved unstable on this Pi (it would intermittently collapse to a fraction of real time), so the module opens the \textbf{raw hardware device at 48\,kHz} and decimates by a factor of~3 in software. Decimation is performed by averaging non-overlapping groups of three samples:
 
-Audio acquisition is handled by two INMP441 MEMS microphones connected to the Raspberry
-Pi Zero~2~WH via the I2S (Inter-IC Sound) bus. The INMP441 was selected for several
-reasons: it outputs 24-bit audio directly in digital I2S format (eliminating any
-analog-to-digital conversion stage and the noise that comes with it), it has a flat
-frequency response across the speech band, and it draws only 5\,mW per microphone ---
-critical for a battery-powered wearable.
+\begin{equation}
+y[n] = \tfrac{1}{3}\big(x[3n] + x[3n+1] + x[3n+2]\big).
+\end{equation}
 
-The two microphones share a single I2S bus but output on separate channels. This is
-achieved by tying the L/R pin of the left microphone to GND (which assigns it to
-channel~0, active when the Word Select line is LOW) and the L/R pin of the right
-microphone to 3.3\,V (channel~1, active when WS is HIGH). The two microphones are
-mounted 65\,mm apart on the glasses frame, which provides a sufficient physical baseline
-for direction-of-arrival estimation at 16\,kHz --- giving a maximum theoretical time
-difference of arrival of approximately 190~\textmu s, or 3~samples at 16\,kHz.
+This box-average is doubly useful: it both downsamples and acts as a cheap low-pass (anti-alias) pre-filter. It is not a sharp filter --- a 3-tap moving average has a gentle roll-off rather than a brick wall --- but it is essentially free in CPU terms and adequately suppresses the high-frequency energy that would otherwise fold back into the 0--8\,kHz band after downsampling.
 
-During early development we evaluated a commercial Bluetooth lapel microphone as an
-alternative. It was discarded for two reasons: its wireless latency of approximately
-150\,ms was unacceptable for real-time captioning, and being a single-channel device it
-made spatial beamforming impossible.
+To guarantee the deterministic reads discussed above, \texttt{DualMicCapture} launches \texttt{arecord} with an explicitly pinned period and buffer size. Empirically, this card only sustains full-rate capture at a \textbf{1024-frame period}; the driver default produced the tiny-read failure mode.
 
-\subsection{Why We Used Native ALSA Instead of PortAudio}
-\label{sec:ch5:capture:alsa}
-
-The natural choice for audio capture in Python would be the \texttt{sounddevice} or
-\texttt{pyaudio} libraries, both of which wrap PortAudio. In practice, however, neither
-library was reliable on the Pi Zero~2~W for I2S stereo capture. We consistently observed
-intermittent reads of approximately 372~samples per second instead of the expected
-48{,}000 --- a symptom of PortAudio's timer-based scheduling not aligning well with the
-Pi's I2S DMA transfer boundaries.
-
-We resolved this by bypassing PortAudio entirely and spawning \texttt{arecord} --- the
-native ALSA command-line capture tool --- as a subprocess. ALSA interacts directly with
-the I2S hardware driver, and using \texttt{--period-size~1024} forces deterministic chunk
-sizes on every read. This eliminated all intermittent read failures.
-
-\begin{lstlisting}[language=bash, caption={ALSA capture command used by \texttt{DualMicCapture}.}]
+\begin{lstlisting}[language=Python]
+# audio_capture.py -- DualMicCapture.start()
 cmd = ["arecord", "-D", "hw:0,0", "-c", "2",
        "-r", "48000", "-f", "S32_LE", "-t", "raw",
-       "--period-size", "1024", "--buffer-size", "2048"]
+       "--period-size", "1024", "--buffer-size", "2048", "-q"]
+self._stream_proc = subprocess.Popen(
+    cmd, stdout=subprocess.PIPE, bufsize=self.cap_chunk * 8)
+
+# read_chunk(): one output block = 256 samples @ 16 kHz
+raw_bytes = self._stream_proc.stdout.read(self.cap_chunk * 8)   # 768 frames x 8 B
+arr   = np.frombuffer(raw_bytes, dtype=np.int32).reshape(-1, 2)  # interleaved L/R
+left  = self._decimate(inmp441_to_float32(arr[:, 0]))            # -> 256 samples
+right = self._decimate(inmp441_to_float32(arr[:, 1]))
+\end{lstlisting}
+\noindent{\small\textit{Listing 5.2: Native ALSA \texttt{arecord} subprocess for dual-INMP441 I2S stereo capture. Each output block is \texttt{CHUNK\_FRAMES} = 256 samples ($\sim$16\,ms at 16\,kHz), formed from $256 \times \texttt{DECIM\_FACTOR} = 768$ raw frames (6{,}144 bytes).}}
+
+\medskip
+The 24-bit-to-float conversion recovers the audio value by an arithmetic right-shift of 8 bits and normalises to the range $[-1, +1]$:
+
+\begin{lstlisting}[language=Python]
+def inmp441_to_float32(raw):                       # raw: int32
+    return (raw >> 8).astype(np.int32).astype(np.float32) / float(2**23)
 \end{lstlisting}
 
-The \texttt{DualMicCapture} class spawns this subprocess, reads raw bytes from its stdout
-pipe, reshapes them into a stereo array of 32-bit integers, and applies two
-transformations: the INMP441 packs its 24-bit audio left-justified in a 32-bit frame, so
-the samples are right-shifted by 8~bits and normalized to the range $[-1.0,\,1.0]$. The
-48\,kHz stereo stream is then decimated to 16\,kHz by averaging every three consecutive
-samples, which also functions as a simple anti-aliasing low-pass filter before resampling.
+\section{Direction of Arrival Estimation --- GCC-PHAT}
+\label{sec:doa}
 
-\begin{figure}[!ht]
+The system locates the dominant talker by estimating the \textbf{Time Difference of Arrival (TDOA)} between the two microphones using \textbf{Generalized Cross-Correlation with Phase Transform (GCC-PHAT)} weighting (Knapp \& Carter, 1976). Because the microphones are separated by a known distance on the glasses frame, a sound arriving off-axis reaches one microphone slightly before the other; measuring that delay reveals the source angle.
+
+\subsection{The PHAT whitening step}
+
+A naive cross-correlation of the two channels finds the lag at which they most resemble each other, but its peak is broad and biased toward whichever frequencies happen to be loudest (typically low-frequency vowel energy). PHAT weighting sharpens it. The cross-power spectrum $X_1(f)\,X_2^{*}(f)$ is divided by its own magnitude, discarding \emph{how much} energy each frequency carries and keeping only \emph{the phase} --- that is, the timing information:
+
+\begin{equation}
+\hat{R}_{12}(\tau) = \int \frac{X_1(f)\,X_2^{*}(f)}{\,\lvert X_1(f)\,X_2^{*}(f)\rvert\,}\, e^{\,j 2\pi f \tau}\, df.
+\end{equation}
+
+Flattening every frequency to unit magnitude turns the broad correlation peak into a sharp impulse located at the true inter-microphone delay.
+
+\begin{lstlisting}[language=Python]
+# srp_phat.py -- gcc_phat()
+X1, X2 = np.fft.rfft(sig1, n=n_fft), np.fft.rfft(sig2, n=n_fft)
+XPS      = X1 * np.conj(X2)                          # cross-power spectrum
+XPS_phat = XPS / np.maximum(np.abs(XPS), 1e-10)      # PHAT: keep phase only
+cc_full  = np.fft.irfft(XPS_phat, n=n_fft)           # back to time domain
+# wrap negative/positive lags and restrict to the physically possible window
+cc_full  = np.concatenate([cc_full[-max_delay:], cc_full[:max_delay + 1]])
+lags     = np.arange(-max_delay, max_delay + 1)
+\end{lstlisting}
+\noindent{\small\textit{Listing 5.3: GCC-PHAT cross-correlation. The search is restricted to the physically realisable lag window $\pm\texttt{MAX\_DELAY\_SAMPLES}$.}}
+
+\subsection{From lag to angle}
+
+The microphone separation of \textbf{65\,mm} bounds the maximum possible delay. At 16\,kHz the maximum search lag \texttt{MAX\_DELAY\_SAMPLES} evaluates to
+
+\begin{equation}
+N_{\max} = \left\lfloor \frac{d}{c}\,f_s \right\rfloor
+        = \left\lfloor \frac{0.065}{343}\times 16000 \right\rfloor
+        = 3 \;\text{samples} \quad (\pm 187.5\,\mu\text{s}),
+\end{equation}
+
+so the cross-correlation is only searched over lags of $-3 \ldots +3$ samples; any peak outside that range is physically impossible and ignored. The winning lag is converted to a bearing through the far-field plane-wave relation
+
+\begin{equation}
+\theta = \arcsin\!\left(\frac{\tau\,c}{d}\right), \qquad \tau = \frac{\text{lag}}{f_s},
+\end{equation}
+
+and the angle is then quantised into one of seven human-readable sectors --- \texttt{FAR LEFT}, \texttt{LEFT}, \texttt{SLIGHT LEFT}, \texttt{FRONT/BEHIND}, \texttt{SLIGHT RIGHT}, \texttt{RIGHT}, \texttt{FAR RIGHT}. Note the inherent \textbf{front/back ambiguity} of a two-element linear array: a source directly ahead and one directly behind produce the same zero delay, hence the combined \texttt{FRONT/BEHIND} sector.
+
+The estimate is refreshed every \textbf{300\,ms} over a sliding window and smoothed with an exponential moving average ($\alpha = 0.5$) to prevent the bearing from jittering between frames. A \textbf{confidence metric} --- the GCC peak value divided by the mean absolute correlation --- quantifies how sharp (and therefore how trustworthy) the estimate is, and gates whether the beamformer is engaged at all (Section~\ref{sec:calibration}).
+
+\begin{figure}[htbp]
   \centering
-  \includegraphics[width=0.85\textwidth]{../assets/ch5/Layered-Architecture-Diagram.png}
-  \caption{Layered software architecture of the MIC subsystem, from ALSA hardware
-           abstraction through DSP stages up to the WebSocket communication layer.}
-  \label{fig:ch5:mic-arch}
+  \includegraphics[width=0.9\linewidth]{./../assets/ch5/TDOA-Geometry-Diagram.png}
+  \caption{TDOA geometry for the dual-INMP441 array.}
+  \label{fig:tdoa}
 \end{figure}
 
-\FloatBarrier
-\section{Direction of Arrival Estimation --- GCC-PHAT}
-\label{sec:ch5:doa}
-
-Once we have two synchronized 16\,kHz audio channels, the first processing step is to
-determine where the speaker is relative to the glasses. This is necessary so the
-beamformer in the next stage knows which direction to focus on.
-
-We implemented Generalized Cross-Correlation with Phase Transform (GCC-PHAT) weighting
-for this purpose. The algorithm works by computing the cross-power spectrum of the two
-microphone channels and whitening it by dividing by its magnitude before transforming
-back to the time domain. This whitening step --- the ``PHAT'' part --- sharpens the
-correlation peak dramatically compared to standard cross-correlation, making the time
-difference of arrival (TDOA) estimate robust to colored noise. The TDOA is the sample
-offset at which the two microphone signals best align, corresponding to the extra travel
-time the sound wave takes to reach the farther microphone.
-
-\begin{lstlisting}[language=Python, caption={GCC-PHAT implementation.}]
-def gcc_phat(sig1, sig2, fft_size=2048, max_delay=3):
-    X1 = np.fft.rfft(sig1, n=fft_size)
-    X2 = np.fft.rfft(sig2, n=fft_size)
-    XPS = X1 * np.conj(X2)
-    XPS_phat = XPS / np.maximum(np.abs(XPS), 1e-10)
-    cc_full = np.fft.irfft(XPS_phat, n=fft_size)
-    lags = np.arange(-max_delay, max_delay + 1)
-    return cc_full, lags
-\end{lstlisting}
-
-The estimated TDOA is converted to a physical angle using the arcsin of the ratio of the
-TDOA-implied path difference to the microphone separation (65\,mm). The resulting angle
-is classified into one of seven spatial sectors --- Far Left, Left, Slight Left,
-Front/Behind, Slight Right, Right, Far Right --- which the beamformer uses as its
-steering direction.
-
-To prevent jitter from instantaneous estimates, the DOA is updated every 300\,ms using a
-sliding window of audio and smoothed with an exponential moving average with
-$\alpha = 0.5$. A confidence metric --- the GCC peak value divided by the mean absolute
-cross-correlation --- determines whether the beamformer should be enabled at all. If the
-speaker cannot be reliably localized (e.g., in diffuse ambient noise with no clear
-speech), the beamformer is bypassed and the left channel alone is forwarded.
-
-This DOA estimation also drives the 2-second noise calibration phase on startup: while
-the user is silent, GCC-PHAT confidence is computed across multiple frames to verify
-microphone connectivity and separation, and the resulting silence frames are used to seed
-the noise PSD estimate used by the MMSE-LSA stage.
-
-\FloatBarrier
 \section{Delay-and-Sum Beamforming}
-\label{sec:ch5:beamforming}
+\label{sec:beamforming}
 
-With the TDOA estimate from GCC-PHAT, the beamformer aligns the two microphone channels
-and sums them coherently. The intuition is straightforward: a sound coming from a known
-direction arrives at each microphone with a known time offset. If we delay the
-earlier-arriving signal by exactly that offset and then average the two channels, the
-target speaker adds constructively while spatially diffuse noise --- which arrives
-randomly from all directions --- partially cancels.
+Once the TDOA is known, the beamformer steers the array toward the talker by \textbf{time-aligning} the two channels and summing them. When the two copies of the desired speech are realigned they add \textbf{constructively} ($\approx +6$\,dB), whereas diffuse background noise --- uncorrelated between the microphones --- only adds \textbf{incoherently} ($\approx +3$\,dB). The net result is roughly a \textbf{$+3$\,dB SNR gain} in diffuse noise, for almost no compute.
 
-The key implementation detail is fractional-sample delay interpolation. At 16\,kHz the
-TDOA is typically a non-integer number of samples (e.g., 1.7~samples). A naive
-integer-sample delay would leave a residual phase mismatch at higher speech frequencies,
-degrading the beamforming gain. We use linear interpolation between adjacent samples to
-apply sub-sample precision delays:
+\subsection{Why fractional delay matters}
 
-\begin{lstlisting}[language=Python, caption={Fractional-sample delay interpolation in the beamformer.}]
-def _fractional_delay(self, early, late, n, delay):
-    int_d = int(delay)
-    frac = delay - int_d
-    early_delayed = early[-(n + int_d): len(early) - int_d]
-    if frac > 0:
-        early_next = early[-(n + int_d - 1): len(early) - int_d + 1]
-        early_delayed = (1 - frac) * early_delayed + frac * early_next
-    return (early_delayed[:n] + late[-n:]) * 0.5
+The catch is that the true TDOA is rarely a whole number of samples. At 16\,kHz one sample is 62.5\,$\mu$s, but the physical delay across a 65\,mm array varies continuously from 0 to 187.5\,$\mu$s. Snapping the delay to the nearest whole sample would leave a residual misalignment of up to half a sample --- enough phase error to blunt the constructive summation, especially at higher speech frequencies.
+
+The implementation therefore performs \textbf{fractional-sample delay via linear interpolation}: it splits the delay into an integer part (achieved by indexing into the channel history buffer) and a fractional part (achieved by blending two adjacent samples in proportion to the fractional delay).
+
+\begin{lstlisting}[language=Python]
+# beamformer.py -- _fractional_delay()
+int_d = int(delay)
+frac  = delay - int_d
+early_delayed = early[-(n + int_d): len(early) - int_d if int_d > 0 else None]
+if frac > 0 and int_d + 1 < len(early):                # interpolate the sub-sample part
+    early_next    = early[-(n + int_d - 1): ...]
+    early_delayed = (1 - frac) * early_delayed + frac * early_next
+return (early_delayed[:n] + late[-n:]) * 0.5           # align, then average
 \end{lstlisting}
+\noindent{\small\textit{Listing 5.4: Fractional delay-and-sum beamformer. The sign of the TDOA selects which channel is the ``early'' one; a short history buffer (\texttt{deque}) supplies the look-back samples needed to delay it.}}
 
-The beamformer provides approximately $+3$\,dB SNR improvement against diffuse noise and
-up to $+6$\,dB for coherent on-axis signals. This is a modest but meaningful gain --- it
-brings a speaker at 1.5~metres in a moderately noisy room to a signal quality the
-MMSE-LSA stage can then process effectively.
+\medskip
+A persistent ring buffer of past samples per channel allows the requested delay to reach back across block boundaries, and the steering angle from Section~\ref{sec:doa} is applied through \texttt{set\_tdoa()}, clipped to the physical $\pm\texttt{MAX\_DELAY\_SAMPLES}$ limit. When the estimated delay is below half a sample the channels are simply averaged, avoiding needless interpolation.
 
-\FloatBarrier
 \section{MMSE-LSA Speech Enhancement}
-\label{sec:ch5:mmse}
+\label{sec:enhancement}
 
-The beamformed mono signal still contains residual background noise. We apply a custom
-implementation of the Ephraim--Malah MMSE Log-Spectral Amplitude (MMSE-LSA) estimator to
-suppress it. This algorithm was chosen over simpler alternatives like spectral subtraction
-because it introduces significantly less musical noise --- the characteristic tonal
-artifacts that make spectrally-subtracted speech sound hollow and robotic, which is
-especially distracting when trying to read subtitles.
+The final on-Pi DSP stage is single-channel noise reduction. At its core the method is simple to state. Working in the short-time frequency domain, it computes one real-valued gain $G_k \in [0,1]$ for every frequency bin of every frame and multiplies the noisy magnitude spectrum by it. Bins dominated by noise receive a small gain and are attenuated; bins dominated by speech receive a gain close to one and pass through almost unchanged. The phase of the noisy signal is reused unmodified, since the ear is insensitive to small phase errors. Everything that follows is simply a recipe for choosing a good gain.
 
-The algorithm processes audio frame by frame using a 32\,ms Hann-windowed STFT with 50\%
-overlap. For each frequency bin in each frame, it maintains an estimate of the noise
-power spectral density and uses it to compute two SNR quantities: the a-posteriori SNR
-(the ratio of observed power to estimated noise power) and a smoothed a-priori SNR via
-the decision-directed approach of Ephraim and Malah (1984), with a temporal smoothing
-coefficient $\alpha = 0.96$. This heavy temporal smoothing is the primary mechanism that
-eliminates musical noise --- by making the gain function a slowly-varying quantity rather
-than one that jumps frame-to-frame.
+The gain rule replaces an earlier per-bin \textbf{Wiener filter} ($G = \mathrm{SNR}/(\mathrm{SNR}+1)$) with the \textbf{Ephraim--Malah Minimum Mean-Square-Error Log-Spectral Amplitude (MMSE-LSA)} estimator. The Wiener filter had two well-known weaknesses on speech: \emph{musical noise} (its per-bin gain, driven by a noisy instantaneous SNR, fluctuated frame-to-frame and left faint residual tones) and \emph{speech damage} (an amplitude-based voice-activity detector folded weak fricatives such as /s/, /f/, /$\theta$/ into the noise estimate). The MMSE-LSA gain, combined with a smoothed SNR estimate and a soft speech-presence probability, removes both. The reducer operates on \textbf{20\,ms Hann-windowed frames at 16\,kHz (320 samples), with 50\% overlap (160-sample hop, 161 frequency bins)} and overlap-add resynthesis. The total cost is under 1\% CPU on the Pi Zero~2~W: one \texttt{rfft}/\texttt{irfft} and a handful of vectorised NumPy operations per frame, with no SciPy dependency.
 
-The noise PSD itself is updated using a soft per-bin gating approach based on the
-Gerkmann--Hendriks (2012) speech presence probability estimator. Rather than freezing the
-noise estimate globally whenever speech is detected, this approach updates each frequency
-bin independently based on its own probability of containing speech. Bins likely to
-contain speech are updated slowly; bins likely to contain only noise are updated quickly.
-This per-bin gating makes the noise estimator significantly more accurate in
-non-stationary noise environments (such as an office with occasional background speech)
-than VAD-based global freezing.
+\subsection{The two signal-to-noise ratios}
 
-The processing chain per frame is as follows:
+Choosing the gain requires two quantities per bin. Write the noisy DFT coefficient as $Y_k$ and the estimated noise power spectral density (PSD) as $\lambda_{d,k}$.
+
+The \textbf{a-posteriori SNR} is the measured ratio of the current noisy bin power to the noise power,
+\begin{equation}
+\gamma_k = \frac{\lvert Y_k\rvert^2}{\lambda_{d,k}}.
+\end{equation}
+It is computed directly from the frame in hand and is therefore noisy from one frame to the next.
+
+The \textbf{a-priori SNR} $\xi_k$ is the ratio we actually want: the SNR of the underlying \emph{clean} signal. It cannot be measured directly, because the clean signal is unknown, so it must be estimated. The MMSE-LSA gain is essentially a function of $\xi_k$, so the quality of the enhancement rests almost entirely on estimating $\xi_k$ well.
+
+\subsection{Decision-directed a-priori SNR}
+
+The a-priori SNR is estimated with the decision-directed recursion of Ephraim and Malah (1984): a weighted average of the SNR implied by the previous frame's cleaned output $\hat{S}_k(n-1)$ and the current instantaneous SNR,
+\begin{equation}
+\xi_k = \alpha\,\frac{\lvert \hat{S}_k(n-1)\rvert^2}{\lambda_{d,k}} + (1-\alpha)\,\max(\gamma_k - 1,\,0), \qquad \alpha = 0.96.
+\end{equation}
+The heavy weight on the previous frame ($\alpha = 0.96$) is the key design choice: it makes $\xi_k$ vary smoothly from frame to frame instead of tracking every fluctuation of the noisy $\gamma_k$. This temporal smoothing is the single most important reason the output is free of musical noise --- the random, isolated gain spikes that produce residual tones are averaged out --- while genuine speech, which persists across several frames, still passes through. The term $\max(\gamma_k - 1,\,0)$ is an instantaneous SNR estimate floored at zero, since a signal-to-noise ratio cannot be negative.
+
+\subsection{The MMSE-LSA gain}
+
+Given $\xi_k$ and $\gamma_k$, the suppression gain is (Ephraim and Malah, 1985)
+\begin{equation}
+G_k = \frac{\xi_k}{1+\xi_k}\,\exp\!\left(\tfrac{1}{2}\,E_1(\nu_k)\right), \qquad \nu_k = \frac{\xi_k}{1+\xi_k}\,\gamma_k .
+\end{equation}
+The first factor $\xi_k/(1+\xi_k)$ is exactly the Wiener gain. The second factor, built from the exponential integral $E_1(x) = \int_x^\infty (e^{-t}/t)\,dt$, is the correction that makes the estimator optimal for the \emph{log}-amplitude rather than the linear amplitude. Minimising the error of the log-magnitude matters because perceived loudness is approximately logarithmic; weighting the estimation error the way the ear does yields noticeably more natural speech and avoids the hollow, ``robotic'' quality that linear estimators leave behind. The exponential integral is evaluated in-house with two vectorised polynomial approximations (a series form for $x<1$ and a rational form for $x\ge 1$), which removes any SciPy dependency on the Pi.
+
+\subsection{Noise estimate and gain floor}
+
+Two supporting pieces complete the algorithm. First, the noise PSD $\lambda_{d,k}$ is not assumed known: it is seeded during the silent calibration of Section~\ref{sec:calibration} and then tracked continuously, with each bin updated strongly when it is probably noise and barely at all when it is probably speech. The ``probably speech'' weighting is a soft, per-bin \textbf{speech-presence probability} $p_k \in [0,1]$ (Gerkmann and Hendriks, 2012), which replaces the brittle hard voice-activity detector of the earlier Wiener design and stops the noise estimate from accidentally absorbing speech. (A frame-level summary of $p_k$ additionally nudges the base tracking rate between a faster setting on noise-only frames and a more conservative one on speech frames.)
+
+Second, the gain is never allowed to collapse to zero. It is held above a floor $G_{\min}$ and blended toward that floor on bins the speech-presence probability marks as uncertain,
+\begin{equation}
+G_{\text{final},k} = G_k^{\,p_k}\;G_{\min}^{\,1-p_k},
+\end{equation}
+so that confident-speech bins ($p_k \approx 1$) receive the full estimator while confident-noise bins ($p_k \approx 0$) are pulled gently down to the floor. Keeping a small floor rather than hard-zeroing leaves a low, smooth residual that masks any remaining artefacts. A light 3-bin moving average across frequency and a first-order IIR across time then smooth the gain, removing isolated tones without blurring onsets, before the inverse STFT and overlap-add reconstruct the time-domain signal.
+
+\begin{lstlisting}[language=Python]
+# noise_reducer_improved.py -- _process_frame() (abridged)
+spectrum = np.fft.rfft(frame * self.win)
+mag, phase = np.abs(spectrum), np.angle(spectrum)
+power = mag * mag
+
+gamma = power / np.maximum(self._noise_psd * self._noise_over, 1e-12)   # a-posteriori SNR
+p     = self._speech_presence_probability(gamma)                        # Gerkmann-Hendriks SPP
+
+# adaptive, soft noise-PSD update (no hard VAD)
+base_alpha      = self.PSD_ALPHA_LO + (self.PSD_ALPHA_HI - self.PSD_ALPHA_LO) * min(1.0, spp*3)
+update_w        = base_alpha + (1 - base_alpha) * p
+self._noise_psd = update_w * self._noise_psd + (1 - update_w) * power
+
+# decision-directed a-priori SNR  xi
+xi   = self.DD_ALPHA * self._prev_clean_amp**2 / self._noise_psd \
+       + (1 - self.DD_ALPHA) * np.maximum(gamma - 1, 0)
+gain = self._mmse_lsa_gain(gamma, xi)                                   # MMSE-LSA
+gain = (gain ** p) * (adaptive_floor ** (1 - p))                        # uncertainty blend
+gain = self._smooth_gain_freq(gain)                                    # freq + time smoothing
+gain = self.GAIN_TIME_SMOOTH * self._prev_gain + (1 - self.GAIN_TIME_SMOOTH) * gain
+clean_mag = mag * np.clip(gain, adaptive_floor, 1.0)
+return np.fft.irfft(clean_mag * np.exp(1j * phase))
+\end{lstlisting}
+\noindent{\small\textit{Listing 5.5: Core MMSE-LSA frame processing --- STFT, a-posteriori SNR, soft speech-presence probability, adaptive noise-PSD update, decision-directed a-priori SNR, log-spectral gain, uncertainty blend, and ISTFT.}}
+
+\subsection{STT-preservation mode}
+
+Because the cleaned audio feeds a downstream Whisper speech-to-text model rather than a human ear, the same estimator is run with a more aggressive parameter set. A speech-to-text model both tolerates and transcribes better from harder noise removal and clean silence between words than a human listener would find comfortable. Only parameters change, not the algorithm: the maximum attenuation is deepened (to a 20\,dB floor, i.e.\ $G_{\min}=0.1$), an additional noise gate fades in roughly 10\,dB of attenuation on frames whose overall speech-presence probability is low, and the 100--6000\,Hz voice band keeps a raised minimum gain so that fricatives and formant transitions --- the very phonemes the old Wiener detector used to destroy --- are never over-attenuated. These are parameter choices layered on the same gain rule, not new processing stages.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.72\linewidth]{./../assets/ch5/MMSE-LSA-Block-Diagram.png}
+  \caption{MMSE-LSA signal-flow block diagram. The shaded path on the right holds the STT-preservation parameters (adaptive floor, noise gate, speech-band protection); the core estimator is the left-hand column.}
+  \label{fig:mmse}
+\end{figure}
+
+\section{Noise Calibration}
+\label{sec:calibration}
+
+On startup the system runs a \textbf{2-second calibration phase} during which the user is asked to stay silent (\texttt{CALIB\_SEC = 2.0}). Three things happen in this window:
 
 \begin{enumerate}
-  \item \textbf{STFT analysis:} 32\,ms Hann window, 50\% overlap, 256~samples per
-        frame at 16\,kHz.
-  \item \textbf{A-posteriori SNR:}
-        $\gamma_k = |Y_k|^2 / \lambda_{d,k}$.
-  \item \textbf{Speech presence probability:} per-bin soft probability using fixed
-        $\xi_\mathrm{opt} = 15$\,dB under the speech-present hypothesis, with
-        attack-fast / release-slow IIR smoothing.
-  \item \textbf{Soft noise PSD update:}
-        \[
-            \lambda_d(n) = \bigl[\alpha_d + (1-\alpha_d)\,p_k\bigr]\,\lambda_d(n-1)
-                          + (1-\alpha_d)(1-p_k)\,|Y_k|^2.
-        \]
-  \item \textbf{Decision-directed a-priori SNR:}
-        \[
-            \xi_k = \alpha\,\frac{|\hat{S}_k(n-1)|^2}{\lambda_{d,k}}
-                  + (1-\alpha)\max(\gamma_k - 1,\,0), \quad \alpha = 0.96.
-        \]
-  \item \textbf{MMSE-LSA gain:}
-        \[
-            G_\mathrm{LSA}(\xi,\gamma)
-              = \frac{\xi}{1+\xi}\exp\!\Bigl(0.5\,E_1(\nu)\Bigr),
-        \]
-        where $E_1$ is the exponential integral.
-  \item \textbf{Uncertainty blending:}
-        $G_\mathrm{final} = G_\mathrm{LSA}^p \cdot G_\mathrm{floor}^{1-p}$,
-        blending between the full gain and a spectral floor weighted by speech
-        presence probability.
-  \item \textbf{Gain smoothing:} 3-bin moving average across frequency and
-        first-order IIR across time.
-  \item \textbf{ISTFT overlap-add reconstruction.}
+  \item \textbf{Microphone-separation check} --- stereo audio is captured and GCC-PHAT confidence is computed. If the two channels are near-identical (a mono device, or one dead microphone), confidence is low.
+  \item \textbf{Beamformer arming} --- the delay-and-sum beamformer is enabled \emph{only} if confidence exceeds the threshold \texttt{BEAMFORMER\_CONFIDENCE\_THRESHOLD = 2.0}. On a genuine stereo array this is comfortably exceeded; on a degenerate device the pipeline falls back to a plain channel average, avoiding a beamformer that would steer on noise.
+  \item \textbf{Noise-PSD seeding} --- the (beamformed) silence is used to seed the noise PSD via a \textbf{median periodogram} across all calibration frames. The median, rather than the mean, is robust to accidental transients (a cough, a door) during the silent window.
 \end{enumerate}
 
-The noise calibration seeded during the 2-second startup silence initializes the noise
-PSD estimate, so the algorithm begins from an informed state rather than bootstrapping
-from scratch mid-conversation.
+This warm start removes the $\sim$300\,ms ramp-up the speech-presence tracker would otherwise need to converge, so the very first words after calibration are already well denoised.
 
-\begin{figure}[!ht]
-  \centering
-  \includegraphics[width=0.85\textwidth]{../assets/ch5/MMSE-LSA-Block-Diagram.png}
-  \caption{Block diagram of the MMSE-LSA speech enhancement pipeline, showing the
-           processing stages from the raw microphone signal through beamforming and
-           the MMSE-LSA estimator to the enhanced output.}
-  \label{fig:ch5:snr-comparison}
-\end{figure}
-
-The combined beamforming and MMSE-LSA pipeline achieves a mean SNR improvement of
-8.5\,dB in moderate noise conditions. This improvement has a direct practical consequence
-for the ASR stage: the baseline Whisper model hallucinates frequently on noisy input, and
-the noise cancellation pipeline significantly reduces these false transcriptions by
-presenting the model with a cleaner signal.
-
-\FloatBarrier
 \section{WebSocket Audio Streaming}
-\label{sec:ch5:websocket}
+\label{sec:streaming}
 
-After noise reduction, the cleaned mono PCM16 audio (16\,kHz, 16-bit signed
-little-endian) is streamed from the Pi to the user's phone over WiFi via a WebSocket
-server running on port~8765. This design decision --- streaming processed audio to the
-phone rather than running Whisper on the Pi --- was driven by hard resource constraints:
-Whisper large-v3 requires more than 2\,GB of RAM and benefits heavily from GPU
-acceleration. The Raspberry Pi Zero~2~WH has 512\,MB of RAM and no GPU. Running even the
-smallest Whisper variant on-device would produce latencies measured in minutes per
-utterance.
+The processed mono audio is streamed to the user's phone over \textbf{WiFi via WebSocket}, replacing the legacy Bluetooth RFCOMM transport. \texttt{WebSocketStreamServer} is an asynchronous server built on \texttt{asyncio} and the \texttt{websockets} library; it runs in a \textbf{background thread with its own event loop} and broadcasts raw \textbf{PCM16 mono frames (16\,kHz, 16-bit signed little-endian)} to every connected client on \textbf{port 8765}.
 
-We chose WebSocket over Bluetooth Classic for audio transport for three reasons. First,
-there is no pairing step --- the phone connects to \texttt{ws://PI-IP:8765} as soon as it
-is on the same WiFi network, which is always the case since the Pi creates a local
-hotspot if no external network is available. Second, WebSocket binary frames carry raw
-PCM16 bytes directly with no encoding overhead. Third, local WiFi delivers approximately
-3\,ms round-trip latency compared to approximately 100\,ms for Bluetooth SPP.
+WebSocket was chosen over Bluetooth Classic for three reasons:
 
-The server is implemented as an async Python \texttt{websockets} server with a broadcast
-queue:
+\begin{enumerate}
+  \item \textbf{No pairing overhead} --- the phone simply connects to \texttt{ws://<PI-IP>:8765}.
+  \item \textbf{No base64 encoding} --- binary WebSocket frames carry raw PCM16 directly, eliminating the $\sim$33\% size penalty of base64 over RFCOMM.
+  \item \textbf{Higher throughput, lower latency} at close range ($\sim$3\,ms versus $\sim$100\,ms typical for Bluetooth SPP).
+\end{enumerate}
 
-\begin{lstlisting}[language=Python, caption={WebSocket broadcast server core.}]
-class WebSocketStreamServer:
-    def push(self, audio):
-        pcm = (np.clip(audio, -1.0, 1.0) * 32767).astype(np.int16).tobytes()
-        self._loop.call_soon_threadsafe(self._async_put, pcm)
+\subsection{Lock-free producer/consumer hand-off}
 
-    async def _broadcast_loop(self):
-        while self._running:
-            pcm = await self._send_queue.get()
-            if self._clients:
-                websockets.broadcast(self._clients, pcm)
+The DSP pipeline (the \emph{producer}) and the network broadcast (the \emph{consumer}) live on different threads. The DSP thread calls \texttt{push()}, which converts the float32 block to PCM16 and hands it to the event loop via \texttt{call\_soon\_threadsafe} --- it never blocks waiting for the network. A bounded \textbf{128-frame queue} decouples the two: if the phone (or WiFi) cannot keep up and the queue fills, the server \textbf{drops the oldest frame} rather than letting latency accumulate. For a live conversation, recent audio with an occasional gap is more useful than complete audio that arrives late, so the policy always favours the newest frame.
 
-    async def handler(self, websocket):
-        self._clients.add(websocket)
-        try:
-            async for _ in websocket:
-                pass
-        finally:
-            self._clients.remove(websocket)
+\begin{lstlisting}[language=Python]
+# websocket_streamer.py (abridged)
+def push(self, audio):                                  # called on the DSP thread
+    pcm = (np.clip(audio, -1.0, 1.0) * 32767).astype(np.int16).tobytes()
+    self._loop.call_soon_threadsafe(self._async_put, pcm)   # thread-safe, non-blocking
+
+def _async_put(self, pcm):                              # on the event-loop thread
+    try:
+        self._send_queue.put_nowait(pcm)
+    except asyncio.QueueFull:                            # drop OLDEST, enqueue newest
+        self._send_queue.get_nowait()
+        self._send_queue.put_nowait(pcm)
+
+async def _broadcast_loop(self):
+    while self._running:
+        pcm = await asyncio.wait_for(self._send_queue.get(), timeout=0.1)
+        if pcm is not None and self._clients:
+            websockets.broadcast(self._clients, pcm)    # fan out to all phones
 \end{lstlisting}
+\noindent{\small\textit{Listing 5.6: WebSocket audio-streaming server. \texttt{push()} is a non-blocking, thread-safe producer; \texttt{\_broadcast\_loop()} fans each frame out to all connected clients, dropping the oldest frame under back-pressure.}}
 
-The server maintains a set of connected clients. On connection, the phone sends a JSON
-handshake with its selected Whisper model configuration; on disconnection, the client is
-removed. A heartbeat mechanism pings idle clients every 10~seconds and drops unresponsive
-ones after two missed pings, preventing stale connections from accumulating if the phone
-moves out of range.
+\subsection{Connection lifecycle}
 
-\begin{figure}[!ht]
+The server maintains a \texttt{set} of connected clients and supports \textbf{multiple simultaneous phones}. On connection the client is added to the set; the handler then simply keeps the socket open (incoming messages from the phone are not used by the audio path --- the stream is one-way Pi $\rightarrow$ phone). On disconnection the client is removed and the event logged. The \texttt{websockets} library's built-in keep-alive is configured with \texttt{ping\_interval = 20\,s} and \texttt{ping\_timeout = 10\,s}, so idle-but-alive connections are held open while genuinely dead ones are reaped, preventing stale sockets from accumulating.
+
+\begin{figure}[htbp]
   \centering
-  \includegraphics[width=0.85\textwidth]{../assets/ch5/WebSocket-Sequence-Diagram.png}
-  \caption{WebSocket sequence diagram illustrating the connection lifecycle between the
-           Raspberry Pi server and the mobile client, including the handshake, audio frame
-           streaming, heartbeat, and disconnection phases.}
-  \label{fig:ch5:websocket-sequence}
+  \includegraphics[width=0.75\linewidth]{./../assets/ch5/WebSocket-Sequence-Diagram.png}
+  \caption{WebSocket audio-streaming sequence (Pi to phone).}
+  \label{fig:websocket}
 \end{figure}
-
-The measured WebSocket streaming latency is 8\,ms mean on a local network, contributing
-minimally to the overall pipeline budget.
-
-\FloatBarrier
 
 
 \section{Whisper Fine-Tuning for Egyptian Arabic}
