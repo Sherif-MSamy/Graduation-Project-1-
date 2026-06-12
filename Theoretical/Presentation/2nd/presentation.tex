@@ -83,7 +83,7 @@
 % METADATA
 % ============================================================
 \title[]{Deaf-Mute Assistance Device}
-\subtitle{Hardware Architecture, STT, SLR, and Future Work}
+\subtitle{Hardware Architecture, STT, SLR, Mobile App, Backend Servers, and Future Work}
 \author[]{
     Sherif M.\,Samy \\
     Maryam A.\,Menshawi \\
@@ -528,6 +528,374 @@
         \bottomrule
     \end{tabular}
     }
+\end{frame}
+
+% ============================================================
+% SECTION 5: MOBILE APP
+% ============================================================
+\section{Mobile App}
+
+% ------ Slide 1: Overview & Technology Stack ------
+\begin{frame}[shrink]{Mobile App --- Overview \& Technology Stack}
+    % Top: two-column section headers
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \alert{\textbf{Core Communication Needs}}
+            \begin{enumerate}
+                \item \textbf{Speech-to-Text} --- Spoken EN/AR $\to$ written text on phone + OLED glasses
+                \item \textbf{Sign Language} --- AR sign recognition via camera $\to$ predicted words $\to$ speech synthesis
+                \item \textbf{Wearable Control} --- Glasses OLED (brightness, font, text) over BLE
+            \end{enumerate}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \alert{\textbf{Technology Stack}}
+            \vspace{0.1cm}
+            \resizebox{\textwidth}{!}{%
+            \begin{tabular}{@{}ll@{}}
+                \toprule
+                \textbf{Component} & \textbf{Purpose} \\
+                \midrule
+                Expo SDK 54        & Managed workflow, OTA updates \\
+                React Native 0.81  & New Architecture (Fabric + TurboModules) \\
+                TypeScript         & Type-safe WebSocket message dispatch \\
+                expo-router        & File-based routing, deep linking \\
+                whisper.rn         & On-device GGUF inference via JSI \\
+                \bottomrule
+            \end{tabular}}
+        \end{column}
+    \end{columns}
+    \vspace{0.15cm}
+    \alert{\textbf{Version History}}
+    \vspace{0.05cm}
+    \resizebox{\textwidth}{!}{%
+    \begin{tabular}{@{}ll@{}}
+        \toprule
+        \textbf{Version} & \textbf{Key Changes} \\
+        \midrule
+        0.1.0 & Basic BLE connection to HM-10, hardcoded text sending \\
+        0.2.0 & Added live audio stream + legacy real-time transcription \\
+        0.3.0 & Migrated to Expo SDK 50, added Pi WebSocket audio source \\
+        0.4.0 & ASL screen with MJPEG WebView, server-side prediction \\
+        0.5.2 & Native forceSpeaker, Gemini word suggestions, sensitivity slider \\
+        \bottomrule
+    \end{tabular}}
+    \vspace{0.1cm}
+    \small\textbf{Key Libraries:} react-native-ble-plx (BLE/HM-10), react-native-live-audio-stream (PCM16 capture),
+    @react-native-community/slider, expo-file-system (resumable downloads), expo-av (TTS playback)
+\end{frame}
+
+% ------ Slide 2: Architecture & State Management ------
+\begin{frame}[shrink]{Mobile App --- Architecture \& State Management}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \alert{\textbf{Provider Hierarchy (Critical Nesting Order)}}
+            \vspace{0.1cm}
+            \begin{block}{\texttt{ThemeProvider} --- isDark, colors (wraps everything)}
+            \end{block}
+            \vspace{0.05cm}
+            \begin{block}{\texttt{DownloadProvider} --- model download progress}
+            \end{block}
+            \vspace{0.05cm}
+            \begin{block}{\texttt{BluetoothProvider} --- BLE connection state}
+            \end{block}
+            \vspace{0.05cm}
+            \begin{alertblock}{\texttt{AudioSourceProvider} --- high-freq audio pipeline}
+            \end{alertblock}
+            \vspace{0.1cm}
+            \small\textbf{Why this order?} Theme wraps everything for color access. Download is above Bluetooth since model downloads are independent of BLE state. Bluetooth is above AudioSource because audio source UI references BLE status.
+
+            \vspace{0.1cm}
+            \alert{\textbf{Why React Context over Redux?}}
+            \begin{enumerate}
+                \item \textbf{Few states} --- Only 4 contexts, each with 3--7 values
+                \item \textbf{Infrequently updated} --- Theme changes rarely, BLE on connect/disconnect
+                \item \textbf{Single-user} --- No multi-tenant or collaborative state
+            \end{enumerate}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \alert{\textbf{Custom Hook Safety Pattern}}
+            \vspace{0.1cm}
+            \begin{exampleblock}{}
+            \small\ttfamily
+            export const useBluetooth = () => \{ \\
+            \quad const ctx = useContext(BluetoothContext); \\
+            \quad if (ctx === undefined) \\
+            \quad\quad throw new Error( \\
+            \quad\quad\quad 'useBluetooth must be used within...'); \\
+            \quad return ctx; \\
+            \}
+            \end{exampleblock}
+            \vspace{0.2cm}
+            \alert{\textbf{Five App Screens}}
+            \vspace{0.05cm}
+            \resizebox{\textwidth}{!}{%
+            \begin{tabular}{@{}cll@{}}
+                \toprule
+                \textbf{\#} & \textbf{Screen} & \textbf{Purpose} \\
+                \midrule
+                01 & Home         & Connection, config, nav \\
+                02 & Settings     & BLE, models, display \\
+                03 & Transcription & Real-time STT, 4 modes \\
+                04 & Sign Language & ASL recognition, TTS \\
+                05 & User Guide   & Bilingual help (EN/AR) \\
+                \bottomrule
+            \end{tabular}}
+            \vspace{0.1cm}
+            \small Each screen is a self-contained TypeScript file with a StyleSheet factory function that recomputes styles when the theme changes.
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% ------ Slide 3: Real-Time Transcription System ------
+\begin{frame}[shrink]{Mobile App --- Real-Time Transcription System}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \alert{\textbf{Four Recording Modes}}
+            \vspace{0.05cm}
+            \begin{block}{Mode 1: Remote}
+                \small Audio streamed over WebSocket to Whisper server. Returns partial/final transcriptions.
+            \end{block}
+            \vspace{0.05cm}
+            \begin{block}{Mode 2: Local + Pi Mic}
+                \small Primary glasses mode. Pi WS audio chunked into 1\,s segments, transcribed via whisper.rn.
+            \end{block}
+            \vspace{0.05cm}
+            \begin{block}{Mode 3: Local + Realtime VAD}
+                \small whisper.rn RealtimeTranscriber with built-in VAD. Threshold from sensitivity slider.
+            \end{block}
+            \vspace{0.05cm}
+            \begin{block}{Mode 4: Legacy}
+                \small Phone-mic-only using older transcribeRealtime API. Fallback mode.
+            \end{block}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \alert{\textbf{6-Stage Noise Filtering Pipeline}}
+            \vspace{0.05cm}
+            \resizebox{\textwidth}{!}{%
+            \begin{tabular}{@{}cll@{}}
+                \toprule
+                \textbf{\#} & \textbf{Stage} & \textbf{Description} \\
+                \midrule
+                1 & Deduplicate  & Check against last finalized text \\
+                2 & Strip Prefix & Remove session prefix \\
+                3 & Deduplicate  & Check against last sent to glasses \\
+                4 & Reject Noise & Regex: {[}BLANK\_AUDIO{]}, short consonants \\
+                5 & Min Length   & Sensitivity-based (1--4 chars) \\
+                6 & Accept \& Send & Update display, send delta via BLE \\
+                \bottomrule
+            \end{tabular}}
+            \vspace{0.15cm}
+            \alert{\textbf{Key Technical Features}}
+            \begin{itemize}
+                \item \textbf{Silence Auto-Finalization:} After 1\,s silence, text finalized; recording restarts after 300\,ms
+                \item \textbf{WAV Encoder:} Custom PCM16$\to$WAV, 44-byte RIFF header + Int16 samples
+                \item \textbf{Audio Meter:} 16-bar equalizer, 70\,ms update, nonlinear (sqrt) mapping
+                \item \textbf{Sensitivity Slider} (0--100\%): useRef, controls noise gate, min length, VAD threshold
+            \end{itemize}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% ------ Slide 4: Sign Language & UI Screens ------
+\begin{frame}[shrink]{Mobile App --- Sign Language \& UI Screens}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \alert{\textbf{Dual-Connection Architecture}}
+            \vspace{0.05cm}
+            \begin{block}{Connection 1: MJPEG Stream (HTTP)}
+                \small Stateless HTTP feed from Pi camera. Displayed via WebView handling continuous multipart/x-mixed-replace JPEG stream.
+            \end{block}
+            \vspace{0.05cm}
+            \begin{block}{Connection 2: Prediction WebSocket}
+                \small Bidirectional stateful connection to ASL server. Letter buffer, sentence state, Gemini model per connection. Exponential backoff (1\,s $\to$ 30\,s).
+            \end{block}
+            \vspace{0.1cm}
+            \alert{\textbf{Gemini \& TTS Integration}}
+            \begin{itemize}
+                \item \textbf{Gemini Models:} 2.5 Flash, 2.0 Flash, 1.5 Flash, or Disabled. API key stored server-side.
+                \item \textbf{TTS Pipeline:} gTTS $\to$ Arabic MP3 $\to$ base64 $\to$ phone speaker via \texttt{forceSpeaker()} native module
+            \end{itemize}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \alert{\textbf{WebSocket Message Types}}
+            \vspace{0.05cm}
+            \resizebox{\textwidth}{!}{%
+            \begin{tabular}{@{}ll@{}}
+                \toprule
+                \textbf{Type} & \textbf{Description} \\
+                \midrule
+                prediction       & Recognized letter + confidence (0.0--1.0) \\
+                word\_suggestion & Gemini Arabic word + English translation \\
+                sentence\_updated & Sentence updated with newly committed word \\
+                no\_hand         & No hand detected: elapsed time + buffer size \\
+                buffer\_cleared  & All buffers reset \\
+                \bottomrule
+            \end{tabular}}
+            \vspace{0.15cm}
+            \alert{\textbf{Other Key Screens}}
+            \begin{itemize}
+                \item \textbf{Home:} Connection status, engine config (cloud/local), model selector; settings via AsyncStorage
+                \item \textbf{Settings:} 5 panels: BLE scan, audio source, language + sensitivity, OLED controls, model builder with resumable HuggingFace downloads
+                \item \textbf{User Guide:} 9 bilingual sections, fully offline
+                \item \textbf{Dark Mode:} 27 color tokens, factory StyleSheets, system preference fallback
+            \end{itemize}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% ============================================================
+% SECTION 6: BACKEND SERVERS
+% ============================================================
+\section{Backend Servers}
+
+% ------ Slide 5: ASR Speech Transcription ------
+\begin{frame}[shrink]{Backend Servers --- ASR Speech Transcription}
+    \alert{\textbf{Why Two Servers?}}
+    \vspace{0.05cm}
+    \resizebox{\textwidth}{!}{%
+    \begin{tabular}{@{}llll@{}}
+        \toprule
+        \textbf{Dimension} & \textbf{ASR Server} & \textbf{ASL Server} \\
+        \midrule
+        Language   & Bun / TypeScript              & Python / FastAPI \\
+        ML Runtime & whisper.cpp (C++ via N-API)   & TensorFlow/Keras + MediaPipe \\
+        Hardware   & GPU (CUDA) preferred          & CPU-only inference \\
+        Model Size & 1.6--2.9\,GB (ggml)           & 744\,KB + 7.5\,MB \\
+        \bottomrule
+    \end{tabular}}
+    \vspace{0.15cm}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \alert{\textbf{ASR Server Architecture}}
+            \begin{itemize}
+                \item \textbf{Runtime:} Bun v1.3.9 --- built-in WebSocket, hot-reload, no external ws library
+                \item \textbf{Bindings:} \texttt{@fugood/whisper.node} v1.0.16 --- native N-API for whisper.cpp
+                \item \textbf{GPU:} CUDA 12+ with Flash Attention (1.5--2$\times$ speedup); CPU fallback available
+                \item \textbf{Latency:} 0.05--0.3\,s for 1.5\,s audio on RTX 3060 Laptop GPU
+                \item \textbf{Size:} 3 TypeScript files, 254 lines total --- minimal, single-purpose
+            \end{itemize}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \alert{\textbf{Audio Buffer Design}}
+            \begin{itemize}
+                \item \textbf{Rolling 60-second window} --- 960K Int16 samples = 1.92\,MB/connection. Unbounded growth prevented.
+                \item \textbf{1.5-second trigger} --- 24K samples. Balances latency vs accuracy. Keeps end-to-end under 2 seconds.
+                \item \textbf{\texttt{isTranscribing} lock} --- Prevents overlapping transcriptions; skips intermediate chunks.
+            \end{itemize}
+            \vspace{0.1cm}
+            \alert{\textbf{Supported Models}}
+            \resizebox{\textwidth}{!}{%
+            \begin{tabular}{@{}lll@{}}
+                \toprule
+                \textbf{Model} & \textbf{Size} & \textbf{Description} \\
+                \midrule
+                Arabic-1 / Arabic-2 & 2.9\,GB & Custom fine-tuned, code-switching \\
+                large-v3 / large-v3-turbo & 2.9 / 1.6\,GB & OpenAI multilingual, turbo optimized \\
+                small & 466\,MB & Lightweight for CPU/edge (Pi 4) \\
+                \bottomrule
+            \end{tabular}}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% ------ Slide 6: ASL Sign Language Recognition ------
+\begin{frame}[shrink]{Backend Servers --- ASL Sign Language Recognition}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \alert{\textbf{Neural Network Architecture}}
+            \vspace{0.05cm}
+            \begin{block}{Input (63) --- 21 hand landmarks $\times$ 3 coords (x,y,z), wrist-normalized}
+            \end{block}\vspace{0.03cm}
+            \begin{block}{BatchNormalization --- zero mean, unit variance}
+            \end{block}\vspace{0.03cm}
+            \begin{block}{Dense(256) + ReLU + Dropout(0.4) --- high-level shape features}
+            \end{block}\vspace{0.03cm}
+            \begin{block}{Dense(128) + ReLU + Dropout(0.3) --- intermediate features}
+            \end{block}\vspace{0.03cm}
+            \begin{block}{Dense(64) + ReLU + Dropout(0.2) --- feature compression}
+            \end{block}\vspace{0.03cm}
+            \begin{alertblock}{Dense(31, softmax) --- 31 Arabic letter classes}
+            \end{alertblock}
+            \vspace{0.05cm}
+            \small $\sim$59K parameters total $|$ Real-time CPU inference at 30+ FPS
+
+            \vspace{0.15cm}
+            \alert{\textbf{Processing Pipeline}}
+            \begin{enumerate}
+                \item \textbf{MediaPipe HandLandmarker:} 21 3D landmarks/frame, wrist-normalized, 7.5\,MB task model
+                \item \textbf{Stability Buffer (8 frames):} N consecutive identical classifications. At 15--30\,FPS = 0.3--0.5\,s. Confidence gate: 0.3
+                \item \textbf{Gemini Word Suggestion:} 2-second pause triggers query. Temperature 0.1. JSON: Arabic + English.
+            \end{enumerate}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \alert{\textbf{31 Arabic Letter Classes}}
+            \vspace{0.1cm}
+
+            \centering
+            \large\textarabic{ا ب ت ث ج ح خ د ذ ر ز س ش ص ض ط ظ ع غ ف ق ك ل م ن ه و ي ة لا}
+
+            \vspace{0.1cm}
+            \raggedright\small
+            Al/Alef$\to$ا, Beh$\to$ب, Teh$\to$ت, Theh$\to$ث, Jeem$\to$ج, Hah$\to$ح, Khah$\to$خ, Dal$\to$د, Thal$\to$ذ, Reh$\to$ر, Zain$\to$ز, Seen$\to$س, Sheen$\to$ش, Sad$\to$ص, Dad$\to$ض, Tah$\to$ط, Zah$\to$ظ, Ain$\to$ع, Ghain$\to$غ, Feh$\to$ف, Qaf$\to$ق, Kaf$\to$ك, Lam$\to$ل, Meem$\to$م, Noon$\to$ن, Heh$\to$ه, Waw$\to$و, Yeh$\to$ي, Teh\_Marbuta$\to$ة, Laa$\to$لا
+
+            \vspace{0.15cm}
+            \normalsize\alert{\textbf{gTTS \& Pi Camera Client}}
+            \begin{itemize}
+                \item \textbf{gTTS:} Arabic text $\to$ MP3 via BytesIO (no disk I/O). Delivered as base64 to mobile or raw bytes over WebSocket.
+                \item \textbf{Pi Camera (216 lines):} rpicam-vid hardware encoder $\to$ JPEG parsing via markers $\to$ MJPEG HTTP server + WebSocket bridge
+                \item \textbf{Hand Landmark Extraction:} $v_i = (x_i - x_w,\, y_i - y_w,\, z_i - z_w)$ for $i=0..20$. 63-element position-invariant feature vector.
+            \end{itemize}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% ------ Slide 7: Deployment & Integration ------
+\begin{frame}[shrink]{Backend Servers --- Deployment \& Integration}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \alert{\textbf{ASR Server Deployment}}
+            \vspace{0.05cm}
+            \begin{exampleblock}{}
+                \small\ttfamily
+                \$ cd Servers/Asr \\
+                \$ bun install \quad\quad\quad\quad\# whisper.node + CUDA addon \\
+                \$ bun dev:server \quad\quad\quad\# dev mode with HMR \\
+                \$ NODE\_ENV=production bun start:server
+            \end{exampleblock}
+            \small\textbf{Requirements:} Port 3000. Model files (.bin) in \texttt{models/} or downloaded on-demand from HuggingFace. NVIDIA GPU with CUDA 12+ and cuBLAS for GPU mode. CPU fallback available.
+
+            \vspace{0.2cm}
+            \alert{\textbf{ASL Server Deployment}}
+            \vspace{0.05cm}
+            \begin{exampleblock}{}
+                \small\ttfamily
+                \$ cd Servers/ASL-Server \\
+                \$ pip install -r requirements.txt \\
+                \$ export GEMINI\_API\_KEY="..." \\
+                \$ python asl\_server.py --port 8001
+            \end{exampleblock}
+            \small\textbf{Requirements:} Port 8001. \texttt{arabic\_asl\_model.keras} (744\,KB) + \texttt{hand\_landmarker.task} (7.5\,MB). Optional \texttt{GEMINI\_API\_KEY} for word suggestion.
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \alert{\textbf{System Integration Summary}}
+            \vspace{0.05cm}
+            \resizebox{\textwidth}{!}{%
+            \begin{tabular}{@{}llll@{}}
+                \toprule
+                \textbf{Mobile App} & \textbf{ASR Server} & \textbf{ASL Server} & \textbf{Pi Camera} \\
+                \midrule
+                React Native + Expo & Bun / TypeScript  & Python / FastAPI  & rpicam-vid \\
+                BLE $\to$ Glasses  & Port 3000         & Port 8001         & MJPEG Stream \\
+                WS $\to$ ASR/ASL   & whisper.cpp+CUDA  & MediaPipe + Keras & WebSocket Bridge \\
+                HTTP $\to$ Camera  & PCM16 $\to$ Text  & Frames $\to$ Text & Port 5000 (video) \\
+                \bottomrule
+            \end{tabular}}
+            \vspace{0.2cm}
+            \begin{block}{Complete Pipeline}
+                \small The mobile app connects to smart glasses via BLE for text display, to the ASR server via WebSocket for speech transcription, and to the ASL server + Pi camera for sign language recognition. All servers are designed for \textbf{local network deployment} on Raspberry Pi or a dedicated GPU machine.
+            \end{block}
+        \end{column}
+    \end{columns}
 \end{frame}
 
 % ============================================================

@@ -22,6 +22,13 @@ The high-level block diagram in Figure \ref{fig:ch4:wiring} illustrates the phys
 
 The central processing unit is the Raspberry Pi Zero 2 WH, selected for its optimal balance of compact size (65 mm × 30 mm), power efficiency (~1.5 W under load), and sufficient processing capability for real-time audio DSP. The 64-bit quad-core ARM Cortex-A53 processor at 1 GHz runs the audio capture, GCC-PHAT direction-of-arrival estimation, delay-and-sum beamforming, and MMSE-LSA noise reduction entirely in software, leaving the WiFi and Bluetooth modules available for connectivity.
 
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=0.55\textwidth]{../assets/ch4/Pi-Zero-2w.png}
+  \caption{The Raspberry Pi Zero 2 WH, the central processing unit of the device. Its compact form factor (65 $\times$ 30 mm), quad-core Cortex-A53 processor, and built-in WiFi/Bluetooth make it ideal for wearable real-time audio DSP.}
+  \label{fig:ch4:pi}
+\end{figure}
+
 The power subsystem uses an 18650 Li-Ion battery (1200 mAh, 3.7 V) with a dedicated charger module, shown in Figure \ref{fig:ch4:power}. This setup provides approximately 14 hours of continuous operation during active transcription. The charger module handles over-discharge protection and constant-current/constant-voltage charging.
 
 \begin{figure}[!ht]
@@ -43,7 +50,7 @@ The final wired I2S configuration, shown in Figure \ref{fig:ch4:updatedmics}, sp
 
 \begin{figure}[!ht]
   \centering
-  \includegraphics[width=0.65\textwidth]{../assets/ch4/mics.jpg}
+  \includegraphics[width=0.45\textwidth]{../assets/ch4/mics.jpg}
   \caption{The final INMP441 MEMS microphone array with wired I2S connection. This dual-mic configuration enables spatial beamforming and superior noise rejection without Bluetooth latency.}
   \label{fig:ch4:updatedmics}
 \end{figure}
@@ -92,18 +99,18 @@ To move beyond prototyping with individual jumper wires, a custom printed circui
 
 The full KiCad project files, including the schematic and PCB layout, are available in the \texttt{Hardware/HW-Conn/} directory of the project repository.
 
-\FloatBarrier
-\section{Thermal Management}
-\label{sec:ch4:hardware:thermal}
-
-Continuous audio processing and WiFi streaming cause the Raspberry Pi Zero 2 WH CPU to reach temperatures of 62--68~\textdegree C under full load. An aluminum heatsink is mounted on the BCM2710A1 processor to dissipate heat passively. This heatsink is essential for preventing thermal throttling (which begins at 80~\textdegree C and would introduce latency jitter into the audio pipeline). The glasses frame itself provides additional passive cooling through its structural channels.
-
 \begin{figure}[!ht]
   \centering
   \includegraphics[width=0.85\textwidth]{../assets/ch4/hardware-schematic.png}
   \caption{KiCad-generated schematic diagram of the Deaf-Mute Assistance Device custom PCB. The design integrates dual INMP441 I2S MEMS microphones, SSD1306 I2C OLED interface, and 18650 battery power management, all in a Raspberry Pi Zero Hat form factor.}
   \label{fig:ch4:schematic}
 \end{figure}
+
+\FloatBarrier
+\section{Thermal Management}
+\label{sec:ch4:hardware:thermal}
+
+Continuous audio processing and WiFi streaming cause the Raspberry Pi Zero 2 WH CPU to reach temperatures of 62--68~\textdegree C under full load. An aluminum heatsink is mounted on the BCM2710A1 processor to dissipate heat passively. This heatsink is essential for preventing thermal throttling (which begins at 80~\textdegree C and would introduce latency jitter into the audio pipeline). The glasses frame itself provides additional passive cooling through its structural channels.
 
 \FloatBarrier
 \section{Hardware Component Specifications}

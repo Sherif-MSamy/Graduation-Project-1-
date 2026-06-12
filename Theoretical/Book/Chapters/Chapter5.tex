@@ -1,5 +1,5 @@
-\chapter{Speech-to-Text Implementation}
-\label{ch:ch5}
+% --- Chapter 5: System Implementation: Audio Pipeline ---
+\chapter{System Implementation: Audio Pipeline}
 
 \FloatBarrier
 \section{System Overview}
@@ -94,7 +94,7 @@ samples, which also functions as a simple anti-aliasing low-pass filter before r
 
 \begin{figure}[!ht]
   \centering
-  \includegraphics[width=0.85\textwidth]{../assets/ch5/Fig 5.1.jpeg}
+  \includegraphics[width=0.85\textwidth]{../assets/ch5/Layered-Architecture-Diagram.png}
   \caption{Layered software architecture of the MIC subsystem, from ALSA hardware
            abstraction through DSP stages up to the WebSocket communication layer.}
   \label{fig:ch5:mic-arch}
@@ -249,10 +249,10 @@ from scratch mid-conversation.
 
 \begin{figure}[!ht]
   \centering
-  \includegraphics[width=0.85\textwidth]{../assets/ch5/Fig 5.2.jpeg}
-  \caption{Output SNR vs.\ input SNR comparing the raw microphone signal, after
-           beamforming only, and after the full MMSE-LSA pipeline. The full pipeline
-           provides a consistent 8--9\,dB gain in the 0--15\,dB input SNR range.}
+  \includegraphics[width=0.85\textwidth]{../assets/ch5/MMSE-LSA-Block-Diagram.png}
+  \caption{Block diagram of the MMSE-LSA speech enhancement pipeline, showing the
+           processing stages from the raw microphone signal through beamforming and
+           the MMSE-LSA estimator to the enhanced output.}
   \label{fig:ch5:snr-comparison}
 \end{figure}
 
@@ -312,10 +312,21 @@ removed. A heartbeat mechanism pings idle clients every 10~seconds and drops unr
 ones after two missed pings, preventing stale connections from accumulating if the phone
 moves out of range.
 
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=0.85\textwidth]{../assets/ch5/WebSocket-Sequence-Diagram.png}
+  \caption{WebSocket sequence diagram illustrating the connection lifecycle between the
+           Raspberry Pi server and the mobile client, including the handshake, audio frame
+           streaming, heartbeat, and disconnection phases.}
+  \label{fig:ch5:websocket-sequence}
+\end{figure}
+
 The measured WebSocket streaming latency is 8\,ms mean on a local network, contributing
 minimally to the overall pipeline budget.
 
 \FloatBarrier
+
+
 \section{Whisper Fine-Tuning for Egyptian Arabic}
 \label{sec:ch5:finetuning}
 
@@ -426,7 +437,7 @@ before the model began to overfit on the small training set.
 
 \begin{figure}[!ht]
   \centering
-  \includegraphics[width=0.85\textwidth]{../assets/ch5/Fig 5.3.png}
+  \includegraphics[width=0.85\textwidth]{../assets/ch5/whisper-finetuning-training-curves.png}
   \caption{Training and validation loss curves during Whisper large-v3 fine-tuning on
            MGB-3 Egyptian Arabic. The best checkpoint was saved at step~864, visible as
            the inflection point where validation loss begins to rise while training loss
@@ -524,7 +535,7 @@ exported to GGML Q5\_1 quantized format for loading via Whisper.cpp on the phone
 
 \begin{figure}[!ht]
   \centering
-  \includegraphics[width=0.85\textwidth]{../assets/ch5/Fig 5.4.jpeg}
+  \includegraphics[width=0.85\textwidth]{../assets/ch5/baseline-vs-finetuned-wer.jpeg}
   \caption{WER comparison bar chart: baseline Whisper large-v3 vs.\ fine-tuned model
            across all six acoustic test scenarios.}
   \label{fig:ch5:wer-chart}
@@ -593,7 +604,7 @@ legible at reading distance.
 
 \begin{figure}[!ht]
   \centering
-  \includegraphics[width=0.65\textwidth]{../assets/ch5/Fig 5.5.jpeg}
+  \includegraphics[width=0.65\textwidth]{../assets/ch5/OLED-screen-text-display.jpeg}
   \caption{The active SSD1306 OLED display showing Arabic transcription output during a
            live test.}
   \label{fig:ch5:oled-display}
@@ -627,7 +638,7 @@ view.
 
 \begin{figure}[!ht]
   \centering
-  \includegraphics[width=0.48\textwidth]{../assets/ch5/Fig 5.6.jpg}
+  \includegraphics[width=0.48\textwidth]{../assets/ch5/blkSettings.jpg}
   \caption{Home screen (dark theme) showing BLE scan results with the discovered
            OLED-PI peripheral.}
   \label{fig:ch5:app-home}
@@ -635,7 +646,7 @@ view.
 
 \begin{figure}[!ht]
   \centering
-  \includegraphics[width=0.48\textwidth]{../assets/ch5/Fig 5.7.jpeg}
+  \includegraphics[width=0.48\textwidth]{../assets/ch5/blkTranscription.jpeg}
   \caption{Live transcription screen during active Whisper inference, showing the
            floating subtitle overlay with Arabic text rendered in Noto Naskh Arabic font.}
   \label{fig:ch5:app-transcription}
@@ -643,9 +654,9 @@ view.
 
 \begin{figure}[!ht]
   \centering
-  \includegraphics[width=0.4\textwidth]{../assets/ch5/Fig 5.8.1.jpeg}
+  \includegraphics[width=0.4\textwidth]{../assets/ch5/blkUserGuideAR.jpeg}
   \hfill
-  \includegraphics[width=0.4\textwidth]{../assets/ch5/Fig 5.8.2.jpeg}
+  \includegraphics[width=0.4\textwidth]{../assets/ch5/blkUserGuideEn.jpeg}
   \caption{In-app user guide, available in both Arabic and English.}
   \label{fig:ch5:app-guide}
 \end{figure}
@@ -762,7 +773,7 @@ RAM usage, leaving comfortable headroom for the BLE and WiFi subsystems.
 
 \begin{figure}[!ht]
   \centering
-  \includegraphics[width=0.85\textwidth]{../assets/ch5/Fig 5.9.png}
+  \includegraphics[width=0.85\textwidth]{../assets/ch5/End-to-end-latency-analysis.png}
   \caption{End-to-end latency breakdown bar chart showing per-stage contributions.
            Phone-side Whisper ASR is the dominant contributor at 650\,ms.}
   \label{fig:ch5:latency-chart}
