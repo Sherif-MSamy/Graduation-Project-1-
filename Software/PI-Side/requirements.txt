@@ -16,6 +16,6 @@ luma.oled
 arabic-reshaper
 python-bidi
 
-# ── PiCam — Camera bridge (Sign2Speech-Server/pi_cam_client.py) ────────
+# ── PiCam — Camera bridge (PiCam/pi_cam_client.py) ──────────────────────
 opencv-python
 

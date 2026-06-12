@@ -23,10 +23,12 @@ out/
 *.jsbundle
 .cxx/
 
+# Generated files
+expo-env.d.ts
+*.hprof
+
 # Model files (Large Binaries)
 *.bin
-*.keras
-*.task
 *.onnx
 *.weights
 *.h5

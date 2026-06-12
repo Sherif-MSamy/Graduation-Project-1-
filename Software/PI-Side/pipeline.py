@@ -27,9 +27,7 @@ import time
 import argparse
 import socket
 
-BASE        = os.path.dirname(os.path.abspath(__file__))
-# pi_cam_client.py is synced into PI-Side/Sign2Speech-Server/ by sync_to_pi.sh
-ASL_DIR     = os.path.join(BASE, "Sign2Speech-Server")
+BASE = os.path.dirname(os.path.abspath(__file__))
 
 Service = dict[str, str | list[str]]
 
@@ -43,7 +41,7 @@ SERVICES: dict[str, Service] = {
         "python": sys.executable,
     },
     "PiCam": {
-        "path":   os.path.join(ASL_DIR, "pi_cam_client.py"),
+        "path":   os.path.join(BASE, "PiCam", "pi_cam_client.py"),
         "python": sys.executable,
         "args":   ["--cam", "rpicam"],
     },
