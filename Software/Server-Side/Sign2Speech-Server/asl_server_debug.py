@@ -11,6 +11,17 @@ os.environ['TF_CPP_MIN_LOG_LEVEL'] = '3'
 #os.environ['TF_ENABLE_ONEDNN_OPTS'] = '0'
 #os.environ['ABSL_MIN_LOG_LEVEL'] = '3'
 #os.environ['PYGAME_HIDE_SUPPORT_PROMPT'] = '1'
+
+# ── Load .env manually (no dotenv dependency) ───────────────────────────────
+_env_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), '.env')
+if os.path.exists(_env_path):
+    with open(_env_path) as _f:
+        for _line in _f:
+            _line = _line.strip()
+            if _line and not _line.startswith('#') and '=' in _line:
+                _k, _v = _line.split('=', 1)
+                os.environ.setdefault(_k.strip(), _v.strip().strip('"\''))
+
 #
 #_old_stderr = os.dup(2)
 #_devnull = os.open(os.devnull, os.O_WRONLY)
@@ -59,7 +70,12 @@ parser.add_argument('--pause',     type=float, default=2.0)
 parser.add_argument('--confidence',type=float, default=0.3)
 parser.add_argument('--stable',    type=int,   default=8)
 parser.add_argument('--verbose', action='store_true')
+parser.add_argument('--rotate',    type=int,   default=0, choices=[0, -90, 90],
+                    help='Rotate frame: 0=normal, 90=clockwise, -90=counter-clockwise')
 args = parser.parse_args()
+
+ROTATION_MAP = {0: None, 90: cv2.ROTATE_90_CLOCKWISE, -90: cv2.ROTATE_90_COUNTERCLOCKWISE}
+rotate_op = ROTATION_MAP[args.rotate]
 
 CLASS_TO_ARABIC = {
     'Ain': 'ع', 'Al': 'ا', 'Alef': 'ا', 'Beh': 'ب',
@@ -77,6 +93,66 @@ def class_to_arabic(name):
 
 def letters_to_arabic(letters):
     return ''.join(CLASS_TO_ARABIC.get(l, l) for l in letters)
+
+_ALEF_TABLE = str.maketrans('أإآ', 'ااا')
+
+def norm(s):
+    return s.translate(_ALEF_TABLE)
+
+class WordTrie:
+    def __init__(self, path):
+        self.words = {}
+        self._norm_words = {}
+        if os.path.exists(path):
+            with open(path, encoding='utf-8') as f:
+                raw = json.load(f)
+                for arabic, english in raw.items():
+                    self.words[arabic] = english
+                    self._norm_words.setdefault(norm(arabic), arabic)
+            log(f'Loaded {len(self.words)} dictionary words')
+        else:
+            log(f'Dictionary not found: {path}')
+
+    @staticmethod
+    def _lev(a, b):
+        m, n = len(a), len(b)
+        dp = list(range(n + 1))
+        for i in range(1, m + 1):
+            prev, dp[0] = dp[0], i
+            for j in range(1, n + 1):
+                cost = 0 if a[i - 1] == b[j - 1] else 1
+                prev, dp[j] = dp[j], min(dp[j] + 1, prev + 1, dp[j - 1] + cost)
+        return dp[n]
+
+    def search(self, letters_str):
+        if not letters_str:
+            return None
+        n = norm(letters_str)
+
+        if n in self._norm_words:
+            orig = self._norm_words[n]
+            return {"arabic": orig, "english": self.words[orig]}
+
+        best = None
+        best_dist = float('inf')
+        for ni, orig in self._norm_words.items():
+            if n in ni or ni in n:
+                d = abs(len(ni) - len(n))
+                if d < best_dist:
+                    best_dist = d
+                    best = orig
+
+        if best is None:
+            for ni, orig in self._norm_words.items():
+                if abs(len(ni) - len(n)) <= 1:
+                    d = self._lev(n, ni)
+                    if d <= 1 and d < best_dist:
+                        best_dist = d
+                        best = orig
+
+        if best:
+            return {"arabic": best, "english": self.words[best]}
+        return None
 
 script_dir = os.path.dirname(os.path.abspath(__file__))
 model_path = os.path.join(script_dir, args.model)
@@ -121,6 +197,10 @@ options = vision.HandLandmarkerOptions(
     min_tracking_confidence=0.5)
 detector = vision.HandLandmarker.create_from_options(options)
 
+# ── Local dictionary ───────────────────────────────────────────────────────────
+_dictionary_path = os.path.join(script_dir, 'arabic_words.json')
+word_trie = WordTrie(_dictionary_path)
+
 os.dup2(_old_stderr, 2)
 os.close(_old_stderr)
 
@@ -151,8 +231,10 @@ def ask_gemini(arabic_str):
     if not arabic_str or not genai_client or current_model == 'disabled':
         return {"arabic": arabic_str, "english": ""}
     prompt = f"""Given these Arabic letters: {arabic_str}
-Suggest the single most likely Arabic word. Account for repeated letters.
-Reply in JSON only: {{"arabic": "...", "english": "..."}}"""
+Suggest the single most likely intended Arabic word.
+- The letters may contain recognition errors (letter substitutions or repeats).
+- Suggest the closest real Arabic word even if letters don't match exactly.
+- Reply in JSON only: {{"arabic": "...", "english": "..."}}"""
     try:
         response = genai_client.models.generate_content(
             model=current_model,
@@ -220,6 +302,8 @@ async def clear_buffer():
 @app.post('/speak')
 async def speak_text(data: dict = Body(...)):
     text = data.get('text', '')
+    if len(text) > 500:
+        return {'audio_base64': '', 'error': 'Text too long (max 500 chars)'}
     audio = speak_arabic(text)
     if audio:
         return {'audio_base64': base64.b64encode(audio).decode()}
@@ -260,6 +344,7 @@ async def ws_events(ws: WebSocket):
 async def ws_endpoint(ws: WebSocket):
     await ws.accept()
     log('ASL client connected')
+    await ws.send_json({"type": "config", "rotate": args.rotate})
 
     letter_buffer = []
     sentence: list[str] = []
@@ -322,6 +407,8 @@ async def ws_endpoint(ws: WebSocket):
                 continue
 
             frame = cv2.flip(frame, 1)
+            if rotate_op is not None:
+                frame = cv2.rotate(frame, rotate_op)
             now = time.time()
             vec, raw_landmarks = extract_landmarks(frame)
 
@@ -364,7 +451,11 @@ async def ws_endpoint(ws: WebSocket):
                 if letter_buffer and gemini_pending and elapsed >= args.pause and not gemini_running and len(letter_buffer) > last_gemini_buffer_len:
                     gemini_running = True
                     arabic_str = letters_to_arabic(letter_buffer)
-                    result = ask_gemini(arabic_str)
+                    result = word_trie.search(arabic_str)
+                    if not result:
+                        result = ask_gemini(arabic_str)
+                    if not result:
+                        result = {"arabic": arabic_str, "english": ""}
                     gemini_running = False
 
                     word_result = {

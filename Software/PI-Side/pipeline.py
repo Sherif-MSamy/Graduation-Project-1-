@@ -1,21 +1,19 @@
 #!/usr/bin/env python3
 """
-pipeline.py — Unified Smart Glasses Launcher
-=============================================
-Runs all subsystems concurrently as subprocesses:
+pipeline.py — Unified Smart Glasses Launcher (Edge Client)
+==========================================================
+Runs the edge subsystems concurrently as subprocesses:
   OLED  — BLE GATT server for the OLED display
   MICs  — Audio capture → DOA → beamformer → noise reduction → WS stream
-  ASL   — Arabic Sign Language prediction server on port 8001
-  PiCam — Pi camera bridge (sends frames to ASL server + MJPEG stream)
+  PiCam — Pi camera bridge (sends frames to Backend ASL server + MJPEG stream)
 
 Usage:
-  python3 pipeline.py                           # All services on Pi
-  python3 pipeline.py --asl-remote 192.168.1.X  # ASL on laptop, PiCam→laptop
+  python3 pipeline.py --server-ip 192.168.1.X
 
 Options:
-  --no-asl          Skip ASL subsystems
+  --server-ip IP    IP address of the backend server (Required unless --no-asl)
+  --no-asl          Skip PiCam subsystem (no ASL streaming)
   --asl-opencv      Use OpenCV webcam instead of rpicam-vid
-  --asl-remote IP   Run PiCam pointing to remote ASL server IP (laptop)
 
 Stop with Ctrl+C — all children are terminated cleanly.
 """
@@ -84,15 +82,17 @@ def resolve(args: argparse.Namespace) -> dict[str, Service]:
     cam_mode = "opencv" if args.asl_opencv else "rpicam"
 
     if args.no_asl:
-        pass  # skip PiCam entirely
-    elif args.asl_remote:
+        pass  # skip PiCam
+    elif args.server_ip:
         selected["PiCam"] = {
             "path":   SERVICES["PiCam"]["path"],
             "python": sys.executable,
-            "args":   ["--cam", cam_mode, "--server", f"ws://{args.asl_remote}:8001/ws"],
+            "args":   ["--cam", cam_mode, "--server", f"ws://{args.server_ip}:8001/ws"],
         }
     else:
-        selected["PiCam"] = {**SERVICES["PiCam"], "args": ["--cam", cam_mode]}
+        print("Error: --server-ip is required unless --no-asl is specified.")
+        print("Example: python3 pipeline.py --server-ip 192.168.1.12")
+        sys.exit(1)
 
     return selected
 
@@ -168,23 +168,31 @@ def stop_all():
         except Exception:
             pass
 
-    deadline = time.monotonic() + 5.0
-    for name, p in procs.items():
-        remaining = deadline - time.monotonic()
-        if remaining > 0:
+    try:
+        deadline = time.monotonic() + 5.0
+        for name, p in procs.items():
+            remaining = deadline - time.monotonic()
+            if remaining > 0:
+                try:
+                    p.wait(timeout=remaining)
+                    print(f"  ✓  {name}  stopped")
+                    continue
+                except subprocess.TimeoutExpired:
+                    pass
             try:
-                p.wait(timeout=remaining)
-                print(f"  ✓  {name}  stopped")
-                continue
-            except subprocess.TimeoutExpired:
+                p.kill()
+                print(f"  ✕  {name}  SIGKILL (forced)")
+            except Exception:
                 pass
-        try:
-            p.kill()
-            print(f"  ✕  {name}  SIGKILL (forced)")
-        except Exception:
-            pass
-        p.wait()
-        print(f"  ✓  {name}  stopped")
+            p.wait()
+            print(f"  ✓  {name}  stopped")
+    except KeyboardInterrupt:
+        print("\n  ✕  Force quit detected. Killing remaining processes...")
+        for name, p in procs.items():
+            try:
+                p.kill()
+            except Exception:
+                pass
 
     print()
     print("  ✓  All systems stopped.")
@@ -231,13 +239,13 @@ def monitor(selected: dict[str, Service]):
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="Unified Smart Glasses Launcher")
+    parser = argparse.ArgumentParser(description="Unified Smart Glasses Launcher (Edge Client)")
+    parser.add_argument("--server-ip",  default=None, metavar="IP",
+                        help="IP address of the backend server (Required unless --no-asl)")
     parser.add_argument("--no-asl",     action="store_true",
-                        help="Skip ASL / PiCam subsystems")
+                        help="Skip PiCam subsystem (no ASL streaming)")
     parser.add_argument("--asl-opencv", action="store_true",
                         help="Use OpenCV webcam instead of rpicam-vid for ASL")
-    parser.add_argument("--asl-remote", default=None, metavar="IP",
-                        help="Point PiCam at remote ASL server IP (laptop)")
     args = parser.parse_args()
 
     selected = resolve(args)

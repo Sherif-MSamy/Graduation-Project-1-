@@ -89,6 +89,7 @@ export default function AslScreen() {
   const [noHand, setNoHand] = useState<NoHand | null>(null);
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [geminiModel, setGeminiModel] = useState('gemini-2.5-flash');
+  const [streamRotation, setStreamRotation] = useState(0);
 
   const wsRef = useRef<WebSocket | null>(null);
   const mjpegUrlRef = useRef('');
@@ -241,8 +242,13 @@ export default function AslScreen() {
 
     ws.onmessage = (event) => {
       try {
-        const msg: WsMessage = JSON.parse(event.data);
+        const msg: any = JSON.parse(event.data);
         switch (msg.type) {
+          case 'config':
+            if (msg.rotate !== undefined && msg.rotate !== null) {
+              setStreamRotation(msg.rotate);
+            }
+            break;
           case 'prediction':
             setCurrentLetter(msg.letter);
             setCurrentLetterEn(msg.letter_en);
@@ -307,16 +313,18 @@ export default function AslScreen() {
 
   const mjpegHtml = useCallback(() => {
     if (!mjpegUrlRef.current) return '<html><body style="background:#000"></body></html>';
+    const isRotated = streamRotation === 90 || streamRotation === -90;
+    const scale = isRotated ? 'scale(0.75)' : 'scale(1)';
     return `
       <html>
-      <body style="margin:0;background:#000;display:flex;align-items:center;justify-content:center;height:100%">
+      <body style="margin:0;background:#000;display:flex;align-items:center;justify-content:center;height:100%;overflow:hidden;">
         <img src="${mjpegUrlRef.current}"
-             style="width:100%;height:100%;object-fit:contain"
+             style="width:100%;height:100%;object-fit:contain;transform:rotate(${streamRotation}deg) ${scale};"
              onerror="this.style.display='none'"/>
       </body>
       </html>
     `;
-  }, []);
+  }, [streamRotation]);
 
   if (loading) {
     return (
@@ -350,7 +358,7 @@ export default function AslScreen() {
             style={styles.input}
             value={serverIp}
             onChangeText={saveIp}
-            placeholder="192.168.1.100"
+            placeholder="192.168.xxx.xxx"
             placeholderTextColor={colors.textTertiary}
             autoCapitalize="none"
             autoCorrect={false}
@@ -374,7 +382,7 @@ export default function AslScreen() {
             style={styles.input}
             value={camIp}
             onChangeText={saveCamIp}
-            placeholder="192.168.1.65"
+            placeholder="192.168.xxx.xxx"
             placeholderTextColor={colors.textTertiary}
             autoCapitalize="none"
             autoCorrect={false}
@@ -440,6 +448,7 @@ export default function AslScreen() {
         {streaming && (
           <View style={styles.videoContainer}>
             <WebView
+              key={`video-stream-${streamRotation}`}
               source={{ html: mjpegHtml() }}
               style={styles.webview}
               originWhitelist={['*']}

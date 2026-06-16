@@ -142,23 +142,31 @@ def stop_all():
         except Exception:
             pass
 
-    deadline = time.monotonic() + 5.0
-    for name, p in procs.items():
-        remaining = deadline - time.monotonic()
-        if remaining > 0:
+    try:
+        deadline = time.monotonic() + 5.0
+        for name, p in procs.items():
+            remaining = deadline - time.monotonic()
+            if remaining > 0:
+                try:
+                    p.wait(timeout=remaining)
+                    print(f"  ✓  {name}  stopped")
+                    continue
+                except subprocess.TimeoutExpired:
+                    pass
             try:
-                p.wait(timeout=remaining)
-                print(f"  ✓  {name}  stopped")
-                continue
-            except subprocess.TimeoutExpired:
+                p.kill()
+                print(f"  ✕  {name}  SIGKILL (forced)")
+            except Exception:
                 pass
-        try:
-            p.kill()
-            print(f"  ✕  {name}  SIGKILL (forced)")
-        except Exception:
-            pass
-        p.wait()
-        print(f"  ✓  {name}  stopped")
+            p.wait()
+            print(f"  ✓  {name}  stopped")
+    except KeyboardInterrupt:
+        print("\n  ✕  Force quit detected. Killing remaining processes...")
+        for name, p in procs.items():
+            try:
+                p.kill()
+            except Exception:
+                pass
 
     print()
     print("  ✓  All systems stopped.")

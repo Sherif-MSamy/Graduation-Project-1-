@@ -9,7 +9,8 @@
   },
   "dependencies": {
     "@fugood/node-whisper-linux-x64-cuda": "^1.0.16",
-    "@fugood/whisper.node": "^1.0.16"
+    "@fugood/whisper.node": "^1.0.16",
+    "ws": "^8.21.0"
   },
   "devDependencies": {
     "@types/bun": "latest"

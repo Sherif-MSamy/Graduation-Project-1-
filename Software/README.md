@@ -79,11 +79,11 @@ ssh smartglass-pi@192.168.1.65
 cd ~/PI-Side
 source venv/bin/activate
 
-# Option A: Run all services locally (including ASL)
-python3 pipeline.py
+# Option A: Normal Operation (Requires Backend Server IP)
+python3 pipeline.py --server-ip 192.168.1.12
 
-# Option B: Run PiCam pointing to a remote ASL server
-python3 pipeline.py --asl-remote 192.168.1.12
+# Option B: Run without Sign Language features
+python3 pipeline.py --no-asl
 ```
 
 ### Phase 3: Run the Mobile Application
@@ -144,6 +144,21 @@ cd android && ./gradlew assembleRelease -x lint -x lintVitalAnalyzeRelease -Prea
 *   **Record Stereo (2 mics):**
     ```bash
     arecord -D hw:0,0 -c 2 -r 16000 -f S32_LE -d 5 stereo_test.wav
+    ```
+
+### Edge Pipeline Verification
+Run these commands on the Pi to verify the split architecture constraints:
+*   **Should fail (missing IP):**
+    ```bash
+    python3 PI-Side/pipeline.py
+    ```
+*   **Should succeed (no ASL):**
+    ```bash
+    python3 PI-Side/pipeline.py --no-asl
+    ```
+*   **Should succeed (normal):**
+    ```bash
+    python3 PI-Side/pipeline.py --server-ip 192.168.1.12
     ```
 
 ---

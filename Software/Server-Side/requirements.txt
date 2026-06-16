@@ -11,5 +11,7 @@ pygame
 fastapi
 uvicorn
 websockets
+arabic-reshaper
+python-bidi
 
 # Speech2Text-Server uses Bun — see package.json in its directory

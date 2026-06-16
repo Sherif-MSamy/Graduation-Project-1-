@@ -3,9 +3,14 @@
 \usepackage{graphicx}
 \usepackage{wrapfig}
 \makeatletter
-\font\XeTeXLink@font="FreeSerif" at 1sp\relax
+\let\realfont\font
+\def\font#1=pzdr #2\relax{\realfont#1=cmr10 #2\relax}
 \makeatother
 \usepackage[hidelinks, unicode]{hyperref}
+\makeatletter
+\let\font\realfont
+\font\XeTeXLink@font=cmr10 at 1sp\relax
+\makeatother
 \usepackage{geometry}
 \usepackage{fancyhdr}
 \usepackage{setspace}

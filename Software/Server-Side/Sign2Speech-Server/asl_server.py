@@ -12,6 +12,16 @@ os.environ['TF_ENABLE_ONEDNN_OPTS'] = '0'
 os.environ['ABSL_MIN_LOG_LEVEL'] = '3'
 os.environ['PYGAME_HIDE_SUPPORT_PROMPT'] = '1'
 
+# ── Load .env manually (no dotenv dependency) ───────────────────────────────
+_env_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), '.env')
+if os.path.exists(_env_path):
+    with open(_env_path) as _f:
+        for _line in _f:
+            _line = _line.strip()
+            if _line and not _line.startswith('#') and '=' in _line:
+                _k, _v = _line.split('=', 1)
+                os.environ.setdefault(_k.strip(), _v.strip().strip('"\''))
+
 _old_stderr = os.dup(2)
 _devnull = os.open(os.devnull, os.O_WRONLY)
 os.dup2(_devnull, 2)
@@ -20,33 +30,22 @@ os.close(_devnull)
 import asyncio
 import argparse
 import json
-import sys
 import io
-import os
 import time
 import base64
 from collections import deque
 
 import cv2
 import numpy as np
-import tensorflow as tf
-import mediapipe as mp
-from mediapipe.tasks import python as mp_python
-from mediapipe.tasks.python import vision
-from google import genai
-from google.genai import types
-from google.genai import errors as genai_errors
-from gtts import gTTS
-import pygame
-
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect, Body
 import uvicorn
 
+# Import shared logic
+from asl_logic import SignLanguageProcessor, speak_arabic_bytes
 
 def log(msg: str):
     t = time.strftime('%H:%M:%S')
     print(f'[{t}] {msg}', flush=True)
-
 
 parser = argparse.ArgumentParser()
 parser.add_argument('--port',      type=int, default=8001)
@@ -59,141 +58,33 @@ parser.add_argument('--pause',     type=float, default=2.0)
 parser.add_argument('--confidence',type=float, default=0.3)
 parser.add_argument('--stable',    type=int,   default=8)
 parser.add_argument('--verbose', action='store_true')
+parser.add_argument('--rotate',    type=int,   default=0, choices=[0, -90, 90],
+                    help='Rotate frame: 0=normal, 90=clockwise, -90=counter-clockwise')
 args = parser.parse_args()
 
-CLASS_TO_ARABIC = {
-    'Ain': 'ع', 'Al': 'ا', 'Alef': 'ا', 'Beh': 'ب',
-    'Dad': 'ض', 'Dal': 'د', 'Feh': 'ف', 'Ghain': 'غ',
-    'Hah': 'ح', 'Heh': 'ه', 'Jeem': 'ج', 'Kaf': 'ك',
-    'Khah': 'خ', 'Laa': 'لا', 'Lam': 'ل', 'Meem': 'م',
-    'Noon': 'ن', 'Qaf': 'ق', 'Reh': 'ر', 'Sad': 'ص',
-    'Seen': 'س', 'Sheen': 'ش', 'Tah': 'ط', 'Teh': 'ت',
-    'Teh_Marbuta': 'ة', 'Thal': 'ذ', 'Theh': 'ث',
-    'Waw': 'و', 'Yeh': 'ي', 'Zah': 'ظ', 'Zain': 'ز'
-}
-
-def class_to_arabic(name):
-    return CLASS_TO_ARABIC.get(name, name)
-
-def letters_to_arabic(letters):
-    return ''.join(CLASS_TO_ARABIC.get(l, l) for l in letters)
+ROTATION_MAP = {0: None, 90: cv2.ROTATE_90_CLOCKWISE, -90: cv2.ROTATE_90_COUNTERCLOCKWISE}
+rotate_op = ROTATION_MAP[args.rotate]
 
 script_dir = os.path.dirname(os.path.abspath(__file__))
 model_path = os.path.join(script_dir, args.model)
 class_map_path = os.path.join(script_dir, args.class_map)
 landmarker_path = os.path.join(script_dir, args.landmarker)
+dictionary_path = os.path.join(script_dir, 'arabic_words.json')
 
-with open(class_map_path, encoding='utf-8') as f:
-    class_map = json.load(f)
-num_classes = len(class_map)
-
-model = tf.keras.Sequential([
-    tf.keras.layers.Input(shape=(63,)),
-    tf.keras.layers.BatchNormalization(),
-    tf.keras.layers.Dense(256, activation='relu'),
-    tf.keras.layers.Dropout(0.4),
-    tf.keras.layers.Dense(128, activation='relu'),
-    tf.keras.layers.Dropout(0.3),
-    tf.keras.layers.Dense(64,  activation='relu'),
-    tf.keras.layers.Dropout(0.2),
-    tf.keras.layers.Dense(num_classes, activation='softmax'),
-])
-model.build((None, 63))
-model.load_weights(model_path)
-log(f'Model loaded  ({num_classes} classes)')
-
-api_key = args.gemini_key or os.environ.get('GEMINI_API_KEY')
-if api_key:
-    genai_client = genai.Client(api_key=api_key)
-    log('Gemini ready')
-else:
-    genai_client = None
-    log('No Gemini key set -- word suggestion disabled')
-
-pygame.mixer.init()
-
-base_options = mp_python.BaseOptions(model_asset_path=landmarker_path)
-options = vision.HandLandmarkerOptions(
-    base_options=base_options,
-    num_hands=1,
-    min_hand_detection_confidence=0.6,
-    min_hand_presence_confidence=0.5,
-    min_tracking_confidence=0.5)
-detector = vision.HandLandmarker.create_from_options(options)
+# ── Initialize Shared Logic ───────────────────────────────────────────────────
+log('Initializing Sign Language Processor...')
+gemini_key = args.gemini_key or os.environ.get('GEMINI_API_KEY')
+processor = SignLanguageProcessor(
+    model_path=model_path,
+    class_map_path=class_map_path,
+    landmarker_path=landmarker_path,
+    dictionary_path=dictionary_path,
+    gemini_key=gemini_key
+)
+log(f'Processor ready ({processor.num_classes} classes)')
 
 os.dup2(_old_stderr, 2)
 os.close(_old_stderr)
-
-
-def extract_landmarks(img_bgr):
-    img_rgb = cv2.cvtColor(img_bgr, cv2.COLOR_BGR2RGB)
-    mp_image = mp.Image(image_format=mp.ImageFormat.SRGB, data=img_rgb)
-    result = detector.detect(mp_image)
-    if result.hand_landmarks:
-        lm = result.hand_landmarks[0]
-        wrist = lm[0]
-        vec = []
-        for pt in lm:
-            vec.extend([pt.x - wrist.x, pt.y - wrist.y, pt.z - wrist.z])
-        return np.array(vec, dtype=np.float32), result.hand_landmarks[0]
-    return None, None
-
-
-def predict_letter(vec):
-    probs = np.array(model.predict(vec[np.newaxis], verbose=0)).flatten()
-    idx = int(np.argmax(probs))
-    name = class_map[str(idx)]
-    return name, class_to_arabic(name), float(probs[idx])
-
-
-def ask_gemini(arabic_str):
-    global current_model
-    if not arabic_str or not genai_client or current_model == 'disabled':
-        return {"arabic": arabic_str, "english": ""}
-    prompt = f"""Given these Arabic letters: {arabic_str}
-Suggest the single most likely Arabic word. Account for repeated letters.
-Reply in JSON only: {{"arabic": "...", "english": "..."}}"""
-    try:
-        response = genai_client.models.generate_content(
-            model=current_model,
-            contents=prompt,
-            config=types.GenerateContentConfig(
-                temperature=0.1,
-                max_output_tokens=1000
-            )
-        )
-        if not response or not response.text:
-            return {"arabic": arabic_str, "english": ""}
-        raw = response.text.strip()
-        raw = raw.removeprefix('```json').removeprefix('```')
-        idx = raw.rfind('```')
-        if idx != -1:
-            raw = raw[:idx].strip()
-        return json.loads(raw)
-    except json.JSONDecodeError as e:
-        log(f'Gemini JSON parse error: {e} | raw: {raw!r}')
-        return {"arabic": arabic_str, "english": ""}
-    except genai_errors.ServerError as e:
-        log(f'Gemini 429/server error: {e}')
-        return {"arabic": arabic_str, "english": ""}
-    except Exception as e:
-        log(f'Gemini error: {e}')
-        return {"arabic": arabic_str, "english": ""}
-
-
-def speak_arabic(text):
-    if not text or not text.strip():
-        return None
-    try:
-        tts = gTTS(text=text, lang='ar')
-        buf = io.BytesIO()
-        tts.write_to_fp(buf)
-        buf.seek(0)
-        return buf.read()
-    except Exception as e:
-        log(f'TTS error: {e}')
-        return None
-
 
 app = FastAPI()
 
@@ -208,7 +99,6 @@ async def broadcast_event(event: dict):
         except Exception:
             viewer_connections.discard(v)
 
-
 @app.post('/clear')
 async def clear_buffer():
     global clear_requested
@@ -216,21 +106,22 @@ async def clear_buffer():
     await broadcast_event({'type': 'buffer_cleared'})
     return {'ok': True}
 
-
 @app.post('/speak')
 async def speak_text(data: dict = Body(...)):
     text = data.get('text', '')
-    audio = speak_arabic(text)
+    if len(text) > 500:
+        return {'audio_base64': '', 'error': 'Text too long (max 500 chars)'}
+    audio = speak_arabic_bytes(text)
     if audio:
         return {'audio_base64': base64.b64encode(audio).decode()}
     return {'audio_base64': ''}
-
 
 @app.websocket('/ws/events')
 async def ws_events(ws: WebSocket):
     await ws.accept()
     viewer_connections.add(ws)
     log('ASL viewer connected')
+    await ws.send_json({"type": "config", "rotate": args.rotate})
     try:
         while True:
             data = await ws.receive_text()
@@ -243,10 +134,10 @@ async def ws_events(ws: WebSocket):
                     await broadcast_event({'type': 'sentence_updated', 'sentence': []})
                 elif msg.get('cmd') == 'set_model':
                     global current_model
-                    model = msg.get('model', 'gemini-2.5-flash')
-                    if model in ('gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-1.5-flash', 'disabled'):
-                        current_model = model
-                        log(f'Gemini model set to: {model}')
+                    model_name = msg.get('model', 'gemini-2.5-flash')
+                    if model_name in ('gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-1.5-flash', 'disabled'):
+                        current_model = model_name
+                        log(f'Gemini model set to: {model_name}')
             except json.JSONDecodeError:
                 pass
     except WebSocketDisconnect:
@@ -255,11 +146,11 @@ async def ws_events(ws: WebSocket):
     except Exception:
         viewer_connections.discard(ws)
 
-
 @app.websocket('/ws')
 async def ws_endpoint(ws: WebSocket):
     await ws.accept()
     log('ASL client connected')
+    await ws.send_json({"type": "config", "rotate": args.rotate})
 
     letter_buffer = []
     sentence: list[str] = []
@@ -300,7 +191,7 @@ async def ws_endpoint(ws: WebSocket):
                 elif cmd == 'get_buffer':
                     await ws.send_json({'type': 'buffer', 'letters': list(letter_buffer)})
                 elif cmd == 'speak':
-                    audio = speak_arabic(data.get('text', ''))
+                    audio = speak_arabic_bytes(data.get('text', ''))
                     if audio:
                         await ws.send_bytes(audio)
                 continue
@@ -322,24 +213,24 @@ async def ws_endpoint(ws: WebSocket):
                 continue
 
             frame = cv2.flip(frame, 1)
+            if rotate_op is not None:
+                frame = cv2.rotate(frame, rotate_op)
             now = time.time()
-            vec, raw_landmarks = extract_landmarks(frame)
+            vec, raw_landmarks = processor.extract_landmarks(frame)
 
             if vec is not None:
                 last_hand_time = now
                 gemini_pending = True
 
-                letter, arabic_letter, confidence = predict_letter(vec)
+                letter_name, arabic_letter, confidence = processor.predict_letter(vec)
 
                 if args.verbose:
-                    import sys
-                    log(f'PRED: {letter}/{arabic_letter} conf={confidence:.3f} '
-                        f'vec=[{vec[0]:.3f} {vec[1]:.3f} {vec[2]:.3f} ... {vec[-3]:.3f} {vec[-2]:.3f} {vec[-1]:.3f}]')
+                    log(f'PRED: {letter_name}/{arabic_letter} conf={confidence:.3f}')
 
                 response = {
                     'type': 'prediction',
                     'letter': arabic_letter,
-                    'letter_en': letter,
+                    'letter_en': letter_name,
                     'confidence': confidence,
                     'timestamp': now,
                 }
@@ -347,7 +238,7 @@ async def ws_endpoint(ws: WebSocket):
                 if confidence >= args.confidence:
                     stability_queue.append(arabic_letter)
                     if len(stability_queue) == args.stable and len(set(stability_queue)) == 1:
-                        letter_buffer.append(arabic_letter)
+                        letter_buffer.append(letter_name)
                         stability_queue.clear()
                         response['buffer'] = list(letter_buffer)
                         response['buffer_updated'] = True
@@ -363,8 +254,7 @@ async def ws_endpoint(ws: WebSocket):
 
                 if letter_buffer and gemini_pending and elapsed >= args.pause and not gemini_running and len(letter_buffer) > last_gemini_buffer_len:
                     gemini_running = True
-                    arabic_str = letters_to_arabic(letter_buffer)
-                    result = ask_gemini(arabic_str)
+                    result = processor.process_buffer(letter_buffer, gemini_model=current_model)
                     gemini_running = False
 
                     word_result = {
@@ -374,7 +264,7 @@ async def ws_endpoint(ws: WebSocket):
                         'english': result.get('english', ''),
                     }
 
-                    audio = speak_arabic(result.get('arabic', ''))
+                    audio = speak_arabic_bytes(result.get('arabic', ''))
                     if audio:
                         word_result['audio_base64'] = base64.b64encode(audio).decode()
                         await ws.send_bytes(audio)
@@ -382,7 +272,7 @@ async def ws_endpoint(ws: WebSocket):
                     await ws.send_json(word_result)
                     await broadcast_event(word_result)
 
-                    sentence.append(result.get('arabic', arabic_str))
+                    sentence.append(result.get('arabic', processor.letters_to_arabic(letter_buffer)))
                     letter_buffer.clear()
                     stability_queue.clear()
                     gemini_pending = False
@@ -401,11 +291,13 @@ async def ws_endpoint(ws: WebSocket):
                 await broadcast_event(no_hand_event)
 
     except WebSocketDisconnect:
-        log('ASL client disconnected')
+        log('ASL client connected')
     except Exception as e:
         log(f'WebSocket error: {e}')
 
-
 if __name__ == '__main__':
     log(f'Starting ASL server on {args.host}:{args.port}')
-    uvicorn.run(app, host=args.host, port=args.port, log_level='warning')
+    try:
+        uvicorn.run(app, host=args.host, port=args.port, log_level='warning')
+    finally:
+        processor.close()
